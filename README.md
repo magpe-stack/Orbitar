@@ -1,4 +1,4 @@
-# Orbitar — v0.2.0
+# Orbitar — v0.4.0
 
 Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais ainda não estão implementadas. Não há dados fictícios.
 
@@ -19,3 +19,6 @@ Crie, edite e exclua etiquetas com nome e cor na barra lateral. Selecione uma et
 
 ## v0.3.0
 Fazer: tarefas, subtarefas, prioridade, adiamento e relógio de ponto. Habituar: metas, frequência semanal, registros, sequência, congelamento diário e sugestões encadeadas. Focar: ciclos automáticos, isolamento, áudio sintetizado e histórico de ciclos completos. Etiquetas integradas. O cronômetro de foco não reconstrói todos os ciclos perdidos quando o navegador fica fechado. Testes manuais de navegador pendentes.
+
+## v0.4.0
+Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e alertas enquanto aberto. Lançar: registros retroativos vinculados, duração e progresso somados dinamicamente aos registros de origem. Capturar: caixa de entrada, triagem, arquivo e descarte confirmado. Avaliar: revisão diária, energia, humor e reflexão. Todas as páginas incluem etiquetas. A triagem converte imediatamente e abre o editor para ajustes. Alertas com aplicativo fechado não são garantidos. Testes de navegador ainda pendentes. Preserve o LICENSE do repositório existente.
