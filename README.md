@@ -1,4 +1,4 @@
-# Orbitar — v0.5.0
+# Orbitar — v0.6.0
 
 Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais possuem implementação inicial. Não há dados fictícios.
 
@@ -32,3 +32,10 @@ Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e ale
 - Ajuda > Github abre o repositório oficial.
 - Mantida a chave de persistência orbitar.v1. Preserve o LICENSE existente.
 - Testes de sintaxe e pacote; testes completos em navegador ainda pendentes.
+
+## v0.6.0
+- Arquivo > Salvar exporta um backup JSON completo; Arquivo > Abrir valida e restaura mediante confirmação. Não há mesclagem automática. Exporte uma cópia antes de restaurar. Os backups contêm dados pessoais em texto simples.
+- Prevenção de ciclos no encadeamento de hábitos e validação de campos numéricos obrigatórios.
+- Melhorias de foco de teclado, legibilidade e formulários.
+- Cache versionado e fallback offline de navegação. Feche as outras abas do aplicativo para permitir a ativação da atualização.
+- Preserve o LICENSE existente. Testes completos de interação, recorrência e contraste ainda necessários.
