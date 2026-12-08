@@ -1,6 +1,6 @@
-# Orbitar — v0.4.0
+# Orbitar — v0.5.0
 
-Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais ainda não estão implementadas. Não há dados fictícios.
+Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais possuem implementação inicial. Não há dados fictícios.
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -9,7 +9,7 @@ Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O
 Extraia o ZIP. Crie um repositório local usando a pasta Orbitar como raiz (ou copie seu conteúdo para um repositório existente). Faça commit e Publish repository / Push origin. No GitHub, Settings > Pages > Deploy from a branch > main > / (root). Não publique o ZIP como único arquivo.
 
 ## Próximas etapas
-Fazer, Habituar, Focar, Agendar, Lançar, Capturar, Avaliar, integração e testes. O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
+Integração, revisão e testes. O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
 
 ## Barra lateral
 Fixe pelo alfinete para manter aberta; desafixe para recolher e clique na barra ou em um ícone para expandir temporariamente; passar o mouse não abre a barra. O botão de menu também alterna a expansão. A preferência de fixação é salva localmente.
@@ -22,3 +22,13 @@ Fazer: tarefas, subtarefas, prioridade, adiamento e relógio de ponto. Habituar:
 
 ## v0.4.0
 Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e alertas enquanto aberto. Lançar: registros retroativos vinculados, duração e progresso somados dinamicamente aos registros de origem. Capturar: caixa de entrada, triagem, arquivo e descarte confirmado. Avaliar: revisão diária, energia, humor e reflexão. Todas as páginas incluem etiquetas. A triagem converte imediatamente e abre o editor para ajustes. Alertas com aplicativo fechado não são garantidos. Testes de navegador ainda pendentes. Preserve o LICENSE do repositório existente.
+
+## v0.5.0
+- Conclusão e reabertura de tarefas, com encerramento do relógio de ponto ao concluir.
+- Dados > D1: histórico integrado e resumo diário, respeitando o filtro global de etiquetas.
+- Avaliar: resumo por data de tarefas concluídas, hábitos realizados, foco e lançamentos manuais.
+- Fazer: duração de foco vinculada exibida separadamente do relógio de ponto, evitando soma duplicada.
+- Focar: preservação da referência temporal dos ciclos; períodos longos sem execução não geram todos os ciclos históricos automaticamente.
+- Ajuda > Github abre o repositório oficial.
+- Mantida a chave de persistência orbitar.v1. Preserve o LICENSE existente.
+- Testes de sintaxe e pacote; testes completos em navegador ainda pendentes.
