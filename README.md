@@ -1,4 +1,4 @@
-# Orbitar — v0.1.0
+# Orbitar — v0.1.1
 
 Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. As sete páginas operacionais e etiquetas ainda não estão implementadas. Não há dados fictícios.
 
@@ -10,3 +10,6 @@ Extraia o ZIP. Crie um repositório local usando a pasta Orbitar como raiz (ou c
 
 ## Próximas etapas
 Etiquetas, Fazer, Habituar, Focar, Agendar, Lançar, Capturar, Avaliar, integração e testes. O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
+
+## Barra lateral
+Fixe pelo alfinete para manter aberta; desafixe para recolher e passe o mouse sobre os ícones para expandir temporariamente. O botão de menu também alterna a expansão. A preferência de fixação é salva localmente.
