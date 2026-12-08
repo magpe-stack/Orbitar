@@ -1,4 +1,4 @@
-# Orbitar — v0.6.0
+# Orbitar — v0.7.0
 
 Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais possuem implementação inicial. Não há dados fictícios.
 
@@ -39,3 +39,10 @@ Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e ale
 - Melhorias de foco de teclado, legibilidade e formulários.
 - Cache versionado e fallback offline de navegação. Feche as outras abas do aplicativo para permitir a ativação da atualização.
 - Preserve o LICENSE existente. Testes completos de interação, recorrência e contraste ainda necessários.
+
+## v0.7.0
+- Triagem: cancelar mantém a captura original; salvar preserva ID, notas e etiquetas.
+- Recorrências ancoradas na data original, com ajuste ao último dia do mês.
+- Sequências contam realizações em dias congelados; resumo diário considera frequência semanal.
+- Navegação PWA utiliza HTML da mesma versão em cache. Feche todas as abas para ativar a atualização.
+- Mantida a chave orbitar.v1. Preserve o LICENSE existente.
