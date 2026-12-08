@@ -1,4 +1,4 @@
-# Orbitar — v0.8.0
+# Orbitar — v0.9.0
 
 Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais possuem implementação inicial. Não há dados fictícios.
 
@@ -53,3 +53,13 @@ Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e ale
 - Modo Isolar com saída por Escape e atividade atual em destaque.
 - Tarefas ordenadas por conclusão, prioridade e data.
 - Cache atualizado; testes de navegador ainda necessários.
+
+## v0.9.0
+- Validação adicional de backups: datas, volume, revisões duplicadas e ciclos de hábitos.
+- Restauração da preferência de volume em memória.
+- Ajuda > Manual e Sobre funcionais.
+- Melhorias de foco e contraste de controles.
+- Preserve o LICENSE existente.
+
+### Testes
+Execute `node tests/backup.test.cjs` para validar seis cenários de backup. Testes interativos e offline continuam pendentes: o navegador do ambiente bloqueou o servidor local.

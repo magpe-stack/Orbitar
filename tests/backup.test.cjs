@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
+const context=vm.createContext({});
+vm.runInContext(src.slice(src.indexOf('const palettes='),src.indexOf('const menus='))+src.slice(src.indexOf('function validateBackup('),src.indexOf('function exportBackup(')),context);
+const valid={version:1,theme:'Original',dark:false,grade:15,tags:[],records:[]};
+const check=x=>context.validateBackup(x);
+assert.equal(check(valid).version,1);
+assert.throws(()=>check({...valid,volume:101}));
+const review={id:'a',page:'Avaliar',name:'Revisão',tagIds:[],date:'2026-02-30',energy:3,mood:3};
+assert.throws(()=>check({...valid,records:[review]}));
+review.date='2026-02-28';assert.equal(check({...valid,records:[review]}).records.length,1);
+assert.throws(()=>check({...valid,records:[review,{...review,id:'b'}]}));
+const habit={id:'a',page:'Habituar',name:'Hábito',tagIds:[],kind:'positive',goal:1,days:[1],stack:'b'};
+assert.throws(()=>check({...valid,records:[habit,{...habit,id:'b',stack:'a'}]}));
+console.log('6 verificações de backup passaram.');
