@@ -16,3 +16,7 @@ assert.throws(()=>check({...valid,records:[review,{...review,id:'b'}]}));
 const habit={id:'a',page:'Habituar',name:'Hábito',tagIds:[],kind:'positive',goal:1,days:[1],stack:'b'};
 assert.throws(()=>check({...valid,records:[habit,{...habit,id:'b',stack:'a'}]}));
 console.log('6 verificações de backup passaram.');
+const task={id:'t',page:'Fazer',name:'Tarefa',tagIds:[],sub:[],started:8640000000000001};
+assert.throws(()=>check({...valid,records:[task]}));
+assert.equal(check({...valid,records:[{...task,started:1000}]}).records.length,1);
+console.log('2 verificações adicionais de timestamps passaram.');

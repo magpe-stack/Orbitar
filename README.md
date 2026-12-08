@@ -63,3 +63,10 @@ Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e ale
 
 ### Testes
 Execute `node tests/backup.test.cjs` para validar seis cenários de backup. Testes interativos e offline continuam pendentes: o navegador do ambiente bloqueou o servidor local.
+
+## v1.0.0-rc.1
+- Manual local disponível em Ajuda > Manual, incluído no cache offline.
+- Navegação do service worker distingue o manual da página principal.
+- Validação de limites de timestamps de tarefas em backups.
+- Testes adicionais de recorrências e backups.
+- Candidata à versão estável; validação interativa e offline ainda necessária.
