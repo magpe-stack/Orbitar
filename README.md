@@ -1,6 +1,6 @@
-# Orbitar — v0.1.1
+# Orbitar — v0.2.0
 
-Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. As sete páginas operacionais e etiquetas ainda não estão implementadas. Não há dados fictícios.
+Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais ainda não estão implementadas. Não há dados fictícios.
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -9,7 +9,10 @@ Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O
 Extraia o ZIP. Crie um repositório local usando a pasta Orbitar como raiz (ou copie seu conteúdo para um repositório existente). Faça commit e Publish repository / Push origin. No GitHub, Settings > Pages > Deploy from a branch > main > / (root). Não publique o ZIP como único arquivo.
 
 ## Próximas etapas
-Etiquetas, Fazer, Habituar, Focar, Agendar, Lançar, Capturar, Avaliar, integração e testes. O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
+Fazer, Habituar, Focar, Agendar, Lançar, Capturar, Avaliar, integração e testes. O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
 
 ## Barra lateral
-Fixe pelo alfinete para manter aberta; desafixe para recolher e passe o mouse sobre os ícones para expandir temporariamente. O botão de menu também alterna a expansão. A preferência de fixação é salva localmente.
+Fixe pelo alfinete para manter aberta; desafixe para recolher e clique na barra ou em um ícone para expandir temporariamente; passar o mouse não abre a barra. O botão de menu também alterna a expansão. A preferência de fixação é salva localmente.
+
+## Etiquetas
+Crie, edite e exclua etiquetas com nome e cor na barra lateral. Selecione uma etiqueta para filtrar a página atual. A contagem considera registros associados. A API de associação e filtragem está preparada; a criação de registros e a ação rápida Etiquetar serão integradas a cada página conforme sua implementação.

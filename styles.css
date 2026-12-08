@@ -17,3 +17,4 @@ main.sidebar-pinned{grid-template-columns:235px minmax(0,1fr)}
 #sidebar.expanded #tags,#sidebar.expanded h3{padding-inline:10px}
 .isolated #workspace{grid-column:auto}
 @media(prefers-reduced-motion:reduce){#sidebar{transition:none}}
+.tag-row{display:flex;align-items:center;gap:3px}.tag-row button{width:auto;padding:5px;border:0}.tag-row .tag-filter{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.tag-filter span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.tag-dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid var(--line)}.tag-select{max-width:320px;margin:16px 0}#sidebar.expanded{overflow-y:auto}fieldset label{display:flex;align-items:center;justify-content:space-between}
