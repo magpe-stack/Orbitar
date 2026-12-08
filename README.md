@@ -1,2 +1,12 @@
-# Orbitar
-Gerenciador de tarefas e hábitos de alta performance
+# Orbitar — v0.1.0
+
+Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. As sete páginas operacionais e etiquetas ainda não estão implementadas. Não há dados fictícios.
+
+## Executar
+Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
+
+## Publicar com GitHub Desktop
+Extraia o ZIP. Crie um repositório local usando a pasta Orbitar como raiz (ou copie seu conteúdo para um repositório existente). Faça commit e Publish repository / Push origin. No GitHub, Settings > Pages > Deploy from a branch > main > / (root). Não publique o ZIP como único arquivo.
+
+## Próximas etapas
+Etiquetas, Fazer, Habituar, Focar, Agendar, Lançar, Capturar, Avaliar, integração e testes. O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
