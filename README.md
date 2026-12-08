@@ -16,3 +16,6 @@ Fixe pelo alfinete para manter aberta; desafixe para recolher e clique na barra 
 
 ## Etiquetas
 Crie, edite e exclua etiquetas com nome e cor na barra lateral. Selecione uma etiqueta para filtrar a página atual. A contagem considera registros associados. A API de associação e filtragem está preparada; a criação de registros e a ação rápida Etiquetar serão integradas a cada página conforme sua implementação.
+
+## v0.3.0
+Fazer: tarefas, subtarefas, prioridade, adiamento e relógio de ponto. Habituar: metas, frequência semanal, registros, sequência, congelamento diário e sugestões encadeadas. Focar: ciclos automáticos, isolamento, áudio sintetizado e histórico de ciclos completos. Etiquetas integradas. O cronômetro de foco não reconstrói todos os ciclos perdidos quando o navegador fica fechado. Testes manuais de navegador pendentes.
