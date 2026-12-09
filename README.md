@@ -1,4 +1,4 @@
-# Orbitar — v1.0.0
+# Orbitar — v1.1.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -89,3 +89,6 @@ Execute `node tests/backup.test.cjs` para validar seis cenários de backup. Test
 - Preservada a chave orbitar.v1 e as funcionalidades anteriores.
 - Execute `node --test tests/*.cjs` para as 27 verificações existentes.
 - A publicação não equivale a certificação de estabilidade: instalação PWA, áudio e auditoria completa de acessibilidade requerem validação adicional.
+
+## v1.1.0
+Barra de identificação com logotipo original alinhado à esquerda e cor dos botões ativos. Menu independente com os sete menus à esquerda e controles circulares de tela cheia e modo claro/escuro à direita. A preferência de modo é compartilhada com Aparência e persistida na chave existente. Tela cheia depende da API do navegador; Esc pode encerrá-la. Menus reservados permanecem inalterados.
