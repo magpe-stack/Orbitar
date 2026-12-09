@@ -1,4 +1,4 @@
-# Orbitar — v1.1.0
+# Orbitar — v1.2.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -92,3 +92,6 @@ Execute `node tests/backup.test.cjs` para validar seis cenários de backup. Test
 
 ## v1.1.0
 Barra de identificação com logotipo original alinhado à esquerda e cor dos botões ativos. Menu independente com os sete menus à esquerda e controles circulares de tela cheia e modo claro/escuro à direita. A preferência de modo é compartilhada com Aparência e persistida na chave existente. Tela cheia depende da API do navegador; Esc pode encerrá-la. Menus reservados permanecem inalterados.
+
+## v1.2.0 — Estrutura orbital (etapa 1/5)
+Orbitar é a primeira opção de Ações e da barra lateral. A página apresenta uma esfera central simbólica, uma órbita com 30 marcações ilustrativas e a esfera do usuário, em SVG adaptado à paleta ativa. Nesta etapa a posição é fixa; catraca, histórico e filtros serão implementados posteriormente. Nenhum registro novo é criado e o formato de backup permanece inalterado.
