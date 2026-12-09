@@ -1,4 +1,4 @@
-# Orbitar — v1.2.4
+# Orbitar — v1.2.15
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -154,3 +154,10 @@ Modos flutuante, acoplado à direita e recolhido. O botão Abrir órbita restaur
 - Botão Hoje quando a data está no intervalo; seleção preservada ao alterar etiquetas e ações ou retornar à página.
 - Intervalos exclusivamente passados começam na data mais recente; intervalos futuros na primeira data.
 - Sete verificações adicionais de filtros personalizados.
+
+## v1.2.15 — Alinhamento global
+
+- Área de trabalho alinhada ao topo, com centralização apenas horizontal.
+- Títulos e subtítulos dos módulos com tipografia e margens compartilhadas.
+- Retorno ao topo ao trocar de módulo; atualização do mesmo módulo não força rolagem.
+- Modo Isolar de Focar mantém a centralização intencional.
