@@ -20,3 +20,12 @@ const task={id:'t',page:'Fazer',name:'Tarefa',tagIds:[],sub:[],started:864000000
 assert.throws(()=>check({...valid,records:[task]}));
 assert.equal(check({...valid,records:[{...task,started:1000}]}).records.length,1);
 console.log('2 verificações adicionais de timestamps passaram.');
+const launch={id:'l',page:'Lançar',name:'Histórico',tagIds:[],when:1000,minutes:5,progress:1,link:'missing'};
+assert.equal(check({...valid,records:[launch]}).records[0].link,'');
+assert.equal(check({...valid,records:[{...launch,link:'t'},{...task,started:1000}]}).records[0].link,'t');
+assert.equal(check({...valid,records:[{...habit,stack:'missing'}]}).records[0].stack,'');
+assert.equal(check({...valid,focus:{phase:'focus',end:1000,work:25,rest:5,link:'missing'}}).focus.link,'');
+vm.runInContext(src.slice(src.indexOf('function detachActivity('),src.indexOf('function removeRecord(')),context);
+const detached=context.detachActivity([{id:'t'},{id:'l',link:'t'},{id:'h',stack:'t'}],'t');
+assert.equal(detached.length,2);assert.equal(detached[0].link,'');assert.equal(detached[1].stack,'');
+console.log('7 verificações adicionais de vínculos passaram.');

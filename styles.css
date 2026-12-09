@@ -31,3 +31,6 @@ article button,.panel button{margin:4px}article h3{margin-top:0}article label{di
 input:not([type=checkbox]):not([type=range]),select,textarea{border-color:var(--accent)}
 summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(forced-colors:active){button.active,.primary{border:2px solid Highlight} :focus-visible{outline:3px solid Highlight}}
+
+/* rc.2 — estados vazios */
+.empty-state{padding:20px;border:1px dashed var(--line);border-radius:8px;color:var(--ink)}
