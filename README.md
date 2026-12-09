@@ -1,4 +1,4 @@
-# Orbitar — v1.5.3
+# Orbitar — v1.5.3.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -234,3 +234,10 @@ Dias úteis: contagem e deslocamento, jornada semanal configurável e cadastro l
 ## v1.5.3 — Histórico e produtividade
 
 Datacalc: contagem regressiva por data civil, cópia de resultado, registro explícito de até 50 cálculos locais, histórico paginado de três itens, reutilização e exclusão. O histórico pode ser desativado.
+
+
+## v1.5.3.1 — Correção e estabilização
+
+- Corrige a expectativa desatualizada do teste de versionamento.
+- Suporta versões de quatro componentes na limpeza de caches, preservando caches alheios.
+- Mantém as funcionalidades da Datacalc.
