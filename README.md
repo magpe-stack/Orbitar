@@ -131,3 +131,10 @@ Arraste pelo cabeçalho e ajuste a largura pela alça inferior direita. Setas do
 
 ## v1.2.10 — Consolidação do navegador orbital (etapa 3/3)
 Modos flutuante, acoplado à direita e recolhido. O botão Abrir órbita restaura o último modo expandido. Modo e geometria são preservados localmente; a seleção temporal permanece ao alternar modos.
+
+## v1.2.11 — Correções do navegador orbital
+
+- Corrige o bloqueio do arraste na alça de redimensionamento.
+- Ajusta a largura pelo movimento horizontal ou vertical dominante e mantém a alça acessível.
+- Abre a ajuda em diálogo independente do painel.
+- Mantém a navegação temporal existente; suporte ao futuro previsto para os próximos incrementos.

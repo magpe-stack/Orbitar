@@ -95,3 +95,9 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 .orbit-floating[hidden],.orbit-reopen[hidden]{display:none!important}
 .orbit-reopen{position:fixed;bottom:16px;right:16px;z-index:4;box-shadow:0 3px 12px #0003}
 .orbit-window-heading select{font-size:12px;min-width:0;padding:4px}
+
+/* v1.2.11 — alça acessível e área de redimensionamento reservada */
+.orbit-resize-handle{position:sticky;justify-self:end;bottom:0;right:auto;z-index:2;min-width:32px;min-height:30px;user-select:none;flex-shrink:0}
+.orbit-floating{padding-bottom:10px}
+.orbit-floating svg{width:100%;max-width:none;min-width:0}
+#dialog{max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto}

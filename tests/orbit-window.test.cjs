@@ -11,3 +11,8 @@ const mode=new Function(src.slice(src.indexOf('function orbitWindowMode'),src.in
 for(const v of ['floating','docked','collapsed'])assert.equal(mode(v),v);
 assert.equal(mode('invalid'),'floating');assert.equal(mode(null),'floating');
 console.log('5 verificações de modo aprovadas');
+const allowed=new Function(src.slice(src.indexOf('function orbitGestureAllowed'),src.indexOf('function setupOrbitWindow'))+';return orbitGestureAllowed')();
+assert.equal(allowed('resize',true),true);
+assert.equal(allowed('move',true),false);
+assert.equal(allowed('move',false),true);
+console.log('3 verificações de início de gesto aprovadas');
