@@ -101,3 +101,5 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 .orbit-floating{padding-bottom:10px}
 .orbit-floating svg{width:100%;max-width:none;min-width:0}
 #dialog{max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);overflow:auto}
+
+.orbit-help-pop{position:fixed;inset:auto;margin:0;width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px #0003}.orbit-help-pop::backdrop{background:transparent;pointer-events:none}.orbit-marks .orbit-future{stroke:var(--accent);stroke-dasharray:2 2;fill:var(--surface);opacity:.8}.orbit-marks .orbit-today{stroke:var(--ink);stroke-width:2;opacity:1}

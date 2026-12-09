@@ -138,3 +138,7 @@ Modos flutuante, acoplado à direita e recolhido. O botão Abrir órbita restaur
 - Ajusta a largura pelo movimento horizontal ou vertical dominante e mantém a alça acessível.
 - Abre a ajuda em diálogo independente do painel.
 - Mantém a navegação temporal existente; suporte ao futuro previsto para os próximos incrementos.
+
+## v1.2.12 — Navegação temporal
+- Ajuda não modal, sem bloqueio da página.
+- Intervalos futuros e filtro temporal; registros futuros serão integrados na próxima versão.
