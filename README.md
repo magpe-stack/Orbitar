@@ -1,4 +1,4 @@
-# Orbitar — v1.5.3.1
+# Orbitar — v1.5.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -241,3 +241,7 @@ Datacalc: contagem regressiva por data civil, cópia de resultado, registro expl
 - Corrige a expectativa desatualizada do teste de versionamento.
 - Suporta versões de quatro componentes na limpeza de caches, preservando caches alheios.
 - Mantém as funcionalidades da Datacalc.
+
+## v1.5.4 — Integração da Datacalc
+
+Datas resultantes de deslocamentos, consulta e contagem regressiva podem preencher os formulários Fazer e Agendar. Eventos iniciam às 09:00, editáveis. Nenhum registro é criado sem Salvar. Resultados de duração não habilitam esses atalhos.

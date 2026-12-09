@@ -16,5 +16,6 @@
  function workShift(a,n,week,holidays=[]){if(a===null||!Number.isSafeInteger(n)||!Array.isArray(week)||week.length!==7||!week.some(Boolean))return null;if(!n)return a;const dir=Math.sign(n),goal=Math.abs(n),limit=dir>0?civil(9999,12,31):civil(1,1,1);let lo=1,hi=Math.abs(difference(a,limit));const count=k=>dir>0?workCount(a+DAY,a+k*DAY,week,holidays,true):workCount(a-k*DAY,a-DAY,week,holidays,true);if(!hi||count(hi)<goal)return null;while(lo<hi){const mid=Math.floor((lo+hi)/2);if(count(mid)>=goal)hi=mid;else lo=mid+1}return a+dir*lo*DAY}
  function countdown(a,b){const n=difference(a,b);return n===null?null:{days:Math.abs(n),direction:Math.sign(n),weeks:Math.floor(Math.abs(n)/7),remainder:Math.abs(n)%7}}
  function historyAdd(items,entry){return [entry,...items.filter(x=>JSON.stringify(x)!==JSON.stringify(entry))].slice(0,50)}
- const api={countdown,historyAdd,workCount,workShift,civil,parse,parts,format,today,monthDays,shift,difference,duration,weekday,info};if(typeof module==='object')module.exports=api;else root.OrbitarDatacalc=api;
+ function transferDate(t){if(!Number.isFinite(t))return null;const [y,m,d]=parts(t);if(civil(y,m,d)!==t)return null;return `${String(y).padStart(4,"0")}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
+ const api={transferDate,countdown,historyAdd,workCount,workShift,civil,parse,parts,format,today,monthDays,shift,difference,duration,weekday,info};if(typeof module==='object')module.exports=api;else root.OrbitarDatacalc=api;
 })(globalThis);
