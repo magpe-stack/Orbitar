@@ -1,6 +1,6 @@
-# Orbitar — v1.0.0-rc.3
+# Orbitar — v1.0.0
 
-Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais possuem implementação inicial. Não há dados fictícios.
+Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -8,14 +8,14 @@ Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O
 ## Publicar com GitHub Desktop
 Extraia o ZIP. Crie um repositório local usando a pasta Orbitar como raiz (ou copie seu conteúdo para um repositório existente). Faça commit e Publish repository / Push origin. No GitHub, Settings > Pages > Deploy from a branch > main > / (root). Não publique o ZIP como único arquivo.
 
-## Próximas etapas
-Integração, revisão e testes. O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
+## Limitações atuais
+ O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
 
 ## Barra lateral
 Fixe pelo alfinete para manter aberta; desafixe para recolher e clique na barra ou em um ícone para expandir temporariamente; passar o mouse não abre a barra. O botão de menu também alterna a expansão. A preferência de fixação é salva localmente.
 
 ## Etiquetas
-Crie, edite e exclua etiquetas com nome e cor na barra lateral. Selecione uma etiqueta para filtrar a página atual. A contagem considera registros associados. A API de associação e filtragem está preparada; a criação de registros e a ação rápida Etiquetar serão integradas a cada página conforme sua implementação.
+Crie, edite e exclua etiquetas com nome e cor na barra lateral. Selecione uma etiqueta para filtrar a página atual. A contagem considera registros associados. A associação de etiquetas está integrada aos registros e à ação rápida Etiquetar.
 
 ## v0.3.0
 Fazer: tarefas, subtarefas, prioridade, adiamento e relógio de ponto. Habituar: metas, frequência semanal, registros, sequência, congelamento diário e sugestões encadeadas. Focar: ciclos automáticos, isolamento, áudio sintetizado e histórico de ciclos completos. Etiquetas integradas. O cronômetro de foco não reconstrói todos os ciclos perdidos quando o navegador fica fechado. Testes manuais de navegador pendentes.
@@ -83,3 +83,9 @@ Execute `node tests/backup.test.cjs` para validar seis cenários de backup. Test
 - Início, encerramento e transição de foco revertem alterações em memória se a gravação falhar.
 - Testes unitários de recuperação temporal.
 - Testes interativos, instalação e operação offline ainda pendentes.
+
+## v1.0.0
+- Consolidação da rc.3, com versão sincronizada no aplicativo, manual e cache.
+- Preservada a chave orbitar.v1 e as funcionalidades anteriores.
+- Execute `node --test tests/*.cjs` para as 27 verificações existentes.
+- A publicação não equivale a certificação de estabilidade: instalação PWA, áudio e auditoria completa de acessibilidade requerem validação adicional.
