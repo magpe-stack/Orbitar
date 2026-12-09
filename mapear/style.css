@@ -141,3 +141,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bar{flex-wrap:wrap;justify-content:center;overflow:visible;width:max-content} #b-theme[hidden]{display:none!important}
 
 #vp:focus-visible { outline: 2px solid var(--acc); outline-offset: -3px; }
+
+/* Compact toolbar: wrap instead of horizontal scrolling. */
+#bar{overflow:visible;max-width:calc(100% - 32px);row-gap:3px}#bar .sws{flex-wrap:wrap;justify-content:center;max-width:100%}
+@media(max-width:760px){#bar button:not(.sw){min-width:42px;height:36px;padding:0 4px}#bar .sw{width:24px!important;min-width:24px!important;height:24px!important}#bar .sws{gap:4px}#bar .sep{display:none}}

@@ -196,3 +196,7 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 /* Shared minimized-window tray */
 #window-tray{position:fixed;right:16px;bottom:16px;left:72px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;z-index:102;pointer-events:none}#window-tray .window-restore{position:static;pointer-events:auto;box-shadow:0 3px 12px #0003;background:var(--surface);color:var(--ink);border:1px solid var(--line);white-space:nowrap}#window-tray .window-restore[hidden]{display:none!important}.window-controls{display:flex;gap:5px;align-items:center;flex:none}.window-controls button{min-width:28px!important}.window-restore:focus-visible,.window-controls button:focus-visible{outline:2px solid var(--color-4);outline-offset:2px}@media(max-width:1023px){#window-tray{display:none}}
 #window-tray .orbit-reopen{order:99}
+
+#mapear-window{max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--app-header-height,100px) - 16px)}
+#mapear-window .mapear-resize{position:absolute;bottom:0;right:0;width:24px;height:24px;padding:0;cursor:nwse-resize;touch-action:none;z-index:2;background:var(--surface);color:var(--ink)}
+#mapear-window.mapear-maximized>header{cursor:default}

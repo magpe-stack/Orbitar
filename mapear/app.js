@@ -269,7 +269,7 @@ function fitView() {
     x1 = Math.min(x1, b.x); y1 = Math.min(y1, b.y);
     x2 = Math.max(x2, b.x + b.w); y2 = Math.max(y2, b.y + b.h);
   }
-  const top = 70, bot = 80, pad = 40;
+  const top = document.getElementById('top').getBoundingClientRect().bottom + 12, bot = r.height - document.getElementById('bar').getBoundingClientRect().top + 12, pad = 24;
   const bw = Math.max(1, x2 - x1), bh = Math.max(1, y2 - y1);
   const availH = r.height - top - bot;
   const k = clamp(Math.min((r.width - pad * 2) / bw, (availH - pad) / bh, 1.5), MINK, MAXK);
