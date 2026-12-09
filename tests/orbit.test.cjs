@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const s=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8'),c=vm.createContext({});vm.runInContext(s.slice(s.indexOf('function orbitClamp'),s.indexOf('let orbitPosition')),c);
+assert.equal(c.orbitClamp(-1),0);assert.equal(c.orbitClamp(30),29);assert.equal(c.orbitClamp(12),12);assert.equal(c.orbitAngle(0,-1),0);assert.equal(c.orbitAngle(1,0),Math.PI/2);assert.ok(Math.abs(c.orbitDelta(6.2,.1)-.183185307179586)<1e-9);assert.ok(c.orbitDelta(.1,6.2)<0);assert.equal(c.orbitDate(0,new Date(2026,0,10)).getDate(),12);assert.equal(c.orbitDate(29,new Date(2026,0,10)).getDate(),10);console.log('9 verificações orbitais passaram.');

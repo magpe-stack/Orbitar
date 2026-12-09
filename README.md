@@ -1,4 +1,4 @@
-# Orbitar — v1.2.0
+# Orbitar — v1.2.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -95,3 +95,7 @@ Barra de identificação com logotipo original alinhado à esquerda e cor dos bo
 
 ## v1.2.0 — Estrutura orbital (etapa 1/5)
 Orbitar é a primeira opção de Ações e da barra lateral. A página apresenta uma esfera central simbólica, uma órbita com 30 marcações ilustrativas e a esfera do usuário, em SVG adaptado à paleta ativa. Nesta etapa a posição é fixa; catraca, histórico e filtros serão implementados posteriormente. Nenhum registro novo é criado e o formato de backup permanece inalterado.
+
+## v1.2.1 — Mecânica orbital (etapa 2/5)
+
+Catraca de 30 dias locais, terminando hoje. Arraste, clique, use a roda ou as setas; Home/End selecionam os extremos. Encaixes com limiar angular e transição suave. Som opcional, desligado por padrão, sintetizado offline. A navegação para nos extremos; histórico e filtros ficam para as próximas etapas.
