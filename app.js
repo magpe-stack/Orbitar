@@ -77,6 +77,32 @@ let orbitPosition=29,orbitSound=false,orbitAudio;
 let orbitPrefs={mode:"30",from:"",to:"",tag:"",types:[...pages]};
 function orbitClick(direction=1){if(!orbitSound)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;orbitAudio ||= new AC();if(orbitAudio.state==='suspended')orbitAudio.resume().catch(()=>{});const t=orbitAudio.currentTime,o=orbitAudio.createOscillator(),g=orbitAudio.createGain();o.type='triangle';o.frequency.setValueAtTime(direction<0?720:850,t);o.frequency.exponentialRampToValueAtTime(direction<0?230:180,t+.035);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.045);o.connect(g);g.connect(orbitAudio.destination);o.start(t);o.stop(t+.05)}catch(e){}}
 function orbitDisplayName(value){return typeof value==='string' ? Array.from(value.trim()).slice(0,24).join('')||'Você' : 'Você'}
+// Geometria local do navegador, independente dos dados e backups.
+function orbitWindowBounds(x,y,width,height,vw,vh){
+ const maxWidth=Math.max(1,vw-24),minWidth=Math.min(280,maxWidth);
+ width=Math.max(minWidth,Math.min(maxWidth,width));
+ return {x:Math.max(12,Math.min(Math.max(12,vw-width-12),x)),y:Math.max(12,Math.min(Math.max(12,vh-height-12),y)),width};
+}
+function setupOrbitWindow(panel,heading,layout){
+ const key='orbitar.orbitWindow.v1';let stored=null;
+ try{stored=JSON.parse(localStorage.getItem(key))}catch(e){}
+ const valid=stored&&['x','y','width'].every(k=>Number.isFinite(stored[k]));
+ const handle=el('button','↘',panel);handle.type='button';handle.className='orbit-resize-handle';handle.title='Redimensionar painel';handle.setAttribute('aria-label','Redimensionar painel com as setas');
+ heading.tabIndex=0;heading.setAttribute('aria-label','Mover painel com as setas');heading.title='Arraste para mover';
+ let gesture=null;
+ function apply(x,y,width){const b=orbitWindowBounds(x,y,width,panel.offsetHeight,innerWidth,innerHeight);panel.style.width=b.width+'px';panel.style.right='auto';panel.style.bottom='auto';panel.style.left=b.x+'px';panel.style.top=b.y+'px';layout.style.setProperty('--orbit-width',b.width+'px');const c=orbitWindowBounds(b.x,b.y,b.width,panel.offsetHeight,innerWidth,innerHeight);panel.style.top=c.y+'px';}
+ function remember(){const r=panel.getBoundingClientRect();try{localStorage.setItem(key,JSON.stringify({x:r.left,y:r.top,width:r.width}))}catch(e){$('status').textContent='Não foi possível salvar a posição do painel.'}}
+ function start(e,mode){if(e.button!==0||gesture||e.target.closest('details'))return;const r=panel.getBoundingClientRect();gesture={id:e.pointerId,mode,x:e.clientX,y:e.clientY,left:r.left,top:r.top,width:r.width};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault()}
+ for(const [target,mode] of [[heading,'move'],[handle,'resize']]){
+ target.addEventListener('pointerdown',e=>start(e,mode));target.addEventListener('pointermove',e=>{if(gesture?.id!==e.pointerId)return;const g=gesture,dx=e.clientX-g.x,dy=e.clientY-g.y;apply(g.left+(mode==='move'?dx:0),g.top+(mode==='move'?dy:0),g.width+(mode==='resize'?dx:0))});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])target.addEventListener(event,e=>{if(gesture?.id===e.pointerId){gesture=null;remember()}});
+ target.addEventListener('keydown',e=>{if(e.target!==target||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const r=panel.getBoundingClientRect(),dx=e.key==='ArrowLeft'?-16:e.key==='ArrowRight'?16:0,dy=e.key==='ArrowUp'?-16:e.key==='ArrowDown'?16:0;apply(r.left+(mode==='move'?dx:0),r.top+(mode==='move'?dy:0),r.width+(mode==='resize'?dx||dy:0));remember()});
+ }
+ const reset=btn('Restaurar posição',heading,()=>{panel.style.width=panel.style.left=panel.style.top=panel.style.right=panel.style.bottom='';layout.style.removeProperty('--orbit-width');try{localStorage.removeItem(key)}catch(e){}});reset.className='orbit-reset';
+ reset.addEventListener('pointerdown',e=>e.stopPropagation());
+ const observer=new ResizeObserver(()=>{if(!panel.isConnected){observer.disconnect();return}if(gesture)return;const r=panel.getBoundingClientRect();if(r.right>innerWidth-12||r.bottom>innerHeight-12||r.left<12||r.top<12)apply(r.left,r.top,r.width)});observer.observe(document.documentElement);observer.observe(panel);
+ if(valid)apply(stored.x,stored.y,stored.width);
+}
 function renderOrbit(w){
  const layout=el('div',undefined,w);layout.className='orbit-layout';
  const content=el('div',undefined,layout);content.className='orbit-content';
@@ -110,7 +136,7 @@ function renderOrbit(w){
  for(const event of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null});
  svg.addEventListener('wheel',e=>{e.preventDefault();wheel+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1);if(Math.abs(wheel)>=40){select(orbitPosition+Math.sign(wheel));wheel=0}},{passive:false});
  arm.addEventListener('keydown',e=>{const keys={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};if(e.key in keys){e.preventDefault();select(orbitPosition+keys[e.key])}else if(e.key==='Home'||e.key==='End'){e.preventDefault();select(Math.round(orbitNearest(e.key==='Home'?0:buckets.length-1,rotation,buckets.length)),true,true)}});
- period.onchange=from.onchange=to.onchange=()=>rebuild();tag.onchange=()=>rebuild(false);checks.forEach(c=>c.onchange=()=>rebuild(false));rebuild(false);
+ period.onchange=from.onchange=to.onchange=()=>rebuild();tag.onchange=()=>rebuild(false);checks.forEach(c=>c.onchange=()=>rebuild(false));rebuild(false);setupOrbitWindow(panel,heading,layout);
 }
 // Módulos operacionais v0.3.0
 function commit(r){const old=state.records;state.records=[...old.filter(x=>x.id!==r.id),r];if(!save()){state.records=old;return false}renderTags();render(current);return true}
@@ -210,7 +236,7 @@ function exportBackup(){const blob=new Blob([JSON.stringify({format:'orbitar-bac
 function importBackup(){const d=$('dialog');d.replaceChildren();el('h2','Restaurar backup',d);el('p','A restauração substitui todos os dados locais. Exporte uma cópia antes de continuar.',d);btn('Exportar dados atuais',d,exportBackup);const input=el('input',undefined,d);input.type='file';input.accept='.json,application/json';input.setAttribute('aria-label','Arquivo de backup');const error=el('p','',d);error.setAttribute('role','alert');const restore=btn('Restaurar',d,async()=>{try{const file=input.files[0];if(!file||file.size>20*1024*1024)throw Error('Selecione um JSON de até 20 MB.');const next=validateBackup(JSON.parse(await file.text()));if(!confirm('Substituir os dados atuais por '+next.records.length+' registros e '+next.tags.length+' etiquetas?'))return;const previous=state;state=next;if(!save()){state=previous;throw Error('Não foi possível gravar o backup.')}activeTag='';sidebarOpen=false;ambient('');volume=state.volume??12;theme();updateSidebar();renderTags();d.close();render(current);$('status').textContent='Backup restaurado.'}catch(e){error.textContent=e.message}});btn('Cancelar',d,()=>d.close());d.showModal()}
 
 setInterval(tick,500);setInterval(agendaTick,1000);
-for(const [name,items] of Object.entries(menus)){const d=el('details',undefined,$('menus'));el('summary',name,d);const list=el('div',undefined,d);list.className='dropdown';for(const item of items)btn(item==='D1'?'D1 — Histórico integrado':item,list,()=>{d.open=false;if(actionPages.includes(item))render(item);else if(item==='Aparência')appearance();else if(item==='Salvar')exportBackup();else if(item==='Abrir')importBackup();else if(item==='Projetos')archiveView();else if(item==='D1')historyView();else if(item==='Manual')window.open('./manual.html','_blank','noopener');else if(item==='Sobre'){const d=$('dialog');d.replaceChildren();el('h2','Orbitar v1.2.8',d);el('p','Aplicativo desktop-first, com dados locais e operação offline após o primeiro carregamento.',d);btn('Fechar',d,()=>d.close());d.showModal()}else if(item==='Github')window.open('https://github.com/magpe-stack/Orbitar','_blank','noopener');else $('status').textContent=item+' — Módulo em desenvolvimento.'});d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('nav details').forEach(x=>{if(x!==d)x.open=false})})}
+for(const [name,items] of Object.entries(menus)){const d=el('details',undefined,$('menus'));el('summary',name,d);const list=el('div',undefined,d);list.className='dropdown';for(const item of items)btn(item==='D1'?'D1 — Histórico integrado':item,list,()=>{d.open=false;if(actionPages.includes(item))render(item);else if(item==='Aparência')appearance();else if(item==='Salvar')exportBackup();else if(item==='Abrir')importBackup();else if(item==='Projetos')archiveView();else if(item==='D1')historyView();else if(item==='Manual')window.open('./manual.html','_blank','noopener');else if(item==='Sobre'){const d=$('dialog');d.replaceChildren();el('h2','Orbitar v1.2.9',d);el('p','Aplicativo desktop-first, com dados locais e operação offline após o primeiro carregamento.',d);btn('Fechar',d,()=>d.close());d.showModal()}else if(item==='Github')window.open('https://github.com/magpe-stack/Orbitar','_blank','noopener');else $('status').textContent=item+' — Módulo em desenvolvimento.'});d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('nav details').forEach(x=>{if(x!==d)x.open=false})})}
 document.addEventListener('click',e=>{if(!e.target.closest('nav'))document.querySelectorAll('nav details').forEach(d=>d.open=false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('nav details').forEach(d=>d.open=false)});// Barra lateral: fixada ocupa espaço; desafixada abre sobre a área principal.
 const sidebar=$('sidebar'), toggle=$('sidebar-toggle'), pin=$('sidebar-pin');
 let sidebarOpen=false;

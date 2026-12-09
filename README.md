@@ -125,3 +125,6 @@ Clique no nome junto à esfera menor para editar o nome ou apelido (até 24 cara
 
 ## v1.2.8 — Navegador orbital flutuante (etapa 1/3)
 Painel fixo no canto inferior direito da página Orbitar, com espaço reservado para o histórico logo abaixo dos filtros. Remoção das legendas decorativas e instruções acessíveis pelo botão de ajuda. Movimentação, redimensionamento manual e recolhimento ficam para as próximas etapas.
+
+## v1.2.9 — Navegador orbital móvel (etapa 2/3)
+Arraste pelo cabeçalho e ajuste a largura pela alça inferior direita. Setas do teclado disponíveis nos dois controles. Posição e largura são salvas localmente, com limites de tela e botão Restaurar posição. O painel pode sobrepor o histórico quando deslocado. Acoplamento e recolhimento ficam para a próxima etapa.
