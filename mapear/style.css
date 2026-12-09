@@ -150,3 +150,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #b-pdf{white-space:nowrap;padding:0 8px;font-weight:600;color:var(--acc)}
 #pdf-dialog{background:var(--panel);color:var(--ink);border:1px solid var(--bd);border-radius:12px;width:min(390px,95%);padding:12px;max-height:98%;overflow:auto}
 #pdf-dialog form{display:grid;gap:6px}#pdf-dialog h2{margin:0;font-size:18px}#pdf-dialog label{display:flex;align-items:center;justify-content:space-between;gap:8px}#pdf-dialog select,#pdf-dialog button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--bd);border-radius:6px;padding:4px}#pdf-dialog p{margin:0;font-size:12px}#pdf-dialog::backdrop{background:#0005}
+
+/* Preview shares the export renderer; compact settings on short windows. */
+#pdf-preview{display:block;width:100%;height:clamp(44px,19vh,140px);object-fit:contain;background:var(--bg);border-radius:4px}
+@media(max-height:440px){#pdf-dialog{padding:6px}#pdf-dialog form{gap:2px}#pdf-dialog h2{font-size:15px}#pdf-dialog label{font-size:12px}#pdf-dialog select,#pdf-dialog button{padding:2px}#pdf-preview{height:44px}#pdf-dialog .pager{margin:0}}

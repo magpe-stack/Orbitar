@@ -1,4 +1,4 @@
-# Orbitar — v1.6.4
+# Orbitar — v1.6.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -280,3 +280,8 @@ Mapear: mapas nomeados, lista paginada, duplicação e renomeação; salvamento 
 
 ## v1.6.4 — Exportação PDF
 Gerar PDF no Mapear exporta o mapa inteiro em uma página, offline, com papel, orientação, fundo, título e data opcionais. PDF rasterizado em alta resolução; mapas muito grandes podem perder legibilidade. Os mapas editáveis continuam no backup geral.
+
+## v1.6.5 — Revisão do Mapear
+- Prévia gráfica do PDF usando o mesmo renderizador da exportação.
+- Configuração compacta em janelas baixas.
+- PDF permanece rasterizado; exportação vetorial pendente.

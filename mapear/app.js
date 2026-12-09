@@ -763,11 +763,11 @@ function pdfBounds(){
 }
 function pdfOptions(){const title=$('#pdf-title').checked,date=$('#pdf-date').checked;return {title,date,theme:$('#pdf-bg').value==='theme',paper:$('#pdf-paper').value,orientation:$('#pdf-orientation').value,header:(title?24:0)+(date?16:0)};}
 function pdfInfo(){const b=pdfBounds();if(!b)return;const o=pdfOptions(),l=MapearPDF.layout(b,o.paper,o.orientation,o.header);$('#pdf-info').textContent=`Uma página · ${Math.round(l.w/72*25.4)} × ${Math.round(l.h/72*25.4)} mm`+(15*l.scale<8?' · Atenção: texto pequeno. Prefira papel maior.':'');}
-function openPDF(){endEdit();if(!map.nodes.length){toast('Crie pelo menos uma caixa para gerar o PDF.');return;}pdfInfo();pdfDialog.showModal();}
+function openPDF(){endEdit();if(!map.nodes.length){toast('Crie pelo menos uma caixa para gerar o PDF.');return;}pdfInfo();pdfDialog.showModal();refreshPDFPreview();}
 pdfDialog.addEventListener('change',pdfInfo);
-$('#pdf-download').addEventListener('click',async()=>{
- const button=$('#pdf-download');button.disabled=true;
- try{
+function refreshPDFPreview(){try{const canvas=renderPDFPage();const preview=$('#pdf-preview');preview.width=canvas.width;preview.height=canvas.height;preview.getContext('2d').drawImage(canvas,0,0);}catch(e){$('#pdf-info').textContent='Prévia indisponível: '+e.message;}}
+pdfDialog.addEventListener('change',refreshPDFPreview);
+function renderPDFPage(){
  const b=pdfBounds(),o=pdfOptions(),l=MapearPDF.layout(b,o.paper,o.orientation,o.header);
  const canvas=document.createElement('canvas'),density=Math.min(3,4096/Math.max(l.w,l.h));canvas.width=Math.ceil(l.w*density);canvas.height=Math.ceil(l.h*density);
  const ctx=canvas.getContext('2d');ctx.scale(canvas.width/l.w,canvas.height/l.h);
@@ -781,6 +781,12 @@ $('#pdf-download').addEventListener('click',async()=>{
  // Reproduz as quebras reais do texto pelo layout DOM, inclusive Unicode.
  const walker=document.createTreeWalker(txt,NodeFilter.SHOW_TEXT);let node;const base=el.getBoundingClientRect(),k=map.view.k;while((node=walker.nextNode())){const range=document.createRange();let line='',lx=0,ly=0;for(let i=0;i<node.length;){const ch=String.fromCodePoint(node.data.codePointAt(i));range.setStart(node,i);i+=ch.length;range.setEnd(node,i);const q=range.getBoundingClientRect(),x=r.x+(q.left-base.left)/k,y=r.y+(q.top-base.top)/k;if(line&&Math.abs(y-ly)>1){ctx.fillText(line,lx,ly);line='';}if(!line){lx=x;ly=y;}if(ch!=='\n')line+=ch;}if(line)ctx.fillText(line,lx,ly);}
  }
+ return canvas;
+}
+$('#pdf-download').addEventListener('click',async()=>{
+ const button=$('#pdf-download');button.disabled=true;
+ try{
+ const b=pdfBounds(),o=pdfOptions(),l=MapearPDF.layout(b,o.paper,o.orientation,o.header),canvas=renderPDFPage();
  const jpeg=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('Imagem indisponível')),'image/jpeg',.94));const pdf=MapearPDF.encode(new Uint8Array(await jpeg.arrayBuffer()),l.w,l.h,canvas.width,canvas.height);const url=URL.createObjectURL(pdf),a=document.createElement('a');a.href=url;a.download=(map.name.replace(/[\\/:*?"<>|]/g,'-').trim()||'Mapa')+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);pdfDialog.close();toast('PDF gerado.');
  }catch(e){$('#pdf-info').textContent='Não foi possível gerar o PDF. '+e.message;}finally{button.disabled=false;}
 });
