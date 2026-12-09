@@ -1,4 +1,4 @@
-# Orbitar — v1.2.1
+# Orbitar — v1.2.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -99,3 +99,7 @@ Orbitar é a primeira opção de Ações e da barra lateral. A página apresenta
 ## v1.2.1 — Mecânica orbital (etapa 2/5)
 
 Catraca de 30 dias locais, terminando hoje. Arraste, clique, use a roda ou as setas; Home/End selecionam os extremos. Encaixes com limiar angular e transição suave. Som opcional, desligado por padrão, sintetizado offline. A navegação para nos extremos; histórico e filtros ficam para as próximas etapas.
+
+## v1.2.2 — Integração dos dados (etapa 3/5)
+
+Histórico diário real na órbita de 30 dias, com identificação dos sete módulos, etiquetas informativas e estado vazio. Eventos passados são horários agendados, não presença confirmada. Capturas novas recebem data; antigas sem data e capturas convertidas não aparecem como capturas históricas. Tarefas reabertas e registros excluídos não mantêm histórico independente. Filtros orbitais ficam para a etapa 4.

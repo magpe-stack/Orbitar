@@ -54,3 +54,5 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 
 /* v1.2.1 — catraca orbital */
 .orbit-arm{transform-origin:170px 145px;transition:transform 120ms ease-out;cursor:grab}.orbit-arm:active{cursor:grabbing}.orbit-arm:focus-visible{outline:none}.orbit-arm:focus-visible circle:last-child{stroke:var(--accent);stroke-width:3}.orbit-panel svg{touch-action:none}.orbit-track{stroke-width:2}.orbit-marks circle{cursor:pointer}.orbit-marks .selected{fill:var(--accent)}.orbit-controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.orbit-controls strong{min-width:180px;text-align:center}.orbit-you{pointer-events:none}.orbit-panel label{display:flex;align-items:center;gap:6px}@media(prefers-reduced-motion:reduce){.orbit-arm{transition:none}}
+
+.orbit-history{max-width:760px;margin:16px auto}.orbit-entry{padding:10px 12px;margin:8px 0;border-left:3px solid var(--accent)}.orbit-entry p{margin:4px 0}
