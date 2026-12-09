@@ -1,4 +1,4 @@
-# Orbitar — v1.3.0
+# Orbitar — v1.3.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -164,3 +164,10 @@ Modos flutuante, acoplado à direita e recolhido. O botão Abrir órbita restaur
 
 ## v1.3.0 — Salvamento diário
 Arquivo contém apenas Salvar e Abrir. Salvar escolhe uma pasta na primeira utilização em navegadores compatíveis com File System Access API, grava Orbitar-AAAA-MM-DD.json pela data local e substitui o arquivo do mesmo dia. A referência da pasta é armazenada em IndexedDB quando permitido. Permissões podem ser solicitadas novamente. Em navegadores sem suporte, usa download, sem garantia de substituição. Abrir mantém a restauração existente; a revisão está prevista para v1.3.1. O armazenamento automático local continua independente.
+
+## v1.3.1 — Abrir arquivo
+
+- Seletor JSON direto, sem janela de restauração de backup.
+- Validação antes da confirmação; cancelamento ou erro preserva os dados locais.
+- Compatibilidade com backups anteriores e limite de 20 MB.
+- Mensagens na barra de status; confirmação de substituição integral.
