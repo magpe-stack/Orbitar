@@ -122,3 +122,6 @@ Clique no nome junto à esfera menor para editar o nome ou apelido (até 24 cara
 - Editor local com recorte, ampliação e posição da foto (256 × 256 pixels).
 - Exibir identidade, ao lado do clique sonoro, oculta todo o cartão sem apagar o perfil.
 - Foto e visibilidade persistem localmente e integram o backup; backups antigos continuam compatíveis.
+
+## v1.2.8 — Navegador orbital flutuante (etapa 1/3)
+Painel fixo no canto inferior direito da página Orbitar, com espaço reservado para o histórico logo abaixo dos filtros. Remoção das legendas decorativas e instruções acessíveis pelo botão de ajuda. Movimentação, redimensionamento manual e recolhimento ficam para as próximas etapas.
