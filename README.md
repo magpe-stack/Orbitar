@@ -1,4 +1,4 @@
-# Orbitar — v1.3.2
+# Orbitar — v1.3.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -174,3 +174,6 @@ Arquivo contém apenas Salvar e Abrir. Salvar escolhe uma pasta na primeira util
 
 ## v1.3.2 — Consolidação do menu Arquivo
 Ctrl+S salva e Ctrl+O abre (Cmd no macOS). Atalhos não iniciam operações concorrentes nem atuam com diálogo aberto.
+
+## v1.3.3
+- Modo acoplado padrão (preferências existentes preservadas). Esfera indica etiqueta ou ação única. Logo abre Orbitar; Ajuda > Blog abre o blog oficial. Sistema > Verificar consulta o Service Worker e sinaliza atualização preparada; ativação manual prevista para v1.3.4.

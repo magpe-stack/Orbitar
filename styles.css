@@ -110,3 +110,5 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 /* Cabeçalho compartilhado dos módulos; isolamento de foco permanece centralizado. */
 #workspace>h2:first-child{margin:0 0 16px;font-size:1.5rem;line-height:1.25;font-weight:700}
 #workspace>h2:first-child+p{margin:0 0 20px;line-height:1.5}
+
+#brand-home{background:transparent;color:inherit;border:0;padding:0;font:inherit;letter-spacing:inherit}#brand-home:focus-visible{outline:2px solid currentColor;outline-offset:3px}.orbit-core-label{text-align:center;margin:0 0 8px;font-size:.85rem}.update-available>summary::after{content:" •";color:var(--accent);font-weight:bold}

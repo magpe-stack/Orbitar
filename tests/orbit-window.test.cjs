@@ -9,7 +9,7 @@ console.log('4 verificações de geometria aprovadas');
 
 const mode=new Function(src.slice(src.indexOf('function orbitWindowMode'),src.indexOf('function setupOrbitWindow'))+';return orbitWindowMode')();
 for(const v of ['floating','docked','collapsed'])assert.equal(mode(v),v);
-assert.equal(mode('invalid'),'floating');assert.equal(mode(null),'floating');
+assert.equal(mode('invalid'),'docked');assert.equal(mode(null),'docked');
 console.log('5 verificações de modo aprovadas');
 const allowed=new Function(src.slice(src.indexOf('function orbitGestureAllowed'),src.indexOf('function setupOrbitWindow'))+';return orbitGestureAllowed')();
 assert.equal(allowed('resize',true),true);
