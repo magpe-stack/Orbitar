@@ -1,4 +1,4 @@
-# Orbitar — v1.5.1
+# Orbitar — v1.5.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -227,3 +227,6 @@ Ferramentas → Datacalc: entrada direta de datas, calendário com mês e ano ed
 
 ## v1.5.1 — Cálculos fundamentais da Datacalc
 Intervalo com decomposição civil, deslocamento composto (anos e meses antes de semanas e dias), idade e consulta de data com semana ISO. Entrada direta com formatação de dígitos contínuos. Datas civis gregorianas de 0001 a 9999. Histórico, dias úteis, integração e redimensionamento permanecem planejados.
+
+## v1.5.2 — Calendário de trabalho
+Dias úteis: contagem e deslocamento, jornada semanal configurável e cadastro local de feriados por data e abrangência. Pontos facultativos não são descontados. Não é uma calculadora de prazos legais.
