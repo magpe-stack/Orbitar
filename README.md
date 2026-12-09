@@ -1,4 +1,4 @@
-# Orbitar — v1.3.9
+# Orbitar — v1.4.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -201,3 +201,7 @@ Sistema > Verificar abre uma janela não modal com a versão instalada, estado d
 
 - Área de trabalho ocupa toda a largura da coluna disponível, sem limite de 1200 px ou margens externas automáticas.
 - Preserva o espaçamento interno e a rolagem independente.
+
+## v1.4.0 — Calculadora
+
+Ferramentas > Calculadora abre uma janela não modal, arrastável pelo cabeçalho. Operações básicas, porcentagem, quadrado, raiz, inverso e troca de sinal. Usa vírgula decimal e funciona offline. Memória, histórico e atalhos ficam para a próxima etapa.
