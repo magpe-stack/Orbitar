@@ -142,3 +142,8 @@ Modos flutuante, acoplado à direita e recolhido. O botão Abrir órbita restaur
 ## v1.2.12 — Navegação temporal
 - Ajuda não modal, sem bloqueio da página.
 - Intervalos futuros e filtro temporal; registros futuros serão integrados na próxima versão.
+
+## v1.2.13 — Planejamento orbital
+
+- Tarefas pendentes com data, hábitos conforme frequência semanal e compromissos futuros (incluindo recorrências) aparecem como previsões, sem contar como realizações.
+- Som e identidade ativados por padrão; preferências explícitas são preservadas e incluídas no backup.
