@@ -184,3 +184,4 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 #datacalc-body output{white-space:pre-line;font-size:16px;line-height:1.4}.dc-period{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}.dc-period input{width:100%;min-width:0;box-sizing:border-box}#datacalc-body>select{width:100%}
 
 .dc-workweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:6px 0}.dc-workweek label{display:grid;justify-items:center;font-size:12px}.dc-workweek input{width:auto}#datacalc-body [hidden]{display:none!important}
+.dc-history-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center;margin:6px 0}.dc-history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dc-history-item button{padding:5px}#datacalc-body output{user-select:text}

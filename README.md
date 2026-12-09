@@ -1,4 +1,4 @@
-# Orbitar — v1.5.2
+# Orbitar — v1.5.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -230,3 +230,7 @@ Intervalo com decomposição civil, deslocamento composto (anos e meses antes de
 
 ## v1.5.2 — Calendário de trabalho
 Dias úteis: contagem e deslocamento, jornada semanal configurável e cadastro local de feriados por data e abrangência. Pontos facultativos não são descontados. Não é uma calculadora de prazos legais.
+
+## v1.5.3 — Histórico e produtividade
+
+Datacalc: contagem regressiva por data civil, cópia de resultado, registro explícito de até 50 cálculos locais, histórico paginado de três itens, reutilização e exclusão. O histórico pode ser desativado.
