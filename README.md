@@ -1,4 +1,4 @@
-# Orbitar — v1.5.4
+# Orbitar — v1.5.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -245,3 +245,10 @@ Datacalc: contagem regressiva por data civil, cópia de resultado, registro expl
 ## v1.5.4 — Integração da Datacalc
 
 Datas resultantes de deslocamentos, consulta e contagem regressiva podem preencher os formulários Fazer e Agendar. Eventos iniciam às 09:00, editáveis. Nenhum registro é criado sem Salvar. Resultados de duração não habilitam esses atalhos.
+
+## v1.5.5 — Consolidação da Datacalc
+- Máscara progressiva de datas, fechamento do calendário por Escape e ajuste de abertura vertical.
+- Próximo aniversário com opção de 1º de março para nascidos em 29/02 (a decomposição da idade continua usando o último dia do mês).
+- Progresso percentual opcional na contagem regressiva.
+- Gerenciamento de feriados em página alternativa; janela compacta com ajuste de largura por mouse ou teclado e geometria local.
+- Validação visual e comportamento em alturas extremas ainda pendentes.

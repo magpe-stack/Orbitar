@@ -17,5 +17,7 @@
  function countdown(a,b){const n=difference(a,b);return n===null?null:{days:Math.abs(n),direction:Math.sign(n),weeks:Math.floor(Math.abs(n)/7),remainder:Math.abs(n)%7}}
  function historyAdd(items,entry){return [entry,...items.filter(x=>JSON.stringify(x)!==JSON.stringify(entry))].slice(0,50)}
  function transferDate(t){if(!Number.isFinite(t))return null;const [y,m,d]=parts(t);if(civil(y,m,d)!==t)return null;return `${String(y).padStart(4,"0")}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
- const api={transferDate,countdown,historyAdd,workCount,workShift,civil,parse,parts,format,today,monthDays,shift,difference,duration,weekday,info};if(typeof module==='object')module.exports=api;else root.OrbitarDatacalc=api;
+ function birthday(a,b,march=false){if(a===null||b===null||a>b)return null;const [y,m,d]=parts(a);let yy=parts(b)[0];const at=year=>m===2&&d===29&&monthDays(year,2)===28?civil(year,march?3:2,march?1:28):civil(year,m,d);let next=at(yy);if(next<b){yy++;next=at(yy)}return next===null?null:{date:next,age:yy-y,days:difference(b,next)}}
+ function progress(a,b,t){if(a===null||b===null||t===null||b<=a)return null;return Math.max(0,Math.min(100,100*(t-a)/(b-a)))}
+ const api={birthday,progress,transferDate,countdown,historyAdd,workCount,workShift,civil,parse,parts,format,today,monthDays,shift,difference,duration,weekday,info};if(typeof module==='object')module.exports=api;else root.OrbitarDatacalc=api;
 })(globalThis);
