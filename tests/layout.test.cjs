@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const css=fs.readFileSync('styles.css','utf8'),js=fs.readFileSync('app.js','utf8');
-assert.match(css,/#workspace\{[^}]*margin:0 auto;align-self:start/);
+assert.match(css,/#workspace\{[^}]*max-width:none;width:100%;margin:0;align-self:start/);
 assert.match(css,/#workspace>h2:first-child\{margin:0 0 16px/);
 assert.match(css,/#workspace>h2:first-child\+p\{margin:0 0 20px/);
 assert.match(css,/\.isolated #workspace\{[^}]*place-content:center/);

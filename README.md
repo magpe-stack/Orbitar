@@ -1,4 +1,4 @@
-# Orbitar — v1.3.8
+# Orbitar — v1.3.9
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -195,3 +195,9 @@ Sistema > Verificar abre uma janela não modal com a versão instalada, estado d
 ## v1.3.8 — Cabeçalho e rolagem
 - Cabeçalho e rodapé fora da área rolável; rolagem independente do conteúdo e da barra lateral.
 - Limites superiores dos painéis flutuantes ajustados à altura real do cabeçalho.
+
+
+## v1.3.9 — Espaçamento lateral
+
+- Área de trabalho ocupa toda a largura da coluna disponível, sem limite de 1200 px ou margens externas automáticas.
+- Preserva o espaçamento interno e a rolagem independente.
