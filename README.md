@@ -1,4 +1,4 @@
-# Orbitar — v1.3.5
+# Orbitar — v1.3.6
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -185,3 +185,6 @@ Sistema > Atualizar é habilitado quando há um Service Worker preparado. Confir
 - Bloqueia abertura e salvamento durante ativação; distingue falha de preparação de ausência de atualização.
 - Limpeza restrita aos caches versionados do Orbitar.
 - Teste de publicação: mantenha v1.3.4 aberta, publique v1.3.5, use Sistema > Verificar e Atualizar; confirme em Ajuda > Sobre e teste offline. Preserve um JSON antes do teste.
+
+## v1.3.6 — Janelas de atualização e aparência
+Sistema > Verificar abre uma janela não modal com a versão instalada, estado da consulta e botão Atualizar somente quando preparado. A versão disponível é informada pelo novo Service Worker. Aparência também é não modal, com interruptor alinhado e contraste fixo; o campo legado grade permanece no formato JSON para compatibilidade.
