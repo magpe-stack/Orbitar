@@ -33,6 +33,7 @@
     <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
     <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
   </button>
+  <button data-act="pdf" id="b-pdf">Gerar PDF</button>
   <div class="zoom">
     <button data-act="zout" aria-label="Diminuir zoom">−</button>
     <span id="zl">100%</span>
@@ -78,6 +79,7 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js"></script>
+<dialog id="pdf-dialog" aria-label="Gerar PDF"><form method="dialog"><h2>Gerar PDF</h2><label>Papel <select id="pdf-paper"><option>A4</option><option>A3</option><option>A5</option><option>Carta</option><option value="mapa">Ajustado ao mapa</option></select></label><label>Orientação <select id="pdf-orientation"><option value="auto">Automática</option><option value="landscape">Paisagem</option><option value="portrait">Retrato</option></select></label><label>Fundo <select id="pdf-bg"><option value="white">Branco</option><option value="theme">Tema atual</option></select></label><label><input type="checkbox" id="pdf-title" checked> Incluir título</label><label><input type="checkbox" id="pdf-date"> Incluir data de exportação</label><p id="pdf-info" role="status"></p><div class="pager"><button value="cancel">Cancelar</button><button type="button" id="pdf-download">Baixar PDF</button></div></form></dialog>
+<script src="pdf.js"></script><script src="app.js"></script>
 </body>
 </html>

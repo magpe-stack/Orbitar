@@ -1,4 +1,4 @@
-# Orbitar — v1.6.3
+# Orbitar — v1.6.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -277,3 +277,6 @@ Redimensionamento pelo canto inferior direito ou setas (16 px), maximização e 
 
 ## v1.6.3
 Mapear: mapas nomeados, lista paginada, duplicação e renomeação; salvamento e abertura pelo arquivo geral do Orbitar. Exportação individual JSON/Markdown removida. PDF previsto para próxima versão.
+
+## v1.6.4 — Exportação PDF
+Gerar PDF no Mapear exporta o mapa inteiro em uma página, offline, com papel, orientação, fundo, título e data opcionais. PDF rasterizado em alta resolução; mapas muito grandes podem perder legibilidade. Os mapas editáveis continuam no backup geral.

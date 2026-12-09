@@ -749,8 +749,40 @@ document.addEventListener('click', e => {
     case 'zin': animate(); zoomAt(cx, cy, map.view.k * 1.25); break;
     case 'zout': animate(); zoomAt(cx, cy, map.view.k / 1.25); break;
     case 'menu': openPanel(); break;
+    case 'pdf': openPDF(); break;
     case 'theme': toggleTheme(); break;
   }
+});
+
+/* Exportação integral, independente da transformação da tela. */
+const pdfDialog = $('#pdf-dialog');
+function pdfBounds(){
+ const rs=map.nodes.map(rectOf); if(!rs.length)return null;
+ const x=Math.min(...rs.map(r=>r.x))-240,y=Math.min(...rs.map(r=>r.y))-240;
+ return {x,y,w:Math.max(...rs.map(r=>r.x+r.w))+240-x,h:Math.max(...rs.map(r=>r.y+r.h))+240-y};
+}
+function pdfOptions(){const title=$('#pdf-title').checked,date=$('#pdf-date').checked;return {title,date,theme:$('#pdf-bg').value==='theme',paper:$('#pdf-paper').value,orientation:$('#pdf-orientation').value,header:(title?24:0)+(date?16:0)};}
+function pdfInfo(){const b=pdfBounds();if(!b)return;const o=pdfOptions(),l=MapearPDF.layout(b,o.paper,o.orientation,o.header);$('#pdf-info').textContent=`Uma página · ${Math.round(l.w/72*25.4)} × ${Math.round(l.h/72*25.4)} mm`+(15*l.scale<8?' · Atenção: texto pequeno. Prefira papel maior.':'');}
+function openPDF(){endEdit();if(!map.nodes.length){toast('Crie pelo menos uma caixa para gerar o PDF.');return;}pdfInfo();pdfDialog.showModal();}
+pdfDialog.addEventListener('change',pdfInfo);
+$('#pdf-download').addEventListener('click',async()=>{
+ const button=$('#pdf-download');button.disabled=true;
+ try{
+ const b=pdfBounds(),o=pdfOptions(),l=MapearPDF.layout(b,o.paper,o.orientation,o.header);
+ const canvas=document.createElement('canvas'),density=Math.min(3,4096/Math.max(l.w,l.h));canvas.width=Math.ceil(l.w*density);canvas.height=Math.ceil(l.h*density);
+ const ctx=canvas.getContext('2d');ctx.scale(canvas.width/l.w,canvas.height/l.h);
+ const css=getComputedStyle(document.documentElement),ink=o.theme?css.getPropertyValue('--ink').trim():'#222';
+ ctx.fillStyle=o.theme?css.getPropertyValue('--bg').trim():'#fff';ctx.fillRect(0,0,l.w,l.h);ctx.fillStyle=ink;
+ let ty=24;if(o.title){ctx.font='bold 16px system-ui';ctx.fillText(map.name,24,ty+16,l.w-48);ty+=24;}if(o.date){ctx.font='11px system-ui';ctx.fillText(new Date().toLocaleDateString('pt-BR'),24,ty+11);}
+ ctx.translate(l.x,l.y);ctx.scale(l.scale,l.scale);ctx.translate(-b.x,-b.y);
+ ctx.strokeStyle=o.theme?css.getPropertyValue('--line').trim():'#777';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
+ for(const e of map.edges){const a=N(e.from),z=N(e.to);if(!a||!z)continue;const d=pathFor(rectOf(a),rectOf(z));ctx.stroke(new Path2D(d));const nums=d.match(/-?\d+(?:\.\d+)?/g).map(Number);const [cx,cy,x,y]=nums.slice(-4),angle=Math.atan2(y-cy,x-cx);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10*Math.cos(angle-.45),y-10*Math.sin(angle-.45));ctx.lineTo(x-10*Math.cos(angle+.45),y-10*Math.sin(angle+.45));ctx.closePath();ctx.fill();}
+ for(const n of map.nodes){const r=rectOf(n),el=els.get(n.id),style=getComputedStyle(el),txt=el.firstChild,ts=getComputedStyle(txt);ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fillStyle=o.theme?style.backgroundColor:'#fff';ctx.fill();ctx.strokeStyle=style.borderColor;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=ink;ctx.font=`${ts.fontSize} ${ts.fontFamily}`;ctx.textBaseline='top';
+ // Reproduz as quebras reais do texto pelo layout DOM, inclusive Unicode.
+ const walker=document.createTreeWalker(txt,NodeFilter.SHOW_TEXT);let node;const base=el.getBoundingClientRect(),k=map.view.k;while((node=walker.nextNode())){const range=document.createRange();let line='',lx=0,ly=0;for(let i=0;i<node.length;){const ch=String.fromCodePoint(node.data.codePointAt(i));range.setStart(node,i);i+=ch.length;range.setEnd(node,i);const q=range.getBoundingClientRect(),x=r.x+(q.left-base.left)/k,y=r.y+(q.top-base.top)/k;if(line&&Math.abs(y-ly)>1){ctx.fillText(line,lx,ly);line='';}if(!line){lx=x;ly=y;}if(ch!=='\n')line+=ch;}if(line)ctx.fillText(line,lx,ly);}
+ }
+ const jpeg=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error('Imagem indisponível')),'image/jpeg',.94));const pdf=MapearPDF.encode(new Uint8Array(await jpeg.arrayBuffer()),l.w,l.h,canvas.width,canvas.height);const url=URL.createObjectURL(pdf),a=document.createElement('a');a.href=url;a.download=(map.name.replace(/[\\/:*?"<>|]/g,'-').trim()||'Mapa')+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);pdfDialog.close();toast('PDF gerado.');
+ }catch(e){$('#pdf-info').textContent='Não foi possível gerar o PDF. '+e.message;}finally{button.disabled=false;}
 });
 
 /* ============ Mapas, painel, importar/exportar ============ */
