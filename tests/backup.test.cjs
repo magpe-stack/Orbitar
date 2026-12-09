@@ -29,3 +29,10 @@ vm.runInContext(src.slice(src.indexOf('function detachActivity('),src.indexOf('f
 const detached=context.detachActivity([{id:'t'},{id:'l',link:'t'},{id:'h',stack:'t'}],'t');
 assert.equal(detached.length,2);assert.equal(detached[0].link,'');assert.equal(detached[1].stack,'');
 console.log('7 verificações adicionais de vínculos passaram.');
+assert.equal(check(valid).orbitIdentity,true);
+assert.equal(check({...valid,orbitIdentity:false}).orbitIdentity,false);
+assert.equal(check(valid).orbitPhoto,'');
+assert.equal(check({...valid,orbitPhoto:'data:image/webp;base64,AAAA'}).orbitPhoto,'data:image/webp;base64,AAAA');
+assert.throws(()=>check({...valid,orbitPhoto:'https://example.com/photo'}));
+assert.throws(()=>check({...valid,orbitIdentity:'false'}));
+console.log('6 verificações de identidade passaram.');

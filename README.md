@@ -112,3 +112,13 @@ Catraca circular bidirecional, com passagem contínua entre extremos e voltas su
 
 ## v1.2.5 — Refinamento visual e sonoro
 Esfera central sem texto. Clique horário original preservado (850–180 Hz); clique anti-horário com a mesma duração e intensidade, mas frequência de 720–230 Hz. A direção é determinada pela variação angular real, inclusive na passagem entre extremos.
+
+## v1.2.6 — Personalização da identidade orbital
+
+Clique no nome junto à esfera menor para editar o nome ou apelido (até 24 caracteres). O nome acompanha a órbita, é salvo localmente e incluído no backup. Campo vazio restaura “Você”. Enter ou Espaço no rótulo também abre o editor.
+
+## v1.2.7 — Cartão de identidade orbital
+- Cartão horizontal com nome e foto opcional, acompanhando a esfera.
+- Editor local com recorte, ampliação e posição da foto (256 × 256 pixels).
+- Exibir identidade, ao lado do clique sonoro, oculta todo o cartão sem apagar o perfil.
+- Foto e visibilidade persistem localmente e integram o backup; backups antigos continuam compatíveis.

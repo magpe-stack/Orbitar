@@ -59,3 +59,7 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 .orbit-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;width:min(100%,760px)}.orbit-filters label{flex-wrap:wrap}.orbit-filters [hidden],.orbit-panel [hidden]{display:none!important}.orbit-types{display:flex;flex-wrap:wrap;gap:10px;width:100%}.orbit-filters p:empty{display:none}.orbit-marks circle{opacity:.45}.orbit-marks .has-activity{opacity:1;fill:var(--accent)}.orbit-marks .selected{opacity:1;stroke:var(--accent);stroke-width:2}
 /* v1.2.4 — controles e foco orbital */
 .orbit-controls button{min-width:105px}.orbit-filters{padding:12px;border-radius:10px}.orbit-arm:focus-visible circle:last-child{stroke:var(--ink);stroke-width:3}.orbit-entry{border-radius:6px}.orbit-panel svg{max-width:520px}
+
+/* v1.2.6 — nome orbital editável */
+.orbit-you{pointer-events:auto;cursor:pointer}.orbit-you:hover,.orbit-you:focus-visible{text-decoration:underline;outline:none}.orbit-panel svg{overflow:visible}
+.orbit-identity{cursor:pointer}.orbit-id-bg{fill:var(--surface);stroke:var(--accent);stroke-width:.8}.orbit-id-avatar{fill:var(--accent)}.orbit-id-initial{fill:var(--surface);font-size:12px;font-weight:600}.orbit-identity .orbit-you{font-weight:600;pointer-events:none}.orbit-identity:focus-visible .orbit-id-bg,.orbit-identity:hover .orbit-id-bg{stroke-width:2}.orbit-profile-preview{width:96px;height:96px;border-radius:50%;object-fit:cover;justify-self:center}.orbit-profile-preview[hidden]{display:none}
