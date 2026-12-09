@@ -1,4 +1,4 @@
-# Orbitar — v1.5.6
+# Orbitar — v1.6.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -256,3 +256,7 @@ Datas resultantes de deslocamentos, consulta e contagem regressiva podem preench
 ## v1.5.6 — Revisão de qualidade
 - Regra de aniversário aplicada também à idade; barra de progresso; cópia detalhada; ajuste de altura limitado ao espaço disponível e ao conteúdo.
 - Validação visual ainda pendente.
+
+## v1.6.0 — Integração estrutural do Mapear
+
+Ferramentas → Mapear abre o editor original em janela flutuante isolada, com tema sincronizado e cache offline. Mapas usam armazenamento local separado; exportação PDF, backup geral e refinamento da janela ficam para etapas posteriores. Licença MIT em mapear/LICENSE.

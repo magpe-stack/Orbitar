@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+test('Mapear menu and offline assets',()=>{const app=fs.readFileSync('app.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');assert.match(app,/'Datacalc','Mapear'/);for(const f of ['index.html','app.js','style.css']){assert.ok(sw.includes('./mapear/'+f));assert.ok(fs.existsSync('mapear/'+f));}});
+test('Mapear has separate storage and no independent worker',()=>{const app=fs.readFileSync('mapear/app.js','utf8');assert.match(app,/orbitar\.mapear\.v1/);assert.doesNotMatch(app,/serviceWorker\.register/);assert.ok(fs.existsSync('mapear/LICENSE'));});
