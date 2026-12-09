@@ -1,4 +1,4 @@
-# Orbitar — v1.4.3
+# Orbitar — v1.5.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -220,3 +220,7 @@ Calculadora: memória MC, MR, M+, M− e MS; histórico de até 50 resultados, r
 ## v1.4.3 — Calculadora sem barras de rolagem
 
 Layout compacto adaptativo, altura mínima de 460 px quando disponível e histórico paginado de cinco resultados. O histórico abre à direita quando há espaço ou substitui temporariamente o teclado.
+
+## v1.5.0 — Fundação da Datacalc
+
+Ferramentas → Datacalc: entrada direta de datas, calendário com mês e ano editáveis, atalhos Hoje e Limpar, inversão e intervalo em dias. Motor civil gregoriano de 0001 a 9999. Demais modalidades, histórico e integração serão incrementais.
