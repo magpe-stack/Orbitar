@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
+const c=vm.createContext({});vm.runInContext(src.slice(src.indexOf('function recoverFocus('),src.indexOf('function tick(')),c);
+const f={phase:'focus',end:1000,work:25,rest:5};
+assert.equal(c.recoverFocus(null,1000),null);
+assert.equal(c.recoverFocus(f,999),null);
+assert.equal(c.recoverFocus(f,1000).completed,true);
+assert.equal(c.recoverFocus(f,1000).next.phase,'rest');
+assert.equal(c.recoverFocus(f,999999).next.end,1299999);
+assert.equal(c.recoverFocus({...f,phase:'rest'},2000).completed,false);
+assert.equal(c.recoverFocus({...f,phase:'rest'},2000).next.end,1502000);
+assert.equal(f.phase,'focus');
+console.log('8 verificações de recuperação de foco passaram.');

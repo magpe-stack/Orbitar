@@ -1,4 +1,4 @@
-# Orbitar — v1.0.0-rc.2
+# Orbitar — v1.0.0-rc.3
 
 Primeira entrega incremental: estrutura, interface desktop, oito temas, modos claro/escuro, gradação, navegação e infraestrutura PWA. O cadastro global de etiquetas está implementado. As sete páginas operacionais possuem implementação inicial. Não há dados fictícios.
 
@@ -77,3 +77,9 @@ Execute `node tests/backup.test.cjs` para validar seis cenários de backup. Test
 - Estados vazios e indicação acessível da página ativa.
 - Testes adicionais de integridade.
 - Testes de navegador e offline ainda pendentes.
+
+## v1.0.0-rc.3
+- Recuperação de foco vencido: registra apenas a fase de foco pendente e inicia a próxima fase a partir do retorno, sem contabilizar ciclos ausentes.
+- Início, encerramento e transição de foco revertem alterações em memória se a gravação falhar.
+- Testes unitários de recuperação temporal.
+- Testes interativos, instalação e operação offline ainda pendentes.
