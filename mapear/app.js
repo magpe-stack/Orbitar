@@ -6,6 +6,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+const finiteCoord = v => Number.isFinite(+v) ? Math.round(+v) : 0;
 const sid = v => String(v == null ? '' : v).replace(/[^\w-]/g, '').slice(0, 40);
 
 const KEY = 'orbitar.mapear.v1';
@@ -38,7 +39,7 @@ function cleanMap(m) {
     while (seen.has(id)) id = uid();
     seen.add(id);
     return {
-      id, x: Math.round(+n.x || 0), y: Math.round(+n.y || 0),
+      id, x: finiteCoord(n.x), y: finiteCoord(n.y),
       w: clamp(Math.round(+n.w || DEFW), MINW, MAXW),
       text: String(n.text == null ? '' : n.text).slice(0, 5000),
       c: clamp(parseInt(n.c, 10) || 0, 0, 6)
@@ -290,7 +291,7 @@ function newNode(x, y, c, text) {
   return n;
 }
 function overlaps(n) {
-  const h = 56;
+  const h = hOf(n);
   return map.nodes.some(o => o !== n &&
     n.x < o.x + o.w + 16 && n.x + n.w + 16 > o.x &&
     n.y < o.y + hOf(o) + 16 && n.y + h + 16 > o.y);
@@ -354,7 +355,7 @@ function dupSel() {
   let y1 = Infinity, y2 = -Infinity;
   src.forEach(n => { y1 = Math.min(y1, n.y); y2 = Math.max(y2, n.y + hOf(n)); });
   let dy = Math.round(y2 - y1 + 40);
-  const hits = () => src.some(n => map.nodes.some(o => !ids.includes(o.id) &&
+  const hits = () => src.some(n => map.nodes.some(o => 
     n.x < o.x + o.w + 16 && n.x + n.w + 16 > o.x &&
     n.y + dy < o.y + hOf(o) + 16 && n.y + dy + hOf(n) + 16 > o.y));
   let g = 0;
@@ -372,8 +373,8 @@ function dupSel() {
   render(); commit();
 }
 function delSel() {
-  if (!sel) return;
   endEdit();
+  if (!sel) return;
   if (sel.t === 'e') {
     const id = sel.id;
     map.edges = map.edges.filter(e => e.id !== id);
@@ -438,6 +439,7 @@ function endEdit() {
     t.textContent = v;
   }
   render(); commit();
+  if (document.activeElement === t || document.activeElement === document.body) vp.focus({ preventScroll: true });
 }
 
 nodesEl.addEventListener('focusout', e => {
@@ -478,6 +480,7 @@ vp.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
   const ae = document.activeElement;
   if (ae && ae !== document.body && ae.blur) ae.blur();
+  vp.focus({ preventScroll: true });
   e.preventDefault();
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { vp.setPointerCapture(e.pointerId); } catch (_) {}
@@ -677,10 +680,11 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ============ Teclado ============ */
 document.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
   if (editing) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); endEdit(); return; }
     if (e.key === 'Escape') { e.preventDefault(); endEdit(); return; }
-    if (e.key === 'Tab') {
+    if (e.key === 'Tab' && !e.shiftKey) {
       e.preventDefault();
       const id = editing.id;
       endEdit();
@@ -693,6 +697,7 @@ document.addEventListener('keydown', e => {
   const tg = e.target;
   if (tg && tg.matches && tg.matches('input,textarea,select')) return;
   if (!panel.hidden) { if (e.key === 'Escape') closePanel(); return; }
+  if (tg !== vp && !vp.contains(tg)) return;
   const mod = e.ctrlKey || e.metaKey;
   const k = e.key.toLowerCase();
   if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
@@ -701,10 +706,18 @@ document.addEventListener('keydown', e => {
   if (mod && k === 'd') { e.preventDefault(); dupSel(); return; }
   if (mod && k === 'a') { e.preventDefault(); setSelIds(map.nodes.map(n => n.id)); return; }
   if (mod) return;
-  if (e.key === 'Tab') { e.preventDefault(); if (sel && sel.t === 'n') addChild(N(sel.id)); else if (!sel || sel.t === 'e') addRoot(); }
+  if (e.key === 'Tab' && !e.shiftKey && (!sel || sel.t !== 'g')) { e.preventDefault(); if (sel && sel.t === 'n') addChild(N(sel.id)); else if (!sel || sel.t === 'e') addRoot(); }
   else if (e.key === 'Enter' && sel && sel.t === 'n') { e.preventDefault(); e.shiftKey ? addSibling(N(sel.id)) : startEdit(sel.id); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); delSel(); }
   else if (e.key === 'Escape') select(null);
+  else if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key) && selIds().length) {
+    e.preventDefault();
+    const step = e.shiftKey ? 10 : 1;
+    const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+    const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+    for (const id of selIds()) { const n = N(id); if (n) { n.x += dx; n.y += dy; } }
+    render(); commit();
+  }
 });
 titleIn.addEventListener('keydown', e => { if (e.key === 'Enter') titleIn.blur(); });
 titleIn.addEventListener('change', () => {
@@ -717,7 +730,7 @@ titleIn.addEventListener('change', () => {
 document.addEventListener('click', e => {
   const b = e.target.closest ? e.target.closest('[data-act]') : null;
   if (!b) return;
-  const cx = vp.getBoundingClientRect().width / 2, cy = vp.getBoundingClientRect().height / 2;
+  const r = vp.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   switch (b.dataset.act) {
     case 'add': addRoot(); break;
     case 'child': if (sel && sel.t === 'n') addChild(N(sel.id)); break;

@@ -139,3 +139,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 #vp.multi{cursor:crosshair}
 
 #bar{flex-wrap:wrap;justify-content:center;overflow:visible;width:max-content} #b-theme[hidden]{display:none!important}
+
+#vp:focus-visible { outline: 2px solid var(--acc); outline-offset: -3px; }

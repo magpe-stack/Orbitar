@@ -1,4 +1,4 @@
-# Orbitar — v1.6.0.1
+# Orbitar — v1.6.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -263,3 +263,10 @@ Ferramentas → Mapear abre o editor original em janela flutuante isolada, com t
 
 ## v1.6.0.1 — Recolhimento universal
 Use − para recolher uma janela e seu botão na barra inferior para restaurá-la. Fechar remove o botão. O conteúdo permanece na sessão. A órbita compartilha a barra quando a página Orbitar está ativa.
+
+## v1.6.1 — Editor de mapas
+
+- Atalhos restritos à área de desenho; navegação por Shift+Tab e movimentação por setas.
+- Proteção da composição de texto, correção da exclusão após edição e da duplicação de grupos.
+- Normalização de coordenadas importadas e centro do zoom corrigido.
+- PDF e revisão visual permanecem pendentes.
