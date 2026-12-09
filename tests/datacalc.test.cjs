@@ -14,3 +14,5 @@ test('history bounded and deduplicated',()=>{let h=[];for(let i=0;i<55;i++)h=D.h
 test("transferência preserva datas civis e rejeita ausência",()=>{const D=require("../datacalc.js");a.equal(D.transferDate(D.parse("15/06/1939")),"1939-06-15");a.equal(D.transferDate(D.parse("01/01/0001")),"0001-01-01");a.equal(D.transferDate(null),null);a.equal(D.transferDate(0),"1970-01-01")});
 test('next birthday respects leap preference and upper bound',()=>{const p=D.parse;a.equal(D.format(D.birthday(p('29/02/2000'),p('01/01/2027')).date),'28/02/2027');a.equal(D.format(D.birthday(p('29/02/2000'),p('01/01/2027'),true).date),'01/03/2027');a.equal(D.birthday(p('01/01/2000'),p('31/12/9999')),null)});
 test('progress requires ordered endpoints and clamps',()=>{const p=D.parse,x=p('01/01/2026'),y=p('11/01/2026');a.equal(D.progress(x,y,p('06/01/2026')),50);a.equal(D.progress(x,y,y),100);a.equal(D.progress(y,x,x),null)});
+
+test('age respects March birthday',()=>{const p=D.parse;a.equal(D.age(p('29/02/2000'),p('28/02/2001'),true).years,0);a.equal(D.age(p('29/02/2000'),p('01/03/2001'),true).years,1)});

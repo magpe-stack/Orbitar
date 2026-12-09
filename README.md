@@ -1,4 +1,4 @@
-# Orbitar — v1.5.5
+# Orbitar — v1.5.6
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -252,3 +252,7 @@ Datas resultantes de deslocamentos, consulta e contagem regressiva podem preench
 - Progresso percentual opcional na contagem regressiva.
 - Gerenciamento de feriados em página alternativa; janela compacta com ajuste de largura por mouse ou teclado e geometria local.
 - Validação visual e comportamento em alturas extremas ainda pendentes.
+
+## v1.5.6 — Revisão de qualidade
+- Regra de aniversário aplicada também à idade; barra de progresso; cópia detalhada; ajuste de altura limitado ao espaço disponível e ao conteúdo.
+- Validação visual ainda pendente.
