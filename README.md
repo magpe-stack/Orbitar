@@ -1,4 +1,4 @@
-# Orbitar — v1.2.2
+# Orbitar — v1.2.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -103,3 +103,6 @@ Catraca de 30 dias locais, terminando hoje. Arraste, clique, use a roda ou as se
 ## v1.2.2 — Integração dos dados (etapa 3/5)
 
 Histórico diário real na órbita de 30 dias, com identificação dos sete módulos, etiquetas informativas e estado vazio. Eventos passados são horários agendados, não presença confirmada. Capturas novas recebem data; antigas sem data e capturas convertidas não aparecem como capturas históricas. Tarefas reabertas e registros excluídos não mantêm histórico independente. Filtros orbitais ficam para a etapa 4.
+
+## v1.2.3 — Filtros e visualização (etapa 4/5)
+Períodos de 7, 30, 90 dias, 12 meses e personalizado (até 3660 dias, sem datas futuras). Até 90 dias: encaixes diários; períodos maiores: meses civis, com extremos parciais. Filtros combináveis por etiqueta e ações. Pontos maiores indicam mais registros filtrados, inclusive agendamentos passados não confirmados. Preferências mantidas durante a sessão. O histórico continua derivado dos registros atuais.
