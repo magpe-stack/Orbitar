@@ -128,3 +128,6 @@ Painel fixo no canto inferior direito da página Orbitar, com espaço reservado 
 
 ## v1.2.9 — Navegador orbital móvel (etapa 2/3)
 Arraste pelo cabeçalho e ajuste a largura pela alça inferior direita. Setas do teclado disponíveis nos dois controles. Posição e largura são salvas localmente, com limites de tela e botão Restaurar posição. O painel pode sobrepor o histórico quando deslocado. Acoplamento e recolhimento ficam para a próxima etapa.
+
+## v1.2.10 — Consolidação do navegador orbital (etapa 3/3)
+Modos flutuante, acoplado à direita e recolhido. O botão Abrir órbita restaura o último modo expandido. Modo e geometria são preservados localmente; a seleção temporal permanece ao alternar modos.

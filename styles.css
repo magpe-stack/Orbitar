@@ -86,3 +86,12 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 .orbit-window-heading details,.orbit-window-heading button{cursor:pointer}
 .orbit-window-heading .orbit-reset{font-size:11px;padding:3px 5px}
 .orbit-resize-handle{position:absolute;right:3px;bottom:3px;cursor:nwse-resize;touch-action:none;padding:0 5px;font-size:17px;line-height:20px;min-width:24px}
+
+/* v1.2.10 — modos do navegador orbital */
+.orbit-layout[data-orbit-mode="docked"]{display:grid;grid-template-columns:minmax(0,1fr) var(--orbit-width);gap:20px;padding-right:0;align-items:start}
+.orbit-floating[data-mode="docked"]{position:sticky;top:12px;right:auto;bottom:auto;width:100%;max-width:100%;box-shadow:none;padding-bottom:10px}
+.orbit-floating[data-mode="docked"] .orbit-window-heading{cursor:default;touch-action:auto}
+.orbit-layout[data-orbit-mode="collapsed"]{padding-right:0}
+.orbit-floating[hidden],.orbit-reopen[hidden]{display:none!important}
+.orbit-reopen{position:fixed;bottom:16px;right:16px;z-index:4;box-shadow:0 3px 12px #0003}
+.orbit-window-heading select{font-size:12px;min-width:0;padding:4px}
