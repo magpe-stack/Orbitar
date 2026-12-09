@@ -101,7 +101,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Painel */
 #panel{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;
   padding:calc(12px + env(safe-area-inset-top)) 12px 12px}
-.sheet{width:100%;max-width:440px;max-height:100%;overflow:auto;background:var(--panel);border-radius:16px;box-shadow:var(--sh2);padding:14px}
+.sheet{width:100%;max-width:440px;max-height:100%;overflow:hidden;background:var(--panel);border-radius:16px;box-shadow:var(--sh2);padding:14px}
 .sh-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:17px}
 .sh-h button{border:0;background:transparent;font-size:18px;width:36px;height:36px;border-radius:10px}
 .sh-h button:hover{background:var(--hov)}
@@ -145,3 +145,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Compact toolbar: wrap instead of horizontal scrolling. */
 #bar{overflow:visible;max-width:calc(100% - 32px);row-gap:3px}#bar .sws{flex-wrap:wrap;justify-content:center;max-width:100%}
 @media(max-width:760px){#bar button:not(.sw){min-width:42px;height:36px;padding:0 4px}#bar .sw{width:24px!important;min-width:24px!important;height:24px!important}#bar .sws{gap:4px}#bar .sep{display:none}}
+
+.pager{display:flex;justify-content:space-between;align-items:center;margin:4px 0}.pager button{min-width:36px} #list li>button:not(.open){flex:none;width:30px;padding:2px} #list .open{padding:5px 8px}.acts button{padding:6px 10px}.sheet{padding:10px} #help-page{font-size:13px} @media(max-height:330px){.sheet{padding:6px}.sh-h{margin-bottom:2px}.acts{flex-direction:row}.acts button{flex:1}.sh-h button{height:28px}}

@@ -68,32 +68,14 @@
 <div id="panel" hidden>
   <div class="sheet" role="dialog" aria-label="Meus mapas">
     <div class="sh-h"><b>Meus mapas</b><button id="p-close" aria-label="Fechar">✕</button></div>
-    <ul id="list"></ul>
-    <div class="acts">
-      <button data-p="new">＋ Novo mapa</button>
-      <button data-p="json">⬇ Exportar mapa (.json)</button>
-      <button data-p="md">⬇ Exportar esboço (.md)</button>
-      <button data-p="import">⬆ Importar mapa (.json)</button>
-      <button data-p="install" id="btn-install" hidden>📲 Instalar o app</button>
-    </div>
-    <details class="help">
-      <summary>Como usar</summary>
-      <ul>
-        <li><b>Mover a tela:</b> arraste o fundo. <b>Zoom:</b> roda do mouse ou pinça com dois dedos.</li>
-        <li><b>Várias caixas:</b> toque em <b>⬚ Vários</b> para ligar o modo de seleção. Toque nas caixas para marcar/desmarcar ou arraste no fundo para laçar um grupo. Arrastar uma caixa marcada move todo o grupo. No computador: Shift+clique, Shift+arrastar no fundo e Ctrl+A.</li>
-        <li><b>Editar:</b> toque duas vezes na caixa (ou Enter). Enter salva; Shift+Enter quebra linha.</li>
-        <li><b>Ligar caixas:</b> selecione a caixa e arraste a bolinha da direita até outra caixa. Soltando em espaço vazio, nasce uma nova caixa já ligada.</li>
-        <li><b>Largura:</b> arraste o canto inferior direito da caixa selecionada.</li>
-        <li><b>Atalhos:</b> Na área de desenho: Tab = filho · Shift+Tab = sair da área · Setas = mover seleção (Shift: 10 px) · Shift+Enter = irmão · Ctrl+D = duplicar · Delete = excluir · Ctrl+Z / Ctrl+Shift+Z = desfazer / refazer · Ctrl+0 = ajustar.</li>
-        <li><b>Cores:</b> Conflito, Cena, Ideia, Personagem, Local e Tema.</li>
-        
-        <li>Tudo é salvo automaticamente neste aparelho e funciona offline.</li>
-      </ul>
-    </details>
+    <div id="maps-page"><ul id="list"></ul>
+    <div class="pager"><button id="prev" aria-label="Anterior">‹</button><span id="page-label"></span><button id="next" aria-label="Próxima">›</button></div>
+    <div class="acts"><button id="new-map">＋ Novo mapa</button><button id="help-map">Como usar</button></div></div>
+    <div id="help-page" hidden><p>Arraste o fundo para mover. Use a roda para ampliar. Duplo clique edita uma caixa. Tab cria um filho. Shift+clique seleciona várias caixas. Arraste a bolinha para conectar. Ctrl+Z desfaz. Ctrl+0 ajusta à tela.</p><p>Os mapas são salvos juntos em Arquivo → Salvar do Orbitar.</p><button id="help-back">Voltar aos mapas</button></div>
   </div>
 </div>
 
-<input type="file" id="file" accept=".json,application/json" hidden>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="app.js"></script>

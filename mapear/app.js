@@ -14,7 +14,7 @@ const COLOR_NAMES = ['Neutro', 'Conflito', 'Cena', 'Ideia', 'Personagem', 'Local
 const MINW = 80, MAXW = 520, DEFW = 170, MINK = 0.2, MAXK = 3;
 
 const vp = $('#vp'), world = $('#world'), nodesEl = $('#nodes'), eg = $('#eg'), tmp = $('#tmp');
-const panel = $('#panel'), titleIn = $('#title'), fileIn = $('#file');
+const panel = $('#panel'), titleIn = $('#title');
 
 /* ============ Estado ============ */
 let store;            // { cur, maps: [] }
@@ -78,7 +78,8 @@ function starter() {
 
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
+    const central=parent.orbitarMapearRead();
+    const s = central===undefined ? JSON.parse(localStorage.getItem(KEY)) : central;
     if (s && Array.isArray(s.maps) && s.maps.length) {
       s.maps = s.maps.map(cleanMap);
       if (!s.maps.some(m => m.id === s.cur)) s.cur = s.maps[0].id;
@@ -95,8 +96,9 @@ function save() {
   clearTimeout(saveTimer);
   try {
     map.updated = Date.now();
-    localStorage.setItem(KEY, JSON.stringify(store));
-  } catch (_) { toast('Não foi possível salvar: armazenamento cheio ou bloqueado.'); }
+    if(!parent.orbitarMapearWrite(store))throw Error('save');
+    return true;
+  } catch (_) { toast('Não foi possível salvar: armazenamento cheio ou bloqueado.'); return false; }
 }
 
 /* ============ Histórico (desfazer / refazer) ============ */
@@ -769,7 +771,8 @@ function openMap(id) {
   save();
 }
 function newMap() {
-  const m = cleanMap({ name: 'Mapa ' + (store.maps.length + 1), nodes: [{ id: uid(), x: 0, y: 0, w: DEFW, text: 'Novo nó', c: 0 }] });
+  const name=prompt('Nome do novo mapa:', 'Mapa '+(store.maps.length+1));if(name===null||!name.trim())return;
+  const m = cleanMap({ name: name.trim(), nodes: [{ id: uid(), x: 0, y: 0, w: DEFW, text: 'Novo nó', c: 0 }] });
   m.view = null;
   store.maps.push(m);
   openMap(m.id);
@@ -782,10 +785,13 @@ function deleteMap(id) {
   if (store.cur === id) openMap(store.maps[0].id); else save();
   renderList();
 }
+let page=0;
 function renderList() {
   const ul = $('#list');
   ul.innerHTML = '';
-  store.maps.forEach(m => {
+  const size=Math.max(1,Math.min(3,Math.floor((innerHeight-170)/58)));const pages=Math.ceil(store.maps.length/size);page=Math.max(0,Math.min(page,pages-1));
+  $('#page-label').textContent=`${page+1} / ${pages}`;$('#prev').disabled=page===0;$('#next').disabled=page===pages-1;
+  store.maps.slice(page*size,(page+1)*size).forEach(m => {
     const li = document.createElement('li');
     if (m.id === store.cur) li.className = 'cur';
     const b = document.createElement('button');
@@ -800,84 +806,25 @@ function renderList() {
     x.textContent = '🗑';
     x.setAttribute('aria-label', 'Excluir ' + m.name);
     x.addEventListener('click', () => deleteMap(m.id));
-    li.append(b, x);
+    const rename=document.createElement('button');rename.textContent='✎';rename.setAttribute('aria-label','Renomear '+m.name);rename.onclick=()=>{const n=prompt('Nome do mapa:',m.name);if(n?.trim()){m.name=n.trim().slice(0,80);save();updUI();renderList();}};
+    const dup=document.createElement('button');dup.textContent='⧉';dup.setAttribute('aria-label','Duplicar '+m.name);dup.onclick=()=>{const copy=cleanMap({...m,id:uid(),name:(m.name.slice(0,72)+' — cópia')});store.maps.push(copy);openMap(copy.id);renderList();};
+    li.append(b, rename, dup, x);
     ul.appendChild(li);
   });
 }
-function openPanel() { endEdit(); renderList(); panel.hidden = false; }
+function openPanel() { endEdit(); $('#help-page').hidden=true;$('#maps-page').hidden=false;renderList(); panel.hidden = false; }
 function closePanel() { panel.hidden = true; }
 $('#p-close').addEventListener('click', closePanel);
 panel.addEventListener('click', e => { if (e.target === panel) closePanel(); });
 
-function slug(s) {
-  return (s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()) || 'mapa';
-}
-function download(name, text, type) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement('a');
-  a.href = url; a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-}
-function outline() {
-  const kids = id => map.edges.filter(e => e.from === id).map(e => N(e.to)).filter(Boolean).sort((a, b) => a.y - b.y || a.x - b.x);
-  const hasIn = new Set(map.edges.map(e => e.to));
-  const seen = new Set();
-  const lines = ['# ' + map.name, ''];
-  const walk = (n, d) => {
-    const pad = '  '.repeat(d);
-    const parts = (n.text.trim() || '(sem texto)').split('\n');
-    const tag = n.c ? '[' + COLOR_NAMES[n.c] + '] ' : '';
-    if (seen.has(n.id)) { lines.push(pad + '- ↺ ' + parts[0]); return; }
-    seen.add(n.id);
-    lines.push(pad + '- ' + tag + parts[0]);
-    for (let i = 1; i < parts.length; i++) lines.push(pad + '  ' + parts[i]);
-    kids(n.id).forEach(k => walk(k, d + 1));
-  };
-  map.nodes.filter(n => !hasIn.has(n.id)).sort((a, b) => a.y - b.y || a.x - b.x).forEach(n => walk(n, 0));
-  map.nodes.filter(n => !seen.has(n.id)).forEach(n => walk(n, 0));
-  return lines.join('\n') + '\n';
-}
-
-panel.addEventListener('click', e => {
-  const b = e.target.closest ? e.target.closest('[data-p]') : null;
-  if (!b) return;
-  switch (b.dataset.p) {
-    case 'new': newMap(); closePanel(); break;
-    case 'json':
-      download(slug(map.name) + '.mapear.json', JSON.stringify({ app: 'Mapear', version: 1, ...map }, null, 2), 'application/json');
-      break;
-    case 'md': download(slug(map.name) + '.md', outline(), 'text/markdown'); break;
-    case 'import': fileIn.value = ''; fileIn.click(); break;
-    case 'install': doInstall(); break;
-  }
-});
-fileIn.addEventListener('change', () => {
-  const f = fileIn.files && fileIn.files[0];
-  if (!f) return;
-  const rd = new FileReader();
-  rd.onload = () => {
-    try {
-      const o = JSON.parse(rd.result);
-      const list = Array.isArray(o.maps) ? o.maps : [o];
-      if (!list.some(x => x && Array.isArray(x.nodes))) throw new Error('formato');
-      let last = null;
-      list.forEach(x => {
-        if (!x || !Array.isArray(x.nodes)) return;
-        const m = cleanMap(x);
-        if (store.maps.some(y => y.id === m.id)) m.id = uid();
-        store.maps.push(m);
-        last = m;
-      });
-      openMap(last.id);
-      closePanel();
-      toast('Mapa importado.');
-    } catch (_) { toast('Arquivo inválido. Use um .json exportado pelo Mapear.'); }
-  };
-  rd.readAsText(f);
-});
-
-function doInstall() {}
+$('#prev').onclick=()=>{page--;renderList();};$('#next').onclick=()=>{page++;renderList();};
+$('#new-map').onclick=()=>{newMap();renderList();};
+$('#help-map').onclick=()=>{const h=$('#help-page');h.hidden=!h.hidden;$('#maps-page').hidden=!h.hidden;};
+$('#help-back').onclick=()=>{$('#help-page').hidden=true;$('#maps-page').hidden=false;};
+window.addEventListener('resize',()=>{if(!panel.hidden)renderList();});
+document.addEventListener('keydown',e=>{if(!e.isComposing&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&['s','o'].includes(e.key.toLowerCase())){e.preventDefault();if(!e.repeat)parent.orbitarMapearFileAction(e.key.toLowerCase()==='s'?'save':'open');}});
+window.orbitarMapearFlush=()=>{endEdit();if(document.activeElement===titleIn)titleIn.blur();return save();};
+window.orbitarMapearReload=()=>{clearTimeout(saveTimer);editing=null;titleIn.value='';store=load();openMap(store.cur);if(!panel.hidden)renderList();};
 /* ============ Aviso rápido ============ */
 let toastT = 0;
 function toast(msg) {

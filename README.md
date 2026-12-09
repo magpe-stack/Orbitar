@@ -1,4 +1,4 @@
-# Orbitar — v1.6.2
+# Orbitar — v1.6.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -271,6 +271,9 @@ Use − para recolher uma janela e seu botão na barra inferior para restaurá-l
 - Normalização de coordenadas importadas e centro do zoom corrigido.
 - PDF e revisão visual permanecem pendentes.
 
-## v1.6.2 — Ergonomia do Mapear
+## v1.6.3 — Ergonomia do Mapear
 
 Redimensionamento pelo canto inferior direito ou setas (16 px), maximização e restauração, geometria local e barra de edição adaptativa. O ajuste ao mapa considera a altura real das barras. O painel de mapas ainda pode rolar; paginação e PDF permanecem pendentes.
+
+## v1.6.3
+Mapear: mapas nomeados, lista paginada, duplicação e renomeação; salvamento e abertura pelo arquivo geral do Orbitar. Exportação individual JSON/Markdown removida. PDF previsto para próxima versão.
