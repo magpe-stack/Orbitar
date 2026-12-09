@@ -1,4 +1,4 @@
-# Orbitar — v1.4.1
+# Orbitar — v1.4.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -209,3 +209,10 @@ Ferramentas > Calculadora abre uma janela não modal, arrastável pelo cabeçalh
 ## v1.4.1 — Memória e produtividade
 
 Calculadora: memória MC, MR, M+, M− e MS; histórico de até 50 resultados, reutilização e limpeza; teclado quando a janela está em foco; copiar e colar números. Memória e histórico permanecem durante a sessão, inclusive ao fechar a janela, mas não após recarregar.
+
+## v1.4.2 — Consolidação da Calculadora
+
+- Redimensionamento pela alça inferior direita ou setas quando em foco.
+- Memória, histórico e geometria salvos localmente, separados do backup de atividades.
+- Ajuste aos limites da janela e rolagem interna.
+- O cálculo em andamento não é restaurado após recarregar.

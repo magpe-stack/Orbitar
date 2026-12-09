@@ -42,6 +42,15 @@ const OrbitarCalculator=(()=>{
  function paste(previous,text){const raw=text.trim();if(!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(raw))return previous;const n=Number(raw.replace(',','.'));if(!Number.isFinite(n))return previous;return {...previous,value:{...previous.value,display:format(n),fresh:false,last:null}}}
  function recall(previous,index){const item=previous.history[index];return item?{...previous,value:{...initial(),display:item.display,expression:item.expression}}:previous}
  function keyboard(key){return /^[0-9]$/.test(key)?key:({'Enter':'=','=':'=','+':'+','-':'−','*':'×','/':'÷','%':'%',',':',','.':',','Backspace':'⌫','Delete':'CE','F9':'±'})[key]||null}
- return {initial,step,session,command,paste,recall,keyboard};
+ function restore(raw){
+  const base=session();let geometry=null;
+  if(raw&&typeof raw==='object'){
+   if(Number.isFinite(raw.memory))base.memory=raw.memory;
+   if(Array.isArray(raw.history))base.history=raw.history.filter(x=>x&&typeof x.expression==='string'&&x.expression.length<=120&&typeof x.display==='string'&&x.display.length<=32&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(x.display)&&Number.isFinite(Number(x.display))).slice(0,50).map(x=>({expression:x.expression,display:x.display}));
+   const g=raw.geometry;if(g&&['left','top','width','height'].every(k=>Number.isFinite(g[k]))&&g.width>0&&g.height>0)geometry={left:g.left,top:g.top,width:g.width,height:g.height};
+  }return {session:base,geometry};
+ }
+ function bounds(g,w,h,top){const width=Math.min(Math.max(280,g.width),Math.max(1,w-16)),height=Math.min(Math.max(240,g.height),Math.max(1,h-top-8));return {width,height,left:Math.max(0,Math.min(w-width,g.left)),top:Math.max(top,Math.min(h-height,g.top))};}
+ return {initial,step,session,command,paste,recall,keyboard,restore,bounds};
 })();
 if(typeof module!=='undefined')module.exports=OrbitarCalculator;
