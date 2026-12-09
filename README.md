@@ -1,4 +1,4 @@
-# Orbitar — v1.5.0
+# Orbitar — v1.5.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -224,3 +224,6 @@ Layout compacto adaptativo, altura mínima de 460 px quando disponível e histó
 ## v1.5.0 — Fundação da Datacalc
 
 Ferramentas → Datacalc: entrada direta de datas, calendário com mês e ano editáveis, atalhos Hoje e Limpar, inversão e intervalo em dias. Motor civil gregoriano de 0001 a 9999. Demais modalidades, histórico e integração serão incrementais.
+
+## v1.5.1 — Cálculos fundamentais da Datacalc
+Intervalo com decomposição civil, deslocamento composto (anos e meses antes de semanas e dias), idade e consulta de data com semana ISO. Entrada direta com formatação de dígitos contínuos. Datas civis gregorianas de 0001 a 9999. Histórico, dias úteis, integração e redimensionamento permanecem planejados.

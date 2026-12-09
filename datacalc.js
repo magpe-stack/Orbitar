@@ -9,5 +9,8 @@
  function monthDays(y,m){if(m===2)return y%4===0&&(y%100!==0||y%400===0)?29:28;return [4,6,9,11].includes(m)?30:31}
  function shift(t,months=0,days=0){if(t===null||!Number.isSafeInteger(months)||!Number.isSafeInteger(days))return null;const [y,m,d]=parts(t),index=(y-1)*12+m-1+months;if(index<0||index>=9999*12)return null;const yy=Math.floor(index/12)+1,mm=index%12+1;const result=civil(yy,mm,Math.min(d,monthDays(yy,mm)))+days*DAY;return result>=civil(1,1,1)&&result<=civil(9999,12,31)?result:null}
  function difference(a,b){return a===null||b===null?null:(b-a)/DAY}
- const api={civil,parse,parts,format,today,monthDays,shift,difference};if(typeof module==='object')module.exports=api;else root.OrbitarDatacalc=api;
+ function duration(a,b){if(a===null||b===null||a>b)return null;const [y,m]=parts(a),[yy,mm]=parts(b);let n=(yy-y)*12+mm-m;if(shift(a,n)>b)n--;return {years:Math.floor(n/12),months:n%12,totalMonths:n,days:difference(shift(a,n),b),totalDays:difference(a,b)}}
+ function weekday(t){return t===null?'':new Date(t).toLocaleDateString('pt-BR',{weekday:'long',timeZone:'UTC'})}
+ function info(t){if(t===null)return null;const [y,m]=parts(t),thursday=t+(4-(new Date(t).getUTCDay()||7))*DAY,isoYear=parts(thursday)[0],jan=new Date(0);jan.setUTCFullYear(isoYear,0,1);return {weekday:weekday(t),ordinal:difference(civil(y,1,1),t)+1,isoWeek:Math.floor((thursday-jan.getTime())/DAY/7)+1,isoYear,quarter:Math.ceil(m/3),semester:Math.ceil(m/6),monthDays:monthDays(y,m),yearDays:monthDays(y,2)===29?366:365,remaining:difference(t,civil(y,12,31))}}
+ const api={civil,parse,parts,format,today,monthDays,shift,difference,duration,weekday,info};if(typeof module==='object')module.exports=api;else root.OrbitarDatacalc=api;
 })(globalThis);
