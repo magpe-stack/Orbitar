@@ -1,4 +1,4 @@
-# Orbitar — v1.3.7
+# Orbitar — v1.3.8
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -191,3 +191,7 @@ Sistema > Verificar abre uma janela não modal com a versão instalada, estado d
 
 ## v1.3.7 — Página inicial
 - O aplicativo inicia na página Orbitar, mantendo Fazer disponível no menu Ações.
+
+## v1.3.8 — Cabeçalho e rolagem
+- Cabeçalho e rodapé fora da área rolável; rolagem independente do conteúdo e da barra lateral.
+- Limites superiores dos painéis flutuantes ajustados à altura real do cabeçalho.
