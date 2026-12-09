@@ -1,4 +1,4 @@
-# Orbitar — v1.3.4
+# Orbitar — v1.3.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -180,3 +180,8 @@ Ctrl+S salva e Ctrl+O abre (Cmd no macOS). Atalhos não iniciam operações conc
 
 ## v1.3.4 — Atualizar
 Sistema > Atualizar é habilitado quando há um Service Worker preparado. Confirmação e gravação local precedem a ativação; a aba solicitante recarrega após controllerchange. Outras abas recebem aviso para recarregar. Cronômetros persistidos são recuperados; áudio ambiente precisa ser reiniciado. A primeira migração a partir de v1.3.3 requer fechar todas as abas e reabrir. A instalação automática quando não há abas abertas continua sendo o comportamento nativo.
+
+## v1.3.5 — Consolidação
+- Bloqueia abertura e salvamento durante ativação; distingue falha de preparação de ausência de atualização.
+- Limpeza restrita aos caches versionados do Orbitar.
+- Teste de publicação: mantenha v1.3.4 aberta, publique v1.3.5, use Sistema > Verificar e Atualizar; confirme em Ajuda > Sobre e teste offline. Preserve um JSON antes do teste.
