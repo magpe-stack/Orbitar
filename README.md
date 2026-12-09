@@ -147,3 +147,10 @@ Modos flutuante, acoplado à direita e recolhido. O botão Abrir órbita restaur
 
 - Tarefas pendentes com data, hábitos conforme frequência semanal e compromissos futuros (incluindo recorrências) aparecem como previsões, sem contar como realizações.
 - Som e identidade ativados por padrão; preferências explícitas são preservadas e incluídas no backup.
+
+## v1.2.14 — Consolidação temporal
+
+- Direção temporal também aplicada a intervalos personalizados, incluindo hoje nos filtros passado e futuro.
+- Botão Hoje quando a data está no intervalo; seleção preservada ao alterar etiquetas e ações ou retornar à página.
+- Intervalos exclusivamente passados começam na data mais recente; intervalos futuros na primeira data.
+- Sete verificações adicionais de filtros personalizados.
