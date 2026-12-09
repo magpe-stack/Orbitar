@@ -4,7 +4,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 const context=vm.createContext({});
-vm.runInContext(src.slice(src.indexOf('const palettes='),src.indexOf('const menus='))+src.slice(src.indexOf('function validateBackup('),src.indexOf('function exportBackup(')),context);
+vm.runInContext(src.slice(src.indexOf('const palettes='),src.indexOf('const menus='))+src.slice(src.indexOf('function validateBackup('),src.indexOf('function dailyBackupName(')),context);
 const valid={version:1,theme:'Original',dark:false,grade:15,tags:[],records:[]};
 const check=x=>context.validateBackup(x);
 assert.equal(check(valid).version,1);
