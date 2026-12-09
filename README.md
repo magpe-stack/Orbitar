@@ -109,3 +109,6 @@ Períodos de 7, 30, 90 dias, 12 meses e personalizado (até 3660 dias, sem datas
 
 ## v1.2.4 — Consolidação orbital (etapa 5/5)
 Catraca circular bidirecional, com passagem contínua entre extremos e voltas sucessivas. O arco fecha ao avançar do último para o primeiro encaixe. As datas se repetem dentro do período escolhido. Intervalos de um único encaixe não giram. Seleção direta pelo caminho angular mais curto; histórico não é reconstruído quando a seleção permanece igual.
+
+## v1.2.5 — Refinamento visual e sonoro
+Esfera central sem texto. Clique horário original preservado (850–180 Hz); clique anti-horário com a mesma duração e intensidade, mas frequência de 720–230 Hz. A direção é determinada pela variação angular real, inclusive na passagem entre extremos.
