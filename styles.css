@@ -141,3 +141,11 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 .calculator-function{background:color-mix(in srgb,var(--color-3) 12%,var(--surface))}
 .calculator-keys .calculator-equals{background:var(--accent);color:var(--surface)}
 .calculator-keys .calculator-equals:hover{filter:brightness(1.12)}
+
+.calculator-heading{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.calculator-memory{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.calculator-memory button{padding:6px 2px;font-size:.85rem}
+.calculator-history{max-height:160px;overflow:auto;border-top:1px solid var(--line);padding-top:6px}
+.calculator-history[hidden]{display:none}
+.calculator-history-item{display:block;width:100%;text-align:right;margin-top:4px;overflow-wrap:anywhere}
+#calculator-display{user-select:text}

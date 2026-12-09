@@ -7,3 +7,9 @@ test('unary operations and percentage',()=>{assert.equal(run('9','√x'),'3');as
 test('invalid operations and recovery',()=>{assert.equal(run('1','÷','0','='),'Erro');assert.equal(run('1','÷','0','=','7'),'7');assert.equal(run('9','±','√x'),'Erro')});
 test('clear, backspace, repeated equals and chaining',()=>{assert.equal(run('1','2','⌫'),'1');assert.equal(run('2','+','9','CE','3','='),'5');assert.equal(run('2','+','3','=','='),'8');assert.equal(run('2','+','3','×','4','='),'20');assert.equal(run('9','C'),'0')});
 test('menu and offline integration',()=>{assert.match(fs.readFileSync('app.js','utf8'),/item==='Calculadora'\)openCalculator\(\)/);assert.match(fs.readFileSync('index.html','utf8'),/calculator\.js/);assert.match(fs.readFileSync('service-worker.js','utf8'),/calculator\.js/)});
+const {session,command,paste,recall,keyboard}=require('../calculator.js');
+test('memory store add subtract recall and clear',()=>{let s=['5','MS','C','2','M+','C','1','M−','MR'].reduce(command,session());assert.equal(s.memory,6);assert.equal(s.value.display,'6');assert.equal(command(s,'MC').memory,null)});
+test('memory recall as pending operand',()=>{const s=['3','MS','C','2','+','MR','='].reduce(command,session());assert.equal(s.value.display,'5')});
+test('history bounded and reusable',()=>{let s=['2','+','3','='].reduce(command,session());assert.equal(s.history[0].display,'5');for(let i=0;i<60;i++)s=command(s,'=');assert.equal(s.history.length,50);assert.equal(recall(s,1).value.display,s.history[1].display)});
+test('paste numeric values only',()=>{const s=session();assert.equal(paste(s,'-12,5').value.display,'-12.5');assert.equal(paste(s,'1e3').value.display,'1000');assert.equal(paste(s,'1+2'),s);assert.equal(paste(s,'Infinity'),s)});
+test('keyboard mapping',()=>{assert.equal(keyboard('Enter'),'=');assert.equal(keyboard('*'),'×');assert.equal(keyboard('.'),',');assert.equal(keyboard('Backspace'),'⌫');assert.equal(keyboard('a'),null)});

@@ -298,7 +298,7 @@ function fileShortcut(e){
 document.addEventListener('keydown',e=>{const action=fileShortcut(e);if(!action)return;e.preventDefault();if(e.repeat||openBusy||backupBusy||document.querySelector('dialog[open]'))return;document.querySelectorAll('nav details').forEach(d=>d.open=false);if(action==='save')exportBackup();else importBackup()});
 
 setInterval(tick,500);setInterval(agendaTick,1000);
-for(const [name,items] of Object.entries(menus)){const d=el('details',undefined,$('menus'));el('summary',name,d);const list=el('div',undefined,d);list.className='dropdown';for(const item of items){const menuButton=btn(item==='D1'?'D1 — Histórico integrado':item==='Salvar'?'Salvar (Ctrl+S)':item==='Abrir'?'Abrir (Ctrl+O)':item,list,()=>{d.open=false;if(actionPages.includes(item))render(item);else if(item==='Calculadora')openCalculator();else if(item==='Aparência')appearance();else if(item==='Salvar')exportBackup();else if(item==='Abrir')importBackup();else if(item==='D1')historyView();else if(item==='Manual')window.open('./manual.html','_blank','noopener');else if(item==='Sobre'){const d=$('dialog');d.replaceChildren();el('h2','Orbitar v1.4.0',d);el('p','Aplicativo desktop-first, com dados locais e operação offline após o primeiro carregamento.',d);btn('Fechar',d,()=>d.close());d.showModal()}else if(item==='Verificar')openUpdateWindow();else if(item==='Blog')window.open('https://magpe-stack.github.io/Orbitar-Blog/','_blank','noopener');else if(item==='Github')window.open('https://github.com/magpe-stack/Orbitar','_blank','noopener');else $('status').textContent=item+' — Módulo em desenvolvimento.'});}d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('nav details').forEach(x=>{if(x!==d)x.open=false})})}
+for(const [name,items] of Object.entries(menus)){const d=el('details',undefined,$('menus'));el('summary',name,d);const list=el('div',undefined,d);list.className='dropdown';for(const item of items){const menuButton=btn(item==='D1'?'D1 — Histórico integrado':item==='Salvar'?'Salvar (Ctrl+S)':item==='Abrir'?'Abrir (Ctrl+O)':item,list,()=>{d.open=false;if(actionPages.includes(item))render(item);else if(item==='Calculadora')openCalculator();else if(item==='Aparência')appearance();else if(item==='Salvar')exportBackup();else if(item==='Abrir')importBackup();else if(item==='D1')historyView();else if(item==='Manual')window.open('./manual.html','_blank','noopener');else if(item==='Sobre'){const d=$('dialog');d.replaceChildren();el('h2','Orbitar v1.4.1',d);el('p','Aplicativo desktop-first, com dados locais e operação offline após o primeiro carregamento.',d);btn('Fechar',d,()=>d.close());d.showModal()}else if(item==='Verificar')openUpdateWindow();else if(item==='Blog')window.open('https://magpe-stack.github.io/Orbitar-Blog/','_blank','noopener');else if(item==='Github')window.open('https://github.com/magpe-stack/Orbitar','_blank','noopener');else $('status').textContent=item+' — Módulo em desenvolvimento.'});}d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('nav details').forEach(x=>{if(x!==d)x.open=false})})}
 document.addEventListener('click',e=>{if(!e.target.closest('nav'))document.querySelectorAll('nav details').forEach(d=>d.open=false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('nav details').forEach(d=>d.open=false)});// Barra lateral: fixada ocupa espaço; desafixada abre sobre a área principal.
 const sidebar=$('sidebar'), toggle=$('sidebar-toggle'), pin=$('sidebar-pin');
 let sidebarOpen=false;
@@ -332,7 +332,7 @@ function updateAvailable(reg){return Boolean(reg?.waiting&&navigator.serviceWork
 function syncUpdateButton(){const ready=updateAvailable(updateRegistration);const b=$('apply-update');if(b){b.hidden=!ready;b.disabled=!ready||updateApplying;}document.querySelectorAll('#menus details').forEach(d=>{if(d.querySelector('summary').textContent==='Sistema')d.classList.toggle('update-available',ready)});}
 function showUpdateAvailable(){syncUpdateButton();updateNotice('Nova versão disponível. Use Sistema > Verificar.');const worker=updateRegistration.waiting;if(worker){const channel=new MessageChannel();channel.port1.onmessage=e=>{channel.port1.close();if(updateRegistration.waiting===worker&&/^\d+\.\d+\.\d+$/.test(e.data?.version||''))updateNotice('Nova versão disponível: '+e.data.version)};worker.postMessage({type:'ORBITAR_VERSION'},[channel.port2]);setTimeout(()=>channel.port1.close(),5000)}}
 function updateNotice(message){$('status').textContent=message;const info=$('update-info');if(info)info.textContent=message}
-function openUpdateWindow(){const d=floatingWindow('update-window','Verificar atualizações');if(!$('update-info')){const body=el('div',undefined,d);body.className='floating-body';el('h2','Orbitar',body);el('p','Versão atual: 1.4.0',body);const info=el('p','Verificando atualizações…',body);info.id='update-info';info.setAttribute('role','status');const b=btn('Atualizar',body,applyOrbitarUpdate);b.id='apply-update';b.hidden=true;btn('Verificar novamente',body,checkOrbitarUpdate);btn('Fechar',body,()=>{d.hidden=true})}syncUpdateButton();checkOrbitarUpdate()}
+function openUpdateWindow(){const d=floatingWindow('update-window','Verificar atualizações');if(!$('update-info')){const body=el('div',undefined,d);body.className='floating-body';el('h2','Orbitar',body);el('p','Versão atual: 1.4.1',body);const info=el('p','Verificando atualizações…',body);info.id='update-info';info.setAttribute('role','status');const b=btn('Atualizar',body,applyOrbitarUpdate);b.id='apply-update';b.hidden=true;btn('Verificar novamente',body,checkOrbitarUpdate);btn('Fechar',body,()=>{d.hidden=true})}syncUpdateButton();checkOrbitarUpdate()}
 
 function watchUpdate(reg){const observe=worker=>{if(!worker)return;worker.addEventListener('statechange',()=>{if(updateAvailable(reg))showUpdateAvailable();else syncUpdateButton();if(worker.state==='activated'&&!navigator.serviceWorker.controller)updateNotice('Serviço offline preparado.');if(worker.state==='redundant'&&!updateAvailable(reg))updateNotice('Não foi possível preparar a atualização.')})};observe(reg.installing);observe(reg.waiting);if(updateAvailable(reg))showUpdateAvailable();reg.addEventListener('updatefound',()=>observe(reg.installing));}
 function updateBlockReason(busy,dialogOpen){return busy?'Aguarde a operação de arquivo terminar.':dialogOpen?'Salve ou feche o formulário antes de atualizar.':'';}
@@ -348,17 +348,31 @@ if(typeof ResizeObserver!=='undefined'){const headerObserver=new ResizeObserver(
 
 function openCalculator(){
  const d=floatingWindow('calculator-window','Calculadora');
- if($('calculator-display')){d.querySelector('button').focus();return}
+ if($('calculator-display')){d.focus();return}
  const body=el('div',undefined,d);body.className='calculator-body';
- el('h2','Padrão',body);
+ const heading=el('div',undefined,body);heading.className='calculator-heading';el('h2','Padrão',heading);const historyToggle=btn('Histórico',heading,()=>{historyPanel.hidden=!historyPanel.hidden;historyToggle.setAttribute('aria-expanded',String(!historyPanel.hidden));syncHeaderGeometry()});historyToggle.setAttribute('aria-expanded','false');
  const expression=el('div','',body);expression.className='calculator-expression';
  const display=el('output','0',body);display.id='calculator-display';display.setAttribute('aria-live','polite');
+ const memory=el('div',undefined,body);memory.className='calculator-memory';
  const keys=el('div',undefined,body);keys.className='calculator-keys';
- let value=OrbitarCalculator.initial();
+ const tools=el('div',undefined,body);tools.className='calculator-heading';
+ const notice=el('small','',body);notice.setAttribute('role','status');
+ const historyPanel=el('section',undefined,body);historyPanel.className='calculator-history';historyPanel.hidden=true;
+ let session=OrbitarCalculator.session();const memoryButtons={};
+ function refresh(){display.textContent=session.value.display.replace('.',',');expression.textContent=session.value.expression.replaceAll('.',',');memoryButtons.MR.disabled=memoryButtons.MC.disabled=session.memory===null;historyPanel.replaceChildren();const h=el('div',undefined,historyPanel);h.className='calculator-heading';el('strong','Histórico',h);btn('Limpar',h,()=>{session={...session,history:[]};refresh()});if(!session.history.length)el('p','Nenhum cálculo realizado.',historyPanel);session.history.forEach((item,i)=>{const b=btn(item.expression.replaceAll('.',',')+' '+item.display.replace('.',','),historyPanel,()=>{session=OrbitarCalculator.recall(session,i);refresh()});b.className='calculator-history-item'})}
+ function run(key){session=OrbitarCalculator.command(session,key);notice.textContent='';refresh()}
+ function pasteText(text){const next=OrbitarCalculator.paste(session,text);if(next===session){notice.textContent='Cole um número válido.';return}session=next;refresh();notice.textContent='Valor colado.'}
+ for(const key of ['MC','MR','M+','M−','MS'])memoryButtons[key]=btn(key,memory,()=>run(key));
+ btn('Copiar',tools,async()=>{try{await navigator.clipboard.writeText(display.textContent);notice.textContent='Valor copiado.'}catch{notice.textContent='Não foi possível copiar. Selecione o valor e use Ctrl+C.'}});
+ btn('Colar',tools,async()=>{try{pasteText(await navigator.clipboard.readText())}catch{notice.textContent='Use Ctrl+V com a calculadora em foco.'}});
+ d.addEventListener('paste',e=>{e.preventDefault();pasteText(e.clipboardData.getData('text/plain'))});
+ d.addEventListener('copy',e=>{if(window.getSelection()?.toString())return;e.preventDefault();e.clipboardData.setData('text/plain',display.textContent)});
+ d.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;if(e.key==='Enter'&&e.target.closest('button')&&!e.target.closest('.calculator-keys'))return;const key=OrbitarCalculator.keyboard(e.key);if(key){e.preventDefault();e.stopPropagation();run(key)}});
+ d.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))d.focus({preventScroll:true})});d.tabIndex=-1;
  const labels={'%':'Porcentagem','CE':'Limpar entrada','C':'Limpar tudo','⌫':'Apagar último dígito','1/x':'Inverso','x²':'Quadrado','√x':'Raiz quadrada','÷':'Dividir','×':'Multiplicar','−':'Subtrair','+':'Somar','±':'Alterar sinal',',':'Vírgula decimal','=':'Igual'};
  for(const key of ['%','CE','C','⌫','1/x','x²','√x','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0',',','=']){
-  const b=btn(key,keys,()=>{value=OrbitarCalculator.step(value,key);display.textContent=value.display.replace('.',',');expression.textContent=value.expression.replaceAll('.',',')});
+  const b=btn(key,keys,()=>run(key));
   b.setAttribute('aria-label',labels[key]||key);b.className=key==='='?'calculator-equals':/^\d$/.test(key)?'calculator-number':'calculator-function';
  }
- d.querySelector('button').focus();
+ refresh();d.focus();
 }

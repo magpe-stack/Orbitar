@@ -27,6 +27,21 @@ const OrbitarCalculator=(()=>{
   const value=key==='±'?-n:key==='√x'?Math.sqrt(n):key==='x²'?n*n:key==='1/x'?1/n:key==='%'?(['+','−'].includes(s.op)?s.left*n/100:n/100):n;
   return {...s,display:format(value),fresh:key==='±'?s.fresh:false,last:null};
  }
- return {initial,step};
+ const session=()=>({value:initial(),memory:null,history:[]});
+ function command(previous,key){
+  const s={...previous};const n=Number(s.value.display);
+  if(key==='MC'){s.memory=null;return s}
+  if(key==='MR'){if(s.memory!==null)s.value={...s.value,display:format(s.memory),fresh:false,last:null};return s}
+  if(['MS','M+','M−'].includes(key)){
+   if(Number.isFinite(n)){const m=key==='MS'?n:(s.memory??0)+(key==='M+'?n:-n);if(Number.isFinite(m))s.memory=m}return s;
+  }
+  s.value=step(s.value,key);
+  if(key==='='&&(previous.value.op||previous.value.last)&&previous.value.display!=='Erro'&&s.value.display!=='Erro')s.history=[{expression:s.value.expression,display:s.value.display},...s.history].slice(0,50);
+  return s;
+ }
+ function paste(previous,text){const raw=text.trim();if(!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(raw))return previous;const n=Number(raw.replace(',','.'));if(!Number.isFinite(n))return previous;return {...previous,value:{...previous.value,display:format(n),fresh:false,last:null}}}
+ function recall(previous,index){const item=previous.history[index];return item?{...previous,value:{...initial(),display:item.display,expression:item.expression}}:previous}
+ function keyboard(key){return /^[0-9]$/.test(key)?key:({'Enter':'=','=':'=','+':'+','-':'−','*':'×','/':'÷','%':'%',',':',','.':',','Backspace':'⌫','Delete':'CE','F9':'±'})[key]||null}
+ return {initial,step,session,command,paste,recall,keyboard};
 })();
 if(typeof module!=='undefined')module.exports=OrbitarCalculator;
