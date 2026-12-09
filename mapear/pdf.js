@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 function layout(bounds, paper='A4', orientation='auto', header=0){
+ if(!bounds||![bounds.w,bounds.h].every(v=>Number.isFinite(v)&&v>0)||!Number.isFinite(header)||header<0||header>100)throw new RangeError('Dimensões inválidas');
  const sizes={A4:[595.28,841.89],A3:[841.89,1190.55],A5:[419.53,595.28],Carta:[612,792]};
  let [w,h]=sizes[paper]||sizes.A4; const margin=24;
  if(paper==='mapa'){w=Math.max(144,Math.min(14400,bounds.w*.75+48));h=Math.max(144,Math.min(14400,bounds.h*.75+48+header));}

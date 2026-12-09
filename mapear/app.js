@@ -758,26 +758,29 @@ document.addEventListener('click', e => {
 const pdfDialog = $('#pdf-dialog');
 function pdfBounds(){
  const rs=map.nodes.map(rectOf); if(!rs.length)return null;
- const x=Math.min(...rs.map(r=>r.x))-240,y=Math.min(...rs.map(r=>r.y))-240;
- return {x,y,w:Math.max(...rs.map(r=>r.x+r.w))+240-x,h:Math.max(...rs.map(r=>r.y+r.h))+240-y};
+ let x=Infinity,y=Infinity,right=-Infinity,bottom=-Infinity;
+ const include=(a,b)=>{x=Math.min(x,a);y=Math.min(y,b);right=Math.max(right,a);bottom=Math.max(bottom,b);};
+ for(const r of rs){include(r.x,r.y);include(r.x+r.w,r.y+r.h);}
+ for(const e of map.edges){const a=N(e.from),z=N(e.to);if(!a||!z)continue;const v=pathFor(rectOf(a),rectOf(z)).match(/-?\d+(?:\.\d+)?/g).map(Number);for(let i=0;i<v.length;i+=2)include(v[i],v[i+1]);}
+ return {x:x-16,y:y-16,w:right-x+32,h:bottom-y+32};
 }
 function pdfOptions(){const title=$('#pdf-title').checked,date=$('#pdf-date').checked;return {title,date,theme:$('#pdf-bg').value==='theme',paper:$('#pdf-paper').value,orientation:$('#pdf-orientation').value,header:(title?24:0)+(date?16:0)};}
 function pdfInfo(){const b=pdfBounds();if(!b)return;const o=pdfOptions(),l=MapearPDF.layout(b,o.paper,o.orientation,o.header);$('#pdf-info').textContent=`Uma página · ${Math.round(l.w/72*25.4)} × ${Math.round(l.h/72*25.4)} mm`+(15*l.scale<8?' · Atenção: texto pequeno. Prefira papel maior.':'');}
 function openPDF(){endEdit();if(!map.nodes.length){toast('Crie pelo menos uma caixa para gerar o PDF.');return;}pdfInfo();pdfDialog.showModal();refreshPDFPreview();}
 pdfDialog.addEventListener('change',pdfInfo);
-function refreshPDFPreview(){try{const canvas=renderPDFPage();const preview=$('#pdf-preview');preview.width=canvas.width;preview.height=canvas.height;preview.getContext('2d').drawImage(canvas,0,0);}catch(e){$('#pdf-info').textContent='Prévia indisponível: '+e.message;}}
+function refreshPDFPreview(){try{const canvas=renderPDFPage(true);const preview=$('#pdf-preview');preview.width=canvas.width;preview.height=canvas.height;preview.getContext('2d').drawImage(canvas,0,0);}catch(e){$('#pdf-info').textContent='Prévia indisponível: '+e.message;}}
 pdfDialog.addEventListener('change',refreshPDFPreview);
-function renderPDFPage(){
+function renderPDFPage(preview=false){
  const b=pdfBounds(),o=pdfOptions(),l=MapearPDF.layout(b,o.paper,o.orientation,o.header);
- const canvas=document.createElement('canvas'),density=Math.min(3,4096/Math.max(l.w,l.h));canvas.width=Math.ceil(l.w*density);canvas.height=Math.ceil(l.h*density);
+ const canvas=document.createElement('canvas'),density=Math.min(preview?1:3,(preview?900:4096)/Math.max(l.w,l.h));canvas.width=Math.ceil(l.w*density);canvas.height=Math.ceil(l.h*density);
  const ctx=canvas.getContext('2d');ctx.scale(canvas.width/l.w,canvas.height/l.h);
  const css=getComputedStyle(document.documentElement),ink=o.theme?css.getPropertyValue('--ink').trim():'#222';
- ctx.fillStyle=o.theme?css.getPropertyValue('--bg').trim():'#fff';ctx.fillRect(0,0,l.w,l.h);ctx.fillStyle=ink;
+ ctx.fillStyle=o.theme?css.getPropertyValue('--bg').trim():'#fff';ctx.fillRect(0,0,l.w,l.h);ctx.fillStyle=ink;ctx.textBaseline='alphabetic';
  let ty=24;if(o.title){ctx.font='bold 16px system-ui';ctx.fillText(map.name,24,ty+16,l.w-48);ty+=24;}if(o.date){ctx.font='11px system-ui';ctx.fillText(new Date().toLocaleDateString('pt-BR'),24,ty+11);}
  ctx.translate(l.x,l.y);ctx.scale(l.scale,l.scale);ctx.translate(-b.x,-b.y);
  ctx.strokeStyle=o.theme?css.getPropertyValue('--line').trim():'#777';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
  for(const e of map.edges){const a=N(e.from),z=N(e.to);if(!a||!z)continue;const d=pathFor(rectOf(a),rectOf(z));ctx.stroke(new Path2D(d));const nums=d.match(/-?\d+(?:\.\d+)?/g).map(Number);const [cx,cy,x,y]=nums.slice(-4),angle=Math.atan2(y-cy,x-cx);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10*Math.cos(angle-.45),y-10*Math.sin(angle-.45));ctx.lineTo(x-10*Math.cos(angle+.45),y-10*Math.sin(angle+.45));ctx.closePath();ctx.fill();}
- for(const n of map.nodes){const r=rectOf(n),el=els.get(n.id),style=getComputedStyle(el),txt=el.firstChild,ts=getComputedStyle(txt);ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fillStyle=o.theme?style.backgroundColor:'#fff';ctx.fill();ctx.strokeStyle=style.borderColor;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=ink;ctx.font=`${ts.fontSize} ${ts.fontFamily}`;ctx.textBaseline='top';
+ for(const n of map.nodes){const r=rectOf(n),el=els.get(n.id),style=getComputedStyle(el),txt=el.firstChild,ts=getComputedStyle(txt);ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,12);ctx.fillStyle=o.theme?style.backgroundColor:'#fff';ctx.fill();ctx.strokeStyle=style.borderColor;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=ink;ctx.font=`${ts.fontWeight} ${ts.fontSize} ${ts.fontFamily}`;ctx.textBaseline='top';
  // Reproduz as quebras reais do texto pelo layout DOM, inclusive Unicode.
  const walker=document.createTreeWalker(txt,NodeFilter.SHOW_TEXT);let node;const base=el.getBoundingClientRect(),k=map.view.k;while((node=walker.nextNode())){const range=document.createRange();let line='',lx=0,ly=0;for(let i=0;i<node.length;){const ch=String.fromCodePoint(node.data.codePointAt(i));range.setStart(node,i);i+=ch.length;range.setEnd(node,i);const q=range.getBoundingClientRect(),x=r.x+(q.left-base.left)/k,y=r.y+(q.top-base.top)/k;if(line&&Math.abs(y-ly)>1){ctx.fillText(line,lx,ly);line='';}if(!line){lx=x;ly=y;}if(ch!=='\n')line+=ch;}if(line)ctx.fillText(line,lx,ly);}
  }
