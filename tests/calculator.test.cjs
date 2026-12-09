@@ -17,3 +17,6 @@ const {restore,bounds}=require('../calculator.js');
 test('restore memory and history without restoring pending calculation',()=>{const r=restore({memory:42,history:[{expression:'2 + 3 =',display:'5'}],geometry:{left:10,top:100,width:340,height:500}});assert.equal(r.session.memory,42);assert.equal(r.session.history[0].display,'5');assert.equal(r.session.value.display,'0');assert.equal(r.geometry.width,340)});
 test('reject malformed stored preferences',()=>{const r=restore({memory:'42',history:[null,{expression:'bad',display:'Infinity'}],geometry:{width:-1}});assert.equal(r.session.memory,null);assert.deepEqual(r.session.history,[]);assert.equal(r.geometry,null)});
 test('clamp geometry to available viewport',()=>{assert.deepEqual(bounds({left:900,top:800,width:600,height:900},1024,700,100),{left:424,top:108,width:600,height:592})});
+
+test('history pagination clamps and preserves all entries',()=>{const {historyPage}=require('../calculator.js');const h=Array.from({length:50},(_,i)=>i);assert.deepEqual(historyPage(h,99),{index:9,total:10,items:[45,46,47,48,49]});assert.deepEqual(historyPage([],9),{index:0,total:1,items:[]})});
+test('compact geometry respects minimum when available',()=>{assert.equal(bounds({left:0,top:100,width:340,height:200},1024,800,100).height,460)});

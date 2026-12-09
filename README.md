@@ -1,4 +1,4 @@
-# Orbitar — v1.4.2
+# Orbitar — v1.4.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -216,3 +216,7 @@ Calculadora: memória MC, MR, M+, M− e MS; histórico de até 50 resultados, r
 - Memória, histórico e geometria salvos localmente, separados do backup de atividades.
 - Ajuste aos limites da janela e rolagem interna.
 - O cálculo em andamento não é restaurado após recarregar.
+
+## v1.4.3 — Calculadora sem barras de rolagem
+
+Layout compacto adaptativo, altura mínima de 460 px quando disponível e histórico paginado de cinco resultados. O histórico abre à direita quando há espaço ou substitui temporariamente o teclado.

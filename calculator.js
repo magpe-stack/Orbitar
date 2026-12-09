@@ -50,7 +50,8 @@ const OrbitarCalculator=(()=>{
    const g=raw.geometry;if(g&&['left','top','width','height'].every(k=>Number.isFinite(g[k]))&&g.width>0&&g.height>0)geometry={left:g.left,top:g.top,width:g.width,height:g.height};
   }return {session:base,geometry};
  }
- function bounds(g,w,h,top){const width=Math.min(Math.max(280,g.width),Math.max(1,w-16)),height=Math.min(Math.max(240,g.height),Math.max(1,h-top-8));return {width,height,left:Math.max(0,Math.min(w-width,g.left)),top:Math.max(top,Math.min(h-height,g.top))};}
- return {initial,step,session,command,paste,recall,keyboard,restore,bounds};
+ function bounds(g,w,h,top){const width=Math.min(Math.max(280,g.width),Math.max(1,w-16)),height=Math.min(Math.max(460,g.height),Math.max(1,h-top-8));return {width,height,left:Math.max(0,Math.min(w-width,g.left)),top:Math.max(top,Math.min(h-height,g.top))};}
+ function historyPage(history,index){const total=Math.max(1,Math.ceil(history.length/5));index=Math.max(0,Math.min(total-1,index));return {index,total,items:history.slice(index*5,index*5+5)}}
+ return {initial,step,session,command,paste,recall,keyboard,restore,bounds,historyPage};
 })();
 if(typeof module!=='undefined')module.exports=OrbitarCalculator;
