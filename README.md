@@ -1,4 +1,4 @@
-# Orbitar — v1.12.12
+# Orbitar — v1.12.13
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -499,3 +499,6 @@ Metas pessoais com progresso manual e registros voluntários das dimensões, com
 
 ## v1.12.12 — Reflexões
 Diário voluntário com perguntas livres ou derivadas de Descobertas, rascunho persistente, registro datado, edição e exclusão. Até 365 registros de 4.000 caracteres; textos locais incluídos no JSON e apagados pelo controle de privacidade.
+
+## v1.12.13 — Relatórios
+Síntese local com consentimento, períodos de 7, 30 e 90 dias e exportação TXT mediante confirmação. Inclui indicadores, descobertas, correlações, metas, dimensões e contagem de reflexões, sem seus textos ou rascunhos. Não armazena cópias dos relatórios.

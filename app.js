@@ -273,6 +273,7 @@ function renderDataPage(page,w){
   function update(){output.replaceChildren();const period=Number(select.value),now=Date.now(),start=new Date(now);start.setDate(start.getDate()-period+1);el('p',start.toLocaleDateString('pt-BR')+' a '+new Date(now).toLocaleDateString('pt-BR')+' (hoje parcial).',output);const rows=analyticsDiscoveries(state.records,state.analytics,period,now);if(!rows.length)el('p','Ainda não há amostras suficientes para as regras de descoberta. Continue registrando apenas se desejar.',output);for(const r of rows){el('h3',r.title,output);el('p',r.evidence,output);el('p',r.limit,output);el('p',r.question,output);}el('p','A ausência de registros não indica ausência de atividade. Históricos de eventos podem estar incompletos (até 2.000 por grupo).',output);}
   select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
+ if(page==='Relatórios'){renderReports(panel,enabled);return;}
  if(page==='Reflexões'){renderReflections(panel,enabled);return;}
  if(page==='Evolução'){renderEvolution(panel,enabled);return;}
  if(page==='Dimensões'){renderDimensions(panel,enabled);return;}
@@ -569,6 +570,25 @@ function analyticsSummary(records){
  let completed=0;
  for(const r of records){if(Object.hasOwn(counts,r.page))counts[r.page]++;if(r.page==='Fazer'&&r.completedAt!=null)completed++;}
  return {counts,completed,total:Object.values(counts).reduce((a,b)=>a+b,0)};
+}
+function analyticsReport(records,a,period,now){
+ if(a?.enabled!==true||![7,30,90].includes(period)||!Number.isFinite(now))return null;
+ const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-period+1);
+ const date=t=>new Date(t).toLocaleDateString('pt-BR');
+ const p=analyticsPanorama(a.events||[],period,now),t=analyticsTasks(records,a.events||[],period,now),h=analyticsHabits(records,period,now).current;
+ const sections=[{title:'Panorama',lines:[`${p.total} eventos em ${p.activeDays} dias; período anterior: ${p.previous}.`,`Eventos de conclusão: ${p.completed}; encerramentos de foco: ${p.focus}.`]},{title:'Tarefas',lines:[`${t.periodDone} conclusões de tarefas existentes no período; anterior: ${t.previousDone}.`,`${t.onTime} no prazo, ${t.late} após o prazo, ${t.undated} sem data.`,`Situação atual: ${t.pending} pendentes, ${t.overdue} atrasadas.`]},{title:'Hábitos',lines:[`${h.reached} de ${h.recorded} dias-hábito registrados atingiram a meta; ${h.planned} previstos, ${h.frozen} congelados.`]},{title:'Ferramentas',lines:analyticsTools(a.toolEvents||[],period,now).map(x=>`${x.tool}: ${x.current} aberturas; anterior: ${x.previous}.`)},{title:'Descobertas',lines:analyticsDiscoveries(records,a,period,now).flatMap(x=>[x.title,x.evidence,x.limit,x.question])},{title:'Correlações',lines:analyticsCorrelations(records,a,period,now).map(x=>`${x.title}: ${x.n} dias pareados; ${x.r===null?'dados insuficientes ou sem variação':'Pearson '+x.r.toFixed(2).replace('.',',')}.`)},{title:'Evolução — situação atual',lines:[`${(a.goals||[]).length} metas cadastradas.`,...(a.goals||[]).map(x=>`${x.name}: ${x.progress}% (manual).`),...(a.dimensions||[]).map(x=>`${x.name}: ${x.score??'sem avaliação'}.`),...(a.snapshots?.length?dimensionChanges(a.snapshots[a.snapshots.length-1].dimensions,a.dimensions||[]).map(x=>`${x.name}: ${x.previous} → ${x.current} desde o último registro.`):[])]},{title:'Reflexões',lines:[`${(a.reflections||[]).filter(x=>x.at>=start.getTime()&&x.at<=now).length} reflexões registradas no período. Textos e rascunhos não incluídos.`]}];
+ if(!sections[4].lines.length)sections[4].lines.push('Sem descobertas com amostra suficiente.');
+ return {heading:`Orbitar — Relatório pessoal: ${date(start)} a ${date(now)} (hoje parcial)`,sections,limits:'Correlações usam os dias completos anteriores, mínimo de cinco pares e não implicam causalidade. Metas, dimensões e pendências representam a situação atual, não o período. Hábitos e prazos usam configurações atuais. Aberturas não medem resultados. Históricos limitados a 2.000 eventos por grupo; ausência de registro não significa ausência de atividade.'};
+}
+function reportText(report){return [report.heading,...report.sections.flatMap(x=>['',x.title,...x.lines]),'',report.limits].join('\n');}
+function renderReports(panel,enabled){
+ el('p','Síntese local dos registros. O relatório pode conter informações pessoais.',panel);
+ if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
+ const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período',controls);const select=el('select',undefined,controls);select.setAttribute('aria-label','Período do relatório');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics.period||30);
+ const output=el('div',undefined,panel);let report;
+ function update(){report=analyticsReport(state.records,state.analytics,Number(select.value),Date.now());output.replaceChildren();el('h3',report.heading,output);for(const x of report.sections){el('h4',x.title,output);for(const line of x.lines)el('p',line,output);}el('p',report.limits,output);}
+ btn('Exportar',controls,()=>{if(state.analytics?.enabled!==true||!report)return;if(!confirm('Exportar relatório pessoal em texto? O arquivo contém informações pessoais sem criptografia.'))return;const url=URL.createObjectURL(new Blob([reportText(report)],{type:'text/plain;charset=utf-8'})),link=el('a',undefined,document.body);link.href=url;link.download='Orbitar-relatorio-'+day()+'.txt';link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old.period||30);}update();};update();
 }
 function validateBackup(data){
  const x=data?.format==='orbitar-backup'?data.state:data;
