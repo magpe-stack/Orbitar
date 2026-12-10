@@ -1,4 +1,4 @@
-# Orbitar — v1.8.0
+# Orbitar — v1.8.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -318,3 +318,6 @@ Prévia gráfica em canvas e PDF com cabeçalho colorido e rodapé, usando a mes
 
 ## v1.8.0 — Cronografadora
 Cadastro, edição e exclusão de etapas, duração em dias corridos, progresso e Gantt paginado. Rascunho local independente do backup geral nesta etapa.
+
+## v1.8.1 — Gerenciamento da Cronografadora
+Múltiplos cronogramas, criação, renomeação, duplicação, exclusão, migração do rascunho e backup integrado.
