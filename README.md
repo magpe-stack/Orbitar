@@ -1,4 +1,4 @@
-# Orbitar — v1.6.7
+# Orbitar — v1.7.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -295,3 +295,6 @@ Gerar PDF no Mapear exporta o mapa inteiro em uma página, offline, com papel, o
 ## v1.6.7 — Padronização da nomenclatura
 
 Calculadora permanece; Datacalc passa a Datadora e Mapear a Mapeadora. Os nomes anteriores nas notas históricas correspondem às versões da época. Identificadores internos, caminhos, chaves de armazenamento e estrutura dos backups permanecem inalterados.
+
+## v1.7.0 — Orçadeira
+Janela flutuante com cadastro, edição e exclusão de itens, quantidades até três casas decimais, preços em reais e total em centavos. Rascunho local nesta etapa; múltiplos orçamentos e backup integrado previstos para v1.7.1.
