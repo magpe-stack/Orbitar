@@ -1,4 +1,4 @@
-# Orbitar — v1.8.7
+# Orbitar — v1.9.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -346,3 +346,6 @@ Cronografadora: paginação pela altura medida das linhas e da lista, formulári
 ### v1.8.7
 - PDF: responsáveis e prioridades, ajuste do comprimento dos nomes à coluna.
 - Revisão de regressão e preservação da rolagem das etapas.
+
+### v1.9.0
+- Memorizadora: coleção única de cartões frente/verso, cadastro, edição, exclusão, navegação e salvamento integrado. Até 1000 cartões, 500 caracteres por face.
