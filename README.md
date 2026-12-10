@@ -1,4 +1,4 @@
-# Orbitar — v1.12.16
+# Orbitar — v1.13.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -515,3 +515,13 @@ Consentimento confirmado, coleta independente de eventos de ações e aberturas 
 - Uniformiza os valores padrão das preferências analíticas em arquivos antigos.
 - Acrescenta acesso à Privacidade em Indicadores quando a análise está desativada.
 - Amplia os testes de integração do menu e do JSON analítico completo.
+
+## v1.13.1 — Diagnóstico
+
+Diagnóstico técnico sem alteração da lógica funcional. Consulte [DIAGNOSTICO.md](DIAGNOSTICO.md). Dois testes TODO reproduzem defeitos conhecidos; não representam correções.
+
+## v1.13.2 — Integridade
+Proteção contra sobrescrita sequencial entre abas e bloqueio de gravação quando a estrutura local básica é inválida. Recuperação mediante abertura de backup válido.
+
+## v1.13.3 — Consolidação técnica
+Validação completa na leitura local, aviso de conflito entre abas, restauração de preferências a partir dos valores originais, bloqueio de atualização quando mapas não podem ser preservados, redução de gravações redundantes e respeito à preferência de movimento reduzido. Correlações explicitam o possível viés dos dias sem registro. Permanecem as limitações de localStorage, concorrência não atômica e rascunhos de formulários não registrados.
