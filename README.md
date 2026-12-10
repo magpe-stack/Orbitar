@@ -552,5 +552,6 @@ Preferências de ações: prioridade e ordenação de tarefas, visibilidade das 
 ## v1.15.5 — Ferramentas
 Configurações > Ferramentas: histórico inicial da Calculadora, modalidade inicial da Datadora e precisão/notação inicial da Conversora. Preferências validadas no JSON geral; redefinir não apaga dados. Aplicação na inicialização das ferramentas, preservando precisão e notação de conversões já salvas.
 
-## v1.15.6 — Restauração
-Configurações > Restauração: acesso ao backup geral e redefinição confirmada das cinco categorias de configurações, sem apagar conteúdos, identidade orbital ou privacidade.
+## v1.15.6 — Notificações
+
+Configurações de lembretes de Agendar: ativação, avisos internos, notificações do sistema e ocultação do nome do acontecimento. Permissão e teste disponíveis na janela. Preferências no JSON geral; permissão do navegador não é exportada. Lembretes dependem do aplicativo em execução.
