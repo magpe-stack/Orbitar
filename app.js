@@ -264,7 +264,11 @@ function validateMapear(v){
  for(const m of v.maps){if(!m||!id(m.id)||mids.has(m.id)||typeof m.name!=='string'||m.name.length>80||!Array.isArray(m.nodes)||!Array.isArray(m.edges))return fail();mids.add(m.id);const ns=new Set(),es=new Set(),pairs=new Set();
  for(const n of m.nodes){if(!n||!id(n.id)||ns.has(n.id)||![n.x,n.y,n.w].every(finite)||n.w<80||n.w>520||typeof n.text!=='string'||n.text.length>5000||!Number.isInteger(n.c)||n.c<0||n.c>6)return fail();ns.add(n.id);}
  for(const e of m.edges){if(!e||!id(e.id)||es.has(e.id)||!ns.has(e.from)||!ns.has(e.to)||e.from===e.to)return fail();const k=[e.from,e.to].sort().join('|');if(pairs.has(k))return fail();pairs.add(k);es.add(e.id);}
+ if(m.titleDraft!==undefined&&(typeof m.titleDraft!=='string'||m.titleDraft.length>80))return fail();
+ if(m.nodeDraft!==undefined&&(!m.nodeDraft||!ns.has(m.nodeDraft.id)||typeof m.nodeDraft.text!=='string'||m.nodeDraft.text.length>5000||typeof m.nodeDraft.fresh!=='boolean'))return fail();
  if(m.view!=null&&(![m.view.x,m.view.y,m.view.k].every(finite)||m.view.k<.2||m.view.k>3))return fail();}
+ if(v.multiMode!==undefined&&typeof v.multiMode!=='boolean')return fail();
+ if(v.pdfPrefs!==undefined){const p=v.pdfPrefs;if(!p||!['A4','A3','A5','Carta','mapa'].includes(p.paper)||!['auto','landscape','portrait'].includes(p.orientation)||![p.title,p.date,p.theme].every(x=>typeof x==='boolean'))return fail();}
  if(!mids.has(v.cur))return fail();return JSON.parse(JSON.stringify(v));
 }
 function validateOrcadora(v){
