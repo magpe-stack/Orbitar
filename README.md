@@ -1,4 +1,4 @@
-# Orbitar — v1.7.0
+# Orbitar — v1.7.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -298,3 +298,6 @@ Calculadora permanece; Datacalc passa a Datadora e Mapear a Mapeadora. Os nomes 
 
 ## v1.7.0 — Orçadeira
 Janela flutuante com cadastro, edição e exclusão de itens, quantidades até três casas decimais, preços em reais e total em centavos. Rascunho local nesta etapa; múltiplos orçamentos e backup integrado previstos para v1.7.1.
+
+## v1.7.1 — Gerenciamento da Orçadeira
+Múltiplos orçamentos, categorias por item, renomeação, duplicação e exclusão. Dados incluídos no backup geral; rascunho anterior migrado na inicialização. Backups anteriores sem orçamentos restauram um orçamento vazio.
