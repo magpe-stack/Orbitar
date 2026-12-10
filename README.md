@@ -1,4 +1,4 @@
-# Orbitar — v1.8.5
+# Orbitar — v1.8.6
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -333,3 +333,5 @@ Escalas por intervalos, navegação, Hoje, lista cronológica e conexões na pá
 
 ## v1.8.5 — Acompanhamento
 Indicadores ponderados pelas durações das etapas sem filhas; atrasos após o término previsto. Encaminhamento de etapas para Fazer e marcos para Agendar, com formulário editável e salvamento explícito.
+
+Cronografadora: PDF vetorial A4/A3 paisagem, prévia paginada e exportação offline do projeto inteiro.
