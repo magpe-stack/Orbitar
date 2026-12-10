@@ -1,4 +1,4 @@
-# Orbitar — v1.8.6.1
+# Orbitar — v1.8.6.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -339,3 +339,6 @@ Cronografadora: PDF vetorial A4/A3 paisagem, prévia paginada e exportação off
 
 ### v1.8.6.1
 Cronografadora: paginação pela altura medida das linhas e da lista, formulários recolhíveis, encaminhamento agrupado e reserva inferior para a bandeja.
+
+### v1.8.6.2
+- Rolagem vertical discreta apenas nas etapas da Cronografadora, sem paginação da lista. Conexões SVG acompanham o conteúdo; paginação PDF preservada.

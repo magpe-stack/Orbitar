@@ -221,3 +221,7 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 #cronografadora-window{max-height:calc(100dvh - var(--app-header-height,100px) - 80px)}
 #cronografadora-window>header,.cron-body>:not(.cron-list):not(.cron-pdf){flex-shrink:0}
 .cron-body{gap:5px;padding:8px 12px 20px}.cron-body .orc-nav{gap:5px}.cron-body .cron-transfer{justify-content:flex-start}.cron-body .cron-transfer select{max-width:45%}.cron-row button{padding:4px 7px}.cron-row{min-height:48px}.cron-row small{overflow:hidden;text-overflow:ellipsis}.cron-body>div[role=status]{font-size:12px;line-height:1.2}.cron-body>div[role=status]:empty{display:none}
+
+/* Cronografadora: somente a região de etapas rola. */
+.cron-list{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--color-3) transparent;scrollbar-gutter:stable;min-height:0;flex:1 1 0}
+.cron-list:hover{scrollbar-color:var(--accent) transparent}.cron-list::-webkit-scrollbar{width:6px}.cron-list::-webkit-scrollbar-thumb{background:var(--color-3);border-radius:8px}.cron-list::-webkit-scrollbar-thumb:hover{background:var(--accent)}.cron-content{position:relative;min-width:0}.cron-content .cron-links{height:100%;width:100%}.cron-list:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
