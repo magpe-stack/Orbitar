@@ -1,4 +1,4 @@
-# Orbitar — v1.14.1
+# Orbitar — v1.14.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -531,3 +531,6 @@ Sistema > NetReviews abre o monitor integrado de conexão, com nota, indicadores
 
 ## v1.14.1
 NetReviews: nota e gráfico em proporção 20/80, monitoramento automático e painel compacto.
+
+## v1.14.2
+Botão de paleta na barra superior: alterna os oito temas em ciclo, preserva o modo claro/escuro e salva a preferência no JSON geral.
