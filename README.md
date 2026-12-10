@@ -1,4 +1,4 @@
-# Orbitar — v1.7.3
+# Orbitar — v1.7.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -309,3 +309,6 @@ Descontos fixos ou percentuais, frete, taxas, outros acréscimos, limite e reali
 ## v1.7.3 — Comparação de orçamentos
 
 Orçadeira: condições comerciais por orçamento (fornecedor, pagamento, prazo, garantia e observações); comparação de até três propostas distintas pelo total previsto, com barras proporcionais e detalhes paginados. Os dados comerciais integram o backup geral.
+
+## v1.7.4 — PDF da Orçadeira
+Exportação offline do orçamento ativo, texto selecionável, páginas A4 e prévia textual paginada.
