@@ -53,3 +53,21 @@
 :root.orbitar-embedded :is(#top,#bar,.sheet,#pdf-dialog) button:disabled {opacity:.55;cursor:not-allowed}
 :root.orbitar-embedded .pager {gap:var(--tool-inline-gap)}
 :root.orbitar-embedded :is(input[type=checkbox],input[type=radio],input[type=range]) {accent-color:var(--tool-accent)}
+
+/* Revisão de distribuição: o cartão ocupa a área restante, não a janela inteira. */
+#memorizadora-window:not([hidden]) {display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+#memorizadora-window .memo-body {flex:1 1 0;min-height:0;padding:10px 12px 24px;gap:6px;overflow:auto;scrollbar-width:thin}
+#memorizadora-window .memo-body > :not(.memo-view) {flex-shrink:0}
+#memorizadora-window .memo-body > [role=status]:empty {display:none}
+#memorizadora-window .memo-view {flex:1 0 110px;min-height:110px}
+#memorizadora-window .memo-face {flex:1 1 0;min-height:48px;align-items:safe center;justify-content:safe center}
+#memorizadora-window .orc-nav {gap:6px;flex-wrap:wrap;justify-content:flex-start}
+#memorizadora-window .memo-decks select {flex:1 1 150px;max-width:100%}
+#memorizadora-window .memo-filters {display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,1fr)}
+#memorizadora-window .memo-filters > :is(input,select,button) {width:100%;min-width:0;box-sizing:border-box}
+#memorizadora-window .memo-form textarea {min-height:48px}
+.orbitar-tool[id] > header .window-controls button[aria-label^="Recolher"] {order:0}
+.orbitar-tool[id] > header .window-controls button[aria-pressed] {order:1}
+.orbitar-tool[id] > header .window-controls button[aria-label^="Fechar"] {order:2}
+.orbitar-tool :is(.orc-nav,.dc-row) > :is(button,select,input) {max-width:100%;box-sizing:border-box}
+.orbitar-tool :is(.orc-nav,.dc-row) {flex-wrap:wrap}
