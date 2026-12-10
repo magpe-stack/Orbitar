@@ -1,4 +1,4 @@
-# Orbitar — v1.11.11
+# Orbitar — v1.11.12
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -445,3 +445,6 @@ Os rascunhos de etapas, edição, dependências, escala temporal, visualização
 ## v1.11.11 — Persistência da Memorizadora
 
 Rascunhos de cartões, filtros, posição, face, opções de estudo e sessão em andamento são preservados por baralho no JSON geral. Avaliações confirmadas continuam registradas nos cartões.
+
+## v1.11.12 — Revisão da Conversora
+A página do histórico, favoritos e conversões simultâneas é preservada no JSON geral. A conversão de Fahrenheit evita transbordamento intermediário em valores extremos. Mantidos os rascunhos e as preferências existentes.
