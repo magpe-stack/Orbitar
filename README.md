@@ -1,4 +1,4 @@
-# Orbitar — v1.7.1
+# Orbitar — v1.7.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -301,3 +301,6 @@ Janela flutuante com cadastro, edição e exclusão de itens, quantidades até t
 
 ## v1.7.1 — Gerenciamento da Orçadeira
 Múltiplos orçamentos, categorias por item, renomeação, duplicação e exclusão. Dados incluídos no backup geral; rascunho anterior migrado na inicialização. Backups anteriores sem orçamentos restauram um orçamento vazio.
+
+## v1.7.2 — Operações financeiras
+Descontos fixos ou percentuais, frete, taxas, outros acréscimos, limite e realizado por orçamento. Valores em centavos; desconto limitado ao subtotal. Dados incluídos no backup geral.
