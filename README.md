@@ -1,4 +1,4 @@
-# Orbitar — v1.12.6
+# Orbitar — v1.12.7
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -477,3 +477,7 @@ Análise de hábitos: períodos de 7, 30 e 90 dias, metas atingidas entre regist
 ## v1.12.6 — Análise temporal
 
 Dados → Padrões temporais: distribuição de eventos por hora, faixa horária e dia da semana, dias com registros e comparação anterior em 7/30/90 dias. Exige consentimento; período compartilhado no JSON geral. Horários locais da consulta representam registros, não duração ou momento real da atividade.
+
+## v1.12.7 — Análise das ferramentas
+
+Dados → Análise das ferramentas: aberturas explícitas das sete ferramentas, dias com registros e comparação anterior em 7/30/90 dias. Consentimento obrigatório; histórico separado de até 2.000 aberturas, integrado ao JSON geral, sem conteúdos, duração ou resultados.
