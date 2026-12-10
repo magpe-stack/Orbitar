@@ -1,4 +1,4 @@
-# Orbitar — v1.9.3
+# Orbitar — v1.9.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -358,3 +358,6 @@ Sessões de estudo sequenciais ou aleatórias, quantidade configurável, avalia�
 
 ### v1.9.3
 Repetição espaçada local: revisões vencidas e cartões novos, intervalos adaptativos em dias (1/2/3/5 iniciais), avaliações salvas imediatamente, próxima revisão e contagem de pendências. Duplicação e alteração de conteúdo reiniciam o progresso.
+
+### v1.9.4
+Indicadores por baralho, histórico limitado a 200 avaliações por cartão e previsão de sete dias. Backup inclui preferências locais das ferramentas, memória e históricos registrados da Calculadora e Datadora. A abertura de novos backups recarrega a interface.

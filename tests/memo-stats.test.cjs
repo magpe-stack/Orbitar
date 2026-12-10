@@ -1,0 +1,2 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),m=require('../memorizadora.js');
+test('review history and forecast survive serialization',()=>{let c={id:'a',front:'Q',back:'A'};c=m.rate(c,'good',100);c=m.rate(c,'easy',103);const s=m.stats([JSON.parse(JSON.stringify(c))],110);assert.equal(s.reviews,2);assert.equal(s.grades.good,1);assert.equal(s.grades.easy,1);assert.equal(s.forecast[1],1);});
