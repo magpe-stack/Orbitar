@@ -1,4 +1,4 @@
-# Orbitar — v1.11.8
+# Orbitar — v1.11.9
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -434,3 +434,6 @@ Preserva modalidade e campos de cálculo por modalidade, inclusive datas incompl
 ## v1.11.8 — Persistência da Mapeadora
 
 Rascunhos de título e texto de nós, modo de seleção múltipla e opções de PDF integram o estado central e o JSON geral. Salvar não encerra a edição ativa. Mapas antigos continuam compatíveis.
+
+## v1.11.9 — Persistência da Orçadeira
+Rascunhos de itens (inclusive edição), valores financeiros e condições comerciais são preservados por orçamento no JSON geral, sem aplicar valores ainda não confirmados. Reabra o painel correspondente para recuperar os campos.
