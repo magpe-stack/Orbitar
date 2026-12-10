@@ -1,0 +1,25 @@
+/* Orbitar: tokens compartilhados pelas ferramentas e pelo editor incorporado. */
+:root {
+  --tool-radius: 10px;
+  --tool-control-radius: 7px;
+  --tool-gap: 8px;
+  --tool-font: system-ui, sans-serif;
+  --tool-surface: var(--surface, var(--panel));
+  --tool-accent: var(--accent, var(--acc));
+  --tool-border: color-mix(in srgb, var(--tool-accent) 35%, var(--tool-surface));
+  --tool-tint: color-mix(in srgb, var(--tool-accent) 12%, var(--tool-surface));
+  --tool-hover: color-mix(in srgb, var(--tool-accent) 18%, var(--tool-surface));
+  --tool-shadow: 0 8px 28px #0003;
+}
+.orbitar-tool {font-family:var(--tool-font);border-radius:var(--tool-radius);border-color:var(--tool-border);box-shadow:var(--tool-shadow)}
+.orbitar-tool > header {background:var(--tool-tint);border-color:var(--tool-border);color:var(--ink)}
+.orbitar-tool > header strong {font-weight:650;letter-spacing:.01em}
+.orbitar-tool :is(button,input,select,textarea) {border-radius:var(--tool-control-radius)}
+.orbitar-tool :is(button,input,select,textarea):focus-visible {outline:2px solid var(--tool-accent);outline-offset:2px}
+.orbitar-tool button:not(:disabled):not(.active):not(.primary):hover {background:var(--tool-hover)}
+.orbitar-tool output {background:var(--tool-tint);border-radius:var(--tool-radius);font-variant-numeric:tabular-nums}
+/* O iframe mantém seu layout e as cores semânticas dos nós. */
+:root.orbitar-embedded :is(#top,#bar,.sheet,#pdf-dialog) {border-radius:var(--tool-radius);box-shadow:var(--tool-shadow)}
+:root.orbitar-embedded :is(#top,#bar,.sheet,#pdf-dialog) :is(button,input,select) {border-radius:var(--tool-control-radius)}
+:root.orbitar-embedded :is(button,input,select):focus-visible {outline:2px solid var(--tool-accent);outline-offset:2px}
+:root.orbitar-embedded :is(#top,#bar,.sheet) button:not(:disabled):not(.sw):hover {background:var(--tool-hover)}

@@ -1,0 +1,4 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const read=f=>fs.readFileSync(f,'utf8');
+test('shared design is loaded by both documents and cached offline',()=>{assert.match(read('index.html'),/href="tool-design.css"/);assert.match(read('mapear/index.html'),/href="..\/tool-design.css"/);assert.ok(read('service-worker.js').includes("'./tool-design.css'"));});
+test('all seven windows opt into theme-derived shared design',()=>{const app=read('app.js');for(const id of ['calculator','datacalc','mapear','orcadora','cronografadora','memorizadora','conversora'])assert.ok(app.match(/\[([^\]]+)\]\.includes\(id\)\)d.classList.add\('orbitar-tool'\)/)[1].includes("'"+id+"-window'"));assert.match(read('tool-design.css'),/--tool-accent: var\(--accent, var\(--acc\)\)/);assert.match(read('mapear/app.js'),/root.classList.add\('orbitar-embedded'\)/);});

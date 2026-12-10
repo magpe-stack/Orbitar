@@ -897,6 +897,7 @@ window.addEventListener('resize', () => schedEdges());
 window.addEventListener('message', e => {
   if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'orbitar-mapear-theme') return;
   const root = document.documentElement;
+  root.classList.add('orbitar-embedded');
   root.toggleAttribute('data-theme', !!e.data.dark);
   if(e.data.dark) root.setAttribute('data-theme','dark');
   for(const key of ['bg','panel','ink','acc','bd','dot','node','line']) {
