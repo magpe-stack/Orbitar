@@ -1,4 +1,4 @@
-# Orbitar — v1.15.5
+# Orbitar — v1.15.6
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -551,3 +551,6 @@ Preferências de ações: prioridade e ordenação de tarefas, visibilidade das 
 
 ## v1.15.5 — Ferramentas
 Configurações > Ferramentas: histórico inicial da Calculadora, modalidade inicial da Datadora e precisão/notação inicial da Conversora. Preferências validadas no JSON geral; redefinir não apaga dados. Aplicação na inicialização das ferramentas, preservando precisão e notação de conversões já salvas.
+
+## v1.15.6 — Restauração
+Configurações > Restauração: acesso ao backup geral e redefinição confirmada das cinco categorias de configurações, sem apagar conteúdos, identidade orbital ou privacidade.
