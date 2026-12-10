@@ -1,4 +1,4 @@
-# Orbitar — v1.7.5
+# Orbitar — v1.8.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -315,3 +315,6 @@ Exportação offline do orçamento ativo, texto selecionável, páginas A4 e pr�
 
 ## v1.7.5 — Consolidação da Orçadeira
 Prévia gráfica em canvas e PDF com cabeçalho colorido e rodapé, usando a mesma geometria de página. Texto selecionável preservado. Validação visual no navegador pendente.
+
+## v1.8.0 — Cronografadora
+Cadastro, edição e exclusão de etapas, duração em dias corridos, progresso e Gantt paginado. Rascunho local independente do backup geral nesta etapa.

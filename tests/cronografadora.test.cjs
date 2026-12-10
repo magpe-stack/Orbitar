@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),c=require('../cronografadora.js');
+test('calendar validation and inclusive duration',()=>{assert.throws(()=>c.day('2026-02-29'));assert.equal(c.duration(c.stage({name:'A',start:'2024-02-28',end:'2024-03-01',progress:50})),3);assert.throws(()=>c.stage({name:'A',start:'2026-02-02',end:'2026-02-01',progress:0}));});
+test('Gantt uses common inclusive range',()=>{const a={start:'2026-01-01',end:'2026-01-02'},b={start:'2026-01-03',end:'2026-01-04'};assert.deepEqual(c.layout([a,b]).rows,[{offset:0,width:50},{offset:50,width:50}]);});
