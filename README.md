@@ -1,4 +1,4 @@
-# Orbitar — v1.9.7
+# Orbitar — v1.10.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -370,3 +370,6 @@ Pesquisa na frente e verso sem distinção de acentos ou maiúsculas, filtros po
 
 ### v1.9.7
 - Consolidação da Memorizadora: proteção da edição, virada por clique e teclado, preferências de sessão incluídas no backup e validação de coleções.
+
+## v1.10.0
+Conversora offline: comprimento, massa, volume e temperatura; valor e unidades persistidos no JSON geral, geometria nas preferências portáteis.

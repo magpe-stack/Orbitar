@@ -1,0 +1,4 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),api=require('../conversora.js');
+test('linear units and decimal comma',()=>{assert.equal(api.convert({category:'Comprimento',from:'km',to:'m',value:'1,5'}),1500);assert.equal(api.convert({category:'Massa',from:'lb',to:'kg',value:'1'}),.45359237);assert.equal(api.convert({category:'Volume',from:'L',to:'mL',value:'2'}),2000)});
+test('temperature and invalid inputs',()=>{assert.equal(api.convert({category:'Temperatura',from:'°F',to:'°C',value:'32'}),0);assert.throws(()=>api.convert({category:'Temperatura',from:'K',to:'°C',value:'-1'}));assert.throws(()=>api.convert({...api.validate(null),value:'1,2,3'}));assert.throws(()=>api.validate({category:'__proto__'}))});
+test('conversion draft survives JSON round trip',()=>{const v={category:'Volume',from:'L',to:'mL',value:'2,5'};assert.deepEqual(api.validate(JSON.parse(JSON.stringify(v))),v)});
