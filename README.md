@@ -1,4 +1,4 @@
-# Orbitar — v1.12.1
+# Orbitar — v1.12.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -456,3 +456,7 @@ O salvamento valida o JSON com as mesmas regras da abertura antes de gravar ou b
 
 ## v1.12.1
 Fundação do menu Dados: panorama inicial com contagens dos registros existentes, análise voluntária desativada por padrão, preferência incluída no JSON geral e histórico integrado preservado. As demais seções são preparatórias; não há coleta de eventos nesta versão.
+
+## v1.12.2 — Registro de eventos
+
+Análise voluntária registra eventos de ações confirmadas, sem textos, localmente e no JSON geral. Indicadores mostra os últimos 20 eventos; Privacidade permite apagar o histórico. Limite de 2.000 eventos recentes. Importação não gera eventos. Não há reconstrução retroativa nem registro detalhado das ferramentas nesta etapa.

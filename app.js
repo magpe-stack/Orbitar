@@ -15,7 +15,7 @@ window.orbitarMapearRead=()=>state.mapear;
 window.orbitarMapearFileAction=action=>{if(action==='save')exportBackup();else if(action==='open')importBackup();};
 window.orbitarMapearWrite=value=>{const old=state.mapear;try{state.mapear=validateMapear(value);if(save())return true;}catch(e){}state.mapear=old;return false;};
 function flushMapear(){if(state.mapear===undefined&&localStorage.getItem('orbitar.mapear.v1'))throw Error('Abra Mapeadora para concluir a migração dos mapas antigos.');const f=$('mapear-window')?.querySelector('iframe');if(f?.contentWindow?.orbitarMapearFlush&&!f.contentWindow.orbitarMapearFlush())throw Error('Não foi possível salvar os mapas.');}
-function save(){try{localStorage.setItem('orbitar.v1',JSON.stringify(state));return true}catch(e){$('status').textContent='Falha ao salvar dados locais.';return false}}
+function save(importing=false){const old=state.analytics;try{if(!importing&&old?.enabled===true){const previous=JSON.parse(localStorage.getItem('orbitar.v1')||'null');if(previous?.analytics?.enabled===true){const next=deriveAnalyticsEvents(previous.records||[],state.records,Date.now());if(next.length)state.analytics={...old,events:[...(old.events||[]),...next].slice(-2000)};}}localStorage.setItem('orbitar.v1',JSON.stringify(state));return true}catch(e){state.analytics=old;$('status').textContent='Falha ao salvar dados locais.';return false}}
 function el(tag,text,parent){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(parent)parent.append(n);return n}
 function btn(text,parent,fn){const b=el('button',text,parent);b.type='button';b.onclick=fn;return b}
 function theme(){const root=document.documentElement;root.classList.toggle('dark',state.dark);(palettes[state.theme]||palettes.Original).forEach((c,i)=>root.style.setProperty('--color-'+(i+1),c));root.style.setProperty('--grade','15%');root.style.setProperty('--line',`color-mix(in srgb,var(--color-4) 40%,var(--surface))`);const b=$('theme-toggle');b.setAttribute('aria-pressed',String(state.dark));b.title=state.dark?'Ativar modo claro':'Ativar modo escuro';document.querySelector('meta[name=theme-color]').content=(palettes[state.theme]||palettes.Original)[state.dark?0:4];syncAppearanceMode()}
@@ -251,9 +251,18 @@ function renderDataPage(page,w){
  const enabled=state.analytics?.enabled===true;
  if(page==='Privacidade'){
   el('h3','Controle pessoal',panel);
-  el('p','A análise é voluntária e local. Nesta versão não há coleta de novos eventos nem envio de dados. Desativar a análise não exclui seus registros.',panel);
+  el('p','A análise é voluntária e local. Quando ativa, registra criação e exclusão de ações, conclusão e reabertura de tarefas, alterações de progresso de hábitos e encerramento de focos. Não registra textos nem envia dados. Desativar interrompe a coleta sem excluir o histórico. São mantidos até 2.000 eventos recentes.',panel);
   const toggle=btn(enabled?'Desativar análise pessoal':'Ativar análise pessoal',panel,()=>{const old=state.analytics;state.analytics={...old,enabled:!enabled};if(!save()){state.analytics=old;return}render(page)});
-  toggle.setAttribute('aria-pressed',String(enabled));return;
+  toggle.setAttribute('aria-pressed',String(enabled));
+  el('p',String(state.analytics?.events?.length||0)+' eventos armazenados.',panel);
+  btn('Apagar histórico analítico',panel,()=>{if(!confirm('Apagar todos os eventos analíticos? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[]};if(!save()){state.analytics=old;return}render(page)});return;
+ }
+ if(page==='Indicadores'){
+  el('h3','Registro de eventos',panel);if(!enabled){el('p','A análise pessoal está desativada.',panel);return;}
+  const events=state.analytics?.events||[];el('p',events.length+' eventos armazenados · últimos 20 abaixo.',panel);
+  const labels={created:'Criação',deleted:'Exclusão',completed:'Conclusão',reopened:'Reabertura','habit-progress':'Alteração de progresso','focus-finished':'Foco encerrado'};
+  for(const e of events.slice(-20).reverse())el('p',new Date(e.at).toLocaleString('pt-BR')+' · '+e.page+' · '+labels[e.kind],panel);
+  if(!events.length)el('p','Nenhum evento registrado desde a ativação.',panel);return;
  }
  if(page==='Panorama pessoal'){
   el('p','Conhecer-se para evoluir. Uma visão inicial dos registros existentes, sem notas de desempenho pessoal.',panel);
@@ -313,9 +322,21 @@ function portableKeys(){return ["orbitar-calculator-v1", "orbitar-datacalc-draft
 function portablePrefs(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Preferências inválidas.');const out={};for(const k of portableKeys()){if(!Object.hasOwn(raw,k))continue;const v=raw[k];if(v!==null&&(typeof v!=='object'||Array.isArray(v)||JSON.stringify(v).length>2000000))throw Error('Preferência inválida: '+k);out[k]=v;}return out;}
 function collectPrefs(){const out={};for(const k of portableKeys()){const raw=localStorage.getItem(k);out[k]=raw===null?null:JSON.parse(raw);}return portablePrefs(out);}
 function validateAnalytics(v){
- if(v===undefined)return {enabled:false};
+ if(v===undefined)return {enabled:false,events:[]};
  if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.enabled!=='boolean')throw Error('Preferências de análise inválidas.');
- return {...v,enabled:v.enabled};
+ const events=v.events===undefined?[]:v.events;
+ if(!Array.isArray(events)||events.length>2000)throw Error('Histórico analítico inválido.');
+ return {enabled:v.enabled,events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
+}
+function deriveAnalyticsEvents(before,after,at){
+ const old=new Map(before.map(r=>[r.id,r])),next=new Map(after.map(r=>[r.id,r])),events=[];
+ const add=(r,kind)=>events.push({page:r.page,kind,at});
+ for(const r of after){const p=old.get(r.id);if(!p){add(r,r.page==='Focar'?'focus-finished':'created');continue;}
+ if(r.page==='Fazer'&&!!p.completedAt!==!!r.completedAt)add(r,r.completedAt?'completed':'reopened');
+ if(r.page==='Habituar'&&JSON.stringify(p.logs||{})!==JSON.stringify(r.logs||{}))add(r,'habit-progress');
+ }
+ for(const r of before)if(!next.has(r.id))add(r,'deleted');
+ return events;
 }
 function analyticsSummary(records){
  const counts={Fazer:0,Habituar:0,Focar:0,Agendar:0,Lançar:0,Capturar:0,Avaliar:0};
@@ -375,7 +396,7 @@ async function readOrbitarFile(file){
 function chooseOrbitarFile(){
  return new Promise(resolve=>{const input=el('input',undefined,document.body);input.type='file';input.accept='.json,application/json';input.hidden=true;const finish=file=>{input.remove();resolve(file)};input.addEventListener('change',()=>finish(input.files[0]),{once:true});input.addEventListener('cancel',()=>finish(null),{once:true});input.click()});
 }
-function replaceOrbitarState(next){const previous=state;state=next;if(!save()){state=previous;throw Error('Não foi possível gravar os dados locais. O arquivo atual foi preservado.')}}
+function replaceOrbitarState(next){const previous=state;state=next;if(!save(true)){state=previous;throw Error('Não foi possível gravar os dados locais. O arquivo atual foi preservado.')}}
 let openBusy=false;
 async function importBackup(){
  if(openBusy||backupBusy||updateApplying)return;openBusy=true;const status=$('status');
