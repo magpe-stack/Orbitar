@@ -1,4 +1,4 @@
-# Orbitar — v1.11.4
+# Orbitar — v1.11.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -418,3 +418,8 @@ Memorizadora com janela flexível, cartão expansível, filtros em duas colunas 
 ## v1.11.4 — Contraste temático
 
 Bordas interativas usam o destaque integral; placeholders usam a cor de texto e o foco respeita cores forçadas. Testes calculam contraste das 16 combinações a partir das paletas e superfícies reais. Inspeção visual completa ainda pendente.
+
+## v1.11.5 — Consolidação técnica
+- O salvamento rejeita arquivos acima de 20 MiB, o mesmo limite da abertura, em vez de produzir um arquivo incompatível.
+- Teste de ida e volta JSON com amostras das sete ferramentas e preferências de aparência; teste do limite em bytes UTF-8.
+- A inspeção visual no Chromium foi bloqueada por ERR_BLOCKED_BY_ADMINISTRATOR. A revisão visual e a restauração de rascunhos não confirmados continuam pendentes.
