@@ -1,4 +1,4 @@
-# Orbitar — v1.11.1
+# Orbitar — v1.11.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -406,3 +406,7 @@ Base CSS compartilhada pelas sete ferramentas, incluindo o editor incorporado da
 ## v1.11.1 — Janelas flutuantes
 
 Ícones SVG locais nos sete cabeçalhos, controles e alças com estilo comum, maximização e restauração na Calculadora e Datadora, preservando a geometria normal.
+
+## v1.11.2 — Componentes internos
+
+Campos, rótulos, resultados, estados desabilitados e espaçamentos de navegação compartilham tokens temáticos. A Mapeadora adota os estilos nos painéis, preservando as cores semânticas dos nós. Layouts adaptativos e armazenamento permanecem inalterados.

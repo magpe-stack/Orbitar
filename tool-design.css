@@ -32,3 +32,24 @@
 .orbitar-tool[id] > header .window-controls button:hover {background:var(--tool-hover)}
 .orbitar-tool :is(.calculator-resize,.dc-resize,.mapear-resize,.orc-grip) {width:24px;height:16px;min-height:16px;padding:0;border:0;color:transparent;background:linear-gradient(135deg,transparent 55%,var(--tool-accent) 56%,var(--tool-accent) 62%,transparent 63%,transparent 75%,var(--tool-accent) 76%,var(--tool-accent) 82%,transparent 83%)}
 .orbitar-tool :is(.calculator-resize,.dc-resize,.mapear-resize,.orc-grip)[hidden] {display:none!important}
+
+/* Componentes internos: preservam as dimensões adaptativas de cada ferramenta. */
+:root {--tool-field-border:color-mix(in srgb,var(--tool-accent) 48%,var(--tool-surface));--tool-result-border:var(--tool-border);--tool-label-size:12px;--tool-inline-gap:5px}
+.orbitar-tool :is(.calculator-body,#datacalc-body,.orc-body,.cron-body,.memo-body,.converter-body) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {
+  background:var(--tool-surface);color:var(--ink);border:1px solid var(--tool-field-border);min-width:0;
+}
+.orbitar-tool :is(.calculator-body,#datacalc-body,.orc-body,.cron-body,.memo-body,.converter-body) label {font-size:var(--tool-label-size);font-weight:500}
+.orbitar-tool :is(.calculator-body,#datacalc-body,.orc-body,.cron-body,.memo-body,.converter-body) button:disabled {opacity:.55;cursor:not-allowed}
+.orbitar-tool :is(#calculator-display,#datacalc-body output,.converter-body output,.orc-total,.cron-metrics,.memo-face) {
+  background:var(--tool-tint);border:1px solid var(--tool-result-border);border-radius:var(--tool-radius);color:var(--ink);
+}
+.orbitar-tool :is(.orc-total,.cron-metrics) {padding:5px 8px}
+.orbitar-tool :is(.orc-nav,.dc-row) {gap:var(--tool-inline-gap)}
+.orbitar-tool :is(.orc-nav,.dc-row) button {white-space:normal}
+.orbitar-tool :is(.orc-row,.dc-history-item,.converter-entry) {border-bottom:1px solid var(--tool-border)}
+.orbitar-tool :is(progress,input[type=checkbox],input[type=radio],input[type=range]) {accent-color:var(--tool-accent)}
+:root.orbitar-embedded :is(.sheet,#pdf-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {background:var(--tool-surface);color:var(--ink);border:1px solid var(--tool-field-border)}
+:root.orbitar-embedded :is(.sheet,#pdf-dialog) label {font-size:var(--tool-label-size);font-weight:500}
+:root.orbitar-embedded :is(#top,#bar,.sheet,#pdf-dialog) button:disabled {opacity:.55;cursor:not-allowed}
+:root.orbitar-embedded .pager {gap:var(--tool-inline-gap)}
+:root.orbitar-embedded :is(input[type=checkbox],input[type=radio],input[type=range]) {accent-color:var(--tool-accent)}
