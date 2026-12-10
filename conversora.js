@@ -5,5 +5,6 @@
  function format(n,precision=12,notation="auto"){if(!Number.isFinite(n)||!Number.isInteger(precision)||precision<1||precision>15||!["auto","decimal","scientific"].includes(notation))throw Error("Formatação inválida.");const a=Math.abs(n);const scientific=notation==="scientific"||(notation==="auto"&&a!==0&&(a<1e-6||a>=1e12));return new Intl.NumberFormat("pt-BR",{maximumSignificantDigits:precision,notation:scientific?"scientific":"standard"}).format(Object.is(n,-0)?0:n);}
  function validate(v){const out=draft(v);if(v==null)return out;for(const key of ['history','favorites']){if(v[key]===undefined)continue;if(!Array.isArray(v[key])||v[key].length>50)throw Error('Coleção inválida.');out[key]=v[key].map(x=>{const d=draft(x);if(key==='history')convert(d);return d;});}return out;}
  function record(v,key){const out=validate(v),d=draft(v);if(!['history','favorites'].includes(key))throw Error('Coleção inválida.');if(key==='history')convert(d);else d.value='';const list=out[key]||[];out[key]=[d,...list.filter(x=>JSON.stringify(x)!==JSON.stringify(d))].slice(0,50);return out;}
- return {units,validate,convert,format,record};
+ function simultaneous(raw){const v=draft(raw);convert({...v,to:v.from});return Object.keys(units[v.category]).map(to=>{try{return {unit:to,value:convert({...v,to})};}catch(e){return {unit:to,error:e.message};}});}
+ return {units,validate,convert,format,record,simultaneous};
 });
