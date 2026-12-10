@@ -1,4 +1,4 @@
-# Orbitar — v1.9.2
+# Orbitar — v1.9.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -355,3 +355,6 @@ Baralhos independentes na Memorizadora: criar, renomear, duplicar e excluir. Col
 
 ### v1.9.2
 Sessões de estudo sequenciais ou aleatórias, quantidade configurável, avaliação em quatro níveis e resumo temporário. Sem repetição espaçada ou histórico persistente.
+
+### v1.9.3
+Repetição espaçada local: revisões vencidas e cartões novos, intervalos adaptativos em dias (1/2/3/5 iniciais), avaliações salvas imediatamente, próxima revisão e contagem de pendências. Duplicação e alteração de conteúdo reiniciam o progresso.
