@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const palettes={Original:['#F6D6BF','#D8B294','#C08C6B','#9E6A47','#664429'],Terracora:['#FFBFCA','#E6868E','#C55860','#A23B48','#721D2F'],Pistashe:['#EAEDBA','#D3D795','#C2C573','#9A9648','#6B6725'],Jade:['#B1F3C4','#87DE9D','#64C67A','#45A461','#167039'],Celeste:['#B0EDF4','#86CFE4','#60B7D2','#4094AD','#185C75'],Safira:['#C1C0FF','#8E93E2','#585AB9','#314096','#23256B'],Lavanda:['#EBBCFB','#C78DDC','#A05CBC','#7E409C','#55246B'],'Grená':['#FFBEDB','#E18AB2','#C55A7E','#A33A5E','#751D35']};
 const pages=['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'];
 const actionPages=['Orbitar',...pages];
-const menus={Arquivo:['Salvar','Abrir'],Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Ações:actionPages,Dados:['Panorama pessoal','Insights','Indicadores','Padrões temporais','Correlações','Metas e evolução','Reflexões','Relatórios','Histórico integrado','Gerenciamento de dados','Privacidade'],Configurações:['Aparência','C1','C2','C3','C4','C5'],Sistema:['Verificar'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
+const menus={Arquivo:['Salvar','Abrir'],Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Ações:actionPages,Dados:['Panorama pessoal','Análise de tarefas','Insights','Indicadores','Padrões temporais','Correlações','Metas e evolução','Reflexões','Relatórios','Histórico integrado','Gerenciamento de dados','Privacidade'],Configurações:['Aparência','C1','C2','C3','C4','C5'],Sistema:['Verificar'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
 let state={version:1,theme:'Original',dark:false,grade:15,records:[],tags:[],sidebarPinned:true,orbitName:"",orbitPhoto:"",orbitIdentity:true,orbitSound:true};
 try{const raw=localStorage.getItem('orbitar.v1');if(raw)state={...state,...JSON.parse(raw)}}catch(e){$('status').textContent='Não foi possível ler os dados locais.'}
 // Same-origin bridge: synchronous commits avoid stale snapshots during backup.
@@ -264,6 +264,23 @@ function renderDataPage(page,w){
   for(const e of events.slice(-20).reverse())el('p',new Date(e.at).toLocaleString('pt-BR')+' · '+e.page+' · '+labels[e.kind],panel);
   if(!events.length)el('p','Nenhum evento registrado desde a ativação.',panel);return;
  }
+ if(page==='Análise de tarefas'){
+  el('p','Observe os registros de Fazer sem atribuir notas pessoais.',panel);
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
+  const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período das conclusões',controls);
+  const select=el('select',undefined,controls);select.setAttribute('aria-label','Período das conclusões');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
+  const output=el('div',undefined,panel);
+  function update(){output.replaceChildren();const r=analyticsTasks(state.records,state.analytics?.events||[],Number(select.value),Date.now());
+   function metrics(title,items){el('h3',title,output);const grid=el('div',undefined,output);grid.className='data-metrics';for(const [label,value] of items){const cell=el('div',undefined,grid);el('span',label,cell);el('strong',String(value),cell);}}
+   metrics('Situação atual',[['Tarefas existentes',r.total],['Concluídas',r.done],['Pendentes',r.pending],['Pendentes com data vencida',r.overdue]]);
+   metrics('Conclusões de tarefas existentes no período',[['Concluídas',r.periodDone],['Período anterior',r.previousDone],['Até a data planejada',r.onTime],['Após a data planejada',r.late],['Sem data planejada',r.undated],['Proporção no prazo',r.onTime+r.late?Math.round(100*r.onTime/(r.onTime+r.late))+'%':'—']]);
+   el('h3','Prioridades atuais',output);for(const [label,k] of [['Normal','normal'],['Urgente','urgent'],['Destaque do dia','highlight'],['Não informada','other']]){const row=el('div',undefined,output);row.className='data-bar';el('span',label+' · '+r.priorities[k].done+'/'+r.priorities[k].total,row);const bar=el('progress',undefined,row);bar.max=r.priorities[k].total||1;bar.value=r.priorities[k].done;bar.setAttribute('aria-label',label+' — concluídas de existentes');}
+   metrics('Eventos registrados no período',[['Criações',r.events.created],['Conclusões',r.events.completed],['Reaberturas',r.events.reopened],['Exclusões',r.events.deleted]]);
+   el('p',r.overdue?'Há tarefas pendentes com data vencida. As datas ainda refletem suas prioridades?':'Nenhuma tarefa pendente com data vencida nos registros atuais.',output);
+   el('p','As datas e prioridades são as atuais, não as originais. Tarefas excluídas ou reabertas não entram nas conclusões de registros existentes. Eventos podem contar a mesma tarefa mais de uma vez; cobertura limitada a 2.000 eventos, sem coleta retroativa. Ausência de registros não significa ausência de atividade.',output);
+  }
+  select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
+ }
  if(page==='Panorama pessoal'){
   el('p','Conhecer-se para evoluir. Uma visão inicial dos registros existentes, sem notas de desempenho pessoal.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
@@ -351,6 +368,14 @@ function analyticsPanorama(events,period,now){
  const counts={Fazer:0,Habituar:0,Focar:0,Agendar:0,Lançar:0,Capturar:0,Avaliar:0},days=new Set();let total=0,prior=0,completed=0,focus=0;
  for(const e of events){if(e.at>=previous.getTime()&&e.at<start.getTime())prior++;if(e.at<start.getTime()||e.at>now||!Object.hasOwn(counts,e.page))continue;total++;counts[e.page]++;const d=new Date(e.at);days.add(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate());if(e.page==='Fazer'&&e.kind==='completed')completed++;if(e.page==='Focar'&&e.kind==='focus-finished')focus++;}
  return {total,previous:prior,activeDays:days.size,counts,completed,focus};
+}
+function analyticsTasks(records,events,period,now){
+ const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-period+1);const previous=new Date(start);previous.setDate(previous.getDate()-period);
+ const localDate=t=>{const d=new Date(t);return [String(d.getFullYear()).padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+ const today=localDate(now),r={total:0,done:0,pending:0,overdue:0,periodDone:0,previousDone:0,onTime:0,late:0,undated:0,priorities:{normal:{total:0,done:0},urgent:{total:0,done:0},highlight:{total:0,done:0},other:{total:0,done:0}},events:{created:0,completed:0,reopened:0,deleted:0}};
+ for(const t of records){if(t.page!=='Fazer')continue;const done=t.completedAt!=null,p=r.priorities[Object.hasOwn(r.priorities,t.priority)?t.priority:'other'];r.total++;p.total++;if(!done){r.pending++;if(t.date&&t.date<today)r.overdue++;continue;}r.done++;p.done++;if(t.completedAt>=previous.getTime()&&t.completedAt<start.getTime())r.previousDone++;if(t.completedAt<start.getTime()||t.completedAt>now)continue;r.periodDone++;if(!t.date)r.undated++;else if(localDate(t.completedAt)<=t.date)r.onTime++;else r.late++;}
+ for(const e of events)if(e.page==='Fazer'&&e.at>=start.getTime()&&e.at<=now&&Object.hasOwn(r.events,e.kind))r.events[e.kind]++;
+ return r;
 }
 function analyticsSummary(records){
  const counts={Fazer:0,Habituar:0,Focar:0,Agendar:0,Lançar:0,Capturar:0,Avaliar:0};

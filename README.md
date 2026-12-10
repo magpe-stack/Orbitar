@@ -1,4 +1,4 @@
-# Orbitar — v1.12.3
+# Orbitar — v1.12.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -466,3 +466,7 @@ Análise voluntária registra eventos de ações confirmadas, sem textos, localm
 Indicadores de eventos em 7, 30 ou 90 dias, comparação com período anterior e distribuição por ação. O período selecionado integra o JSON geral. Ausência de eventos não indica ausência de atividade; a cobertura é limitada ao histórico voluntário.
 
 Validação PWA: o teste de resposta de versão consulta version.js, sem fixar a versão anterior. A consulta não ativa o Service Worker.
+
+## v1.12.4 — Análise de tarefas
+
+Dados → Análise de tarefas: situação atual, prioridades, conclusões em 7/30/90 dias, comparação anterior, datas planejadas e eventos. Exige consentimento; usa datas atuais, não histórico de alterações. O período é compartilhado com Panorama e salvo no JSON geral.
