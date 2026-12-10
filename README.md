@@ -1,4 +1,4 @@
-# Orbitar — v1.11.12
+# Orbitar — v1.11.13
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -448,3 +448,7 @@ Rascunhos de cartões, filtros, posição, face, opções de estudo e sessão em
 
 ## v1.11.12 — Revisão da Conversora
 A página do histórico, favoritos e conversões simultâneas é preservada no JSON geral. A conversão de Fahrenheit evita transbordamento intermediário em valores extremos. Mantidos os rascunhos e as preferências existentes.
+
+## v1.11.13 — Consolidação geral
+
+O salvamento valida o JSON com as mesmas regras da abertura antes de gravar ou baixar o arquivo. Dados incompatíveis são sinalizados sem substituir o backup anterior. Testes integrados cobrem os oito temas nos dois modos e rascunhos das sete ferramentas.
