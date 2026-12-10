@@ -1,4 +1,4 @@
-# Orbitar — v1.7.4
+# Orbitar — v1.7.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -312,3 +312,6 @@ Orçadeira: condições comerciais por orçamento (fornecedor, pagamento, prazo,
 
 ## v1.7.4 — PDF da Orçadeira
 Exportação offline do orçamento ativo, texto selecionável, páginas A4 e prévia textual paginada.
+
+## v1.7.5 — Consolidação da Orçadeira
+Prévia gráfica em canvas e PDF com cabeçalho colorido e rodapé, usando a mesma geometria de página. Texto selecionável preservado. Validação visual no navegador pendente.

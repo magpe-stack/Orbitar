@@ -1,3 +1,4 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),P=require('../orcadora-pdf.js'),O=require('../orcadora.js');
 test('PDF pagination and financial content',()=>{const p=P.pages({name:'Teste',items:Array.from({length:60},()=>O.item('Produto',1,2)),commercial:{supplier:'Loja'}},O);assert.ok(p.length>2);assert.ok(p.flat().includes('Fornecedor: Loja'));assert.ok(p.flat().some(x=>x.includes('Total previsto')));});
 test('PDF cross reference and escaped text',()=>{const s=Buffer.from(P.encode([['Preço (R$)'],['Fim']])).toString();assert.match(s,/\/Count 2/);assert.match(s,/Pre\\347o/);const x=Number(s.match(/startxref\n(\d+)/)[1]);assert.equal(s.slice(x,x+4),'xref');});
+test('shared page geometry keeps all 42 lines above footer',()=>{const a=P.layout(Array(42).fill('Item'),0,2);assert.equal(a.filter(x=>x.text==='Item').length,42);assert.ok(a.filter(x=>x.text==='Item').every(x=>x.y<790));assert.ok(a.some(x=>x.text==='Página 1 / 2'));});
