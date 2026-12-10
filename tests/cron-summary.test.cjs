@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),api=require('../cronografadora.js');
+test('weighted leaf progress and exclusive statuses',()=>{const rows=[{id:'p',start:'2026-12-01',end:'2026-12-10',progress:100},{id:'a',parent:'p',start:'2026-12-01',end:'2026-12-03',progress:100},{id:'b',parent:'p',start:'2026-12-04',end:'2026-12-10',progress:0}];assert.deepEqual(api.summary(rows,'2026-12-11'),{completed:1,late:1,active:0,pending:0,total:2,progress:30});assert.equal(api.summary(rows,'2026-12-10').pending,1)});
+test('empty project and active status',()=>{assert.equal(api.summary([],'2026-12-09').progress,0);assert.equal(api.summary([{start:'2026-12-01',end:'2026-12-10',progress:50}],'2026-12-09').active,1)});

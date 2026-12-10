@@ -1,4 +1,4 @@
-# Orbitar — v1.8.4
+# Orbitar — v1.8.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -330,3 +330,6 @@ Vincule etapas pelos quatro tipos temporais. Conflitos são sinalizados; Reprogr
 
 ## v1.8.4 — Visualização temporal
 Escalas por intervalos, navegação, Hoje, lista cronológica e conexões na página visível.
+
+## v1.8.5 — Acompanhamento
+Indicadores ponderados pelas durações das etapas sem filhas; atrasos após o término previsto. Encaminhamento de etapas para Fazer e marcos para Agendar, com formulário editável e salvamento explícito.
