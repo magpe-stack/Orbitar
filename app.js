@@ -257,6 +257,14 @@ function renderDataPage(page,w){
   el('p',String(state.analytics?.events?.length||0)+' eventos de ações armazenados · '+(state.analytics?.toolEvents?.length||0)+' aberturas de ferramentas.',panel);
   btn('Apagar',panel,()=>{if(!confirm('Apagar todos os eventos analíticos e avaliações da Roda da Vida, incluindo os nomes personalizados? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[],dimensions:[]};if(!save()){state.analytics=old;return}render(page)});return;
  }
+ if(page==='Correlações'){
+  el('p','Associações descritivas entre registros do mesmo dia. Correlação não implica causalidade.',panel);
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
+  const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período',controls);const select=el('select',undefined,controls);select.setAttribute('aria-label','Período das correlações');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
+  const output=el('div',undefined,panel);
+  function update(){output.replaceChildren();const rows=analyticsCorrelations(state.records,state.analytics,Number(select.value),Date.now());el('p','Dias completos com registros de ambas as variáveis; hoje não é incluído. Mínimo de 5 dias pareados, com variação em ambas as medidas.',output);for(const r of rows){el('h3',r.title,output);el('p',r.r===null?`${r.n} dias pareados — dados insuficientes ou sem variação.`:`${r.n} dias pareados · coeficiente de Pearson: ${r.r.toFixed(2).replace('.',',')}`,output);}el('p','Valores próximos de +1 ou −1 indicam associação linear positiva ou negativa; próximos de zero indicam pouca associação linear. Não são provas de causalidade ou significância estatística.',output);el('p','Usa registros existentes, médias diárias de avaliações e metas e calendários atuais dos hábitos. Dias sem registro são omitidos; resultados podem refletir seleção de dias e registros excluídos.',output);el('p','Que outras circunstâncias podem explicar essas associações?',output);}
+  select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
+ }
  if(page==='Descobertas'){
   el('p','Observações locais baseadas nos seus registros, não diagnósticos nem explicações causais.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
@@ -479,6 +487,15 @@ function analyticsHabits(records,period,now){
  const bucket=()=>({planned:0,recorded:0,reached:0,frozen:0});const current=bucket(),previous=bucket(),week=Array.from({length:7},bucket),items=[];
  for(const h of habits){const item={name:h.name,kind:h.kind,...bucket()};items.push(item);for(let i=0;i<period*2;i++){const d=new Date(now);d.setDate(d.getDate()-i);const k=dateKey(d),weekday=d.getDay();if(!(h.days||[]).includes(weekday))continue;const targets=i<period?[current,item,week[weekday]]:[previous];const frozen=(h.frozen||[]).includes(k),linked=links.get(h.id+'|'+k),recorded=Object.hasOwn(h.logs||{},k)||linked!==undefined;const value=(h.logs?.[k]||0)+(linked||0);for(const b of targets){if(frozen){b.frozen++;continue;}b.planned++;if(recorded){b.recorded++;if(value>=(h.kind==='numeric'?h.goal:1))b.reached++;}}}}
  return {current,previous,week,items};
+}
+function analyticsCorrelations(records,analytics,period,now){
+ if(analytics?.enabled!==true||![7,30,90].includes(period)||!Number.isFinite(now))return [];
+ const key=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+ const days=new Map();for(let i=1;i<=period;i++){const d=new Date(now);d.setDate(d.getDate()-i);days.set(key(d),{tasks:null,focus:null,energy:[],mood:[],habits:null});}
+ const links=new Map();for(const r of records){if(r.page==='Lançar'&&r.link&&Number.isFinite(r.when)&&r.when<=now){const k=r.link+'|'+key(r.when);links.set(k,(links.get(k)||0)+(r.progress||0));}if(r.page==='Avaliar'){const d=days.get(r.date);if(d){if(Number.isInteger(r.energy)&&r.energy>=1&&r.energy<=5)d.energy.push(r.energy);if(Number.isInteger(r.mood)&&r.mood>=1&&r.mood<=5)d.mood.push(r.mood);}}if(r.page==='Fazer'&&Number.isFinite(r.completedAt)){const d=days.get(key(r.completedAt));if(d)d.tasks=(d.tasks||0)+1;}if(r.page==='Focar'&&Number.isFinite(r.finished)&&Number.isFinite(r.elapsed)&&r.elapsed>=0){const d=days.get(key(r.finished));if(d)d.focus=(d.focus||0)+r.elapsed;}}
+ const habits=records.filter(r=>r.page==='Habituar');for(const [k,d] of days){let count=0,reached=0;for(const h of habits){if(!(h.days||[]).includes(new Date(k+'T12:00:00').getDay())||(h.frozen||[]).includes(k))continue;const linked=links.get(h.id+'|'+k);if(!Object.hasOwn(h.logs||{},k)&&linked===undefined)continue;count++;if((h.logs?.[k]||0)+(linked||0)>=(h.kind==='numeric'?h.goal:1))reached++;}if(count)d.habits=reached/count;for(const field of ['energy','mood'])d[field]=d[field].length?d[field].reduce((a,b)=>a+b,0)/d[field].length:null;}
+ const pairs=[['Energia e tarefas','energy','tasks'],['Humor e hábitos','mood','habits'],['Energia e foco','energy','focus'],['Hábitos e tarefas','habits','tasks'],['Humor e energia','mood','energy'],['Foco e tarefas','focus','tasks']];
+ return pairs.map(([title,x,y])=>{const p=[...days.values()].filter(d=>Number.isFinite(d[x])&&Number.isFinite(d[y])),n=p.length;let r=null;if(n>=5){const a=p.reduce((s,d)=>s+d[x],0)/n,b=p.reduce((s,d)=>s+d[y],0)/n;let xx=0,yy=0,xy=0;for(const d of p){const u=d[x]-a,v=d[y]-b;xx+=u*u;yy+=v*v;xy+=u*v;}if(xx>0&&yy>0)r=Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy)));}return {title,n,r};});
 }
 function analyticsDiscoveries(records,analytics,period,now){
  if(analytics?.enabled!==true||![7,30,90].includes(period))return [];

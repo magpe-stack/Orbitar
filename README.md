@@ -1,4 +1,4 @@
-# Orbitar — v1.12.9
+# Orbitar — v1.12.10
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -489,3 +489,7 @@ Menu Dados com nomes de uma palavra. Roda da Vida voluntária, com 3 a 12 dimens
 ## v1.12.9 — Descobertas
 
 Motor local voluntário de regras descritivas sobre horários, prazos, hábitos e ferramentas. Períodos de 7/30/90 dias, amostras mínimas, evidências, limitações e perguntas de reflexão. Sem inferência causal ou armazenamento adicional.
+
+## v1.12.10 — Correlações
+
+Correlações: coeficiente de Pearson em seis pares de medidas diárias, com consentimento, mínimo de cinco dias pareados e variação em ambas as medidas. Exclui hoje e dias sem registros de ambas as medidas. Usa registros existentes e configurações atuais; não implica causalidade.
