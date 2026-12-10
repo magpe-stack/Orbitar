@@ -1,4 +1,4 @@
-# Orbitar — v1.12.11
+# Orbitar — v1.12.12
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -496,3 +496,6 @@ Correlações: coeficiente de Pearson em seis pares de medidas diárias, com con
 
 ## v1.12.11 — Evolução
 Metas pessoais com progresso manual e registros voluntários das dimensões, com comparação por nome. Dados locais no JSON geral.
+
+## v1.12.12 — Reflexões
+Diário voluntário com perguntas livres ou derivadas de Descobertas, rascunho persistente, registro datado, edição e exclusão. Até 365 registros de 4.000 caracteres; textos locais incluídos no JSON e apagados pelo controle de privacidade.

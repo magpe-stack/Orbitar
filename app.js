@@ -251,11 +251,11 @@ function renderDataPage(page,w){
  const enabled=state.analytics?.enabled===true;
  if(page==='Privacidade'){
   el('h3','Controle pessoal',panel);
-  el('p','A análise é voluntária e local. Quando ativa, registra criação e exclusão de ações, conclusão e reabertura de tarefas, alterações de progresso de hábitos e encerramento de focos. Não registra textos nem envia dados. Desativar interrompe a coleta sem excluir o histórico. Também registra aberturas explícitas das ferramentas, sem conteúdos ou resultados. São mantidos até 2.000 eventos recentes de cada grupo.',panel);
+  el('p','A análise é voluntária e local. Quando ativa, registra criação e exclusão de ações, conclusão e reabertura de tarefas, alterações de progresso de hábitos e encerramento de focos. Não coleta textos automaticamente nem envia dados. Reflexões escritas voluntariamente são armazenadas localmente e incluídas no JSON. Desativar interrompe a coleta sem excluir o histórico. Também registra aberturas explícitas das ferramentas, sem conteúdos ou resultados. São mantidos até 2.000 eventos recentes de cada grupo.',panel);
   const toggle=btn(enabled?'Desativar':'Ativar',panel,()=>{const old=state.analytics;state.analytics={...old,enabled:!enabled};if(!save()){state.analytics=old;return}render(page)});
   toggle.setAttribute('aria-pressed',String(enabled));
   el('p',String(state.analytics?.events?.length||0)+' eventos de ações armazenados · '+(state.analytics?.toolEvents?.length||0)+' aberturas de ferramentas.',panel);
-  btn('Apagar',panel,()=>{if(!confirm('Apagar todos os eventos analíticos e avaliações da Roda da Vida, incluindo os nomes personalizados, metas e histórico de evolução? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[],dimensions:[],goals:[],snapshots:[]};if(!save()){state.analytics=old;return}render(page)});return;
+  btn('Apagar',panel,()=>{if(!confirm('Apagar todos os eventos analíticos e avaliações da Roda da Vida, incluindo os nomes personalizados, metas, reflexões e histórico de evolução? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[],dimensions:[],goals:[],snapshots:[],reflections:[],reflectionDraft:null};if(!save()){state.analytics=old;return}render(page)});return;
  }
  if(page==='Correlações'){
   el('p','Associações descritivas entre registros do mesmo dia. Correlação não implica causalidade.',panel);
@@ -273,6 +273,7 @@ function renderDataPage(page,w){
   function update(){output.replaceChildren();const period=Number(select.value),now=Date.now(),start=new Date(now);start.setDate(start.getDate()-period+1);el('p',start.toLocaleDateString('pt-BR')+' a '+new Date(now).toLocaleDateString('pt-BR')+' (hoje parcial).',output);const rows=analyticsDiscoveries(state.records,state.analytics,period,now);if(!rows.length)el('p','Ainda não há amostras suficientes para as regras de descoberta. Continue registrando apenas se desejar.',output);for(const r of rows){el('h3',r.title,output);el('p',r.evidence,output);el('p',r.limit,output);el('p',r.question,output);}el('p','A ausência de registros não indica ausência de atividade. Históricos de eventos podem estar incompletos (até 2.000 por grupo).',output);}
   select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
+ if(page==='Reflexões'){renderReflections(panel,enabled);return;}
  if(page==='Evolução'){renderEvolution(panel,enabled);return;}
  if(page==='Dimensões'){renderDimensions(panel,enabled);return;}
  if(page==='Indicadores'){
@@ -457,6 +458,30 @@ function renderEvolution(panel,enabled){
  if(snapshots.length){el('h3','Comparação com o último registro',panel);const changes=dimensionChanges(snapshots[snapshots.length-1].dimensions,current);if(!changes.length)el('p','Sem dimensões avaliadas em comum.',panel);for(const d of changes)el('p',`${d.name}: ${d.previous} → ${d.current} (${d.delta>0?'+':''}${d.delta})`,panel);}
  el('p','O que mudou desde sua última avaliação? Que objetivo ainda faz sentido para você?',panel);
 }
+function validateReflectionDraft(v=null){
+ if(v===null)return null;
+ if(!v||typeof v.question!=='string'||v.question.length>500||typeof v.text!=='string'||v.text.length>4000)throw Error('Rascunho de reflexão inválido.');
+ return {question:v.question,text:v.text};
+}
+function validateReflections(v=[]){
+ if(!Array.isArray(v)||v.length>365)throw Error('Histórico de reflexões inválido.');
+ return v.map(x=>{if(!x||!Number.isSafeInteger(x.at)||x.at<0||x.at>8640000000000000)throw Error('Data de reflexão inválida.');const d=validateReflectionDraft(x);if(!d.text.trim())throw Error('Reflexão vazia.');return {...d,at:x.at};});
+}
+function renderReflections(panel,enabled){
+ el('p','Registre suas próprias percepções. As perguntas são convites, não diagnósticos. Seus textos ficam no dispositivo e no arquivo JSON exportado.',panel);
+ if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
+ const rows=state.analytics.reflections||[],draft=state.analytics.reflectionDraft||{question:'',text:''};
+ function commit(patch){const old=state.analytics;try{state.analytics=validateAnalytics({...old,...patch});if(save())return true;}catch(e){alert(e.message);}state.analytics=old;return false;}
+ const questions=['O que aprendi sobre mim hoje?','O que merece minha atenção neste momento?',...analyticsDiscoveries(state.records,state.analytics,state.analytics.period||30,Date.now()).map(x=>x.question)];
+ const label=el('label','Pergunta',panel);const select=el('select',undefined,panel);select.id='reflection-question';label.htmlFor=select.id;
+ for(const q of [...new Set(['',...questions,draft.question])]){const o=el('option',q||'Livre',select);o.value=q;}select.value=draft.question;
+ const tl=el('label','Reflexão',panel),input=el('textarea',undefined,panel);input.id='reflection-text';tl.htmlFor=input.id;input.rows=5;input.maxLength=4000;input.value=draft.text;
+ const persist=()=>commit({reflectionDraft:{question:select.value,text:input.value}});input.oninput=persist;select.onchange=persist;
+ btn('Registrar',panel,()=>{if(!input.value.trim()){alert('Escreva uma reflexão primeiro.');return;}if(rows.length>=365){alert('Limite de 365 reflexões. Exclua um registro para continuar.');return;}if(commit({reflections:[...rows,{at:Date.now(),question:select.value,text:input.value}],reflectionDraft:null}))render('Reflexões');});
+ btn('Limpar',panel,()=>{if(confirm('Limpar o rascunho?')&&commit({reflectionDraft:null}))render('Reflexões');});
+ el('h3','Histórico',panel);if(!rows.length)el('p','Nenhuma reflexão registrada.',panel);
+ rows.slice().reverse().forEach((r,j)=>{const i=rows.length-1-j;el('h4',new Date(r.at).toLocaleString('pt-BR'),panel);if(r.question)el('p',r.question,panel);const body=el('p',r.text,panel);body.style.whiteSpace='pre-wrap';body.style.overflowWrap='anywhere';btn('Editar',panel,()=>{const text=prompt('Reflexão',r.text);if(text!==null&&commit({reflections:rows.map((x,k)=>k===i?{...x,text}:x)}))render('Reflexões');});btn('Excluir',panel,()=>{if(confirm('Excluir esta reflexão?')&&commit({reflections:rows.filter((_,k)=>k!==i)}))render('Reflexões');});});
+}
 function validateAnalytics(v){
  if(v===undefined)return {enabled:false,events:[],toolEvents:[]};
  if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.enabled!=='boolean')throw Error('Preferências de análise inválidas.');
@@ -465,7 +490,7 @@ function validateAnalytics(v){
  if(v.period!==undefined&&![7,30,90].includes(v.period))throw Error('Período analítico inválido.');
  const toolEvents=v.toolEvents===undefined?[]:v.toolEvents;
  if(!Array.isArray(toolEvents)||toolEvents.length>2000||toolEvents.some(e=>!e||!['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'].includes(e.tool)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000))throw Error('Histórico de ferramentas inválido.');
- return {goals:validateGoals(v.goals),snapshots:validateSnapshots(v.snapshots),dimensions:validateDimensions(v.dimensions),enabled:v.enabled,period:v.period||30,toolEvents:toolEvents.map(e=>({tool:e.tool,at:e.at})),events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
+ return {reflections:validateReflections(v.reflections),reflectionDraft:validateReflectionDraft(v.reflectionDraft),goals:validateGoals(v.goals),snapshots:validateSnapshots(v.snapshots),dimensions:validateDimensions(v.dimensions),enabled:v.enabled,period:v.period||30,toolEvents:toolEvents.map(e=>({tool:e.tool,at:e.at})),events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
 }
 function deriveAnalyticsEvents(before,after,at){
  const old=new Map(before.map(r=>[r.id,r])),next=new Map(after.map(r=>[r.id,r])),events=[];
