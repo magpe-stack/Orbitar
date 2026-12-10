@@ -1,4 +1,4 @@
-# Orbitar — v1.15.6
+# Orbitar — v1.15.7
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -555,3 +555,7 @@ Configurações > Ferramentas: histórico inicial da Calculadora, modalidade ini
 ## v1.15.6 — Notificações
 
 Configurações de lembretes de Agendar: ativação, avisos internos, notificações do sistema e ocultação do nome do acontecimento. Permissão e teste disponíveis na janela. Preferências no JSON geral; permissão do navegador não é exportada. Lembretes dependem do aplicativo em execução.
+
+## v1.15.7 — Armazenamento
+
+Configurações > Armazenamento: escolha entre pasta e downloads para o backup geral, consulte estimativas de uso e exporte o JSON. A preferência é portátil; permissões e pasta não são. Nenhum dado é excluído.
