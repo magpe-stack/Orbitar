@@ -1,4 +1,4 @@
-# Orbitar — v1.10.1
+# Orbitar — v1.10.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -376,3 +376,6 @@ Conversora offline: comprimento, massa, volume e temperatura; valor e unidades p
 
 ## v1.10.1
 Conversora: oito categorias adicionais, 49 novas unidades, incluindo distinção SI/IEC para dados digitais. Interface e persistência existentes preservadas. Tempo usa dias de 24 horas e semanas de sete dias.
+
+## v1.10.2
+Conversora: precisão de 1 a 15 algarismos significativos, notação automática, decimal ou científica, preferências no JSON. Formatação não altera o valor calculado.
