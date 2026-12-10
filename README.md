@@ -1,4 +1,4 @@
-# Orbitar — v1.12.10
+# Orbitar — v1.12.11
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -493,3 +493,6 @@ Motor local voluntário de regras descritivas sobre horários, prazos, hábitos 
 ## v1.12.10 — Correlações
 
 Correlações: coeficiente de Pearson em seis pares de medidas diárias, com consentimento, mínimo de cinco dias pareados e variação em ambas as medidas. Exclui hoje e dias sem registros de ambas as medidas. Usa registros existentes e configurações atuais; não implica causalidade.
+
+## v1.12.11 — Evolução
+Metas pessoais com progresso manual e registros voluntários das dimensões, com comparação por nome. Dados locais no JSON geral.

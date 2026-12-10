@@ -255,7 +255,7 @@ function renderDataPage(page,w){
   const toggle=btn(enabled?'Desativar':'Ativar',panel,()=>{const old=state.analytics;state.analytics={...old,enabled:!enabled};if(!save()){state.analytics=old;return}render(page)});
   toggle.setAttribute('aria-pressed',String(enabled));
   el('p',String(state.analytics?.events?.length||0)+' eventos de ações armazenados · '+(state.analytics?.toolEvents?.length||0)+' aberturas de ferramentas.',panel);
-  btn('Apagar',panel,()=>{if(!confirm('Apagar todos os eventos analíticos e avaliações da Roda da Vida, incluindo os nomes personalizados? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[],dimensions:[]};if(!save()){state.analytics=old;return}render(page)});return;
+  btn('Apagar',panel,()=>{if(!confirm('Apagar todos os eventos analíticos e avaliações da Roda da Vida, incluindo os nomes personalizados, metas e histórico de evolução? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[],dimensions:[],goals:[],snapshots:[]};if(!save()){state.analytics=old;return}render(page)});return;
  }
  if(page==='Correlações'){
   el('p','Associações descritivas entre registros do mesmo dia. Correlação não implica causalidade.',panel);
@@ -273,6 +273,7 @@ function renderDataPage(page,w){
   function update(){output.replaceChildren();const period=Number(select.value),now=Date.now(),start=new Date(now);start.setDate(start.getDate()-period+1);el('p',start.toLocaleDateString('pt-BR')+' a '+new Date(now).toLocaleDateString('pt-BR')+' (hoje parcial).',output);const rows=analyticsDiscoveries(state.records,state.analytics,period,now);if(!rows.length)el('p','Ainda não há amostras suficientes para as regras de descoberta. Continue registrando apenas se desejar.',output);for(const r of rows){el('h3',r.title,output);el('p',r.evidence,output);el('p',r.limit,output);el('p',r.question,output);}el('p','A ausência de registros não indica ausência de atividade. Históricos de eventos podem estar incompletos (até 2.000 por grupo).',output);}
   select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
+ if(page==='Evolução'){renderEvolution(panel,enabled);return;}
  if(page==='Dimensões'){renderDimensions(panel,enabled);return;}
  if(page==='Indicadores'){
   el('h3','Registro de eventos',panel);if(!enabled){el('p','A análise pessoal está desativada.',panel);return;}
@@ -429,6 +430,33 @@ function renderDimensions(panel,enabled){
  btn('Limpar',panel,()=>{if(confirm('Limpar todas as avaliações, preservando os nomes?'))commit(rows.map(d=>({...d,score:null})));});
  el('p','Que dimensão merece sua atenção neste momento? O que seria uma pequena mudança significativa para você?',panel);
 }
+function validateGoals(v=[]){
+ if(!Array.isArray(v)||v.length>100)throw Error('Metas inválidas.');
+ return v.map(g=>{if(!g||typeof g.name!=='string'||!g.name.trim()||g.name.trim().length>160||!Number.isInteger(g.progress)||g.progress<0||g.progress>100)throw Error('Meta inválida.');return {name:g.name.trim(),progress:g.progress};});
+}
+function validateSnapshots(v=[]){
+ if(!Array.isArray(v)||v.length>365)throw Error('Histórico de dimensões inválido.');
+ return v.map(x=>{if(!x||!Number.isSafeInteger(x.at)||x.at<0||x.at>8640000000000000)throw Error('Data inválida.');return {at:x.at,dimensions:validateDimensions(x.dimensions)};});
+}
+function dimensionChanges(previous,current){return current.filter(d=>d.score!==null).flatMap(d=>{const p=previous.find(x=>x.name===d.name&&x.score!==null);return p?[{name:d.name,previous:p.score,current:d.score,delta:d.score-p.score}]:[];});}
+function renderEvolution(panel,enabled){
+ el('p','Acompanhe objetivos escolhidos por você e compare suas avaliações pessoais, sem nota ideal.',panel);
+ if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
+ const goals=state.analytics.goals||[],snapshots=state.analytics.snapshots||[];
+ function commit(patch){const old=state.analytics;try{state.analytics=validateAnalytics({...old,...patch});if(save()){render('Evolução');return;}}catch(e){alert(e.message);}state.analytics=old;}
+ el('h3','Metas',panel);
+ if(!goals.length)el('p','Nenhuma meta cadastrada.',panel);
+ goals.forEach((g,i)=>{const line=el('div',undefined,panel);line.className='data-period';el('span',g.name+' · '+g.progress+'%',line);btn('Editar',line,()=>{const name=prompt('Nome da meta',g.name);if(name===null)return;const value=prompt('Progresso de 0 a 100',String(g.progress));if(value===null||!value.trim())return;commit({goals:goals.map((x,j)=>j===i?{name,progress:Number(value)}:x)});});btn('Excluir',line,()=>{if(confirm('Excluir esta meta?'))commit({goals:goals.filter((_,j)=>j!==i)});});});
+ if(goals.length<100)btn('Adicionar',panel,()=>{const name=prompt('Nome da meta');if(name!==null)commit({goals:[...goals,{name,progress:0}]});});
+ el('h3','Dimensões',panel);
+ const current=state.analytics.dimensions||[];
+ btn('Registrar',panel,()=>{if(!current.some(d=>d.score!==null)){alert('Avalie ao menos uma dimensão primeiro.');return;}if(snapshots.length>=365){alert('Limite de 365 avaliações. Exclua um registro para continuar.');return;}commit({snapshots:[...snapshots,{at:Date.now(),dimensions:current}]});});
+ btn('Dimensões',panel,()=>render('Dimensões'));
+ if(!snapshots.length)el('p','Registre uma avaliação para acompanhar mudanças futuras.',panel);
+ snapshots.slice().reverse().forEach((x,j)=>{const line=el('div',undefined,panel);el('h4',new Date(x.at).toLocaleString('pt-BR'),line);el('p',x.dimensions.map(d=>d.name+': '+(d.score??'sem avaliação')).join(' · '),line);btn('Excluir',line,()=>{if(confirm('Excluir este registro?'))commit({snapshots:snapshots.filter((_,i)=>i!==snapshots.length-1-j)});});});
+ if(snapshots.length){el('h3','Comparação com o último registro',panel);const changes=dimensionChanges(snapshots[snapshots.length-1].dimensions,current);if(!changes.length)el('p','Sem dimensões avaliadas em comum.',panel);for(const d of changes)el('p',`${d.name}: ${d.previous} → ${d.current} (${d.delta>0?'+':''}${d.delta})`,panel);}
+ el('p','O que mudou desde sua última avaliação? Que objetivo ainda faz sentido para você?',panel);
+}
 function validateAnalytics(v){
  if(v===undefined)return {enabled:false,events:[],toolEvents:[]};
  if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.enabled!=='boolean')throw Error('Preferências de análise inválidas.');
@@ -437,7 +465,7 @@ function validateAnalytics(v){
  if(v.period!==undefined&&![7,30,90].includes(v.period))throw Error('Período analítico inválido.');
  const toolEvents=v.toolEvents===undefined?[]:v.toolEvents;
  if(!Array.isArray(toolEvents)||toolEvents.length>2000||toolEvents.some(e=>!e||!['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'].includes(e.tool)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000))throw Error('Histórico de ferramentas inválido.');
- return {dimensions:validateDimensions(v.dimensions),enabled:v.enabled,period:v.period||30,toolEvents:toolEvents.map(e=>({tool:e.tool,at:e.at})),events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
+ return {goals:validateGoals(v.goals),snapshots:validateSnapshots(v.snapshots),dimensions:validateDimensions(v.dimensions),enabled:v.enabled,period:v.period||30,toolEvents:toolEvents.map(e=>({tool:e.tool,at:e.at})),events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
 }
 function deriveAnalyticsEvents(before,after,at){
  const old=new Map(before.map(r=>[r.id,r])),next=new Map(after.map(r=>[r.id,r])),events=[];
