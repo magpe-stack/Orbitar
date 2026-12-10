@@ -1,4 +1,4 @@
-# Orbitar — v1.9.5
+# Orbitar — v1.9.6
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -364,3 +364,6 @@ Indicadores por baralho, histórico limitado a 200 avaliações por cartão e pr
 
 ### v1.9.5
 Pesquisa na frente e verso sem distinção de acentos ou maiúsculas, filtros por revisão e movimentação entre baralhos com histórico preservado.
+
+### v1.9.6
+- Memorizadora: preparar tarefa, evento ou foco livre para o baralho ativo; lançar sessão concluída com resumo e duração aproximada. Transferências manuais, sem sincronização automática.
