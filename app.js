@@ -257,6 +257,14 @@ function renderDataPage(page,w){
   el('p',String(state.analytics?.events?.length||0)+' eventos de ações armazenados · '+(state.analytics?.toolEvents?.length||0)+' aberturas de ferramentas.',panel);
   btn('Apagar',panel,()=>{if(!confirm('Apagar todos os eventos analíticos e avaliações da Roda da Vida, incluindo os nomes personalizados? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[],dimensions:[]};if(!save()){state.analytics=old;return}render(page)});return;
  }
+ if(page==='Descobertas'){
+  el('p','Observações locais baseadas nos seus registros, não diagnósticos nem explicações causais.',panel);
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
+  const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período',controls);const select=el('select',undefined,controls);select.setAttribute('aria-label','Período das descobertas');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
+  const output=el('div',undefined,panel);
+  function update(){output.replaceChildren();const period=Number(select.value),now=Date.now(),start=new Date(now);start.setDate(start.getDate()-period+1);el('p',start.toLocaleDateString('pt-BR')+' a '+new Date(now).toLocaleDateString('pt-BR')+' (hoje parcial).',output);const rows=analyticsDiscoveries(state.records,state.analytics,period,now);if(!rows.length)el('p','Ainda não há amostras suficientes para as regras de descoberta. Continue registrando apenas se desejar.',output);for(const r of rows){el('h3',r.title,output);el('p',r.evidence,output);el('p',r.limit,output);el('p',r.question,output);}el('p','A ausência de registros não indica ausência de atividade. Históricos de eventos podem estar incompletos (até 2.000 por grupo).',output);}
+  select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
+ }
  if(page==='Dimensões'){renderDimensions(panel,enabled);return;}
  if(page==='Indicadores'){
   el('h3','Registro de eventos',panel);if(!enabled){el('p','A análise pessoal está desativada.',panel);return;}
@@ -471,6 +479,20 @@ function analyticsHabits(records,period,now){
  const bucket=()=>({planned:0,recorded:0,reached:0,frozen:0});const current=bucket(),previous=bucket(),week=Array.from({length:7},bucket),items=[];
  for(const h of habits){const item={name:h.name,kind:h.kind,...bucket()};items.push(item);for(let i=0;i<period*2;i++){const d=new Date(now);d.setDate(d.getDate()-i);const k=dateKey(d),weekday=d.getDay();if(!(h.days||[]).includes(weekday))continue;const targets=i<period?[current,item,week[weekday]]:[previous];const frozen=(h.frozen||[]).includes(k),linked=links.get(h.id+'|'+k),recorded=Object.hasOwn(h.logs||{},k)||linked!==undefined;const value=(h.logs?.[k]||0)+(linked||0);for(const b of targets){if(frozen){b.frozen++;continue;}b.planned++;if(recorded){b.recorded++;if(value>=(h.kind==='numeric'?h.goal:1))b.reached++;}}}}
  return {current,previous,week,items};
+}
+function analyticsDiscoveries(records,analytics,period,now){
+ if(analytics?.enabled!==true||![7,30,90].includes(period))return [];
+ const out=[],events=analytics.events||[],t=analyticsTemporal(events,period,now),tasks=analyticsTasks(records,events,period,now),h=analyticsHabits(records,period,now).current,tools=analyticsTools(analytics.toolEvents||[],period,now);
+ const add=(title,evidence,limit,question)=>out.push({title,evidence,limit,question});
+ const pct=(a,b)=>Math.round(100*a/b)+'%';
+ const max=Math.max(...t.bands),band=t.bands.indexOf(max);
+ if(t.total>=10&&t.activeDays>=3&&max/t.total>=0.5&&t.bands.filter(x=>x===max).length===1)add('Concentração de registros',`${['Madrugada (0–5h)','Manhã (6–11h)','Tarde (12–17h)','Noite (18–23h)'][band]}: ${max} de ${t.total} eventos (${pct(max,t.total)}), em uma amostra de ${t.activeDays} dias com registros.`, 'Horários de registro no fuso local, não horários reais de execução.','Esse horário corresponde ao ritmo que você prefere?');
+ const dated=tasks.onTime+tasks.late;
+ if(dated>=5)add('Prazos e planejamento',`${tasks.onTime} de ${dated} tarefas concluídas com data (${pct(tasks.onTime,dated)}) até o prazo atual.`, 'Considera apenas tarefas existentes e datas atuais; exclui conclusões sem data.','As datas planejadas refletem suas necessidades?');
+ if(h.recorded>=10)add('Metas de hábitos',`${h.reached} de ${h.recorded} dias-hábito registrados (${pct(h.reached,h.recorded)}) atingiram a meta.`, 'Usa metas e calendários atuais; exclui pausas e dias sem registro.','O que facilita ou dificulta seus hábitos?');
+ const total=tools.reduce((a,r)=>a+r.current,0),top=Math.max(...tools.map(r=>r.current)),leaders=tools.filter(r=>r.current===top);
+ if(total>=10&&leaders.length===1&&top/total>=0.5&&leaders[0].activeDays>=3)add('Ferramenta recorrente',`${leaders[0].tool}: ${top} de ${total} aberturas (${pct(top,total)}), em ${leaders[0].activeDays} dias.`, 'Aberturas não medem duração, utilidade ou resultados.','Como essa ferramenta contribui para sua rotina?');
+ return out;
 }
 function analyticsSummary(records){
  const counts={Fazer:0,Habituar:0,Focar:0,Agendar:0,Lançar:0,Capturar:0,Avaliar:0};
