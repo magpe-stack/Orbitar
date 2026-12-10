@@ -1,4 +1,4 @@
-# Orbitar — v1.8.6.2
+# Orbitar — v1.8.7
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -342,3 +342,7 @@ Cronografadora: paginação pela altura medida das linhas e da lista, formulári
 
 ### v1.8.6.2
 - Rolagem vertical discreta apenas nas etapas da Cronografadora, sem paginação da lista. Conexões SVG acompanham o conteúdo; paginação PDF preservada.
+
+### v1.8.7
+- PDF: responsáveis e prioridades, ajuste do comprimento dos nomes à coluna.
+- Revisão de regressão e preservação da rolagem das etapas.
