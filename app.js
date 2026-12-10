@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const palettes={Original:['#F6D6BF','#D8B294','#C08C6B','#9E6A47','#664429'],Terracora:['#FFBFCA','#E6868E','#C55860','#A23B48','#721D2F'],Pistashe:['#EAEDBA','#D3D795','#C2C573','#9A9648','#6B6725'],Jade:['#B1F3C4','#87DE9D','#64C67A','#45A461','#167039'],Celeste:['#B0EDF4','#86CFE4','#60B7D2','#4094AD','#185C75'],Safira:['#C1C0FF','#8E93E2','#585AB9','#314096','#23256B'],Lavanda:['#EBBCFB','#C78DDC','#A05CBC','#7E409C','#55246B'],'Grená':['#FFBEDB','#E18AB2','#C55A7E','#A33A5E','#751D35']};
 const pages=['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'];
 const actionPages=['Orbitar',...pages];
-const menus={Arquivo:['Salvar','Abrir'],Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Ações:actionPages,Dados:['Panorama pessoal','Análise de tarefas','Análise de hábitos','Análise das ferramentas','Insights','Indicadores','Padrões temporais','Correlações','Metas e evolução','Reflexões','Relatórios','Histórico integrado','Gerenciamento de dados','Privacidade'],Configurações:['Aparência','C1','C2','C3','C4','C5'],Sistema:['Verificar'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
+const menus={Arquivo:['Salvar','Abrir'],Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Ações:actionPages,Dados:['Panorama','Tarefas','Hábitos','Ferramentas','Descobertas','Indicadores','Ritmos','Correlações','Dimensões','Evolução','Reflexões','Relatórios','Histórico','Gerenciamento','Privacidade'],Configurações:['Aparência','C1','C2','C3','C4','C5'],Sistema:['Verificar'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
 let state={version:1,theme:'Original',dark:false,grade:15,records:[],tags:[],sidebarPinned:true,orbitName:"",orbitPhoto:"",orbitIdentity:true,orbitSound:true};
 try{const raw=localStorage.getItem('orbitar.v1');if(raw)state={...state,...JSON.parse(raw)}}catch(e){$('status').textContent='Não foi possível ler os dados locais.'}
 // Same-origin bridge: synchronous commits avoid stale snapshots during backup.
@@ -252,11 +252,12 @@ function renderDataPage(page,w){
  if(page==='Privacidade'){
   el('h3','Controle pessoal',panel);
   el('p','A análise é voluntária e local. Quando ativa, registra criação e exclusão de ações, conclusão e reabertura de tarefas, alterações de progresso de hábitos e encerramento de focos. Não registra textos nem envia dados. Desativar interrompe a coleta sem excluir o histórico. Também registra aberturas explícitas das ferramentas, sem conteúdos ou resultados. São mantidos até 2.000 eventos recentes de cada grupo.',panel);
-  const toggle=btn(enabled?'Desativar análise pessoal':'Ativar análise pessoal',panel,()=>{const old=state.analytics;state.analytics={...old,enabled:!enabled};if(!save()){state.analytics=old;return}render(page)});
+  const toggle=btn(enabled?'Desativar':'Ativar',panel,()=>{const old=state.analytics;state.analytics={...old,enabled:!enabled};if(!save()){state.analytics=old;return}render(page)});
   toggle.setAttribute('aria-pressed',String(enabled));
   el('p',String(state.analytics?.events?.length||0)+' eventos de ações armazenados · '+(state.analytics?.toolEvents?.length||0)+' aberturas de ferramentas.',panel);
-  btn('Apagar histórico analítico',panel,()=>{if(!confirm('Apagar todos os eventos analíticos? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[]};if(!save()){state.analytics=old;return}render(page)});return;
+  btn('Apagar',panel,()=>{if(!confirm('Apagar todos os eventos analíticos e avaliações da Roda da Vida, incluindo os nomes personalizados? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[],dimensions:[]};if(!save()){state.analytics=old;return}render(page)});return;
  }
+ if(page==='Dimensões'){renderDimensions(panel,enabled);return;}
  if(page==='Indicadores'){
   el('h3','Registro de eventos',panel);if(!enabled){el('p','A análise pessoal está desativada.',panel);return;}
   const events=state.analytics?.events||[];el('p',events.length+' eventos armazenados · últimos 20 abaixo.',panel);
@@ -264,7 +265,7 @@ function renderDataPage(page,w){
   for(const e of events.slice(-20).reverse())el('p',new Date(e.at).toLocaleString('pt-BR')+' · '+e.page+' · '+labels[e.kind],panel);
   if(!events.length)el('p','Nenhum evento registrado desde a ativação.',panel);return;
  }
- if(page==='Análise das ferramentas'){
+ if(page==='Ferramentas'){
   el('p','Conheça a frequência de abertura das ferramentas. Aberturas não medem tempo de uso, resultados ou produtividade.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período',controls);const select=el('select',undefined,controls);select.setAttribute('aria-label','Período das ferramentas');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
@@ -277,7 +278,7 @@ function renderDataPage(page,w){
    el('p','Histórico voluntário de até 2.000 aberturas, sem reconstrução retroativa. Reabrir pelo menu conta novamente; restaurar pela bandeja não conta. Períodos podem ter cobertura desigual.',output);
   }select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
- if(page==='Análise de hábitos'){
+ if(page==='Hábitos'){
   el('p','Observe frequência e regularidade dos registros, sem transformar pausas em falhas.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período',controls);const select=el('select',undefined,controls);select.setAttribute('aria-label','Período dos hábitos');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
@@ -289,7 +290,7 @@ function renderDataPage(page,w){
    el('p',c.recorded?'Em quais circunstâncias seus hábitos parecem mais fáceis de realizar?':'Ainda não há registros elegíveis neste período.',output);el('p','Estimativas usam os hábitos, metas e dias atuais, inclusive antes da criação (data de criação indisponível). Dias congelados são excluídos das proporções. Progresso direto e lançamentos vinculados são somados. Ausência de registro não significa ausência de atividade. Hábitos excluídos não aparecem.',output);
   }select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
- if(page==='Análise de tarefas'){
+ if(page==='Tarefas'){
   el('p','Observe os registros de Fazer sem atribuir notas pessoais.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período das conclusões',controls);
@@ -306,7 +307,7 @@ function renderDataPage(page,w){
   }
   select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
- if(page==='Padrões temporais'){
+ if(page==='Ritmos'){
   el('p','Observe quando as ações são registradas, sem confundir registros com tempo de trabalho.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período dos eventos',controls);
@@ -324,7 +325,7 @@ function renderDataPage(page,w){
   }
   select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
- if(page==='Panorama pessoal'){
+ if(page==='Panorama'){
   el('p','Conhecer-se para evoluir. Uma visão inicial dos registros existentes, sem notas de desempenho pessoal.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período dos eventos',controls);
@@ -340,10 +341,10 @@ function renderDataPage(page,w){
   }
   select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
- const planned={'Insights':'Descobertas fundamentadas sobre seus registros.','Indicadores':'Métricas e tendências pessoais.','Padrões temporais':'Ritmos e distribuição das atividades.','Correlações':'Associações entre registros, sem inferir causalidade.','Metas e evolução':'Acompanhamento de objetivos pessoais.','Reflexões':'Autoavaliações voluntárias.','Relatórios':'Sínteses periódicas.','Gerenciamento de dados':'Controle e integridade dos conteúdos.'};
- el('p',planned[page]||'',panel);el('p','Em desenvolvimento — esta seção ainda não realiza análises.',panel);btn('Voltar ao panorama',panel,()=>render('Panorama pessoal'));
+ const planned={'Descobertas':'Descobertas fundamentadas sobre seus registros.','Indicadores':'Métricas e tendências pessoais.','Ritmos':'Ritmos e distribuição das atividades.','Correlações':'Associações entre registros, sem inferir causalidade.','Evolução':'Acompanhamento de objetivos pessoais.','Reflexões':'Autoavaliações voluntárias.','Relatórios':'Sínteses periódicas.','Gerenciamento':'Controle e integridade dos conteúdos.'};
+ el('p',planned[page]||'',panel);el('p','Em desenvolvimento — esta seção ainda não realiza análises.',panel);btn('Voltar',panel,()=>render('Panorama'));
 }
-function historyView(){const d=$('dialog');d.replaceChildren();el('h2','Histórico integrado',d);dailyPanel(d);const rows=state.records.filter(r=>!activeTag||(r.tagIds||[]).includes(activeTag));for(const r of rows){const t=r.finished||r.when||r.completedAt;el('p',r.page+' · '+r.name+(t?' · '+new Date(t).toLocaleString('pt-BR'):r.date?' · '+r.date:''),d)}btn('Fechar',d,()=>d.close());d.showModal()}
+function historyView(){const d=$('dialog');d.replaceChildren();el('h2','Histórico',d);dailyPanel(d);const rows=state.records.filter(r=>!activeTag||(r.tagIds||[]).includes(activeTag));for(const r of rows){const t=r.finished||r.when||r.completedAt;el('p',r.page+' · '+r.name+(t?' · '+new Date(t).toLocaleString('pt-BR'):r.date?' · '+r.date:''),d)}btn('Fechar',d,()=>d.close());d.showModal()}
 function linkedMinutes(id){return state.records.filter(x=>x.page==='Lançar'&&x.link===id).reduce((a,x)=>a+x.minutes,0)}
 function linkedProgress(id,k){return state.records.filter(x=>x.page==='Lançar'&&x.link===id&&day(x.when)===k).reduce((a,x)=>a+x.progress,0)}
 // Converter somente após confirmação no formulário de destino.
@@ -388,6 +389,30 @@ function validateCronografadora(v){
 function portableKeys(){return ["orbitar-calculator-v1", "orbitar-datacalc-draft", "orbitar-datacalc-history", "orbitar-datacalc-work", "orbitar-datacalc-geometry", "orbitar-mapear-geometry", "orbitar-orcadora-geometry", "orbitar-cronografadora-geometry", "orbitar-memo-geometry", "orbitar-memo-study", "orbitar-conversora-geometry", "orbitar.orbitWindow.v1"];}
 function portablePrefs(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Preferências inválidas.');const out={};for(const k of portableKeys()){if(!Object.hasOwn(raw,k))continue;const v=raw[k];if(v!==null&&(typeof v!=='object'||Array.isArray(v)||JSON.stringify(v).length>2000000))throw Error('Preferência inválida: '+k);out[k]=v;}return out;}
 function collectPrefs(){const out={};for(const k of portableKeys()){const raw=localStorage.getItem(k);out[k]=raw===null?null:JSON.parse(raw);}return portablePrefs(out);}
+function validateDimensions(value){
+ if(value===undefined)return [];
+ if(!Array.isArray(value)||value.length>12||(value.length>0&&value.length<3))throw Error('Dimensões inválidas.');
+ const seen=new Set();return value.map(d=>{if(!d||typeof d.name!=='string'||!d.name.trim()||d.name.trim().length>40||seen.has(d.name.trim().toLocaleLowerCase('pt-BR'))||!(d.score===null||Number.isInteger(d.score)&&d.score>=0&&d.score<=10))throw Error('Dimensão inválida.');const name=d.name.trim();seen.add(name.toLocaleLowerCase('pt-BR'));return {name,score:d.score};});
+}
+function wheelPoints(rows){return rows.map((d,i)=>{const a=2*Math.PI*i/rows.length-Math.PI/2;return [120+Math.cos(a)*90*(d.score??0)/10,120+Math.sin(a)*90*(d.score??0)/10];});}
+function renderDimensions(panel,enabled){
+ el('h3','Roda da Vida',panel);el('p','Avalie voluntariamente sua satisfação em cada dimensão, de 0 a 10. Sem avaliação não significa zero. Não há nota ideal nem média obrigatória.',panel);
+ if(!enabled){el('p','Ative a análise pessoal em Privacidade para usar a roda.',panel);return;}
+ const defaults=['Saúde','Relacionamentos','Família','Trabalho','Finanças','Aprendizado','Lazer','Propósito'].map(name=>({name,score:null}));
+ let rows=state.analytics.dimensions?.length?state.analytics.dimensions.map(d=>({...d})):defaults;
+ function commit(next){const old=state.analytics;try{state.analytics={...old,dimensions:validateDimensions(next)};if(save()){render('Dimensões');return true;}}catch(e){alert(e.message);}state.analytics=old;return false;}
+ const chart=document.createElementNS('http://www.w3.org/2000/svg','svg');chart.setAttribute('viewBox','0 0 240 240');chart.setAttribute('role','img');chart.setAttribute('aria-label','Roda da Vida: '+rows.map(d=>d.name+': '+(d.score??'sem avaliação')).join(', '));chart.style.cssText='width:100%;max-width:320px;display:block;margin:auto';panel.append(chart);
+ function shape(tag,attrs){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);chart.append(n);return n;}
+ for(const r of [18,36,54,72,90])shape('circle',{cx:120,cy:120,r,fill:'none',stroke:'var(--line)'});
+ const outer=wheelPoints(rows.map(d=>({...d,score:10}))),points=wheelPoints(rows);
+ outer.forEach(([x,y],i)=>{shape('line',{x1:120,y1:120,x2:x,y2:y,stroke:'var(--line)'});const t=shape('text',{x:120+(x-120)*1.17,y:124+(y-120)*1.17,'text-anchor':'middle',fill:'currentColor','font-size':10});t.textContent=i+1;});
+ if(rows.length>=3&&rows.every(d=>d.score!==null))shape('polygon',{points:points.map(p=>p.join(',')).join(' '),fill:'var(--accent)','fill-opacity':.22,stroke:'var(--accent)','stroke-width':2});
+ points.forEach(([x,y],i)=>{if(rows[i].score!==null)shape('circle',{cx:x,cy:y,r:4,fill:'var(--accent)'});});
+ rows.forEach((d,i)=>{const line=el('div',undefined,panel);line.className='data-period';const label=el('label',String(i+1)+'. '+d.name,line);const select=el('select',undefined,line);select.id='dimension-score-'+i;label.htmlFor=select.id;for(const n of [null,0,1,2,3,4,5,6,7,8,9,10]){const o=el('option',n===null?'Sem avaliação':String(n),select);o.value=n===null?'':String(n);}select.value=d.score===null?'':String(d.score);select.onchange=()=>{if(!commit(rows.map((v,j)=>j===i?{...v,score:select.value===''?null:Number(select.value)}:v)))select.value=d.score??'';};btn('Renomear',line,()=>{const name=prompt('Nome da dimensão',d.name);if(name!==null)commit(rows.map((v,j)=>j===i?{...v,name}:v));});if(rows.length>3)btn('Excluir',line,()=>{if(confirm('Excluir esta dimensão e sua avaliação?'))commit(rows.filter((_,j)=>j!==i));});});
+ if(rows.length<12)btn('Adicionar',panel,()=>{const name=prompt('Nome da dimensão');if(name!==null)commit([...rows,{name,score:null}]);});
+ btn('Limpar',panel,()=>{if(confirm('Limpar todas as avaliações, preservando os nomes?'))commit(rows.map(d=>({...d,score:null})));});
+ el('p','Que dimensão merece sua atenção neste momento? O que seria uma pequena mudança significativa para você?',panel);
+}
 function validateAnalytics(v){
  if(v===undefined)return {enabled:false,events:[],toolEvents:[]};
  if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.enabled!=='boolean')throw Error('Preferências de análise inválidas.');
@@ -396,7 +421,7 @@ function validateAnalytics(v){
  if(v.period!==undefined&&![7,30,90].includes(v.period))throw Error('Período analítico inválido.');
  const toolEvents=v.toolEvents===undefined?[]:v.toolEvents;
  if(!Array.isArray(toolEvents)||toolEvents.length>2000||toolEvents.some(e=>!e||!['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'].includes(e.tool)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000))throw Error('Histórico de ferramentas inválido.');
- return {enabled:v.enabled,period:v.period||30,toolEvents:toolEvents.map(e=>({tool:e.tool,at:e.at})),events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
+ return {dimensions:validateDimensions(v.dimensions),enabled:v.enabled,period:v.period||30,toolEvents:toolEvents.map(e=>({tool:e.tool,at:e.at})),events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
 }
 function deriveAnalyticsEvents(before,after,at){
  const old=new Map(before.map(r=>[r.id,r])),next=new Map(after.map(r=>[r.id,r])),events=[];
@@ -522,7 +547,7 @@ function fileShortcut(e){
 document.addEventListener('keydown',e=>{const action=fileShortcut(e);if(!action)return;e.preventDefault();if(e.repeat||openBusy||backupBusy||document.querySelector('dialog[open]'))return;document.querySelectorAll('nav details').forEach(d=>d.open=false);if(action==='save')exportBackup();else importBackup()});
 
 setInterval(tick,500);setInterval(agendaTick,1000);
-for(const [name,items] of Object.entries(menus)){const d=el('details',undefined,$('menus'));el('summary',name,d);const list=el('div',undefined,d);list.className='dropdown';for(const item of items){const menuButton=btn(item==='D1'?'D1 — Histórico integrado':item==='Salvar'?'Salvar (Ctrl+S)':item==='Abrir'?'Abrir (Ctrl+O)':item,list,()=>{d.open=false;if(actionPages.includes(item))render(item);else if(item==='Calculadora')openCalculator();else if(item==='Datadora')openDatacalc();else if(item==='Mapeadora')openMapear();else if(item==='Orçadeira')openOrcadora();else if(item==='Cronografadora')openCronografadora();else if(item==='Memorizadora')openMemorizadora();else if(item==='Conversora')openConversora();else if(item==='Aparência')appearance();else if(item==='Salvar')exportBackup();else if(item==='Abrir')importBackup();else if(item==='Histórico integrado')historyView();else if(menus.Dados.includes(item))openDataPage(item);else if(item==='Manual')window.open('./manual.html','_blank','noopener');else if(item==='Sobre'){const d=$('dialog');d.replaceChildren();el('h2','Orbitar v'+ORBITAR_VERSION,d);el('p','Aplicativo desktop-first, com dados locais e operação offline após o primeiro carregamento.',d);btn('Fechar',d,()=>d.close());d.showModal()}else if(item==='Verificar')openUpdateWindow();else if(item==='Blog')window.open('https://magpe-stack.github.io/Orbitar-Blog/','_blank','noopener');else if(item==='Github')window.open('https://github.com/magpe-stack/Orbitar','_blank','noopener');else $('status').textContent=item+' — Módulo em desenvolvimento.'});}d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('nav details').forEach(x=>{if(x!==d)x.open=false})})}
+for(const [name,items] of Object.entries(menus)){const d=el('details',undefined,$('menus'));el('summary',name,d);const list=el('div',undefined,d);list.className='dropdown';for(const item of items){const menuButton=btn(item==='D1'?'D1 — Histórico integrado':item==='Salvar'?'Salvar (Ctrl+S)':item==='Abrir'?'Abrir (Ctrl+O)':item,list,()=>{d.open=false;if(actionPages.includes(item))render(item);else if(item==='Calculadora')openCalculator();else if(item==='Datadora')openDatacalc();else if(item==='Mapeadora')openMapear();else if(item==='Orçadeira')openOrcadora();else if(item==='Cronografadora')openCronografadora();else if(item==='Memorizadora')openMemorizadora();else if(item==='Conversora')openConversora();else if(item==='Aparência')appearance();else if(item==='Salvar')exportBackup();else if(item==='Abrir')importBackup();else if(item==='Histórico')historyView();else if(menus.Dados.includes(item))openDataPage(item);else if(item==='Manual')window.open('./manual.html','_blank','noopener');else if(item==='Sobre'){const d=$('dialog');d.replaceChildren();el('h2','Orbitar v'+ORBITAR_VERSION,d);el('p','Aplicativo desktop-first, com dados locais e operação offline após o primeiro carregamento.',d);btn('Fechar',d,()=>d.close());d.showModal()}else if(item==='Verificar')openUpdateWindow();else if(item==='Blog')window.open('https://magpe-stack.github.io/Orbitar-Blog/','_blank','noopener');else if(item==='Github')window.open('https://github.com/magpe-stack/Orbitar','_blank','noopener');else $('status').textContent=item+' — Módulo em desenvolvimento.'});}d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('nav details').forEach(x=>{if(x!==d)x.open=false})})}
 document.addEventListener('click',e=>{if(!e.target.closest('nav'))document.querySelectorAll('nav details').forEach(d=>d.open=false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('nav details').forEach(d=>d.open=false)});// Barra lateral: fixada ocupa espaço; desafixada abre sobre a área principal.
 const sidebar=$('sidebar'), toggle=$('sidebar-toggle'), pin=$('sidebar-pin');
 let sidebarOpen=false;

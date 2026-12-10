@@ -1,4 +1,4 @@
-# Orbitar — v1.12.7
+# Orbitar — v1.12.8
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -481,3 +481,7 @@ Dados → Padrões temporais: distribuição de eventos por hora, faixa horária
 ## v1.12.7 — Análise das ferramentas
 
 Dados → Análise das ferramentas: aberturas explícitas das sete ferramentas, dias com registros e comparação anterior em 7/30/90 dias. Consentimento obrigatório; histórico separado de até 2.000 aberturas, integrado ao JSON geral, sem conteúdos, duração ou resultados.
+
+## v1.12.8 — Dimensões
+
+Menu Dados com nomes de uma palavra. Roda da Vida voluntária, com 3 a 12 dimensões personalizáveis, notas de 0 a 10 ou sem avaliação. As avaliações atuais integram o JSON geral; não há histórico de avaliações. Privacidade permite apagar avaliações e eventos.
