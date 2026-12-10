@@ -464,3 +464,5 @@ Análise voluntária registra eventos de ações confirmadas, sem textos, localm
 ## v1.12.3 — Panorama pessoal
 
 Indicadores de eventos em 7, 30 ou 90 dias, comparação com período anterior e distribuição por ação. O período selecionado integra o JSON geral. Ausência de eventos não indica ausência de atividade; a cobertura é limitada ao histórico voluntário.
+
+Validação PWA: o teste de resposta de versão consulta version.js, sem fixar a versão anterior. A consulta não ativa o Service Worker.
