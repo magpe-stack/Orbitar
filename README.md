@@ -1,4 +1,4 @@
-# Orbitar — v1.15.7
+# Orbitar — v1.15.8
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -559,3 +559,7 @@ Configurações de lembretes de Agendar: ativação, avisos internos, notificaç
 ## v1.15.7 — Armazenamento
 
 Configurações > Armazenamento: escolha entre pasta e downloads para o backup geral, consulte estimativas de uso e exporte o JSON. A preferência é portátil; permissões e pasta não são. Nenhum dado é excluído.
+
+## v1.15.8 — Privacidade
+
+Configurações > Privacidade: confirmação opcional de exportação do JSON completo, ocultação prioritária dos nomes nos lembretes e acesso à análise pessoal. Preferências portáteis; sem criptografia ou exclusão de dados.
