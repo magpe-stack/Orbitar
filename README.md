@@ -1,4 +1,4 @@
-# Orbitar — v1.10.2
+# Orbitar — v1.10.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -379,3 +379,6 @@ Conversora: oito categorias adicionais, 49 novas unidades, incluindo distinção
 
 ## v1.10.2
 Conversora: precisão de 1 a 15 algarismos significativos, notação automática, decimal ou científica, preferências no JSON. Formatação não altera o valor calculado.
+
+## v1.10.3
+Histórico manual e favoritos da Conversora, até 50 registros por coleção, com reutilização, exclusão e persistência no JSON.
