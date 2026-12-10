@@ -1,4 +1,4 @@
-# Orbitar — v1.9.0
+# Orbitar — v1.9.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -349,3 +349,6 @@ Cronografadora: paginação pela altura medida das linhas e da lista, formulári
 
 ### v1.9.0
 - Memorizadora: coleção única de cartões frente/verso, cadastro, edição, exclusão, navegação e salvamento integrado. Até 1000 cartões, 500 caracteres por face.
+
+### v1.9.1
+Baralhos independentes na Memorizadora: criar, renomear, duplicar e excluir. Coleções antigas são migradas para Meu baralho. Até 100 baralhos, 1.000 cartões por baralho.
