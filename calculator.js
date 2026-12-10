@@ -45,6 +45,9 @@ const OrbitarCalculator=(()=>{
  function restore(raw){
   const base=session();let geometry=null;
   if(raw&&typeof raw==='object'){
+   const v=raw.value, ops=['+','−','×','÷'];
+   const numeric=x=>typeof x==='string'&&x.length<=32&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(x)&&Number.isFinite(Number(x));
+   if(v&&(numeric(v.display)||v.display==='Erro')&&typeof v.fresh==='boolean'&&typeof v.expression==='string'&&v.expression.length<=120&&(v.op===null?v.left===null:ops.includes(v.op)&&Number.isFinite(v.left))&&(v.last===null||(v.last&&ops.includes(v.last.op)&&Number.isFinite(v.last.b))))base.value={display:v.display,left:v.left,op:v.op,fresh:v.fresh,expression:v.expression,last:v.last===null?null:{op:v.last.op,b:v.last.b}};
    if(Number.isFinite(raw.memory))base.memory=raw.memory;
    if(Array.isArray(raw.history))base.history=raw.history.filter(x=>x&&typeof x.expression==='string'&&x.expression.length<=120&&typeof x.display==='string'&&x.display.length<=32&&/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(x.display)&&Number.isFinite(Number(x.display))).slice(0,50).map(x=>({expression:x.expression,display:x.display}));
    const g=raw.geometry;if(g&&['left','top','width','height'].every(k=>Number.isFinite(g[k]))&&g.width>0&&g.height>0)geometry={left:g.left,top:g.top,width:g.width,height:g.height};

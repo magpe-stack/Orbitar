@@ -20,3 +20,6 @@ test('clamp geometry to available viewport',()=>{assert.deepEqual(bounds({left:9
 
 test('history pagination clamps and preserves all entries',()=>{const {historyPage}=require('../calculator.js');const h=Array.from({length:50},(_,i)=>i);assert.deepEqual(historyPage(h,99),{index:9,total:10,items:[45,46,47,48,49]});assert.deepEqual(historyPage([],9),{index:0,total:1,items:[]})});
 test('compact geometry respects minimum when available',()=>{assert.equal(bounds({left:0,top:100,width:340,height:200},1024,800,100).height,460)});
+
+test('pending calculation survives JSON roundtrip',()=>{const api=require('../calculator.js');let s=api.session();for(const k of ['2','+','3'])s=api.command(s,k);const restored=api.restore(JSON.parse(JSON.stringify(s))).session;assert.deepEqual(restored,s);assert.equal(api.command(restored,'=').value.display,'5');});
+test('invalid pending calculation falls back safely',()=>{const api=require('../calculator.js');assert.deepEqual(api.restore({value:{...api.initial(),op:'+',left:null}}).session.value,api.initial());});

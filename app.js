@@ -415,7 +415,7 @@ function openCalculator(){
  const historyPanel=el('section',undefined,content);historyPanel.className='calculator-history';historyPanel.hidden=true;
  const storageKey='orbitar-calculator-v1';let raw=null;try{raw=JSON.parse(localStorage.getItem(storageKey))}catch{}
  const restored=OrbitarCalculator.restore(raw);let session=restored.session;const memoryButtons={};let historyPage=0;
- function persist(){if(d.hidden)return;const r=maxControl.normal()||d.getBoundingClientRect();try{localStorage.setItem(storageKey,JSON.stringify({memory:session.memory,history:session.history,geometry:{left:r.left,top:r.top,width:r.width,height:r.height}}))}catch{notice.textContent='Não foi possível salvar as preferências da calculadora.'}}
+ function persist(){if(d.hidden)return;const r=maxControl.normal()||d.getBoundingClientRect();try{localStorage.setItem(storageKey,JSON.stringify({value:session.value,memory:session.memory,history:session.history,geometry:{left:r.left,top:r.top,width:r.width,height:r.height}}))}catch{notice.textContent='Não foi possível salvar as preferências da calculadora.'}}
  function place(g){const b=OrbitarCalculator.bounds(g,innerWidth,innerHeight,appHeaderBottom());d.style.transform='none';for(const k of ['left','top','width','height'])d.style[k]=b[k]+'px';layoutHistory();}
  function layoutHistory(){const r=d.getBoundingClientRect();const side=!historyPanel.hidden&&innerWidth-r.right>=220;d.classList.toggle('history-side',side);d.classList.toggle('history-replace',!historyPanel.hidden&&!side);d.style.setProperty('--calc-scale',String(Math.min(1,Math.max(.35,(r.height-2)/460))));}
 

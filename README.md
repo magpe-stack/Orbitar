@@ -1,4 +1,4 @@
-# Orbitar — v1.11.5
+# Orbitar — v1.11.6
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -423,3 +423,6 @@ Bordas interativas usam o destaque integral; placeholders usam a cor de texto e 
 - O salvamento rejeita arquivos acima de 20 MiB, o mesmo limite da abertura, em vez de produzir um arquivo incompatível.
 - Teste de ida e volta JSON com amostras das sete ferramentas e preferências de aparência; teste do limite em bytes UTF-8.
 - A inspeção visual no Chromium foi bloqueada por ERR_BLOCKED_BY_ADMINISTRATOR. A revisão visual e a restauração de rascunhos não confirmados continuam pendentes.
+
+
+## v1.11.6 — A Calculadora preserva o cálculo em andamento no armazenamento local e no JSON geral, com validação e compatibilidade com arquivos antigos. A revisão visual e os demais rascunhos continuam pendentes.
