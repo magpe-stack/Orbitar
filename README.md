@@ -1,4 +1,4 @@
-# Orbitar — v1.11.10
+# Orbitar — v1.11.11
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -441,3 +441,7 @@ Rascunhos de itens (inclusive edição), valores financeiros e condições comer
 ## v1.11.10 — Persistência da Cronografadora
 
 Os rascunhos de etapas, edição, dependências, escala temporal, visualização e formato PDF são preservados por cronograma no JSON geral. Os cálculos usam apenas etapas confirmadas.
+
+## v1.11.11 — Persistência da Memorizadora
+
+Rascunhos de cartões, filtros, posição, face, opções de estudo e sessão em andamento são preservados por baralho no JSON geral. Avaliações confirmadas continuam registradas nos cartões.
