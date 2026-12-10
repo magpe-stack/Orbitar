@@ -293,6 +293,24 @@ function renderDataPage(page,w){
   }
   select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
+ if(page==='Padrões temporais'){
+  el('p','Observe quando as ações são registradas, sem confundir registros com tempo de trabalho.',panel);
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
+  const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período dos eventos',controls);
+  const select=el('select',undefined,controls);select.setAttribute('aria-label','Período dos eventos');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
+  const output=el('div',undefined,panel);
+  function update(){output.replaceChildren();const r=analyticsTemporal(state.analytics?.events||[],Number(select.value),Date.now());
+   el('p',r.total+' eventos em '+r.activeDays+' dias com registros; '+r.previous+' eventos no período anterior.',output);
+   if(!r.total){el('p','Nenhum evento registrado neste período. Isso não significa ausência de atividade.',output);return;}
+   function bars(title,labels,values){el('h3',title,output);for(let i=0;i<labels.length;i++){const row=el('div',undefined,output);row.className='data-bar';el('span',labels[i]+' · '+values[i],row);const bar=el('progress',undefined,row);bar.max=r.total;bar.value=values[i];bar.setAttribute('aria-label',labels[i]+' — '+values[i]+' eventos');}}
+   bars('Faixas horárias',['Madrugada (00–05h)','Manhã (06–11h)','Tarde (12–17h)','Noite (18–23h)'],r.bands);
+   bars('Dias da semana',['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],r.weekdays);
+   bars('Eventos por hora',r.hours.map((_,i)=>String(i).padStart(2,'0')+'h'),r.hours);
+   el('p','Convite à reflexão: os horários em que você registra ações correspondem aos momentos em que prefere realizá-las?',output);
+   el('p','Horários locais do dispositivo na consulta; eventos representam o momento do registro, não necessariamente da atividade. Contagens por dia da semana não são ajustadas pelo número de ocorrências de cada dia. Hoje pode estar incompleto. Histórico limitado a 2.000 eventos, sem coleta retroativa; comparações podem ter cobertura desigual.',output);
+  }
+  select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
+ }
  if(page==='Panorama pessoal'){
   el('p','Conhecer-se para evoluir. Uma visão inicial dos registros existentes, sem notas de desempenho pessoal.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
@@ -380,6 +398,12 @@ function analyticsPanorama(events,period,now){
  const counts={Fazer:0,Habituar:0,Focar:0,Agendar:0,Lançar:0,Capturar:0,Avaliar:0},days=new Set();let total=0,prior=0,completed=0,focus=0;
  for(const e of events){if(e.at>=previous.getTime()&&e.at<start.getTime())prior++;if(e.at<start.getTime()||e.at>now||!Object.hasOwn(counts,e.page))continue;total++;counts[e.page]++;const d=new Date(e.at);days.add(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate());if(e.page==='Fazer'&&e.kind==='completed')completed++;if(e.page==='Focar'&&e.kind==='focus-finished')focus++;}
  return {total,previous:prior,activeDays:days.size,counts,completed,focus};
+}
+function analyticsTemporal(events,period,now){
+ const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-period+1);const prior=new Date(start);prior.setDate(prior.getDate()-period);
+ const hours=Array(24).fill(0),weekdays=Array(7).fill(0),bands=Array(4).fill(0),days=new Set();let total=0,previous=0;
+ for(const e of events){if(!Number.isFinite(e.at)||e.at>now||e.at<prior.getTime())continue;if(e.at<start.getTime()){previous++;continue;}const d=new Date(e.at);if(!Number.isFinite(d.getTime()))continue;const h=d.getHours();hours[h]++;bands[Math.floor(h/6)]++;weekdays[d.getDay()]++;days.add(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate());total++;}
+ return {total,previous,activeDays:days.size,hours,weekdays,bands};
 }
 function analyticsTasks(records,events,period,now){
  const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-period+1);const previous=new Date(start);previous.setDate(previous.getDate()-period);
