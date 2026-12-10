@@ -1,4 +1,4 @@
-# Orbitar — v1.14.0
+# Orbitar — v1.14.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -528,3 +528,6 @@ Validação completa na leitura local, aviso de conflito entre abas, restauraç�
 
 ### v1.14.0 — NetReviews
 Sistema > NetReviews abre o monitor integrado de conexão, com nota, indicadores, fila de servidores e gráfico. Iniciar/Pausar controla as requisições HTTP externas; fechar ou recolher pausa a coleta. Até 2.000 medições são preservadas no JSON geral. Adaptado de NetReviews (Magpe, MIT; LICENSE-NetReviews). Não mede ping ICMP nem velocidade de download.
+
+## v1.14.1
+NetReviews: nota e gráfico em proporção 20/80, monitoramento automático e painel compacto.
