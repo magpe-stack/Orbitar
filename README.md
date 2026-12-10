@@ -1,4 +1,4 @@
-# Orbitar — v1.13.3
+# Orbitar — v1.14.0
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -525,3 +525,6 @@ Proteção contra sobrescrita sequencial entre abas e bloqueio de gravação qua
 
 ## v1.13.3 — Consolidação técnica
 Validação completa na leitura local, aviso de conflito entre abas, restauração de preferências a partir dos valores originais, bloqueio de atualização quando mapas não podem ser preservados, redução de gravações redundantes e respeito à preferência de movimento reduzido. Correlações explicitam o possível viés dos dias sem registro. Permanecem as limitações de localStorage, concorrência não atômica e rascunhos de formulários não registrados.
+
+### v1.14.0 — NetReviews
+Sistema > NetReviews abre o monitor integrado de conexão, com nota, indicadores, fila de servidores e gráfico. Iniciar/Pausar controla as requisições HTTP externas; fechar ou recolher pausa a coleta. Até 2.000 medições são preservadas no JSON geral. Adaptado de NetReviews (Magpe, MIT; LICENSE-NetReviews). Não mede ping ICMP nem velocidade de download.
