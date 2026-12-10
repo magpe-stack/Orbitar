@@ -1,4 +1,4 @@
-# Orbitar — v1.12.2
+# Orbitar — v1.12.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -460,3 +460,7 @@ Fundação do menu Dados: panorama inicial com contagens dos registros existente
 ## v1.12.2 — Registro de eventos
 
 Análise voluntária registra eventos de ações confirmadas, sem textos, localmente e no JSON geral. Indicadores mostra os últimos 20 eventos; Privacidade permite apagar o histórico. Limite de 2.000 eventos recentes. Importação não gera eventos. Não há reconstrução retroativa nem registro detalhado das ferramentas nesta etapa.
+
+## v1.12.3 — Panorama pessoal
+
+Indicadores de eventos em 7, 30 ou 90 dias, comparação com período anterior e distribuição por ação. O período selecionado integra o JSON geral. Ausência de eventos não indica ausência de atividade; a cobertura é limitada ao histórico voluntário.

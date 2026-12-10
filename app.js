@@ -267,11 +267,18 @@ function renderDataPage(page,w){
  if(page==='Panorama pessoal'){
   el('p','Conhecer-se para evoluir. Uma visão inicial dos registros existentes, sem notas de desempenho pessoal.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
-  const summary=analyticsSummary(state.records);
-  el('h3','Registros existentes · todos os períodos',panel);
-  const grid=el('div',undefined,panel);grid.className='data-metrics';
-  for(const [label,value] of [['Total de registros',summary.total],['Tarefas concluídas',summary.completed],...Object.entries(summary.counts)]){const cell=el('div',undefined,grid);el('span',label,cell);el('strong',String(value),cell);}
-  el('p','Contagens de registros, não de eventos ou hábitos realizados. Registros excluídos não são contabilizados. Nenhuma conclusão sobre bem-estar é inferida.',panel);return;
+  const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período dos eventos',controls);
+  const select=el('select',undefined,controls);select.setAttribute('aria-label','Período dos eventos');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
+  const output=el('div',undefined,panel);
+  function update(){output.replaceChildren();const summary=analyticsSummary(state.records), report=analyticsPanorama(state.analytics?.events||[],Number(select.value),Date.now());
+   el('h3','Atividade registrada no período',output);const grid=el('div',undefined,output);grid.className='data-metrics';
+   for(const [label,value] of [['Eventos registrados',report.total],['Dias com registros',report.activeDays],['Conclusões de tarefas',report.completed],['Focos encerrados',report.focus]]){const cell=el('div',undefined,grid);el('span',label,cell);el('strong',report.total?String(value):'—',cell);}
+   el('p',report.total?'Comparação: '+report.previous+' eventos no período anterior. A cobertura pode ser incompleta.':'Nenhum evento registrado neste período. Isso não significa ausência de atividade.',output);
+   if(report.total){el('h3','Distribuição dos eventos por ação',output);for(const [label,value] of Object.entries(report.counts)){const row=el('div',undefined,output);row.className='data-bar';el('span',label+' · '+value,row);const bar=el('progress',undefined,row);bar.max=report.total;bar.value=value;bar.setAttribute('aria-label',label+' — '+value+' eventos');}}
+   el('h3','Registros existentes · todos os períodos',output);const all=el('div',undefined,output);all.className='data-metrics';for(const [label,value] of [['Total de registros',summary.total],['Tarefas concluídas',summary.completed],...Object.entries(summary.counts)]){const cell=el('div',undefined,all);el('span',label,cell);el('strong',String(value),cell);}
+   el('p','Eventos não equivalem a realizações únicas. O histórico é limitado a 2.000 eventos e não é retroativo. Registros existentes excluídos não são contabilizados. Nenhuma conclusão sobre bem-estar é inferida.',output);
+  }
+  select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
  const planned={'Insights':'Descobertas fundamentadas sobre seus registros.','Indicadores':'Métricas e tendências pessoais.','Padrões temporais':'Ritmos e distribuição das atividades.','Correlações':'Associações entre registros, sem inferir causalidade.','Metas e evolução':'Acompanhamento de objetivos pessoais.','Reflexões':'Autoavaliações voluntárias.','Relatórios':'Sínteses periódicas.','Gerenciamento de dados':'Controle e integridade dos conteúdos.'};
  el('p',planned[page]||'',panel);el('p','Em desenvolvimento — esta seção ainda não realiza análises.',panel);btn('Voltar ao panorama',panel,()=>render('Panorama pessoal'));
@@ -326,7 +333,8 @@ function validateAnalytics(v){
  if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.enabled!=='boolean')throw Error('Preferências de análise inválidas.');
  const events=v.events===undefined?[]:v.events;
  if(!Array.isArray(events)||events.length>2000)throw Error('Histórico analítico inválido.');
- return {enabled:v.enabled,events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
+ if(v.period!==undefined&&![7,30,90].includes(v.period))throw Error('Período analítico inválido.');
+ return {enabled:v.enabled,period:v.period||30,events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
 }
 function deriveAnalyticsEvents(before,after,at){
  const old=new Map(before.map(r=>[r.id,r])),next=new Map(after.map(r=>[r.id,r])),events=[];
@@ -337,6 +345,12 @@ function deriveAnalyticsEvents(before,after,at){
  }
  for(const r of before)if(!next.has(r.id))add(r,'deleted');
  return events;
+}
+function analyticsPanorama(events,period,now){
+ const end=new Date(now);end.setHours(0,0,0,0);const start=new Date(end);start.setDate(start.getDate()-period+1);const previous=new Date(start);previous.setDate(previous.getDate()-period);
+ const counts={Fazer:0,Habituar:0,Focar:0,Agendar:0,Lançar:0,Capturar:0,Avaliar:0},days=new Set();let total=0,prior=0,completed=0,focus=0;
+ for(const e of events){if(e.at>=previous.getTime()&&e.at<start.getTime())prior++;if(e.at<start.getTime()||e.at>now||!Object.hasOwn(counts,e.page))continue;total++;counts[e.page]++;const d=new Date(e.at);days.add(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate());if(e.page==='Fazer'&&e.kind==='completed')completed++;if(e.page==='Focar'&&e.kind==='focus-finished')focus++;}
+ return {total,previous:prior,activeDays:days.size,counts,completed,focus};
 }
 function analyticsSummary(records){
  const counts={Fazer:0,Habituar:0,Focar:0,Agendar:0,Lançar:0,Capturar:0,Avaliar:0};
