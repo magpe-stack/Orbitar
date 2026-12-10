@@ -1,4 +1,4 @@
-# Orbitar — v1.12.13
+# Orbitar — v1.12.14
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -502,3 +502,6 @@ Diário voluntário com perguntas livres ou derivadas de Descobertas, rascunho p
 
 ## v1.12.13 — Relatórios
 Síntese local com consentimento, períodos de 7, 30 e 90 dias e exportação TXT mediante confirmação. Inclui indicadores, descobertas, correlações, metas, dimensões e contagem de reflexões, sem seus textos ou rascunhos. Não armazena cópias dos relatórios.
+
+## v1.12.14 — Gerenciamento
+Gerenciamento: inventário dos sete grupos analíticos, exclusão seletiva confirmada mesmo com coleta desativada, verificação estrutural do JSON geral e acesso ao salvamento. Não exclui ações originais. Dimensões excluídas retornam à lista padrão sem notas.

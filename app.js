@@ -273,6 +273,7 @@ function renderDataPage(page,w){
   function update(){output.replaceChildren();const period=Number(select.value),now=Date.now(),start=new Date(now);start.setDate(start.getDate()-period+1);el('p',start.toLocaleDateString('pt-BR')+' a '+new Date(now).toLocaleDateString('pt-BR')+' (hoje parcial).',output);const rows=analyticsDiscoveries(state.records,state.analytics,period,now);if(!rows.length)el('p','Ainda não há amostras suficientes para as regras de descoberta. Continue registrando apenas se desejar.',output);for(const r of rows){el('h3',r.title,output);el('p',r.evidence,output);el('p',r.limit,output);el('p',r.question,output);}el('p','A ausência de registros não indica ausência de atividade. Históricos de eventos podem estar incompletos (até 2.000 por grupo).',output);}
   select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
  }
+ if(page==='Gerenciamento'){renderManagement(panel);return;}
  if(page==='Relatórios'){renderReports(panel,enabled);return;}
  if(page==='Reflexões'){renderReflections(panel,enabled);return;}
  if(page==='Evolução'){renderEvolution(panel,enabled);return;}
@@ -482,6 +483,24 @@ function renderReflections(panel,enabled){
  btn('Limpar',panel,()=>{if(confirm('Limpar o rascunho?')&&commit({reflectionDraft:null}))render('Reflexões');});
  el('h3','Histórico',panel);if(!rows.length)el('p','Nenhuma reflexão registrada.',panel);
  rows.slice().reverse().forEach((r,j)=>{const i=rows.length-1-j;el('h4',new Date(r.at).toLocaleString('pt-BR'),panel);if(r.question)el('p',r.question,panel);const body=el('p',r.text,panel);body.style.whiteSpace='pre-wrap';body.style.overflowWrap='anywhere';btn('Editar',panel,()=>{const text=prompt('Reflexão',r.text);if(text!==null&&commit({reflections:rows.map((x,k)=>k===i?{...x,text}:x)}))render('Reflexões');});btn('Excluir',panel,()=>{if(confirm('Excluir esta reflexão?')&&commit({reflections:rows.filter((_,k)=>k!==i)}))render('Reflexões');});});
+}
+function managementInventory(a){
+ const v=validateAnalytics(a), groups=[['events','Eventos de ações',2000],['toolEvents','Aberturas de ferramentas',2000],['dimensions','Dimensões',12],['goals','Metas',100],['snapshots','Avaliações históricas',365],['reflections','Reflexões',365],['reflectionDraft','Rascunho',1]];
+ return groups.map(([key,label,limit])=>({key,label,limit,count:key==='reflectionDraft'?Number(!!v[key]):(v[key]||[]).length}));
+}
+function clearAnalyticsGroup(a,key){
+ if(!managementInventory(a).some(x=>x.key===key))throw Error('Grupo inválido.');
+ return validateAnalytics({...a,[key]:key==='reflectionDraft'?null:[]});
+}
+function renderManagement(panel){
+ el('h3','Inventário local',panel);
+ el('p','Gerencie os dados analíticos mesmo com a coleta desativada. As ações originais e preferências gerais não são excluídas.',panel);
+ let rows;try{rows=managementInventory(state.analytics);}catch(e){el('p',e.message,panel);return;}
+ for(const row of rows){const group=el('div',undefined,panel);el('h4',row.label,group);el('p',`${row.count} de ${row.limit} armazenados.`,group);const b=btn('Excluir',group,()=>{if(!confirm('Excluir '+row.label+'? Esta operação não pode ser desfeita sem um backup.'))return;const old=state.analytics;try{state.analytics=clearAnalyticsGroup(old,row.key);if(!save(true)){state.analytics=old;return;}render('Gerenciamento');}catch(e){state.analytics=old;alert(e.message);}});b.disabled=!row.count;}
+ el('p','Excluir dimensões restaura a lista padrão sem notas; avaliações históricas são um grupo separado. A coleta ativa pode gerar novos eventos.',panel);
+ btn('Verificar',panel,()=>{try{backupPayload();alert('Estrutura do JSON geral validada. Isso não verifica a exatidão dos registros nem grava um arquivo.');}catch(e){alert('Falha na verificação: '+e.message);}});
+ btn('Salvar',panel,()=>exportBackup());
+ btn('Privacidade',panel,()=>render('Privacidade'));
 }
 function validateAnalytics(v){
  if(v===undefined)return {enabled:false,events:[],toolEvents:[]};
