@@ -15,7 +15,7 @@ window.orbitarMapearRead=()=>state.mapear;
 window.orbitarMapearFileAction=action=>{if(action==='save')exportBackup();else if(action==='open')importBackup();};
 window.orbitarMapearWrite=value=>{const old=state.mapear;try{state.mapear=validateMapear(value);if(save())return true;}catch(e){}state.mapear=old;return false;};
 function flushMapear(){if(state.mapear===undefined&&localStorage.getItem('orbitar.mapear.v1'))throw Error('Abra Mapeadora para concluir a migração dos mapas antigos.');const f=$('mapear-window')?.querySelector('iframe');if(f?.contentWindow?.orbitarMapearFlush&&!f.contentWindow.orbitarMapearFlush())throw Error('Não foi possível salvar os mapas.');}
-function save(importing=false){const old=state.analytics;try{if(!importing&&old?.enabled===true){const previous=JSON.parse(localStorage.getItem('orbitar.v1')||'null');if(previous?.analytics?.enabled===true){const next=deriveAnalyticsEvents(previous.records||[],state.records,Date.now());if(next.length)state.analytics={...old,events:[...(old.events||[]),...next].slice(-2000)};}}localStorage.setItem('orbitar.v1',JSON.stringify(state));return true}catch(e){state.analytics=old;$('status').textContent='Falha ao salvar dados locais.';return false}}
+function save(importing=false){const old=state.analytics;try{if(!importing&&old?.enabled===true){const previous=JSON.parse(localStorage.getItem('orbitar.v1')||'null');if(previous?.analytics?.enabled===true){const next=deriveAnalyticsEvents(previous.records||[],state.records,Date.now());if(next.length&&analyticsCollection(old,'actions'))state.analytics={...old,events:[...(old.events||[]),...next].slice(-2000)};}}localStorage.setItem('orbitar.v1',JSON.stringify(state));return true}catch(e){state.analytics=old;$('status').textContent='Falha ao salvar dados locais.';return false}}
 function el(tag,text,parent){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(parent)parent.append(n);return n}
 function btn(text,parent,fn){const b=el('button',text,parent);b.type='button';b.onclick=fn;return b}
 function theme(){const root=document.documentElement;root.classList.toggle('dark',state.dark);(palettes[state.theme]||palettes.Original).forEach((c,i)=>root.style.setProperty('--color-'+(i+1),c));root.style.setProperty('--grade','15%');root.style.setProperty('--line',`color-mix(in srgb,var(--color-4) 40%,var(--surface))`);const b=$('theme-toggle');b.setAttribute('aria-pressed',String(state.dark));b.title=state.dark?'Ativar modo claro':'Ativar modo escuro';document.querySelector('meta[name=theme-color]').content=(palettes[state.theme]||palettes.Original)[state.dark?0:4];syncAppearanceMode()}
@@ -251,11 +251,19 @@ function renderDataPage(page,w){
  const enabled=state.analytics?.enabled===true;
  if(page==='Privacidade'){
   el('h3','Controle pessoal',panel);
-  el('p','A análise é voluntária e local. Quando ativa, registra criação e exclusão de ações, conclusão e reabertura de tarefas, alterações de progresso de hábitos e encerramento de focos. Não coleta textos automaticamente nem envia dados. Reflexões escritas voluntariamente são armazenadas localmente e incluídas no JSON. Desativar interrompe a coleta sem excluir o histórico. Também registra aberturas explícitas das ferramentas, sem conteúdos ou resultados. São mantidos até 2.000 eventos recentes de cada grupo.',panel);
-  const toggle=btn(enabled?'Desativar':'Ativar',panel,()=>{const old=state.analytics;state.analytics={...old,enabled:!enabled};if(!save()){state.analytics=old;return}render(page)});
+  el('p',enabled?'Análise pessoal ativa.':'Análise pessoal desativada.',panel);
+  el('p','A análise é voluntária e local. Quando ativa, pode consultar ações existentes, inclusive humor e energia, para calcular indicadores. A coleta de novos eventos é configurável abaixo. Não envia dados analíticos a serviços externos.',panel);
+  const commit=patch=>{const old=state.analytics;state.analytics=validateAnalytics({...old,enabled,...patch});if(!save(true)){state.analytics=old;return;}render(page);};
+  const toggle=btn(enabled?'Desativar':'Ativar',panel,()=>{if(!enabled&&!confirm('Ativar análise local dos registros existentes e a coleta conforme as preferências abaixo?'))return;commit({enabled:!enabled});});
   toggle.setAttribute('aria-pressed',String(enabled));
+  for(const [key,label,description] of [['actions','Eventos de ações','Tipo de ação, alteração e horário; sem textos.'],['tools','Aberturas de ferramentas','Nome da ferramenta e horário; sem conteúdo ou resultados.']]){
+   const row=el('div',undefined,panel),l=el('label',undefined,row),input=el('input',undefined,l);input.type='checkbox';input.checked=state.analytics?.collection?.[key]!==false;l.append(document.createTextNode(' '+label));el('p',description,row);input.onchange=()=>commit({collection:{...state.analytics?.collection,[key]:input.checked}});
+  }
+  el('p','Desativar a análise ou uma categoria não apaga registros anteriores. Não há reconstrução retroativa dos eventos. Até 2.000 eventos recentes por categoria.',panel);
+  el('p','Metas, avaliações, reflexões e rascunhos voluntários são armazenados localmente. O JSON geral inclui esses conteúdos, históricos e preferências, inclusive o consentimento. Abrir um JSON restaura suas preferências. JSON e relatórios TXT não são criptografados; proteja as cópias. Apagar aqui não remove arquivos já exportados.',panel);
   el('p',String(state.analytics?.events?.length||0)+' eventos de ações armazenados · '+(state.analytics?.toolEvents?.length||0)+' aberturas de ferramentas.',panel);
-  btn('Apagar',panel,()=>{if(!confirm('Apagar todos os eventos analíticos e avaliações da Roda da Vida, incluindo os nomes personalizados, metas, reflexões e histórico de evolução? As ações originais serão preservadas.'))return;const old=state.analytics;state.analytics={...validateAnalytics(old),events:[],toolEvents:[],dimensions:[],goals:[],snapshots:[],reflections:[],reflectionDraft:null};if(!save()){state.analytics=old;return}render(page)});return;
+  btn('Gerenciamento',panel,()=>render('Gerenciamento'));
+  btn('Apagar',panel,()=>{if(!confirm('Desativar a análise e apagar todos os dados analíticos, incluindo dimensões personalizadas, metas, reflexões e rascunhos? As ações originais e arquivos exportados serão preservados.'))return;commit({enabled:false,events:[],toolEvents:[],dimensions:[],goals:[],snapshots:[],reflections:[],reflectionDraft:null});});return;
  }
  if(page==='Correlações'){
   el('p','Associações descritivas entre registros do mesmo dia. Correlação não implica causalidade.',panel);
@@ -287,7 +295,7 @@ function renderDataPage(page,w){
  }
  if(page==='Ferramentas'){
   el('p','Conheça a frequência de abertura das ferramentas. Aberturas não medem tempo de uso, resultados ou produtividade.',panel);
-  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período',controls);const select=el('select',undefined,controls);select.setAttribute('aria-label','Período das ferramentas');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
   const output=el('div',undefined,panel);
   function update(){output.replaceChildren();const rows=analyticsTools(state.analytics?.toolEvents||[],Number(select.value),Date.now());const total=rows.reduce((a,r)=>a+r.current,0),previous=rows.reduce((a,r)=>a+r.previous,0);
@@ -300,7 +308,7 @@ function renderDataPage(page,w){
  }
  if(page==='Hábitos'){
   el('p','Observe frequência e regularidade dos registros, sem transformar pausas em falhas.',panel);
-  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período',controls);const select=el('select',undefined,controls);select.setAttribute('aria-label','Período dos hábitos');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
   const output=el('div',undefined,panel);const ratio=b=>b.recorded?Math.round(100*b.reached/b.recorded)+'%':'—';
   function update(){output.replaceChildren();const r=analyticsHabits(state.records,Number(select.value),Date.now()),c=r.current;
@@ -312,7 +320,7 @@ function renderDataPage(page,w){
  }
  if(page==='Tarefas'){
   el('p','Observe os registros de Fazer sem atribuir notas pessoais.',panel);
-  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período das conclusões',controls);
   const select=el('select',undefined,controls);select.setAttribute('aria-label','Período das conclusões');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
   const output=el('div',undefined,panel);
@@ -329,7 +337,7 @@ function renderDataPage(page,w){
  }
  if(page==='Ritmos'){
   el('p','Observe quando as ações são registradas, sem confundir registros com tempo de trabalho.',panel);
-  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período dos eventos',controls);
   const select=el('select',undefined,controls);select.setAttribute('aria-label','Período dos eventos');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
   const output=el('div',undefined,panel);
@@ -347,7 +355,7 @@ function renderDataPage(page,w){
  }
  if(page==='Panorama'){
   el('p','Conhecer-se para evoluir. Uma visão inicial dos registros existentes, sem notas de desempenho pessoal.',panel);
-  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Privacidade',panel,()=>render('Privacidade'));return;}
   const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período dos eventos',controls);
   const select=el('select',undefined,controls);select.setAttribute('aria-label','Período dos eventos');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
   const output=el('div',undefined,panel);
@@ -502,15 +510,18 @@ function renderManagement(panel){
  btn('Salvar',panel,()=>exportBackup());
  btn('Privacidade',panel,()=>render('Privacidade'));
 }
+function analyticsCollection(a,key){return a?.enabled===true&&['actions','tools'].includes(key)&&a.collection?.[key]!==false;}
 function validateAnalytics(v){
  if(v===undefined)return {enabled:false,events:[],toolEvents:[]};
  if(!v||typeof v!=='object'||Array.isArray(v)||typeof v.enabled!=='boolean')throw Error('Preferências de análise inválidas.');
+ const collection=v.collection===undefined?{}:v.collection;
+ if(!collection||typeof collection!=='object'||Array.isArray(collection)||['actions','tools'].some(k=>collection[k]!==undefined&&typeof collection[k]!=='boolean'))throw Error('Preferências de coleta inválidas.');
  const events=v.events===undefined?[]:v.events;
  if(!Array.isArray(events)||events.length>2000)throw Error('Histórico analítico inválido.');
  if(v.period!==undefined&&![7,30,90].includes(v.period))throw Error('Período analítico inválido.');
  const toolEvents=v.toolEvents===undefined?[]:v.toolEvents;
  if(!Array.isArray(toolEvents)||toolEvents.length>2000||toolEvents.some(e=>!e||!['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'].includes(e.tool)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000))throw Error('Histórico de ferramentas inválido.');
- return {reflections:validateReflections(v.reflections),reflectionDraft:validateReflectionDraft(v.reflectionDraft),goals:validateGoals(v.goals),snapshots:validateSnapshots(v.snapshots),dimensions:validateDimensions(v.dimensions),enabled:v.enabled,period:v.period||30,toolEvents:toolEvents.map(e=>({tool:e.tool,at:e.at})),events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
+ return {reflections:validateReflections(v.reflections),reflectionDraft:validateReflectionDraft(v.reflectionDraft),goals:validateGoals(v.goals),snapshots:validateSnapshots(v.snapshots),dimensions:validateDimensions(v.dimensions),enabled:v.enabled,collection:{actions:collection.actions!==false,tools:collection.tools!==false},period:v.period||30,toolEvents:toolEvents.map(e=>({tool:e.tool,at:e.at})),events:events.map(e=>{if(!e||!['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'].includes(e.page)||!['created','deleted','completed','reopened','habit-progress','focus-finished'].includes(e.kind)||!Number.isSafeInteger(e.at)||e.at<0||e.at>8640000000000000)throw Error('Evento analítico inválido.');return {page:e.page,kind:e.kind,at:e.at};})};
 }
 function deriveAnalyticsEvents(before,after,at){
  const old=new Map(before.map(r=>[r.id,r])),next=new Map(after.map(r=>[r.id,r])),events=[];
@@ -523,7 +534,7 @@ function deriveAnalyticsEvents(before,after,at){
  return events;
 }
 function recordToolOpening(tool){
- const old=state.analytics;if(old?.enabled!==true||!['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'].includes(tool))return;
+ const old=state.analytics;if(!analyticsCollection(old,'tools')||!['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'].includes(tool))return;
  state.analytics={...old,toolEvents:[...(old.toolEvents||[]),{tool,at:Date.now()}].slice(-2000)};
  if(!save())state.analytics=old;
 }

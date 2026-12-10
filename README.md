@@ -1,4 +1,4 @@
-# Orbitar — v1.12.14
+# Orbitar — v1.12.15
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -505,3 +505,6 @@ Síntese local com consentimento, períodos de 7, 30 e 90 dias e exportação TX
 
 ## v1.12.14 — Gerenciamento
 Gerenciamento: inventário dos sete grupos analíticos, exclusão seletiva confirmada mesmo com coleta desativada, verificação estrutural do JSON geral e acesso ao salvamento. Não exclui ações originais. Dimensões excluídas retornam à lista padrão sem notas.
+
+## v1.12.15 — Privacidade
+Consentimento confirmado, coleta independente de eventos de ações e aberturas de ferramentas, preferências no JSON geral e exclusão integral com desativação. Desativar categorias não apaga históricos nem impede análise de registros existentes quando ativa. JSON e TXT não são criptografados.
