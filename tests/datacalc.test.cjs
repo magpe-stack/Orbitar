@@ -16,3 +16,4 @@ test('next birthday respects leap preference and upper bound',()=>{const p=D.par
 test('progress requires ordered endpoints and clamps',()=>{const p=D.parse,x=p('01/01/2026'),y=p('11/01/2026');a.equal(D.progress(x,y,p('06/01/2026')),50);a.equal(D.progress(x,y,y),100);a.equal(D.progress(y,x,x),null)});
 
 test('age respects March birthday',()=>{const p=D.parse;a.equal(D.age(p('29/02/2000'),p('28/02/2001'),true).years,0);a.equal(D.age(p('29/02/2000'),p('01/03/2001'),true).years,1)});
+test('draft preserves partial values and independent modes through JSON',()=>{const raw={mode:'work',modes:{work:[{value:'12/0',checked:false},{value:'sub',checked:false},{value:'',checked:true}],shift:[{value:'00',checked:false}]}};a.deepEqual(D.validateDraft(JSON.parse(JSON.stringify(raw))),raw);a.deepEqual(D.validateDraft(null),{modes:{}});a.deepEqual(D.validateDraft({mode:'bad',modes:{work:[{value:4,checked:false}]}}),{modes:{}})});

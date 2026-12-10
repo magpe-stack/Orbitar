@@ -1,4 +1,4 @@
-# Orbitar — v1.11.6
+# Orbitar — v1.11.7
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -426,3 +426,7 @@ Bordas interativas usam o destaque integral; placeholders usam a cor de texto e 
 
 
 ## v1.11.6 — A Calculadora preserva o cálculo em andamento no armazenamento local e no JSON geral, com validação e compatibilidade com arquivos antigos. A revisão visual e os demais rascunhos continuam pendentes.
+
+## v1.11.7 — Persistência da Datadora
+
+Preserva modalidade e campos de cálculo por modalidade, inclusive datas incompletas, opções e rascunho de feriado, no armazenamento local e no JSON geral. Resultados são recalculados ao restaurar. Arquivos antigos continuam aceitos.
