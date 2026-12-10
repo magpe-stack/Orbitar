@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),api=require('../cronografadora.js');
+test('temporal scales and offsets',()=>{const rows=[{start:'2026-12-01',end:'2026-12-07'}];assert.equal(api.viewport(rows,'day').span,14);assert.equal(api.viewport(rows,'week').span,56);assert.equal(api.viewport(rows,'month').span,366);assert.equal(api.viewport(rows,'year').span,3653);assert.equal(api.viewport(rows).rows[0].width,100);assert.equal(api.viewport(rows,'day',api.day('2026-12-08')).rows[0].offset,-50);});
+test('viewport respects supported date boundaries',()=>{const min=api.day('0001-01-01'),max=api.day('9999-12-31');assert.equal(api.viewport([],'year',min-100).start,min);assert.equal(api.viewport([],'year',max+100).end,max);});

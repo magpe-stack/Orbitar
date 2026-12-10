@@ -1,4 +1,4 @@
-const CACHE='orbitar-v1.8.3';
+const CACHE='orbitar-v1.8.4';
 const ASSETS=['./','./index.html','./manual.html','./styles.css','./app.js','./cronografadora.js','./calculator.js','./orcadora.js','./orcadora-pdf.js','./datacalc.js','./date-input.js','./mapear/index.html','./mapear/app.js','./mapear/pdf.js','./mapear/style.css','./manifest.json','./assets/icons/icon-192.png','./assets/icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:"reload"}))))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>/^orbitar-v[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-rc\.[0-9]+)?$/.test(k)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

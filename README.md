@@ -1,4 +1,4 @@
-# Orbitar — v1.8.3
+# Orbitar — v1.8.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -327,3 +327,6 @@ Subetapas, responsáveis, prioridades, cores e marcos de um dia. Hierarquia vali
 
 ## v1.8.3 — Dependências
 Vincule etapas pelos quatro tipos temporais. Conflitos são sinalizados; Reprogramar adia etapas mediante confirmação, preservando duração. Excluir remove vínculos associados.
+
+## v1.8.4 — Visualização temporal
+Escalas por intervalos, navegação, Hoje, lista cronológica e conexões na página visível.
