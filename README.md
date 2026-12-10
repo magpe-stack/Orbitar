@@ -1,4 +1,4 @@
-# Orbitar — v1.11.0
+# Orbitar — v1.11.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -402,3 +402,7 @@ Conversora: Todas as unidades apresenta conversões da categoria em páginas de 
 ## v1.11.0 — Sistema de design unificado
 
 Base CSS compartilhada pelas sete ferramentas, incluindo o editor incorporado da Mapeadora. Tokens de cores derivados do tema global, tipografia, bordas, foco e superfícies. Layouts e dados preservados; revisão visual no navegador pendente.
+
+## v1.11.1 — Janelas flutuantes
+
+Ícones SVG locais nos sete cabeçalhos, controles e alças com estilo comum, maximização e restauração na Calculadora e Datadora, preservando a geometria normal.
