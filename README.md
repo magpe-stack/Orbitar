@@ -1,4 +1,4 @@
-# Orbitar — v1.11.13
+# Orbitar — v1.12.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -452,3 +452,7 @@ A página do histórico, favoritos e conversões simultâneas é preservada no J
 ## v1.11.13 — Consolidação geral
 
 O salvamento valida o JSON com as mesmas regras da abertura antes de gravar ou baixar o arquivo. Dados incompatíveis são sinalizados sem substituir o backup anterior. Testes integrados cobrem os oito temas nos dois modos e rascunhos das sete ferramentas.
+
+
+## v1.12.1
+Fundação do menu Dados: panorama inicial com contagens dos registros existentes, análise voluntária desativada por padrão, preferência incluída no JSON geral e histórico integrado preservado. As demais seções são preparatórias; não há coleta de eventos nesta versão.
