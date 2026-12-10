@@ -1,0 +1,4 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const s=fs.readFileSync('app.js','utf8');
+const c=vm.createContext({state:{dark:true,appearance:{}},window:{matchMedia:()=>({matches:false})},save:()=>true,theme:()=>{}});vm.runInContext(s.slice(s.indexOf('function validateAppearance('),s.indexOf('function validateBackup('))+s.slice(s.indexOf('function effectiveDark('),s.indexOf('function theme(){')),c);
+test('appearance defaults and validation',()=>{assert.equal(c.validateAppearance(null).size,15);assert.throws(()=>c.validateAppearance({opacity:0}));assert.throws(()=>c.validateAppearance({font:'invalid'}));assert.equal(c.validateAppearance({size:20}).size,20)});
+test('automatic mode and rollback',()=>{c.updateAppearance({mode:'auto'});assert.equal(c.effectiveDark(),false);c.save=()=>false;c.updateAppearance({size:22},false);assert.equal(c.state.appearance.size,15);assert.equal(c.state.dark,true)});

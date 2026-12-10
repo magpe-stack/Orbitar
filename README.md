@@ -1,4 +1,4 @@
-# Orbitar — v1.14.2
+# Orbitar — v1.15.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -534,3 +534,7 @@ NetReviews: nota e gráfico em proporção 20/80, monitoramento automático e pa
 
 ## v1.14.2
 Botão de paleta na barra superior: alterna os oito temas em ciclo, preserva o modo claro/escuro e salva a preferência no JSON geral.
+
+## v1.15.1
+
+Aparência: modo automático, fonte, tamanho, intensidade, arredondamento, opacidade e animações; preferências incluídas no JSON geral.

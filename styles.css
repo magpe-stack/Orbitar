@@ -249,3 +249,9 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 .nr-root>.nr-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 .nr-root .nr-card{padding:8px}.nr-root .nr-card h3{margin:0 0 4px}.nr-root .nr-stats>div,.nr-root .nr-queue>div{padding:4px}.nr-root progress{margin:5px 0}
 @media(max-height:580px){#netreviews-window{max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:none}#netreviews-window::-webkit-scrollbar{display:none}}
+
+/* Preferências visuais do Orbitar */
+:root{font-size:var(--appearance-size,15px);font-family:var(--appearance-font,system-ui,sans-serif)}
+button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
+.floating-settings{border-radius:calc(var(--appearance-radius,6px) + 6px);background:color-mix(in srgb,var(--surface) var(--appearance-opacity,100%),transparent)}
+.appearance-grid{display:grid;gap:10px}.appearance-grid label{display:grid;grid-template-columns:minmax(110px,1fr) minmax(90px,1fr) auto;align-items:center;gap:8px}.appearance-grid input[type=range]{width:100%;min-width:0;padding:0}.appearance-grid select{min-width:0}.appearance-grid output{font-variant-numeric:tabular-nums}.appearance-still *, .appearance-still *::before,.appearance-still *::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}
