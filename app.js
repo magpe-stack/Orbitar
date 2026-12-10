@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const palettes={Original:['#F6D6BF','#D8B294','#C08C6B','#9E6A47','#664429'],Terracora:['#FFBFCA','#E6868E','#C55860','#A23B48','#721D2F'],Pistashe:['#EAEDBA','#D3D795','#C2C573','#9A9648','#6B6725'],Jade:['#B1F3C4','#87DE9D','#64C67A','#45A461','#167039'],Celeste:['#B0EDF4','#86CFE4','#60B7D2','#4094AD','#185C75'],Safira:['#C1C0FF','#8E93E2','#585AB9','#314096','#23256B'],Lavanda:['#EBBCFB','#C78DDC','#A05CBC','#7E409C','#55246B'],'Grená':['#FFBEDB','#E18AB2','#C55A7E','#A33A5E','#751D35']};
 const pages=['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'];
 const actionPages=['Orbitar',...pages];
-const menus={Arquivo:['Salvar','Abrir'],Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Ações:actionPages,Dados:['Panorama pessoal','Análise de tarefas','Insights','Indicadores','Padrões temporais','Correlações','Metas e evolução','Reflexões','Relatórios','Histórico integrado','Gerenciamento de dados','Privacidade'],Configurações:['Aparência','C1','C2','C3','C4','C5'],Sistema:['Verificar'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
+const menus={Arquivo:['Salvar','Abrir'],Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Ações:actionPages,Dados:['Panorama pessoal','Análise de tarefas','Análise de hábitos','Insights','Indicadores','Padrões temporais','Correlações','Metas e evolução','Reflexões','Relatórios','Histórico integrado','Gerenciamento de dados','Privacidade'],Configurações:['Aparência','C1','C2','C3','C4','C5'],Sistema:['Verificar'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
 let state={version:1,theme:'Original',dark:false,grade:15,records:[],tags:[],sidebarPinned:true,orbitName:"",orbitPhoto:"",orbitIdentity:true,orbitSound:true};
 try{const raw=localStorage.getItem('orbitar.v1');if(raw)state={...state,...JSON.parse(raw)}}catch(e){$('status').textContent='Não foi possível ler os dados locais.'}
 // Same-origin bridge: synchronous commits avoid stale snapshots during backup.
@@ -264,6 +264,18 @@ function renderDataPage(page,w){
   for(const e of events.slice(-20).reverse())el('p',new Date(e.at).toLocaleString('pt-BR')+' · '+e.page+' · '+labels[e.kind],panel);
   if(!events.length)el('p','Nenhum evento registrado desde a ativação.',panel);return;
  }
+ if(page==='Análise de hábitos'){
+  el('p','Observe frequência e regularidade dos registros, sem transformar pausas em falhas.',panel);
+  if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
+  const controls=el('div',undefined,panel);controls.className='data-period';el('span','Período',controls);const select=el('select',undefined,controls);select.setAttribute('aria-label','Período dos hábitos');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
+  const output=el('div',undefined,panel);const ratio=b=>b.recorded?Math.round(100*b.reached/b.recorded)+'%':'—';
+  function update(){output.replaceChildren();const r=analyticsHabits(state.records,Number(select.value),Date.now()),c=r.current;
+   const grid=el('div',undefined,output);grid.className='data-metrics';for(const [label,value] of [['Hábitos existentes',r.items.length],['Dias-hábito previstos (estimativa)',c.planned],['Dias-hábito com registro',c.recorded],['Meta atingida',c.reached],['Dias congelados',c.frozen],['Meta atingida entre registros',ratio(c)],['Sem registro',c.planned-c.recorded],['Meta atingida no período anterior',ratio(r.previous)]]){const cell=el('div',undefined,grid);el('span',label,cell);el('strong',String(value),cell);}
+   el('h3','Por hábito',output);for(const h of r.items)el('p',h.name+' · '+({positive:'Positivar',negative:'Negativar',numeric:'Mirar'}[h.kind]||'')+' · '+h.reached+'/'+h.recorded+' registros com meta atingida · '+h.frozen+' pausas',output);
+   el('h3','Dias da semana',output);for(const [i,label] of ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].entries()){const b=r.week[i],row=el('div',undefined,output);row.className='data-bar';el('span',label+' · '+b.reached+'/'+b.recorded+' registros',row);const bar=el('progress',undefined,row);bar.max=b.recorded||1;bar.value=b.reached;bar.setAttribute('aria-label',label+' — metas atingidas entre registros');}
+   el('p',c.recorded?'Em quais circunstâncias seus hábitos parecem mais fáceis de realizar?':'Ainda não há registros elegíveis neste período.',output);el('p','Estimativas usam os hábitos, metas e dias atuais, inclusive antes da criação (data de criação indisponível). Dias congelados são excluídos das proporções. Progresso direto e lançamentos vinculados são somados. Ausência de registro não significa ausência de atividade. Hábitos excluídos não aparecem.',output);
+  }select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old?.period||30);}update();};update();return;
+ }
  if(page==='Análise de tarefas'){
   el('p','Observe os registros de Fazer sem atribuir notas pessoais.',panel);
   if(!enabled){el('p','A análise pessoal está desativada.',panel);btn('Configurar privacidade',panel,()=>render('Privacidade'));return;}
@@ -376,6 +388,14 @@ function analyticsTasks(records,events,period,now){
  for(const t of records){if(t.page!=='Fazer')continue;const done=t.completedAt!=null,p=r.priorities[Object.hasOwn(r.priorities,t.priority)?t.priority:'other'];r.total++;p.total++;if(!done){r.pending++;if(t.date&&t.date<today)r.overdue++;continue;}r.done++;p.done++;if(t.completedAt>=previous.getTime()&&t.completedAt<start.getTime())r.previousDone++;if(t.completedAt<start.getTime()||t.completedAt>now)continue;r.periodDone++;if(!t.date)r.undated++;else if(localDate(t.completedAt)<=t.date)r.onTime++;else r.late++;}
  for(const e of events)if(e.page==='Fazer'&&e.at>=start.getTime()&&e.at<=now&&Object.hasOwn(r.events,e.kind))r.events[e.kind]++;
  return r;
+}
+function analyticsHabits(records,period,now){
+ const dateKey=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+ const habits=records.filter(r=>r.page==='Habituar'), links=new Map();
+ for(const x of records){if(x.page!=='Lançar'||!x.link||!Number.isFinite(x.when)||x.when>now)continue;const k=x.link+'|'+dateKey(x.when);links.set(k,(links.get(k)||0)+(x.progress||0));}
+ const bucket=()=>({planned:0,recorded:0,reached:0,frozen:0});const current=bucket(),previous=bucket(),week=Array.from({length:7},bucket),items=[];
+ for(const h of habits){const item={name:h.name,kind:h.kind,...bucket()};items.push(item);for(let i=0;i<period*2;i++){const d=new Date(now);d.setDate(d.getDate()-i);const k=dateKey(d),weekday=d.getDay();if(!(h.days||[]).includes(weekday))continue;const targets=i<period?[current,item,week[weekday]]:[previous];const frozen=(h.frozen||[]).includes(k),linked=links.get(h.id+'|'+k),recorded=Object.hasOwn(h.logs||{},k)||linked!==undefined;const value=(h.logs?.[k]||0)+(linked||0);for(const b of targets){if(frozen){b.frozen++;continue;}b.planned++;if(recorded){b.recorded++;if(value>=(h.kind==='numeric'?h.goal:1))b.reached++;}}}}
+ return {current,previous,week,items};
 }
 function analyticsSummary(records){
  const counts={Fazer:0,Habituar:0,Focar:0,Agendar:0,Lançar:0,Capturar:0,Avaliar:0};

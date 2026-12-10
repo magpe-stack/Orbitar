@@ -1,4 +1,4 @@
-# Orbitar — v1.12.4
+# Orbitar — v1.12.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -470,3 +470,6 @@ Validação PWA: o teste de resposta de versão consulta version.js, sem fixar a
 ## v1.12.4 — Análise de tarefas
 
 Dados → Análise de tarefas: situação atual, prioridades, conclusões em 7/30/90 dias, comparação anterior, datas planejadas e eventos. Exige consentimento; usa datas atuais, não histórico de alterações. O período é compartilhado com Panorama e salvo no JSON geral.
+
+## v1.12.5 — Análise de hábitos
+Análise de hábitos: períodos de 7, 30 e 90 dias, metas atingidas entre registros, pausas, comparação temporal e distribuição semanal. Usa metas e calendário atuais; dias sem registro não são falhas. Soma lançamentos vinculados e exclui dias congelados das proporções. Requer consentimento; período compartilhado no JSON geral.
