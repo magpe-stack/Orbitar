@@ -6,5 +6,6 @@
  function validate(v){const out=draft(v);if(v==null)return out;for(const key of ['history','favorites']){if(v[key]===undefined)continue;if(!Array.isArray(v[key])||v[key].length>50)throw Error('Coleção inválida.');out[key]=v[key].map(x=>{const d=draft(x);if(key==='history')convert(d);return d;});}return out;}
  function record(v,key){const out=validate(v),d=draft(v);if(!['history','favorites'].includes(key))throw Error('Coleção inválida.');if(key==='history')convert(d);else d.value='';const list=out[key]||[];out[key]=[d,...list.filter(x=>JSON.stringify(x)!==JSON.stringify(d))].slice(0,50);return out;}
  function simultaneous(raw){const v=draft(raw);convert({...v,to:v.from});return Object.keys(units[v.category]).map(to=>{try{return {unit:to,value:convert({...v,to})};}catch(e){return {unit:to,error:e.message};}});}
- return {units,validate,convert,format,record,simultaneous};
+ function actionText(raw){const v=draft(raw),n=convert(v);const equation=v.value.trim()+' '+v.from+' = '+format(n,v.precision??12,v.notation??'auto')+' '+v.to;return {name:'Conversão — '+equation,note:'Categoria: '+v.category+'\n'+equation};}
+ return {units,validate,convert,format,record,simultaneous,actionText};
 });

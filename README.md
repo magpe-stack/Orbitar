@@ -1,4 +1,4 @@
-# Orbitar — v1.10.4
+# Orbitar — v1.10.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -385,3 +385,6 @@ Histórico manual e favoritos da Conversora, até 50 registros por coleção, co
 
 ### v1.10.4
 Conversora: Todas as unidades apresenta conversões da categoria em páginas de três resultados, respeitando precisão e notação. Usar seleciona a unidade de destino.
+
+### v1.10.5
+- Conversora: envio manual de resultados para Fazer, Capturar e Lançar, com confirmação nos formulários existentes e persistência central.
