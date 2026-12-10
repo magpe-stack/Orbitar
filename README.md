@@ -1,4 +1,4 @@
-# Orbitar — v1.7.2
+# Orbitar — v1.7.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -304,3 +304,8 @@ Múltiplos orçamentos, categorias por item, renomeação, duplicação e exclus
 
 ## v1.7.2 — Operações financeiras
 Descontos fixos ou percentuais, frete, taxas, outros acréscimos, limite e realizado por orçamento. Valores em centavos; desconto limitado ao subtotal. Dados incluídos no backup geral.
+
+
+## v1.7.3 — Comparação de orçamentos
+
+Orçadeira: condições comerciais por orçamento (fornecedor, pagamento, prazo, garantia e observações); comparação de até três propostas distintas pelo total previsto, com barras proporcionais e detalhes paginados. Os dados comerciais integram o backup geral.
