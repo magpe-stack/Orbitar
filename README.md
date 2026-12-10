@@ -1,4 +1,4 @@
-# Orbitar — v1.11.3
+# Orbitar — v1.11.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -414,3 +414,7 @@ Campos, rótulos, resultados, estados desabilitados e espaçamentos de navegaç�
 ## v1.11.3 — Revisão de distribuição
 
 Memorizadora com janela flexível, cartão expansível, filtros em duas colunas e destino explícito quando não há outro baralho. Rolagem de contingência no corpo em dimensões reduzidas; controles de janela ordenados por função. Cronografadora mantém a rolagem das etapas.
+
+## v1.11.4 — Contraste temático
+
+Bordas interativas usam o destaque integral; placeholders usam a cor de texto e o foco respeita cores forçadas. Testes calculam contraste das 16 combinações a partir das paletas e superfícies reais. Inspeção visual completa ainda pendente.

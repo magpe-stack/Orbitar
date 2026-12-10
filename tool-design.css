@@ -34,7 +34,7 @@
 .orbitar-tool :is(.calculator-resize,.dc-resize,.mapear-resize,.orc-grip)[hidden] {display:none!important}
 
 /* Componentes internos: preservam as dimensões adaptativas de cada ferramenta. */
-:root {--tool-field-border:color-mix(in srgb,var(--tool-accent) 48%,var(--tool-surface));--tool-result-border:var(--tool-border);--tool-label-size:12px;--tool-inline-gap:5px}
+:root {--tool-field-border:var(--tool-accent);--tool-result-border:var(--tool-border);--tool-label-size:12px;--tool-inline-gap:5px}
 .orbitar-tool :is(.calculator-body,#datacalc-body,.orc-body,.cron-body,.memo-body,.converter-body) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea) {
   background:var(--tool-surface);color:var(--ink);border:1px solid var(--tool-field-border);min-width:0;
 }
@@ -71,3 +71,13 @@
 .orbitar-tool[id] > header .window-controls button[aria-label^="Fechar"] {order:2}
 .orbitar-tool :is(.orc-nav,.dc-row) > :is(button,select,input) {max-width:100%;box-sizing:border-box}
 .orbitar-tool :is(.orc-nav,.dc-row) {flex-wrap:wrap}
+
+/* Contraste: destaque integral para limites interativos e foco. */
+.orbitar-tool button:not(:disabled):not(.active):not(.primary):not([aria-pressed=true]):not(.calculator-resize):not(.dc-resize):not(.mapear-resize):not(.orc-grip),
+:root.orbitar-embedded :is(.sheet,#pdf-dialog) button:not(:disabled):not(.sw) {border-color:var(--tool-field-border)}
+.orbitar-tool :is(input,textarea)::placeholder,
+:root.orbitar-embedded :is(input,textarea)::placeholder {color:var(--ink);opacity:1}
+@media(forced-colors:active) {
+  .orbitar-tool :is(button,input,select,textarea):focus-visible,
+  :root.orbitar-embedded :is(button,input,select,textarea):focus-visible {outline:2px solid Highlight}
+}
