@@ -1,4 +1,4 @@
-# Orbitar — v1.15.1
+# Orbitar — v1.15.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -538,3 +538,6 @@ Botão de paleta na barra superior: alterna os oito temas em ciclo, preserva o m
 ## v1.15.1
 
 Aparência: modo automático, fonte, tamanho, intensidade, arredondamento, opacidade e animações; preferências incluídas no JSON geral.
+
+## v1.15.2 — Interface
+Configurações > Interface: densidade, página inicial, dicas contextuais e restauração opcional das janelas de ferramentas. As dimensões continuam sob controle dos mecanismos individuais das ferramentas.

@@ -255,3 +255,11 @@ summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outli
 button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .floating-settings{border-radius:calc(var(--appearance-radius,6px) + 6px);background:color-mix(in srgb,var(--surface) var(--appearance-opacity,100%),transparent)}
 .appearance-grid{display:grid;gap:10px}.appearance-grid label{display:grid;grid-template-columns:minmax(110px,1fr) minmax(90px,1fr) auto;align-items:center;gap:8px}.appearance-grid input[type=range]{width:100%;min-width:0;padding:0}.appearance-grid select{min-width:0}.appearance-grid output{font-variant-numeric:tabular-nums}.appearance-still *, .appearance-still *::before,.appearance-still *::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}
+
+/* Interface density: workspace panels and floating headers, not fixed tool grids. */
+:root[data-density="compact"] #workspace .panel{padding:8px;gap:6px}
+:root[data-density="spacious"] #workspace .panel{padding:24px;gap:16px}
+:root[data-density="compact"] .floating-settings>header{padding:6px 12px}
+:root[data-density="spacious"] .floating-settings>header{padding:16px 20px}
+.interface-no-tips #orbit-help-pop{display:none!important}
+.interface-grid label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
