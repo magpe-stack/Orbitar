@@ -1,4 +1,4 @@
-# Orbitar — v1.15.3
+# Orbitar — v1.15.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -544,3 +544,7 @@ Configurações > Interface: densidade, página inicial, dicas contextuais e res
 
 ## v1.15.3 — Preferências
 Preferências regionais: formatos de data, hora e números, moeda de referência, ordem semanal dos hábitos e confirmação de exclusão de registros. A moeda não converte valores nem altera orçamentos existentes.
+
+## v1.15.4 — Ações
+
+Preferências de ações: prioridade e ordenação de tarefas, visibilidade das concluídas, dias padrão de hábitos e duração de foco e pausa. Não altera registros existentes.
