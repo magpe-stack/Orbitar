@@ -1,4 +1,4 @@
-# Orbitar — v1.12.15
+# Orbitar — v1.12.16
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -25,7 +25,7 @@ Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e ale
 
 ## v0.5.0
 - Conclusão e reabertura de tarefas, com encerramento do relógio de ponto ao concluir.
-- Dados > D1: histórico integrado e resumo diário, respeitando o filtro global de etiquetas.
+- Dados > Histórico: histórico integrado e resumo diário, respeitando o filtro global de etiquetas.
 - Avaliar: resumo por data de tarefas concluídas, hábitos realizados, foco e lançamentos manuais.
 - Fazer: duração de foco vinculada exibida separadamente do relógio de ponto, evitando soma duplicada.
 - Focar: preservação da referência temporal dos ciclos; períodos longos sem execução não geram todos os ciclos históricos automaticamente.
@@ -508,3 +508,10 @@ Gerenciamento: inventário dos sete grupos analíticos, exclusão seletiva confi
 
 ## v1.12.15 — Privacidade
 Consentimento confirmado, coleta independente de eventos de ações e aberturas de ferramentas, preferências no JSON geral e exclusão integral com desativação. Desativar categorias não apaga históricos nem impede análise de registros existentes quando ativa. JSON e TXT não são criptografados.
+
+## v1.12.16 — Consolidação geral
+
+- Centraliza o encaminhamento do menu Dados, preservando o Histórico integrado.
+- Uniformiza os valores padrão das preferências analíticas em arquivos antigos.
+- Acrescenta acesso à Privacidade em Indicadores quando a análise está desativada.
+- Amplia os testes de integração do menu e do JSON analítico completo.
