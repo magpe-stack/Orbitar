@@ -1,4 +1,4 @@
-# Orbitar — v1.10.5
+# Orbitar — v1.10.5.1
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -388,3 +388,6 @@ Conversora: Todas as unidades apresenta conversões da categoria em páginas de 
 
 ### v1.10.5
 - Conversora: envio manual de resultados para Fazer, Capturar e Lançar, com confirmação nos formulários existentes e persistência central.
+
+### v1.10.5.1
+- Versão central em `version.js`, compartilhada entre aplicativo e Service Worker. Corrige Sistema > Verificar e mantém Sobre sincronizado. Atualize também o README e o manual a cada release; os testes verificam a consistência.
