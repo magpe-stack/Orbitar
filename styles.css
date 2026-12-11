@@ -366,3 +366,15 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .game-panel .game-weapon-summary{color:#f4dfb7;font-weight:600}
 
 .game-panel .game-elixir-categories[hidden]{display:none}
+/* Identidade: fluxo compacto, sem colunas de alturas desiguais. */
+.game-panel .game-identity-layout{grid-template-columns:minmax(0,1fr);align-items:stretch}.game-panel .game-profile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;align-items:center;gap:12px}.game-panel .game-profile h3,.game-panel .game-profile button{grid-column:1/-1}.game-panel .game-profile .game-identity-portrait{aspect-ratio:3/4;object-fit:contain;width:100%;max-width:240px}.game-panel .game-profile .game-garment-stage{max-width:320px}.game-profile .game-garment-stage[hidden]{display:none!important}.game-profile:has(.game-garment-stage[hidden]),.game-profile:has(.game-aligned){grid-template-columns:minmax(0,1fr)}.game-panel .game-wardrobe-grid,.game-avatar-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.game-avatar-picker{grid-column:1/-1}.game-avatar-picker button{display:grid;justify-items:center;min-width:0;padding:5px}.game-avatar-picker img{width:100%;max-width:100px;aspect-ratio:3/4;object-fit:contain}.game-profile-status p{margin:8px 0}.game-profile-status .orbitar-medal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* v1.16.62: retrato independente, sem composição anatômica não validada. */
+.game-panel .game-profile:has(.game-garment-stage[hidden]){grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.game-panel .game-profile{grid-template-columns:minmax(0,1fr)}}
+
+/* v1.16.63: slots relative to the actual square garment canvas. */
+.game-panel .game-worn-anatomical .game-award-slots{inset:0;width:100%;height:100%;display:block;transform:none}.game-panel .game-worn-anatomical .game-award-slots:empty{display:none}.game-panel .game-worn-anatomical .game-award-slots img{position:absolute;transform:translateX(-50%);height:auto;max-width:none}
+
+/* v1.16.64: original portrait has a square intrinsic canvas; no letterbox offset. */
+.game-panel .game-portrait-stage{position:relative;width:100%;max-width:320px;min-width:0}.game-panel .game-profile .game-portrait-stage .game-identity-portrait{max-width:none;width:100%;display:block}.game-panel .game-profile .game-portrait-original .game-identity-portrait{aspect-ratio:1;object-fit:contain}.game-panel .game-portrait-medal{position:absolute;height:auto;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 1px 1px #000)}

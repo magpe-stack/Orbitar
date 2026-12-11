@@ -1,4 +1,4 @@
-# Orbitar — v1.16.60
+# Orbitar — v1.16.65
 
 ## Longevidade
 
@@ -796,3 +796,18 @@ Revisão dos critérios de conquista: consulte `REVISAO-CONQUISTAS.md`. Regras e
 
 ## v1.16.60
 - Integração: testes de exportação e validação JSON dos indicadores de Patrimônio, Transcendência, Legado e Evolução, com gamificação ativa ou desativada e arquivos antigos. Consulte `PERSISTENCIA-LONGEVIDADE.md`.
+
+## v1.16.61
+Identidade em fluxo vertical, retrato 3:4 sem recorte, nove avatares selecionáveis e nove vestimentas. Esmeralda e Bordô são variações cromáticas do Blazer (700 e 800 XP). Patrimônio: 289 itens; custo atual: 268.800 XP. O JSON preserva avatarPreset e foto pessoal. Avatares alternativos e fotos mantêm a roupa separada para evitar sobreposição inadequada.
+
+## v1.16.62
+Preserva o retrato escolhido ao equipar vestimentas; composição separada provisória. Consulte ANATOMIA.md.
+
+## v1.16.63
+Ancoragem proporcional individual das condecorações nas nove vestimentas. Ver ANCORAGEM.md.
+
+## v1.16.64
+Protótipo de medalhas no retrato original. Ver PROTOTIPO-CONDECORACOES.md.
+
+## v1.16.65
+Tentativa de validação visual bloqueada pelo ambiente; consulte VALIDACAO-VISUAL.md.

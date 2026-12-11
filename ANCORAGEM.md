@@ -1,0 +1,2 @@
+# Ancoragem — v1.16.63
+Cada condecoração recebe coordenadas percentuais individuais na tela quadrada da vestimenta. Fileiras de até três, centralizadas, com espaçamento proporcional. Limites: seis medalhas, doze insígnias e doze emblemas. As nove peças usam as âncoras provisórias existentes. Não sobrepor retratos pessoais nem substituir o avatar. A composição unificada com o Explorador original e a calibração artística no navegador permanecem pendentes. Nenhum campo JSON novo.
