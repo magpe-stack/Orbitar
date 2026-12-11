@@ -1,0 +1,4 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const s=fs.readFileSync('app.js','utf8'),c=vm.createContext({});vm.runInContext(s.slice(s.indexOf('function validateGamification('),s.indexOf('function updateGamification(')),c);const level=c.experienceLevel;
+test('level thresholds and progress',()=>{for(const [xp,n] of [[0,1],[99,1],[100,2],[299,2],[300,3],[600,4]])a.equal(level(xp).level,n);a.equal(level(150).progress,50);a.equal(level(150).remaining,150)});
+test('level uses lifetime XP after spending and backup migration',()=>{const g=c.validateGamification({enabled:true,xp:0,totalXP:600});a.equal(level(g.totalXP).level,4);a.equal(level(c.validateGamification({}).totalXP).level,1)});
+test('large safe totals and invalid input',()=>{const r=level(Number.MAX_SAFE_INTEGER);a.ok(r.progress>=0&&r.progress<r.required);a.throws(()=>level(-1));a.throws(()=>level(1.5))});

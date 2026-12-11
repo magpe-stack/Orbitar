@@ -1,4 +1,4 @@
-# Orbitar — v1.16.2
+# Orbitar — v1.16.3
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -589,3 +589,7 @@ Configurações > Gamificação permite ativar ou desativar a futura experiênci
 
 ## v1.16.2 — Experiência
 XP opcional: tarefa 10, hábito diário direto 5, foco 1 por minuto completo. Saldo, total e chaves de deduplicação no JSON geral. Importação não concede XP. Desativar suspende novos ganhos.
+
+## v1.16.3 — Níveis
+
+Nível derivado do XP acumulado: nível 1 começa em zero, nível 2 em 100, nível 3 em 300, nível 4 em 600. Cada avanço exige mais 100 XP que o anterior. O saldo gasto não reduz o nível. Configurações > Gamificação mostra nível, progresso e XP restante quando ativa. O JSON geral já contém o total necessário; não há estado duplicado.
