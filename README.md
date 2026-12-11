@@ -1,4 +1,4 @@
-# Orbitar — v1.16.9
+# Orbitar — v1.16.10
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -614,3 +614,6 @@ Sete peças piloto, aquisição com saldo XP, seleção e remoção, persistênc
 
 ### Galeria (v1.16.9)
 Catálogo Cosmos com dez obras bloqueadas, custos e contadores iniciais. Imagens WebP disponíveis offline. A compra e revelação de fragmentos serão implementadas na v1.16.10; nesta versão não há novos dados de progresso nem cobrança.
+
+## v1.16.10 — Revelação
+Compra de fragmentos a 5 XP, em quantidade escolhida, com confirmação. Revelação sequencial por linhas, progresso salvo no JSON geral, nível preservado. Coleções serão conectadas na próxima versão.

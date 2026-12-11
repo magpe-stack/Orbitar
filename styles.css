@@ -289,3 +289,5 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .game-panel .game-clothing-preview{width:100%;max-width:180px;height:150px;object-fit:contain;display:block;margin:auto;}
 
 .game-poster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}.game-poster-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #8b70b366;border-radius:12px}.game-poster-cover{aspect-ratio:9/16;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 30%,#553678,#17152e 65%);color:#d7b77b;font-size:3rem;border-radius:8px}.game-poster-card progress{width:100%;accent-color:#8950ce}
+
+.game-poster-reveal{aspect-ratio:9/16;display:grid;background-size:100% 100%;background-position:center;border-radius:8px;overflow:hidden}.game-poster-hidden{background:#201a35;box-shadow:inset 0 0 0 .5px #51466a}.game-poster-card input{width:100%;box-sizing:border-box}
