@@ -1,4 +1,4 @@
-# Orbitar — v1.15.9
+# Orbitar — v1.15.10
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -34,7 +34,7 @@ Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e ale
 - Testes de sintaxe e pacote; testes completos em navegador ainda pendentes.
 
 ## v0.6.0
-- Arquivo > Salvar exporta um backup JSON completo; Arquivo > Abrir valida e restaura mediante confirmação. Não há mesclagem automática. Exporte uma cópia antes de restaurar. Os backups contêm dados pessoais em texto simples.
+- Iniciar > Salvar exporta um backup JSON completo; Iniciar > Abrir valida e restaura mediante confirmação. Não há mesclagem automática. Exporte uma cópia antes de restaurar. Os backups contêm dados pessoais em texto simples.
 - Prevenção de ciclos no encadeamento de hábitos e validação de campos numéricos obrigatórios.
 - Melhorias de foco de teclado, legibilidade e formulários.
 - Cache versionado e fallback offline de navegação. Feche as outras abas do aplicativo para permitir a ativação da atualização.
@@ -567,3 +567,7 @@ Configurações > Privacidade: confirmação opcional de exportação do JSON co
 ## v1.15.9 — Acessibilidade
 
 Configurações > Acessibilidade: foco de teclado reforçado, links sublinhados e movimento reduzido na interface principal. Preferências portáteis no JSON geral; redução de movimento do sistema respeitada.
+
+## v1.15.10 — Atalhos
+
+Iniciar reúne Salvar, Abrir e Arquivo. Arquivo agrupa conteúdos arquivados em gavetas por ação; Restaurar devolve o registro à origem. Configurações > Atalhos permite ativar ou desativar os atalhos globais de Salvar e Abrir; as preferências integram o JSON geral.

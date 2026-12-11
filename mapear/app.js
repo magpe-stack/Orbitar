@@ -879,7 +879,7 @@ $('#new-map').onclick=()=>{newMap();renderList();};
 $('#help-map').onclick=()=>{const h=$('#help-page');h.hidden=!h.hidden;$('#maps-page').hidden=!h.hidden;};
 $('#help-back').onclick=()=>{$('#help-page').hidden=true;$('#maps-page').hidden=false;};
 window.addEventListener('resize',()=>{if(!panel.hidden)renderList();});
-document.addEventListener('keydown',e=>{if(!e.isComposing&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&['s','o'].includes(e.key.toLowerCase())){e.preventDefault();if(!e.repeat)parent.orbitarMapearFileAction(e.key.toLowerCase()==='s'?'save':'open');}});
+document.addEventListener('keydown',e=>{if(!e.isComposing&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&['s','o'].includes(e.key.toLowerCase())){const action=e.key.toLowerCase()==='s'?'save':'open';if(parent.orbitarMapearShortcutEnabled?.(action)===false)return;e.preventDefault();if(!e.repeat)parent.orbitarMapearFileAction(action);}});
 window.orbitarMapearFlush=()=>save();
 window.orbitarMapearReload=()=>{clearTimeout(saveTimer);editing=null;titleIn.value='';store=load();restorePrefs();openMap(store.cur);if(!panel.hidden)renderList();};
 /* ============ Aviso rápido ============ */
