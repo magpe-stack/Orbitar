@@ -1,4 +1,4 @@
-# Orbitar — v1.16.1
+# Orbitar — v1.16.2
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -586,3 +586,6 @@ Lista compacta, janela mais larga e rolagem somente quando necessária para mant
 ## v1.16.1 — Estrutura
 
 Configurações > Gamificação permite ativar ou desativar a futura experiência de recompensas. Desativada por padrão; preferência incluída no backup geral, compatível com arquivos antigos. Nenhuma recompensa ou XP é gerado nesta etapa. Redefinir restaura apenas a ativação, preservando os demais dados de gamificação.
+
+## v1.16.2 — Experiência
+XP opcional: tarefa 10, hábito diário direto 5, foco 1 por minuto completo. Saldo, total e chaves de deduplicação no JSON geral. Importação não concede XP. Desativar suspende novos ganhos.
