@@ -312,3 +312,5 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 
 /* R10: shared 1024px coordinate space, only for the matching default avatar. */
 .game-garment-stage.game-aligned{aspect-ratio:1;display:block}.game-aligned .game-aligned-base,.game-aligned .game-garment{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.game-aligned .game-worn-awards{top:57%;left:65%;width:14%;gap:2px}.game-aligned .game-worn-group{grid-template-columns:repeat(3,minmax(0,1fr))}.game-profile img[hidden]{display:none!important}
+
+.game-garment-stage:not(.game-aligned){aspect-ratio:1;display:block}.game-garment-stage:not(.game-aligned) .game-garment{object-fit:contain}.game-garment-stage:not(.game-aligned) .game-worn-awards{top:62%;left:59%;width:18%}.game-aligned .game-worn-awards{top:62%;left:59%;width:18%}
