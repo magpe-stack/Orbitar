@@ -1,0 +1,2 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs');
+test('coleções da identidade possuem estilo escuro próprio',()=>{a.match(fs.readFileSync('app.js','utf8'),/section\('Coleções',d=>\{[^\n]+game-doors game-collection-grid/);a.match(fs.readFileSync('styles.css','utf8'),/\.game-panel \.game-collection-grid>article\{background:linear-gradient\(150deg,#30283d,#191625\);color:#f6eedf/);});

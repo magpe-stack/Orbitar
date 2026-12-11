@@ -1,4 +1,4 @@
-# Orbitar — v1.16.21
+# Orbitar — v1.16.23
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -652,3 +652,11 @@ Blazer R10 e avatar-base em camadas de 1024 px, com condecorações sobre o peit
 
 ## v1.16.21 — Correção visual da Identidade
 - Fundo transparente nos títulos do inventário, inclusive quando expandidos; contraste dourado e foco visível. Correção restrita à gamificação, sem alterações no JSON ou nos recursos artísticos.
+
+## v1.16.22 — Traje de exploração cósmica
+
+Redesenho vetorial do VES-P003, com gola, costuras, bordados astronômicos, textura e área de condecorações. Mantém ID, preço, inventário e formato JSON. A composição continua estilizada e não constitui aprovação artística definitiva.
+
+## v1.16.23 — Contraste das coleções
+
+Cartões da Identidade com fundo escuro próprio, borda dourada e três colunas preservadas. Sem alterações no JSON.

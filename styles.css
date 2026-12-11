@@ -320,3 +320,8 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .game-panel .game-inventory[open]>summary{background:transparent;color:#f4dfb7;border-radius:5px}
 .game-panel .game-inventory>summary:hover{background:#302641;color:#f4dfb7}
 .game-panel .game-inventory>summary:focus-visible{outline:3px solid #eacb8d;outline-offset:2px}
+
+/* v1.16.23 — cartões de coleções independentes do tema geral. */
+.game-panel .game-collection-grid>article{background:linear-gradient(150deg,#30283d,#191625);color:#f6eedf;border:1px solid #a98b60;margin:0;min-width:0;padding:clamp(8px,1.5vw,18px)}
+.game-panel .game-collection-grid>article strong{color:#f4dfb7}
+.game-panel .game-collection-grid>article p{color:#e6d6bb;margin-bottom:0}
