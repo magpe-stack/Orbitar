@@ -1,3 +1,7 @@
+# v1.16.28 — Padronização das colunas
+
+Grades de acervo em três colunas; Ateliê com obra e controles empilhados. A malha de fragmentos e os dois painéis do perfil permanecem intactos. Nenhuma alteração de dados ou recursos artísticos.
+
 # Orbitar — v1.16.27
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.

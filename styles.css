@@ -340,3 +340,11 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .game-panel .game-museum-label :is(p,small,strong,span){color:#35283b}
 .game-panel .game-inventory>summary{background:transparent;color:#f4dfb7}
 .game-panel .game-inventory>summary:hover{background:#302641}
+
+/* v1.16.28 — grades de acervo em três colunas; Ateliê em uma coluna. */
+.game-panel :is(.orbitar-medal-grid,.game-wardrobe-grid,.game-poster-grid,.game-hall-links,.game-hall,.game-doors,.game-collection-grid){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.game-panel :is(.orbitar-medal-grid,.game-poster-grid,.game-hall-links,.game-hall,.game-doors)>*{min-width:0;overflow-wrap:anywhere}
+.game-panel .game-order{grid-template-columns:minmax(0,1fr);max-width:760px}
+.game-panel .game-order .game-select-grid{width:100%;max-width:420px;margin:auto}
+.game-panel .game-order>section{width:100%}
+.game-panel .game-wardrobe-grid .game-clothing-preview{width:100%;height:180px;object-fit:contain}
