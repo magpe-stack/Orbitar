@@ -1,4 +1,4 @@
-# Orbitar — v1.16.13
+# Orbitar — v1.16.15
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -628,3 +628,9 @@ Reconciliação de medalhas ao salvar ou reativar a gamificação; validação d
 
 ## v1.16.13 — Ambientação
 Menu Gamificação com Galeria e Identidade; páginas internas acessíveis por navegação contextual e Voltar. Cabeçalho e contraste exclusivos do jogo. Encomendas e seleção individual de fragmentos ficam para a próxima revisão.
+
+## v1.16.14 — Galeria
+Seleção manual de fragmentos, encomenda única em ordem de catálogo, salões internos e fichas curatoriais. Backups antigos migram contagens para posições sequenciais.
+
+## v1.16.15 — Atelier e Identidade
+Atelier antes das doze portas temáticas; Cosmos abre após a primeira obra completa. Obras ocultas usam molduras sem revelar a imagem. Identidade reúne inventário, coleções e condecorações; armas e elixires são espaços reservados, sem regras de aquisição nesta etapa. Sobreposição de condecorações experimental.
