@@ -1,8 +1,14 @@
-# v1.16.28 — Padronização das colunas
+# Orbitar — v1.16.33
+
+## Correção de consistência da versão
+
+Cabeçalho do README e manual sincronizados com a versão do aplicativo. Grades e recursos artísticos preservados.
+
+## v1.16.28 — Padronização das colunas
 
 Grades de acervo em três colunas; Ateliê com obra e controles empilhados. A malha de fragmentos e os dois painéis do perfil permanecem intactos. Nenhuma alteração de dados ou recursos artísticos.
 
-# Orbitar — v1.16.27
+## v1.16.27
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -677,3 +683,19 @@ Blazer P007: adaptação raster do recurso R10, com recoloração azul-ardósia 
 
 ### v1.16.27
 Base R27: limpeza de pixels desconectados, referência anatômica documentada e atualização do manual. Sem alteração do JSON.
+
+## v1.16.30
+
+Novos recursos raster Clássico e Casual, gerados para composição R27. IDs e preços preservados. Validação visual estática; encaixe fino e navegador pendentes.
+
+## v1.16.31
+
+Novos recursos raster transparentes Explorador e Futurista, mantendo IDs e preços. Encaixe provisório R27.
+
+## v1.16.32
+
+- Novos recursos Artístico e Cerimonial em WebP transparente, integrados ao avatar R27. Identificadores e custos preservados.
+
+## v1.16.33
+
+Posições independentes de medalhas, insígnias e emblemas por vestimenta, sem alterações nos dados salvos. Coordenadas provisórias; validação visual no navegador pendente.
