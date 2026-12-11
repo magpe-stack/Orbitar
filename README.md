@@ -1,4 +1,4 @@
-# Orbitar — v1.16.25
+# Orbitar — v1.16.27
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -667,3 +667,9 @@ Identidade em dois painéis: personagem e edição; patrimônio e vestimenta equ
 ### v1.16.25
 
 - Paleta local da gamificação, contraste dos controles e etiquetas museológicas preservadas.
+
+### v1.16.26
+Blazer P007: adaptação raster do recurso R10, com recoloração azul-ardósia e tratamento da borda alfa. Encaixe experimental; demais peças e JSON inalterados.
+
+### v1.16.27
+Base R27: limpeza de pixels desconectados, referência anatômica documentada e atualização do manual. Sem alteração do JSON.
