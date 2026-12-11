@@ -1,0 +1,3 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const s=fs.readFileSync('app.js','utf8');
+test('menu order and settings restored',()=>{const line=s.split('\n').find(x=>x.startsWith('const menus='));const m=vm.runInNewContext(line.replace('const menus=','(').replace(/;$/,')'),{actionPages:[]});a.deepEqual(Object.keys(m),['Iniciar','Ações','Ferramentas','Dados','Configurações','Gamificação','Sistema','Ajuda']);a.equal(m.Configurações.length,12);a.equal(m.Sistema.length,2)});
+test('default portrait is offline',()=>{a.ok(fs.existsSync('assets/avatares/AVA-001.webp'));a.match(fs.readFileSync('service-worker.js','utf8'),/assets\/avatares\/AVA-001.webp/)});
