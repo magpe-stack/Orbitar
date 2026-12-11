@@ -1,4 +1,4 @@
-# Orbitar — v1.16.65
+# Orbitar — v1.16.69
 
 ## Longevidade
 
@@ -811,3 +811,9 @@ Protótipo de medalhas no retrato original. Ver PROTOTIPO-CONDECORACOES.md.
 
 ## v1.16.65
 Tentativa de validação visual bloqueada pelo ambiente; consulte VALIDACAO-VISUAL.md.
+
+## v1.16.66
+Protótipo do Explorador original integrado à vestimenta Clássico. Ver RECONSTRUCAO-EXPLORADOR.md.
+
+## v1.16.67
+Refinamento localizado da gola do Explorador com Clássico; tela quadrada compartilhada com as condecorações e ocultação explícita do retrato duplicado. Demais combinações permanecem provisórias.

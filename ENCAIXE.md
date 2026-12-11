@@ -1,0 +1,2 @@
+# Encaixe — 1.16.67
+A composição original de 1024 × 1024 foi preservada. Pequena região da gola antiga foi substituída pelos pixels da vestimenta Clássico, com transição suave. A tela de composição permanece quadrada, limitada a 420 px, e o retrato duplicado é explicitamente ocultado. Sem alteração de JSON ou coordenadas das condecorações. Inspeção estática, sem validação no navegador. Somente Explorador original + Clássico.
