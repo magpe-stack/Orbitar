@@ -1,4 +1,8 @@
-# Orbitar — v1.16.41
+# Orbitar — v1.16.50
+
+## Elixires: revisão geral
+
+120 elixires, com todas as 12 categorias completas e aquisição persistente.
 
 ## Correção de consistência da versão
 
@@ -724,3 +728,33 @@ Arsenal: Disciplina e Criatividade completas; 61 instrumentos, 20 novos SVGs ind
 
 ## v1.16.41
 - Revisão funcional do arsenal: miniaturas maiores, raridades diferenciadas, contador global e retorno de foco. Auditoria dos 120 SVGs; acabamento pictórico pendente.
+
+## v1.16.42
+- Arsenal: novo rótulo. Elixires: três itens simbólicos adquiríveis, persistidos em elixirOwned.
+
+## v1.16.43
+- Elixires: ampliação para 12 itens colecionáveis, com nove SVGs provisórios individuais.
+
+## v1.16.44
+- Elixires: 12 categorias, 30 itens; Serenidade e Clareza completas, 18 SVGs provisórios novos.
+
+## v1.16.45
+- Elixires: Vitalidade e Coragem, 48 itens no total.
+
+## v1.16.46
+- Elixires: Constância e Criatividade, 66 itens no total.
+
+
+## v1.16.47
+- Elixires: Paciência e Discernimento, 84 itens no total; 18 SVGs provisórios novos.
+
+
+## v1.16.48
+- Elixires: Renovação e Gratidão, 102 itens; 18 novos SVGs provisórios.
+
+
+## v1.16.49
+- Elixires: Resiliência e Harmonia, 120 itens; 18 novos SVGs provisórios.
+
+## v1.16.50
+- Saldo e custo restante da coleção; ordenação por preço dentro das categorias. Preços, raridades e IDs preservados.

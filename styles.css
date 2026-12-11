@@ -364,3 +364,5 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .game-panel .game-weapon-rarity{font-weight:600;border:1px solid currentColor;border-radius:4px;padding:2px 6px;color:#e8d3a6}
 .game-panel .game-weapon-rarity[data-rarity="Incomum"]{color:#a9d9ba}.game-panel .game-weapon-rarity[data-rarity="Rara"]{color:#a9d5ff}.game-panel .game-weapon-rarity[data-rarity="Épica"]{color:#e2b9ff}.game-panel .game-weapon-rarity[data-rarity="Lendária"]{color:#ffda83}
 .game-panel .game-weapon-summary{color:#f4dfb7;font-weight:600}
+
+.game-panel .game-elixir-categories[hidden]{display:none}
