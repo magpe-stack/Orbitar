@@ -1,4 +1,4 @@
-# Orbitar — v1.16.8
+# Orbitar — v1.16.9
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -609,5 +609,8 @@ Emblemas: 12 recursos originais, vinculados às coleções. A concessão por con
 ## v1.16.7 — Identidade
 Menu Configurações restaurado antes de Gamificação. Identidade apresenta avatar, XP, nível e conquistas reais; vestuário, galeria e coleções aguardam implementação.
 
-## v1.16.8 — Vestuário
+## v1.16.9 — Vestuário
 Sete peças piloto, aquisição com saldo XP, seleção e remoção, persistência no JSON e prévia na Identidade. Encaixe anatômico ainda experimental.
+
+### Galeria (v1.16.9)
+Catálogo Cosmos com dez obras bloqueadas, custos e contadores iniciais. Imagens WebP disponíveis offline. A compra e revelação de fragmentos serão implementadas na v1.16.10; nesta versão não há novos dados de progresso nem cobrança.

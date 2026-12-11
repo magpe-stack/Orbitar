@@ -1,0 +1,3 @@
+const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');const s=fs.readFileSync('app.js','utf8'),c=vm.createContext({});vm.runInContext(s.slice(s.indexOf('function posterCatalog('),s.indexOf('function renderGallery(')),c);
+test('ten unique posters with consistent fragment grids',()=>{const items=c.posterCatalog();a.equal(items.length,10);a.equal(new Set(items.map(i=>i.id)).size,10);for(const i of items){a.equal(i.columns*i.rows,i.fragments);a.equal(i.cost,5)}});
+test('poster assets are present and cached',()=>{const sw=fs.readFileSync('service-worker.js','utf8');for(const i of c.posterCatalog()){const p='assets/posteres/'+i.id+'.webp';a.ok(fs.existsSync(p));a.ok(sw.includes(p))}});
