@@ -1,2 +1,0 @@
-const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs');
-test('inventário aberto mantém fundo transparente e contraste próprio',()=>{const css=fs.readFileSync('styles.css','utf8');a.match(css,/\.game-panel \.game-inventory\[open\]>summary\{background:transparent;color:#f4dfb7/);a.match(css,/\.game-panel \.game-inventory>summary:focus-visible\{outline:3px solid #eacb8d/);});

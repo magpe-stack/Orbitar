@@ -1,3 +1,0 @@
-# Referência anatômica R27
-
-Tela RGBA 1024 × 1024, origem superior esquerda. Não redimensionar camadas individualmente. Eixo central x=512. Referências medidas na base anterior: pescoço em y=400, x=412–603; abertura inferior em y=450, x=402–629; ponta inferior em y=500, x=499–526. A gola deve cobrir a transição inferior sem cobrir o rosto. Ombros e torso serão definidos pelas roupas; não estão presentes na base. A base R27 deriva de R10, sem alteração de escala ou identidade. Removidos componentes de alfa desconectados. A posição atual das condecorações é provisória. Validar cada traje por composição em tamanho integral e reduzido.

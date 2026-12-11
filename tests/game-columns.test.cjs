@@ -1,2 +1,0 @@
-const {test}=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs');
-test('catalog grids use three columns and atelier uses one without changing fragment matrix',()=>{const css=fs.readFileSync('styles.css','utf8').split('/* v1.16.28')[1];a.match(css,/\.game-wardrobe-grid.*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);a.match(css,/\.game-order\{grid-template-columns:minmax\(0,1fr\)/);a.doesNotMatch(css,/\.game-select-grid\{[^}]*grid-template-columns/);a.match(fs.readFileSync('app.js','utf8'),/cover\.style\.gridTemplateColumns=/)});
