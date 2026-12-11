@@ -1,4 +1,4 @@
-# Orbitar — v1.16.10
+# Orbitar — v1.16.11
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -617,3 +617,7 @@ Catálogo Cosmos com dez obras bloqueadas, custos e contadores iniciais. Imagens
 
 ## v1.16.10 — Revelação
 Compra de fragmentos a 5 XP, em quantidade escolhida, com confirmação. Revelação sequencial por linhas, progresso salvo no JSON geral, nível preservado. Coleções serão conectadas na próxima versão.
+
+## v1.16.11 — Coleções
+
+Cosmos reúne dez obras. Ao concluir todas, o emblema Cosmos é concedido automaticamente sem custo adicional. O progresso é derivado dos fragmentos do backup geral. Coleções futuras ainda não estão disponíveis.
