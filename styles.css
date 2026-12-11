@@ -328,3 +328,15 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 
 /* Identidade: composição em dois painéis */
 .game-panel .game-identity-layout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.game-panel .game-profile{display:flex;flex-direction:column;align-items:center;gap:12px}.game-panel .game-profile h3{order:-1;margin:0}.game-panel .game-profile button{order:2}.game-panel .game-profile .game-garment-stage{max-width:480px}.game-panel .game-profile .game-identity-portrait{max-width:300px}.game-panel .game-identity-layout>section{min-width:0}@media(max-width:850px){.game-panel .game-identity-layout{grid-template-columns:minmax(0,1fr)}}
+
+/* v1.16.25 — tokens locais: nenhum fundo ou texto depende do tema externo. */
+.game-panel{--surface:#211a36;--bg:#151323;--ink:#f6eedf;--accent:#f4dfb7;--line:#a98b60;--color-1:#f4dfb7;--color-2:#b49bd9;--color-3:#65518b;--color-4:#a98b60;--color-5:#7040ac;color-scheme:dark}
+.game-panel .game-identity-card{background:#211a36;color:#f6eedf;border-color:#a98b60}
+.game-panel .game-inventory{background:#151323;color:#f6eedf}
+.game-panel :is(input:not([type=checkbox]):not([type=range]),select,textarea){background:#211a36;color:#f6eedf;border-color:#b49bd9}
+.game-panel :is(input,textarea)::placeholder{color:#c9bdd8;opacity:1}
+.game-panel :is(input,select,textarea,summary):focus-visible{outline:3px solid #eacb8d;outline-offset:2px}
+.game-panel .game-museum-label{--ink:#35283b;--surface:#eee2ca;--accent:#35283b;--line:#b99b68;color:#35283b;color-scheme:light}
+.game-panel .game-museum-label :is(p,small,strong,span){color:#35283b}
+.game-panel .game-inventory>summary{background:transparent;color:#f4dfb7}
+.game-panel .game-inventory>summary:hover{background:#302641}

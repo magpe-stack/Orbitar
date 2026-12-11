@@ -1,4 +1,4 @@
-# Orbitar — v1.16.24
+# Orbitar — v1.16.25
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -663,3 +663,7 @@ Cartões da Identidade com fundo escuro próprio, borda dourada e três colunas 
 
 ### v1.16.24
 Identidade em dois painéis: personagem e edição; patrimônio e vestimenta equipada com acesso ao vestuário. Sem alteração do esquema JSON.
+
+### v1.16.25
+
+- Paleta local da gamificação, contraste dos controles e etiquetas museológicas preservadas.
