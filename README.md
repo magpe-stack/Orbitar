@@ -1,4 +1,4 @@
-# Orbitar — v1.16.20
+# Orbitar — v1.16.21
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -649,3 +649,6 @@ Recorte das margens transparentes das sete peças, destaque da peça equipada e 
 
 ## v1.16.20 — Integração anatômica inicial
 Blazer R10 e avatar-base em camadas de 1024 px, com condecorações sobre o peito. Retratos personalizados e outras peças preservam a apresentação anterior. Recursos R10 experimentais; validação artística definitiva pendente. Sem alteração do esquema JSON.
+
+## v1.16.21 — Correção visual da Identidade
+- Fundo transparente nos títulos do inventário, inclusive quando expandidos; contraste dourado e foco visível. Correção restrita à gamificação, sem alterações no JSON ou nos recursos artísticos.
