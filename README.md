@@ -1,4 +1,4 @@
-# Orbitar — v1.16.17
+# Orbitar — v1.16.18
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -642,3 +642,7 @@ Doze portas vetoriais temáticas redesenhadas, molduras em relevo, etiquetas mus
 ## v1.16.17 — Correção do Atelier
 
 Fragmentos não adquiridos cobrem integralmente a imagem, sem margens ou transparência. A seleção permanece opaca até a compra. O ciclo de aquisição, transferência ao salão e persistência permanece inalterado.
+
+## v1.16.18 — Vestuário
+
+Recorte das margens transparentes das sete peças, destaque da peça equipada e condecorações agrupadas sobre a vestimenta. O retrato permanece separado: os recursos existentes não permitem encaixe anatômico confiável. Sem alteração do formato JSON.
