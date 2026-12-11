@@ -1,4 +1,4 @@
-# Orbitar — v1.16.12
+# Orbitar — v1.16.13
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -625,3 +625,6 @@ Cosmos reúne dez obras. Ao concluir todas, o emblema Cosmos é concedido automa
 ## v1.16.12 — Integração
 
 Reconciliação de medalhas ao salvar ou reativar a gamificação; validação de identificadores de medalhas pelo catálogo. Revisão de integração e testes de backup completo. Vestimentas ainda são exibidas separadamente do avatar.
+
+## v1.16.13 — Ambientação
+Menu Gamificação com Galeria e Identidade; páginas internas acessíveis por navegação contextual e Voltar. Cabeçalho e contraste exclusivos do jogo. Encomendas e seleção individual de fragmentos ficam para a próxima revisão.
