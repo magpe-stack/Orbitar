@@ -1,4 +1,4 @@
-# Orbitar — v1.16.3
+# Orbitar — v1.16.4
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -593,3 +593,7 @@ XP opcional: tarefa 10, hábito diário direto 5, foco 1 por minuto completo. Sa
 ## v1.16.3 — Níveis
 
 Nível derivado do XP acumulado: nível 1 começa em zero, nível 2 em 100, nível 3 em 300, nível 4 em 600. Cada avanço exige mais 100 XP que o anterior. O saldo gasto não reduz o nível. Configurações > Gamificação mostra nível, progresso e XP restante quando ativa. O JSON geral já contém o total necessário; não há estado duplicado.
+
+## v1.16.4 — Medalhas
+
+Seis medalhas do acervo, conquistadas automaticamente por marcos de XP acumulado (100, 300, 600, 1000, 1500 e 2100). Visíveis em Configurações > Gamificação quando ativa. IDs persistidos no JSON; sem custo de XP. Recursos disponíveis offline após instalação do cache.

@@ -279,3 +279,6 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 #shortcut-settings-window .shortcut-grid ul{margin:0;gap:0;line-height:1.15}
 #shortcut-settings-window .shortcut-grid li{margin:0;padding:0;min-height:0}
 #shortcut-settings-window .shortcut-grid label{padding-top:5px;gap:6px;line-height:1.2}
+
+/* Gamificação: acervo de medalhas */
+.orbitar-medals[hidden]{display:none}.orbitar-medal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.orbitar-medal-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:8px;border:1px solid #88734f;border-radius:8px;background:#171c29;color:#f3e7ce}.orbitar-medal-card img{width:85px;height:85px;object-fit:contain}.orbitar-medal-card.locked img{filter:grayscale(1);opacity:.45}.orbitar-medal-card span{font-size:.8em}
