@@ -1,0 +1,3 @@
+# Persistência da longevidade — v1.16.59
+
+Os indicadores são derivados dos dados validados da gamificação, não gravados como cópias independentes. O backup geral conserva saldo, XP vitalício, aquisições e fragmentos; os indicadores são recalculados após a restauração. Os testes exercitam exportação e validação de importação, com gamificação ativa e desativada, e compatibilidade com arquivos sem gamificação. Não há mudança no esquema JSON nem nas regras econômicas. A abertura pela interface do navegador não foi testada nesta etapa. O reconhecimento permanente da Transcendência ainda não existe; a elegibilidade atual depende do catálogo integrado.

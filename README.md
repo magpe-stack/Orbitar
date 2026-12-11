@@ -1,4 +1,36 @@
-# Orbitar — v1.16.50
+# Orbitar — v1.16.60
+
+## Longevidade
+
+Revisão do ciclo e pendências: [LONGEVIDADE.md](LONGEVIDADE.md).
+
+## Evolução
+
+Indicador de progressão contínua na Identidade. Consulte [EVOLUCAO.md](EVOLUCAO.md).
+
+## Legado
+
+Panorama da trajetória na Identidade, derivado dos dados atuais. Consulte [LEGADO.md](LEGADO.md).
+
+## Transcendência
+
+Indicador de elegibilidade na Identidade. Consulte [TRANSCENDENCIA.md](TRANSCENDENCIA.md).
+
+## Patrimônio
+
+Indicadores na Identidade: sete grupos, progresso agregado e aviso de coleções pendentes. Dados derivados do JSON existente.
+
+## Equilíbrio econômico
+
+Consulte [EQUILIBRIO-XP.md](EQUILIBRIO-XP.md). Cenário experimental reproduzível com `node scripts/equilibrar-xp.cjs`; nenhuma regra de produção alterada.
+
+## Simulação dos perfis
+
+Consulte [SIMULACAO-XP.md](SIMULACAO-XP.md). Execute `node scripts/simular-xp.cjs` para reproduzir os cenários. Nenhuma regra econômica foi alterada.
+
+## Auditoria da economia de XP
+
+Consulte [AUDITORIA-XP.md](AUDITORIA-XP.md) para custos, regras e lacunas de conclusão. Nenhuma regra econômica foi alterada.
 
 ## Elixires: revisão geral
 
@@ -758,3 +790,9 @@ Arsenal: Disciplina e Criatividade completas; 61 instrumentos, 20 novos SVGs ind
 
 ## v1.16.50
 - Saldo e custo restante da coleção; ordenação por preço dentro das categorias. Preços, raridades e IDs preservados.
+
+## v1.16.58
+Revisão dos critérios de conquista: consulte `REVISAO-CONQUISTAS.md`. Regras existentes preservadas.
+
+## v1.16.60
+- Integração: testes de exportação e validação JSON dos indicadores de Patrimônio, Transcendência, Legado e Evolução, com gamificação ativa ou desativada e arquivos antigos. Consulte `PERSISTENCIA-LONGEVIDADE.md`.
