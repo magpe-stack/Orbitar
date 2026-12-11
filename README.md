@@ -1,4 +1,4 @@
-# Orbitar — v1.16.33
+# Orbitar — v1.16.41
 
 ## Correção de consistência da versão
 
@@ -699,3 +699,28 @@ Novos recursos raster transparentes Explorador e Futurista, mantendo IDs e preç
 ## v1.16.33
 
 Posições independentes de medalhas, insígnias e emblemas por vestimenta, sem alterações nos dados salvos. Coordenadas provisórias; validação visual no navegador pendente.
+
+## v1.16.35
+Armas: Bússola, Lanterna e Escudo, instrumentos simbólicos adquiridos com XP e preservados no JSON. Sem bônus de XP.
+
+### Arsenal simbólico — v1.16.35
+12 categorias, 22 instrumentos disponíveis (Direção e Sabedoria completas, Escudo e Lanterna preservados). Categorias incompletas indicam disponibilidade; as demais ficam desabilitadas. Novos recursos SVG individuais são provisórios, com acabamento vetorial. Aquisições permanecem em `gamification.weaponOwned`, sem alteração do esquema JSON.
+
+## v1.16.36
+Proteção e Coragem completas: 41 instrumentos. 19 novos SVGs provisórios. IDs e aquisições anteriores preservados.
+
+## v1.16.37
+
+Arsenal: Disciplina e Criatividade completas; 61 instrumentos, 20 novos SVGs individuais e cache offline.
+
+## v1.16.38
+- Arsenal: Equilíbrio e Perseverança; 81 instrumentos, 20 novos SVGs provisórios.
+
+## v1.16.39
+- Arsenal: Transformação e Tempo; 101 instrumentos, 20 novos SVGs provisórios.
+
+## v1.16.40
+- Arsenal completo: 120 instrumentos em 12 categorias; 19 SVGs provisórios novos.
+
+## v1.16.41
+- Revisão funcional do arsenal: miniaturas maiores, raridades diferenciadas, contador global e retorno de foco. Auditoria dos 120 SVGs; acabamento pictórico pendente.

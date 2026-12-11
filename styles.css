@@ -356,3 +356,11 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .game-panel .game-worn-anatomical .game-worn-group{position:absolute;width:12%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;transform:translateX(-50%)}
 .game-panel .game-worn-anatomical .game-worn-group:empty{display:none}
 .game-panel .game-worn-anatomical .game-worn-group img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
+
+.game-panel .game-weapon-categories[hidden]{display:none}
+
+/* Arsenal: visual hierarchy restricted to the game. */
+.game-panel .game-weapon-grid .orbitar-medal-card img{width:100%;max-width:180px;height:auto;aspect-ratio:1;object-fit:contain;background:radial-gradient(ellipse,#39425b 0%,#151b2b 75%);border-radius:8px}
+.game-panel .game-weapon-rarity{font-weight:600;border:1px solid currentColor;border-radius:4px;padding:2px 6px;color:#e8d3a6}
+.game-panel .game-weapon-rarity[data-rarity="Incomum"]{color:#a9d9ba}.game-panel .game-weapon-rarity[data-rarity="Rara"]{color:#a9d5ff}.game-panel .game-weapon-rarity[data-rarity="Épica"]{color:#e2b9ff}.game-panel .game-weapon-rarity[data-rarity="Lendária"]{color:#ffda83}
+.game-panel .game-weapon-summary{color:#f4dfb7;font-weight:600}
