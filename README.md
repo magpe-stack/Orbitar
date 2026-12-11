@@ -1,4 +1,4 @@
-# Orbitar — v1.15.8
+# Orbitar — v1.15.9
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -563,3 +563,7 @@ Configurações > Armazenamento: escolha entre pasta e downloads para o backup g
 ## v1.15.8 — Privacidade
 
 Configurações > Privacidade: confirmação opcional de exportação do JSON completo, ocultação prioritária dos nomes nos lembretes e acesso à análise pessoal. Preferências portáteis; sem criptografia ou exclusão de dados.
+
+## v1.15.9 — Acessibilidade
+
+Configurações > Acessibilidade: foco de teclado reforçado, links sublinhados e movimento reduzido na interface principal. Preferências portáteis no JSON geral; redução de movimento do sistema respeitada.

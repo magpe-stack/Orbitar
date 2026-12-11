@@ -263,3 +263,9 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 :root[data-density="spacious"] .floating-settings>header{padding:16px 20px}
 .interface-no-tips #orbit-help-pop{display:none!important}
 .interface-grid label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px}
+
+/* Acessibilidade: preferências independentes da paleta. */
+:root.a11y-focus :focus-visible{outline:3px solid currentColor!important;outline-offset:3px!important;box-shadow:0 0 0 2px var(--surface)!important}
+:root.a11y-links a[href]{text-decoration:underline!important;text-underline-offset:.15em}
+:root.a11y-motion *, :root.a11y-motion *::before, :root.a11y-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
