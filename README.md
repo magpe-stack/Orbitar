@@ -1,4 +1,4 @@
-# Orbitar — v1.16.11
+# Orbitar — v1.16.12
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -621,3 +621,7 @@ Compra de fragmentos a 5 XP, em quantidade escolhida, com confirmação. Revela�
 ## v1.16.11 — Coleções
 
 Cosmos reúne dez obras. Ao concluir todas, o emblema Cosmos é concedido automaticamente sem custo adicional. O progresso é derivado dos fragmentos do backup geral. Coleções futuras ainda não estão disponíveis.
+
+## v1.16.12 — Integração
+
+Reconciliação de medalhas ao salvar ou reativar a gamificação; validação de identificadores de medalhas pelo catálogo. Revisão de integração e testes de backup completo. Vestimentas ainda são exibidas separadamente do avatar.
