@@ -271,3 +271,11 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 .shortcut-grid ul{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:7px}.shortcut-grid label{display:flex;align-items:center;gap:8px;border-top:1px solid currentColor;padding-top:12px}.shortcut-grid label input{width:auto;margin:0}
+
+/* Atalhos: lista compacta, com rolagem apenas quando indispensável. */
+#shortcut-settings-window{width: min(740px, calc(100vw - 32px))}
+#shortcut-settings-window>header{padding:6px 12px}
+#shortcut-settings-window .shortcut-grid{padding:8px 14px;gap:4px}
+#shortcut-settings-window .shortcut-grid ul{margin:0;gap:0;line-height:1.15}
+#shortcut-settings-window .shortcut-grid li{margin:0;padding:0;min-height:0}
+#shortcut-settings-window .shortcut-grid label{padding-top:5px;gap:6px;line-height:1.2}
