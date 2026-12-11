@@ -325,3 +325,6 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .game-panel .game-collection-grid>article{background:linear-gradient(150deg,#30283d,#191625);color:#f6eedf;border:1px solid #a98b60;margin:0;min-width:0;padding:clamp(8px,1.5vw,18px)}
 .game-panel .game-collection-grid>article strong{color:#f4dfb7}
 .game-panel .game-collection-grid>article p{color:#e6d6bb;margin-bottom:0}
+
+/* Identidade: composição em dois painéis */
+.game-panel .game-identity-layout{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.game-panel .game-profile{display:flex;flex-direction:column;align-items:center;gap:12px}.game-panel .game-profile h3{order:-1;margin:0}.game-panel .game-profile button{order:2}.game-panel .game-profile .game-garment-stage{max-width:480px}.game-panel .game-profile .game-identity-portrait{max-width:300px}.game-panel .game-identity-layout>section{min-width:0}@media(max-width:850px){.game-panel .game-identity-layout{grid-template-columns:minmax(0,1fr)}}

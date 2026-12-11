@@ -1,4 +1,4 @@
-# Orbitar — v1.16.23
+# Orbitar — v1.16.24
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -660,3 +660,6 @@ Redesenho vetorial do VES-P003, com gola, costuras, bordados astronômicos, text
 ## v1.16.23 — Contraste das coleções
 
 Cartões da Identidade com fundo escuro próprio, borda dourada e três colunas preservadas. Sem alterações no JSON.
+
+### v1.16.24
+Identidade em dois painéis: personagem e edição; patrimônio e vestimenta equipada com acesso ao vestuário. Sem alteração do esquema JSON.
