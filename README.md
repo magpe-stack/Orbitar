@@ -1,4 +1,4 @@
-# Orbitar — v1.15.10
+# Orbitar — v1.15.11
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -571,3 +571,7 @@ Configurações > Acessibilidade: foco de teclado reforçado, links sublinhados 
 ## v1.15.10 — Atalhos
 
 Iniciar reúne Salvar, Abrir e Arquivo. Arquivo agrupa conteúdos arquivados em gavetas por ação; Restaurar devolve o registro à origem. Configurações > Atalhos permite ativar ou desativar os atalhos globais de Salvar e Abrir; as preferências integram o JSON geral.
+
+## v1.15.11 — Redefinir
+
+Configurações > Redefinir permite restaurar categorias selecionadas, com confirmação e preservação dos conteúdos. Os padrões são gravados no estado geral e acompanham o JSON. A privacidade analítica em Dados e as permissões do navegador não são alteradas.
