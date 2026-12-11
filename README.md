@@ -1,4 +1,4 @@
-# Orbitar — v1.16.15
+# Orbitar — v1.16.16
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -634,3 +634,7 @@ Seleção manual de fragmentos, encomenda única em ordem de catálogo, salões 
 
 ## v1.16.15 — Atelier e Identidade
 Atelier antes das doze portas temáticas; Cosmos abre após a primeira obra completa. Obras ocultas usam molduras sem revelar a imagem. Identidade reúne inventário, coleções e condecorações; armas e elixires são espaços reservados, sem regras de aquisição nesta etapa. Sobreposição de condecorações experimental.
+
+## v1.16.16 — Ambientação
+
+Doze portas vetoriais temáticas redesenhadas, molduras em relevo, etiquetas museológicas, Atelier ampliado e navegação interna destacada. Sem alteração do formato JSON ou das regras de XP. Apenas Cosmos contém obras nesta etapa.
