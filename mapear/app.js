@@ -693,6 +693,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ============ Teclado ============ */
 document.addEventListener('keydown', e => {
+  if (typeof parent !== 'undefined' && parent.orbitarMapearShortcutEnabled?.('mapear') === false) return;
   if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
   if (editing) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); endEdit(); return; }

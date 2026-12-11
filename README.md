@@ -1,4 +1,4 @@
-# Orbitar — v1.15.11
+# Orbitar — v1.15.12
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -575,3 +575,7 @@ Iniciar reúne Salvar, Abrir e Arquivo. Arquivo agrupa conteúdos arquivados em 
 ## v1.15.11 — Redefinir
 
 Configurações > Redefinir permite restaurar categorias selecionadas, com confirmação e preservação dos conteúdos. Os padrões são gravados no estado geral e acompanham o JSON. A privacidade analítica em Dados e as permissões do navegador não são alteradas.
+
+## v1.15.12 — Integração
+
+Menu: Iniciar, Ações, Ferramentas, Dados, Configurações, Sistema e Ajuda. Atalhos em lista vertical com controle geral para comandos de arquivo, Mapeadora e Calculadora. Navegação acessível por teclado permanece disponível. Preferência integrada ao backup e à redefinição.
