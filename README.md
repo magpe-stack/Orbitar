@@ -1,4 +1,4 @@
-# Orbitar — v1.16.4
+# Orbitar — v1.16.5
 
 Consolidação do ciclo inicial: sete módulos operacionais, etiquetas globais, oito temas, backup local e infraestrutura PWA. Menus reservados continuam em desenvolvimento.
 
@@ -597,3 +597,6 @@ Nível derivado do XP acumulado: nível 1 começa em zero, nível 2 em 100, nív
 ## v1.16.4 — Medalhas
 
 Seis medalhas do acervo, conquistadas automaticamente por marcos de XP acumulado (100, 300, 600, 1000, 1500 e 2100). Visíveis em Configurações > Gamificação quando ativa. IDs persistidos no JSON; sem custo de XP. Recursos disponíveis offline após instalação do cache.
+
+## v1.16.5 — Insígnias e navegação
+Menu Gamificação visível quando ativado; Sistema > Configurações reúne as preferências. Medalhas e insígnias têm páginas próprias. As demais páginas são preparatórias, com resumo inicial em Identidade. Avatar pessoal PNG/JPEG/WebP até 1 MB, armazenado no JSON. Insígnias usam contagens provisórias de novos registros nas ações, sem retroatividade e sem custo de XP. Desativar preserva os dados.
