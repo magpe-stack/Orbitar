@@ -1,4 +1,4 @@
-# Orbitar — v1.16.78
+# Orbitar — v1.16.80
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -597,6 +597,9 @@ Catálogo em três colunas com busca, categorias, ordenação, página individua
 ## Galeria — v1.16.77
 Ateliê com 48 quadradinhos de 10 XP, sorteio sem repetição, 12 salões com 12 obras cada, retorno ao Ateliê e progresso salvo no perfil e no JSON geral.
 
-## v1.16.78
+## v1.16.79
 
 - Identidade: margem superior de 12 px, igual aos demais painéis da gamificação.
+
+### v1.16.80 — Economia integrada
+Focar 25, Habituar 20, Fazer 15, Lançar 10 e Agendar 5 XP/h. Fases de 480 h (12 fases). Foco contabilizado ao encerrar a sessão; tarefas pelo cronômetro próprio ao concluir; hábitos por duração informada ao cumprir a meta; lançamentos novos pela duração registrada (data/hora de término); agenda por confirmação de ocorrência encerrada e duração realizada. Intervalos sobrepostos recebem a maior taxa, sem duplicar horas, durante a jornada. Créditos registrados são permanentes; edições e exclusões não estornam XP. Dados anteriores preservam o saldo e a taxa histórica. Preços: armas 300, elixires 100, jaquetas 500, quadrados 10 XP (48 por obra). Sem XP por navegação. Dados de duração manual são autodeclarados.
