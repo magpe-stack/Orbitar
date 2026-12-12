@@ -1,4 +1,4 @@
-# Orbitar — v1.16.99
+# Orbitar — v1.17.1
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -625,3 +625,9 @@ Em caso de falha, o texto digitado retorna ao campo se estiver vazio. O contexto
 
 ## v1.16.98 — Segurança das conexões
 Gemini rejeita redirecionamentos HTTP nas conversas. Provedores online compartilham diagnóstico de erros HTTP sem exibir mensagens arbitrárias do servidor.
+
+## v1.17.0 — Janela Orbit
+Layout horizontal adaptativo, histórico com rolagem própria, composição fixa e laboratório em painel sobreposto.
+
+## v1.17.1 — Expressividade
+Enter envia; Shift+Enter insere linha. Laboratório oculto. Provedores remotos podem selecionar gestos validados; fala preserva gesto e expressão modular.
