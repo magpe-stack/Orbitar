@@ -15,3 +15,5 @@ test('local adapter uses browser model without fetch',async()=>{let destroyed=fa
 
 test('shared personality preserves identity and limits',()=>{const p=a.systemPrompt('Orbit',['empatia']);assert.match(p,/Orbit/);assert.match(p,/sem bajulação/);assert.match(p,/não afirme conhecer registros/);assert.match(p,/empatia/);});
 test('Gemini receives shared personality',async()=>{const old=global.fetch;try{global.fetch=async(url,opts)=>{assert.equal(JSON.parse(opts.body).systemInstruction.parts[0].text,a.systemPrompt('Orbit',[]));return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:'{"fala":"OK"}'}]}}]})}};await a.request({provider:'gemini',apiKey:'fake'});}finally{global.fetch=old;}});
+
+test('institutional knowledge includes actual menus and privacy boundary',()=>{const p=a.systemPrompt('Orbit',[]);for(const term of ['Orçadeira','NetReviews','Iniciar: Salvar','Mapeadora','não lê registros pessoais','Ajuda > Manual'])assert.ok(p.includes(term),term);});
