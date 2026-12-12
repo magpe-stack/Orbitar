@@ -1,4 +1,4 @@
-# Orbitar — v1.16.92
+# Orbitar — v1.16.93
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -606,3 +606,7 @@ Focar 25, Habituar 20, Fazer 15, Lançar 10 e Agendar 5 XP/h. Fases de 480 h (12
 
 ## v1.16.92 — Conhecimento institucional do Orbit
 Base de orientação incorporada às instruções compartilhadas dos provedores de IA. Não consulta registros pessoais nem executa ações. Modo Demonstração permanece simulado.
+
+## v1.16.93 — Contextualização do Orbit
+
+Em Configurações > Inteligência, habilite a solicitação de contexto e salve. Cada mensagem exige confirmação com prévia dos dados e provedor. A recusa envia somente a conversa. A projeção inclui até 20 registros ativos por categoria e totais de ferramentas compatíveis; exclui notas, anexos, credenciais e estado bruto. Respostas anteriores permanecem no histórico até limpar a conversa. A IA não modifica registros.
