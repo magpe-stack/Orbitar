@@ -1,1 +1,0 @@
-Abra index.html. Imagens incorporadas como data URLs para evitar leitura de canvas contaminado por arquivos locais. Movimentos por transformações do corpo inteiro; pulsação global de brilho, não antena isolada. Piscadas somente no modo modular. Sem integração com o aplicativo. Teste visual no navegador pendente.

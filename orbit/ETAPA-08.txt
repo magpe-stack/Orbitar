@@ -1,1 +1,0 @@
-Estados automáticos locais. Escutar e pensar são simulações. Repouso padrão: 30 segundos. Desconexão simulada ou navigator.onLine. Voz depende do navegador. Sem API ou microfone.
