@@ -24,3 +24,6 @@ test('authorized context reaches Gemini only when supplied',async()=>{const old=
 test('contextual replies are excluded from subsequent requests',async()=>{let received;a.register('privacy-test',async ({messages})=>{received=messages;return {fala:'OK'}});await a.request({provider:'privacy-test',messages:[{role:'user',text:'oi'},{role:'orbit',text:'PRIVATE',privateContext:true},{role:'user',text:'nova'}]});assert.deepEqual(received,[{role:'user',text:'oi'},{role:'user',text:'nova'}]);});
 
 test('context projection tolerates malformed rows and preserves boolean flags',()=>{const out=JSON.parse(a.contextSnapshot({records:[null,42,{page:'Focar',finished:false},{page:'Focar',finished:true}]}));assert.equal(out.Focar.total,2);assert.deepEqual(out.Focar.amostra,[{finished:false},{finished:true}]);});
+
+test('missing state yields empty context',()=>{assert.equal(JSON.parse(a.contextSnapshot(null)).Fazer.total,0);});
+test('approved context is not silently truncated',async()=>{let received;a.register('context-full-test',async ({context})=>{received=context;return {fala:'OK'}});const context='x'.repeat(41000);await a.request({provider:'context-full-test',context});assert.equal(received,context);});
