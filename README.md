@@ -1,4 +1,4 @@
-# Orbitar — v1.16.93
+# Orbitar — v1.16.94
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -610,3 +610,6 @@ Base de orientação incorporada às instruções compartilhadas dos provedores 
 ## v1.16.93 — Contextualização do Orbit
 
 Em Configurações > Inteligência, habilite a solicitação de contexto e salve. Cada mensagem exige confirmação com prévia dos dados e provedor. A recusa envia somente a conversa. A projeção inclui até 20 registros ativos por categoria e totais de ferramentas compatíveis; exclui notas, anexos, credenciais e estado bruto. Respostas anteriores permanecem no histórico até limpar a conversa. A IA não modifica registros.
+
+## v1.16.94 — Privacidade da conversa
+Respostas geradas com contexto autorizado continuam visíveis, mas não são reenviadas automaticamente ao provedor. Trocar provedor ou modelo limpa a conversa e invalida respostas pendentes. Mensagens digitadas pelo usuário continuam no histórico normal; não há garantia de exclusão de dados já enviados ao provedor.
