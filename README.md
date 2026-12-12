@@ -1,4 +1,4 @@
-# Orbitar — v1.16.77
+# Orbitar — v1.16.78
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -596,3 +596,7 @@ Catálogo em três colunas com busca, categorias, ordenação, página individua
 
 ## Galeria — v1.16.77
 Ateliê com 48 quadradinhos de 10 XP, sorteio sem repetição, 12 salões com 12 obras cada, retorno ao Ateliê e progresso salvo no perfil e no JSON geral.
+
+## v1.16.78
+
+- Identidade: margem superior de 12 px, igual aos demais painéis da gamificação.
