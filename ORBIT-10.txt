@@ -1,0 +1,1 @@
+Etapa 10: conversação simulada, histórico em memória, voz opcional. Abra orbit/index.html diretamente para testar sem servidor. Integração completa destinada ao GitHub Pages; ainda experimental. Nenhuma API conectada.

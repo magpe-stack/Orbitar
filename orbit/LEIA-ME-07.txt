@@ -1,0 +1,1 @@
+Etapa 07: escolha uma emoção e clique Expressar. Duração de 1 a 60 segundos, padrão 4. Neutralizar retorna à matriz. Transição por sobreposição de 280 ms; respeita redução de movimento. Fala continua modular; reação interrompe fala. Abra index.html localmente. Teste visual e sonoro pendente.

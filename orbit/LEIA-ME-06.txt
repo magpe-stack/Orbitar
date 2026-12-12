@@ -1,0 +1,1 @@
+Etapa 06: síntese de voz do navegador, seleção de voz, velocidade, parar e animação aproximada da boca por caracteres com eventos de fronteira quando disponíveis. Não é sincronização fonética exata. Abra index.html. A disponibilidade e privacidade da voz dependem do navegador e da voz escolhida. Nenhuma API de IA integrada.
