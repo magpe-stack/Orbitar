@@ -1,4 +1,4 @@
-# Orbitar — v1.17.2
+# Orbitar — v1.17.3
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -634,3 +634,6 @@ Enter envia; Shift+Enter insere linha. Laboratório oculto. Provedores remotos p
 
 ### v1.17.2
 Contexto desativado por padrão; autorização manual ou durante a sessão no Orbit. Voz independente do contexto, com controles Ouvir e Parar e diagnóstico visível.
+
+## v1.17.3 — Motor emocional
+109 emoções catalogadas; comandos naturais explícitos, estado temporário e imagem emocional durante a voz. As imagens emocionais são estáticas; gestos modulares continuam disponíveis quando não há emoção específica.
