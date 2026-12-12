@@ -1,4 +1,4 @@
-# Orbitar — v1.16.74
+# Orbitar — v1.16.76
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -587,3 +587,9 @@ Configurações > Gamificação permite ativar ou desativar a área de jogos (de
 
 ## Identidade — v1.16.74
 Página de perfil com avatar, nome, XP persistido (zero por padrão), 36 espaços de conquistas e 60 espaços de inventário (12 armas, 36 elixires, 12 jaquetas). Munições excluídas. Loja e concessão de XP/conquistas ainda não implementadas.
+
+## Loja — v1.16.75
+60 artigos únicos, preços provisórios: armas 300 XP, elixires 100 XP, jaquetas 500 XP. Compra debita saldo e registra propriedade no perfil; sem efeito consumível. Imagens disponíveis offline. A concessão de XP permanece pendente.
+
+## Vitrine — v1.16.76
+Catálogo em três colunas com busca, categorias, ordenação, página individual acessível pela imagem, descrição ampliada, artigos relacionados e confirmação de compra. Mantém os preços e a persistência da versão anterior.
