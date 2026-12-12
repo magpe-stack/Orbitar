@@ -1,4 +1,4 @@
-# Orbitar — v1.16.95
+# Orbitar — v1.16.96
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -616,3 +616,6 @@ Respostas geradas com contexto autorizado continuam visíveis, mas não são ree
 
 ## v1.16.95 — Transparência contextual
 Respostas com contexto autorizado recebem identificação no histórico e não são lidas automaticamente em voz alta, mesmo com voz ativada. O histórico continua temporário.
+
+## v1.16.96 — Limpeza consciente
+Limpar a conversa exige confirmação quando há mensagens ou resposta pendente; não apaga dados já enviados ao provedor. A projeção contextual tolera registros nulos e preserva valores booleanos permitidos.
