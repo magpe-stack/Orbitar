@@ -27,3 +27,5 @@ test('context projection tolerates malformed rows and preserves boolean flags',(
 
 test('missing state yields empty context',()=>{assert.equal(JSON.parse(a.contextSnapshot(null)).Fazer.total,0);});
 test('approved context is not silently truncated',async()=>{let received;a.register('context-full-test',async ({context})=>{received=context;return {fala:'OK'}});const context='x'.repeat(41000);await a.request({provider:'context-full-test',context});assert.equal(received,context);});
+test('pet prompt validates emotional continuity',()=>{assert.match(a.systemPrompt('Orbit',['raiva'],'','raiva'),/anterior: raiva/);assert.doesNotMatch(a.systemPrompt('Orbit',['raiva'],'','SECRET'),/SECRET/);assert.match(a.systemPrompt('Orbit',[]),/pet robótico/);});
+test('adapter receives only catalog mood',async()=>{let mood;a.register('mood-test',async x=>{mood=x.mood;return {fala:'ok'}});await a.request({provider:'mood-test',allowed:['raiva'],mood:'raiva'});assert.equal(mood,'raiva');await a.request({provider:'mood-test',allowed:['raiva'],mood:'secret'});assert.equal(mood,'');});

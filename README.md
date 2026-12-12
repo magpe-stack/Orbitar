@@ -1,4 +1,4 @@
-# Orbitar — v1.17.3
+# Orbitar — v1.17.4
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -637,3 +637,9 @@ Contexto desativado por padrão; autorização manual ou durante a sessão no Or
 
 ## v1.17.3 — Motor emocional
 109 emoções catalogadas; comandos naturais explícitos, estado temporário e imagem emocional durante a voz. As imagens emocionais são estáticas; gestos modulares continuam disponíveis quando não há emoção específica.
+
+## v1.17.4 — Personalidade
+Pet fictício com temperamento no diálogo e memória emocional de cinco minutos na sessão. Limpar conversa reinicia a memória. Provedores recebem apenas o identificador emocional validado; nenhuma informação adicional de registros é enviada.
+
+### v1.17.5
+Correção do ciclo de animação e retorno à composição modular durante a fala.
