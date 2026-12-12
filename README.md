@@ -1,4 +1,4 @@
-# Orbitar — v1.16.76
+# Orbitar — v1.16.77
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -593,3 +593,6 @@ Página de perfil com avatar, nome, XP persistido (zero por padrão), 36 espaço
 
 ## Vitrine — v1.16.76
 Catálogo em três colunas com busca, categorias, ordenação, página individual acessível pela imagem, descrição ampliada, artigos relacionados e confirmação de compra. Mantém os preços e a persistência da versão anterior.
+
+## Galeria — v1.16.77
+Ateliê com 48 quadradinhos de 10 XP, sorteio sem repetição, 12 salões com 12 obras cada, retorno ao Ateliê e progresso salvo no perfil e no JSON geral.
