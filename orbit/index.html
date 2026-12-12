@@ -32,7 +32,7 @@ window.addEventListener('pagehide',clearReaction);render();
 
 let op='aguardando', idleTimer=null, thinkingTimer=null;
 function autoEnabled(){return $('autoState').checked;}
-function offline(){return $('simulateOffline').checked||navigator.onLine===false;}
+function offline(){return $('simulateOffline').checked||(navigator.onLine===false && orbitPersonal.provider!=='local');}
 function setOp(next, show=true){op=next;$('operationalStatus').textContent='Estado: '+next;if(show&&autoEnabled()){if(next==='falando'){$('modo').value='modular';$('gestos').value='-1';}else{$('modo').value='estados';$('estados').value=String(data.estados.findIndex(x=>x.id===next));}render();}}
 function scheduleIdle(){clearTimeout(idleTimer);if(autoEnabled()&&!offline()&&op==='aguardando')idleTimer=setTimeout(()=>setOp('dormindo'),Math.max(5,Math.min(600,Number($('idleSeconds').value)||30))*1000);}
 function waiting(){clearTimeout(thinkingTimer);setOp(offline()?'desconectado':'aguardando');scheduleIdle();}
