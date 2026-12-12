@@ -1,4 +1,4 @@
-# Orbitar — v1.17.4
+# Orbitar — v1.17.6
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -643,3 +643,6 @@ Pet fictício com temperamento no diálogo e memória emocional de cinco minutos
 
 ### v1.17.5
 Correção do ciclo de animação e retorno à composição modular durante a fala.
+
+### v1.17.6
+Preserva a imagem emocional durante a fala e por oito segundos após seu término. Movimentos gerais permanecem ativos; sincronização labial modular não se aplica às imagens completas.
