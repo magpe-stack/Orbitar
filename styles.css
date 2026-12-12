@@ -282,3 +282,6 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 
 #menus [hidden]{display:none!important}
 .settings-index-body{display:grid;gap:8px}
+
+/* Gamificação: área independente, com paleta do tema ativo. */
+#game-menu{border:0;background:transparent;padding:10px;border-radius:0}#game-menu:hover{background:color-mix(in srgb,var(--color-3) var(--grade),var(--surface))}.game-avatar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}.game-avatar-grid button{display:grid;gap:6px;min-width:0;padding:6px;text-align:center}.game-avatar-grid img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1);mix-blend-mode:luminosity}.game-avatar-grid button{background:var(--color-3)}.game-avatar-grid button.active{outline:3px solid var(--accent);background:var(--accent);color:var(--surface)}.game-home input{max-width:420px;width:100%}.game-avatar-grid button span{background:var(--surface);color:var(--ink);padding:4px;border-radius:4px}

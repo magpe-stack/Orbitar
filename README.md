@@ -1,4 +1,4 @@
-# Orbitar — v1.16.72
+# Orbitar — v1.16.73
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -581,3 +581,6 @@ Menu: Iniciar, Ações, Ferramentas, Dados, Configurações, Sistema e Ajuda. At
 ## v1.15.13 — Ajuste de Atalhos
 Lista compacta, janela mais larga e rolagem somente quando necessária para manter o conteúdo acessível.
 
+
+## Gamificação — v1.16.73
+Configurações > Gamificação permite ativar ou desativar a área de jogos (desativada inicialmente). O botão Gamificação, entre Configurações e Sistema, abre Início quando habilitado; caso contrário, abre a configuração. O perfil possui nome ou apelido e 12 avatares em três colunas. A seleção e o nome são salvos localmente e no JSON completo, inclusive quando a área está desativada. Os avatares são recursos fixos em cache offline, com colorização pelo tema via CSS. Não há XP, Loja ou Ateliê nesta etapa.
