@@ -1,0 +1,1 @@
+Extraia todo o ZIP e abra index.html. Não requer servidor nem internet. Protótipo independente. Encaixes dos gestos estimados; colorização tonal; emoções e estados estáticos. Não altera o Orbitar.
