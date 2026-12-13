@@ -1,4 +1,4 @@
-# Orbitar — v1.17.8
+# Orbitar — v1.18.0
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -652,3 +652,6 @@ Motor procedural Canvas com seis carcaças, 40 expressões, seleção local, cor
 
 ### v1.17.8 — Orbit flutuante (pré-validação)
 Cabeça diretamente sobre a interface, arrastável, com balões, seleção e tamanho persistidos em aiPrefs. Acervo PNG antigo e laboratório removidos; catálogo semântico preservado. Voz aproximada, reações locais e integração com adaptadores existentes. Validação visual e provedores reais pendentes.
+
+### v1.18.0 — Consolidação
+Correção de posicionamento dos balões, cancelamento de fala e requisições, privacidade do contexto e restauração do recurso da Galeria. Acervo antigo removido.
