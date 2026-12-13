@@ -3,3 +3,6 @@
 .pet-bubbles{max-height:calc(100dvh - 16px);overflow:hidden;overscroll-behavior:contain}.pet-reply{overflow-wrap:anywhere}.pet-head:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .pet-reply{box-sizing:border-box;max-height:min(220px,28vh);font-size:14px;line-height:1.35}.pet-input textarea{overflow:hidden;field-sizing:content;max-height:100px}.pet-pages{display:flex;align-items:center;justify-content:center;gap:8px}.pet-bubbles{overflow:visible}.pet-bubbles .pet-settings{font-size:12px}#orbit-pet[data-mode="conversation"] .pet-controls,#orbit-pet[data-mode="conversation"] .pet-settings,#orbit-pet[data-mode="companion"] .pet-bubbles{display:none!important}
+
+#orbit-pet .pet-input{background:var(--accent);background:color-mix(in srgb,var(--accent) 72%,var(--surface) 28%);padding:12px;}
+#orbit-pet .pet-input textarea{overflow:hidden;}
