@@ -1,4 +1,4 @@
-# Orbitar — v1.18.4
+# Orbitar — v1.18.5
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -661,3 +661,6 @@ Em Inteligência, use Desbloquear para migrar chaves antigas ou abrir o cofre. A
 
 ## v1.18.4 — Voz e conectividade
 Ditado pt-BR pela Web Speech API (pode utilizar serviço remoto), favicon PNG e monitor compacto com coleta compartilhada. O botão NetReviews abre o gráfico integrado; endereço externo oficial não consta nas fontes locais.
+
+## v1.18.5 — Sessão unificada
+Senha mascarada na entrada, PIN opcional e cofre em memória durante a sessão. NetReviews antes do Orbit. PIN reduz resistência a ataques offline. Dados pessoais fora do cofre não são criptografados.
