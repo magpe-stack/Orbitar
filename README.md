@@ -1,4 +1,4 @@
-# Orbitar — v1.17.6
+# Orbitar — v1.17.7
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -646,3 +646,6 @@ Correção do ciclo de animação e retorno à composição modular durante a fa
 
 ### v1.17.6
 Preserva a imagem emocional durante a fala e por oito segundos após seu término. Movimentos gerais permanecem ativos; sincronização labial modular não se aplica às imagens completas.
+
+### v1.17.7 — Reconstrução visual (pré-validação)
+Motor procedural Canvas com seis carcaças, 40 expressões, seleção local, cor temática e animações independentes. O acervo legado permanece no pacote por compatibilidade; a interface flutuante e a integração das novas preferências ao backup ficam para a etapa seguinte. Movimento labial aproximado. A aparência precisa de aprovação visual.

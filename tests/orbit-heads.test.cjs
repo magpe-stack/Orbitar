@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');const h=require('../orbit/heads.js');
+test('six models and forty unique emotional configurations',()=>{assert.equal(h.heads.length,6);assert.equal(h.names.length,40);assert.equal(new Set(h.faces.map(JSON.stringify)).size,40);});
+test('all models and emotions render with blink and speech independently',()=>{const gradient={addColorStop(){}};const ctx=new Proxy({}, {get:(o,k)=>k==='createRadialGradient'?()=>gradient:()=>{},set:()=>true});for(let head=0;head<6;head++)for(let emotion=0;emotion<40;emotion++)for(const blink of [true,false])h.draw(ctx,{head,emotion,blink,mouth:5});});
