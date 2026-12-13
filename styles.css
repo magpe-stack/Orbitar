@@ -320,3 +320,8 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .habit-editor .habit-days label{display:flex;flex-direction:column;align-items:center;gap:3px}.habit-editor input[type=checkbox]{width:auto}
 .habit-editor fieldset:not(.habit-days){display:flex;flex-wrap:wrap;gap:6px}.habit-editor fieldset:not(.habit-days) label{gap:4px}
 .editor-buttons{display:flex;gap:8px}.editor-buttons button{flex:1}
+
+#dialog:has(.task-editor){width:min(760px,calc(100vw - 32px));padding:12px}
+.task-editor{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;margin:6px 0}
+.task-editor>label:first-child,.task-editor>fieldset,.task-editor>.editor-buttons{grid-column:1/-1}
+.task-editor textarea{min-height:60px;max-height:100px;resize:none}.task-editor input,.task-editor select{padding:5px;min-width:0}
