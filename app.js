@@ -294,7 +294,12 @@ function renderTemporalData(page,panel){
  if(page==='Ferramentas')el('p','Tempo das ações, não das ferramentas auxiliares; não gera XP por abertura.',out);
  if(page==='Dimensões')el('p','Dimensões sem vínculo explícito não recebem tempo atribuído.',out);
  if(page==='Correlações'||page==='Descobertas'||page==='Reflexões')el('p','Contexto temporal descritivo; não demonstra causalidade.',out);
- if(page==='Indicadores'){
+ if(page==='Descobertas'||page==='Correlações'){
+ const v=T.discoveries(state.records,Number(select.value));el('p',v.active+' de '+v.days+' dias completos com tempo registrado; hoje excluído.',out);
+ if(page==='Descobertas'){if(!v.findings.length)el('p','Amostra insuficiente para comparar as metades do período.',out);for(const x of v.findings){el('h3','Tendência de dedicação',out);el('p',duration(x.early)+' → '+duration(x.late)+' por dia registrado ('+Math.round(x.change*100)+'%). Amostras: '+x.nEarly+' e '+x.nLate+' dias.',out);el('p','Metades de igual duração; dia central omitido em períodos ímpares. O que mudou na sua rotina?',out);}}
+ else {el('h3','Tempo de foco e hábitos',out);el('p',v.paired+' dias pareados · '+(v.correlation===null?'Dados insuficientes ou sem variação':'Pearson: '+v.correlation.toFixed(2).replace('.',',')),out);el('p','Mínimo de cinco dias com ambas as durações registradas. Sobreposições podem influenciar a associação; não implica causalidade.',out);}
+ el('p','Dias sem registro não são tratados como zero. A seleção de dias registrados pode enviesar os resultados.',out);
+ }else if(page==='Indicadores'){
  const v=T.indicators(state.records,Number(select.value));const pct=n=>n==null?'—':Math.round(n*100)+'%';const fmt=n=>n==null?'—':duration(n);
  const grid=el('div',undefined,out);grid.className='data-metrics';for(const [label,value] of [['Dias com tempo registrado',v.active+' / '+v.daily.length],['Média por dia registrado',fmt(v.meanActive)],['Mediana por dia registrado',fmt(v.medianActive)],['Variação temporal',pct(v.change)],['Parcela em foco',pct(v.focusShare)],['Tarefas dentro da estimativa',v.estimatedCount?v.withinEstimate+' / '+v.estimatedCount:'—']]){const cell=el('div',undefined,grid);el('span',label,cell);el('strong',value,cell);}
  el('p','Comparação com período anterior completo; hoje pode estar incompleto. Estimativas consideram tarefas concluídas no período com tempo registrado, incluindo sessões vinculadas de todo o histórico.',out);

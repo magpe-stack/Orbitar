@@ -47,5 +47,18 @@
  const tasks=records.filter(x=>x.page==='Fazer'&&x.completedAt>=r.start&&x.completedAt<=now&&x.taskPlanned>0).map(x=>({planned:x.taskPlanned*60000,actual:summarize(sessions([x,...records.filter(y=>y.link===x.id)],now)).totalMs})).filter(x=>x.actual>0);
  return {...r,daily,active,meanActive:active?r.totalMs/active:null,medianActive:active?(sorted[mid]+sorted[Math.floor((sorted.length-1)/2)])/2:null,change:r.previousMs?(r.totalMs-r.previousMs)/r.previousMs:null,focusShare:r.totalMs?(r.perspective.Focar||0)/r.totalMs:null,estimatedCount:tasks.length,withinEstimate:tasks.filter(x=>x.actual<=x.planned).length};
  }
- const api={indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ // Descriptive findings from completed local days only.
+ function discoveries(records,days,now=Date.now()){
+ const end=new Date(now);end.setHours(0,0,0,0);const start=new Date(end);start.setDate(start.getDate()-days);
+ if(![7,30,90].includes(days))throw Error('Período inválido.');
+ const all=sessions(records,now), daily=[];
+ for(let d=new Date(start);d<end;){const a=+d;d.setDate(d.getDate()+1);const b=+d;const rows=all.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}));const total=summarize(rows).totalMs;const focus=summarize(rows.filter(x=>x.action==='Focar')).totalMs;const habits=summarize(rows.filter(x=>x.action==='Habituar')).totalMs;daily.push({start:a,total,focus,habits});}
+ const active=daily.filter(x=>x.total>0), findings=[];
+ const half=Math.floor(days/2), early=daily.slice(0,half).filter(x=>x.total>0),late=daily.slice(-half).filter(x=>x.total>0),mean=xs=>xs.reduce((n,x)=>n+x.total,0)/xs.length;
+ if(early.length>=3&&late.length>=3){const a=mean(early),b=mean(late);findings.push({kind:'trend',early:a,late:b,nEarly:early.length,nLate:late.length,change:(b-a)/a});}
+ const pairs=active.filter(x=>x.focus>0&&x.habits>0);let correlation=null;
+ if(pairs.length>=5){const a=pairs.reduce((n,x)=>n+x.focus,0)/pairs.length,b=pairs.reduce((n,x)=>n+x.habits,0)/pairs.length;let xx=0,yy=0,xy=0;for(const x of pairs){const u=x.focus-a,v=x.habits-b;xx+=u*u;yy+=v*v;xy+=u*v;}if(xx>0&&yy>0)correlation=Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy)));}
+ return {days,active:active.length,findings,paired:pairs.length,correlation};
+ }
+ const api={discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);

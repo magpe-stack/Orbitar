@@ -1,0 +1,2 @@
+# v1.18.19 — Descobertas
+Tendência de dedicação por dias completos registrados e correlação Pearson entre duração de foco e hábitos. Análise local sob consentimento existente. Sem imputação de dias ausentes. Metades iguais, mínimo de três dias registrados por metade; correlação exige cinco pares e variância. Testes Node: 337, 335 aprovados, duas falhas legadas (Galeria e catálogo emocional). Sintaxe app.js e temporal.js aprovada. Sem validação visual ou offline em navegador. Assets não alterados.
