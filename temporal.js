@@ -60,5 +60,14 @@
  if(pairs.length>=5){const a=pairs.reduce((n,x)=>n+x.focus,0)/pairs.length,b=pairs.reduce((n,x)=>n+x.habits,0)/pairs.length;let xx=0,yy=0,xy=0;for(const x of pairs){const u=x.focus-a,v=x.habits-b;xx+=u*u;yy+=v*v;xy+=u*v;}if(xx>0&&yy>0)correlation=Math.max(-1,Math.min(1,xy/Math.sqrt(xx*yy)));}
  return {days,active:active.length,findings,paired:pairs.length,correlation};
  }
- const api={discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ // Report totals use the same interval union as the temporal dashboard.
+ function reportMetrics(records,days,now=Date.now()){
+ const v=indicators(records,days,now), tags=new Map();
+ for(const row of v.rows)for(const id of new Set(row.tagIds||[])){if(!tags.has(id))tags.set(id,[]);tags.get(id).push(row);}
+ const tagTimes=[...tags].map(([id,rows])=>({id,ms:summarize(rows).totalMs})).sort((a,b)=>b.ms-a.ms);
+ const untaggedMs=summarize(v.rows.filter(x=>!x.tagIds?.length)).totalMs;
+ const completedEvents=records.filter(x=>x.page==='Agendar').reduce((n,x)=>n+eventHistory(x).filter(y=>{const end=y.intervals.at(-1)?.[1];return end>=v.start&&end<=now;}).length,0);
+ return {...v,tagTimes,untaggedMs,completedEvents,findings:discoveries(records,days,now)};
+ }
+ const api={reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);

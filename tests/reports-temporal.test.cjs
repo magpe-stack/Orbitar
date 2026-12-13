@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),T=require('../temporal.js');
+test('report consolidates overlap and tags without double counting',()=>{const now=new Date(2026,11,13,12).getTime(),start=now-3600000;const rows=[{id:'f',page:'Focar',focusIntervals:[[start,now]],tagIds:['a','b']},{id:'t',page:'Fazer',gameIntervals:[[start,now]],tagIds:['a']}];const r=T.reportMetrics(rows,7,now);assert.equal(r.totalMs,3600000);assert.equal(r.tagTimes.length,2);assert.equal(r.tagTimes[0].ms,3600000);assert.equal(r.byAction.Focar,3600000);});
+test('empty report does not invent measurements',()=>{const r=T.reportMetrics([],7);assert.equal(r.totalMs,0);assert.equal(r.meanActive,null);assert.equal(r.findings.correlation,null);});
