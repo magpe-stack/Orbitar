@@ -311,3 +311,12 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 
 #nr-compact{position:fixed;z-index:10000;box-sizing:border-box;width:120px;height:120px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px}#nr-compact[hidden]{display:none} .nr-compact-score{width:48px;height:48px;display:grid;place-items:center;border-radius:9px;background:var(--accent);color:var(--surface);font-weight:bold;font-size:22px}#nr-compact button{font-size:11px;padding:3px 7px;min-height:0}.nr-compact-collector{position:fixed!important;left:-10000px!important;top:0!important;visibility:hidden!important;pointer-events:none!important}
 .vault-login{max-width:min(340px,90vw);padding:24px;border-radius:14px;color:var(--ink);border:1px solid var(--accent)}.vault-login::backdrop{background:rgba(0,0,0,.65)}.vault-login form{display:grid;gap:12px}.vault-login input{width:100%;box-sizing:border-box}.pet-controls button[aria-pressed=true]{outline:2px solid var(--accent)}
+/* Habituar: compact editor, horizontal weekdays and paired actions. */
+#dialog:has(.habit-editor){width:min(760px,calc(100vw - 32px));padding:12px}
+.habit-editor{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px;margin:6px 0}
+.habit-editor>label:first-child,.habit-editor>fieldset,.habit-editor>.editor-buttons{grid-column:1/-1}
+.habit-editor label{gap:3px}.habit-editor input,.habit-editor select{padding:5px;width:100%}
+.habit-editor .habit-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:5px}
+.habit-editor .habit-days label{display:flex;flex-direction:column;align-items:center;gap:3px}.habit-editor input[type=checkbox]{width:auto}
+.habit-editor fieldset:not(.habit-days){display:flex;flex-wrap:wrap;gap:6px}.habit-editor fieldset:not(.habit-days) label{gap:4px}
+.editor-buttons{display:flex;gap:8px}.editor-buttons button{flex:1}

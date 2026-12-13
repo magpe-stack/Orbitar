@@ -11,6 +11,7 @@
  if(r.page==='Focar')add(r,'focus',r.finished-r.elapsed,r.finished,'clock');
  if(r.page==='Fazer')for(const [i,p] of (Array.isArray(r.gameIntervals)?r.gameIntervals:[]).entries())if(Array.isArray(p))add(r,'task:'+i,p[0],p[1],'clock');
  if(r.page==='Habituar'&&r.kind!=='negative'&&r.gameHabit)add(r,'habit:'+r.gameHabit.day,r.gameHabit.start,r.gameHabit.end,'manual');
+ if(r.page==='Habituar'&&r.kind!=='negative')for(const x of (Array.isArray(r.habitSessions)?r.habitSessions:[]))add(r,'session:'+x.id,x.start,x.end,x.method);
  if(r.page==='Agendar'&&r.gameEvent)add(r,'event:'+r.gameEvent.start,r.gameEvent.start,r.gameEvent.end,'manual');
  if(r.page==='Lançar'&&r.minutes>0)add(r,'launch',r.when-Math.round(r.minutes*60000),r.when,'manual');
  }return [...out.values()];}
