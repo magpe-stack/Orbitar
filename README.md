@@ -1,4 +1,4 @@
-# Orbitar — v1.17.7
+# Orbitar — v1.17.8
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -649,3 +649,6 @@ Preserva a imagem emocional durante a fala e por oito segundos após seu términ
 
 ### v1.17.7 — Reconstrução visual (pré-validação)
 Motor procedural Canvas com seis carcaças, 40 expressões, seleção local, cor temática e animações independentes. O acervo legado permanece no pacote por compatibilidade; a interface flutuante e a integração das novas preferências ao backup ficam para a etapa seguinte. Movimento labial aproximado. A aparência precisa de aprovação visual.
+
+### v1.17.8 — Orbit flutuante (pré-validação)
+Cabeça diretamente sobre a interface, arrastável, com balões, seleção e tamanho persistidos em aiPrefs. Acervo PNG antigo e laboratório removidos; catálogo semântico preservado. Voz aproximada, reações locais e integração com adaptadores existentes. Validação visual e provedores reais pendentes.
