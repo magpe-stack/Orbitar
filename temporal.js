@@ -29,5 +29,15 @@
  function launchHistory(r){return r.launchSessions??(r.minutes>0?[{id:'legacy',method:'manual',intervals:[[r.when-Math.round(r.minutes*60000),r.when]]}]:[]);}
  function launchComplete(r,id,intervals,method,now){const history=launchHistory(r);if(!id||history.some(x=>x.id===id)||!validFocusIntervals(intervals)||!intervals.length||intervals.at(-1)[1]>now||!['manual','clock'].includes(method)||history.some(x=>x.intervals.some(([a,b])=>intervals.some(([c,d])=>a<d&&b>c))))throw Error('Sessão inválida ou sobreposta.');const launchSessions=[...history,{id,intervals,method}];return {...r,launchTimer:null,launchSessions,minutes:launchSessions.reduce((n,x)=>n+x.intervals.reduce((m,[a,b])=>m+b-a,0),0)/60000};}
  function validLaunch(r){const xs=r.launchSessions,t=r.launchTimer;return (r.launchPlanned==null||Number.isInteger(r.launchPlanned)&&r.launchPlanned>=0&&r.launchPlanned<=1440)&& (xs==null||Array.isArray(xs)&&xs.every(x=>x&&typeof x.id==='string'&&x.id&&validFocusIntervals(x.intervals)&&x.intervals.length&&['manual','clock'].includes(x.method))&&new Set(xs.map(x=>x.id)).size===xs.length&&Math.abs(xs.reduce((n,x)=>n+x.intervals.reduce((m,[a,b])=>m+b-a,0),0)/60000-r.minutes)<1e-8)&&(!t||t.id===r.id&&t.action==='Lançar'&&validFocusIntervals(t.intervals)&&['running','paused'].includes(t.status)&&(t.status==='running'?stamp(t.started):t.started===null));}
- const api={launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ // Period views are derived from authoritative records, never from XP balances.
+ function periodData(records,days,now=Date.now()){
+ if(![7,30,90].includes(days)||!stamp(now))throw Error('Período inválido.');
+ const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1);
+ const prior=new Date(start);prior.setDate(prior.getDate()-days);
+ const all=sessions(records,now),clip=(a,b)=>all.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}));
+ const rows=clip(+start,now),previous=clip(+prior,+start),summary=summarize(rows);
+ const perspective=Object.fromEntries(Object.keys(rates).map(k=>[k,summarize(rows.filter(x=>x.action===k)).totalMs]));
+ return {start:+start,end:now,rows,previousMs:summarize(previous).totalMs,perspective,...summary};
+ }
+ const api={periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);

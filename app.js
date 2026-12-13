@@ -284,10 +284,33 @@ function agendaTick(){const now=Date.now();document.querySelectorAll('[data-even
 function dailyStats(records,k){const rows=records.filter(r=>!activeTag||(r.tagIds||[]).includes(activeTag));return {tasks:rows.filter(r=>r.page==='Fazer'&&r.completedAt&&day(r.completedAt)===k).length,focus:rows.filter(r=>r.page==='Focar'&&day(r.finished)===k).reduce((a,r)=>a+(r.elapsed||0),0),manual:rows.filter(r=>r.page==='Lançar'&&day(r.when)===k).reduce((a,r)=>a+(r.minutes||0),0),habits:rows.filter(r=>r.page==='Habituar'&&(r.days||[]).includes(new Date(k+'T12:00:00').getDay())&&((r.logs?.[k]||0)+records.filter(x=>x.page==='Lançar'&&x.link===r.id&&day(x.when)===k).reduce((a,x)=>a+(x.progress||0),0))>=(r.kind==='numeric'?r.goal:1)).length}}
 function dailyPanel(w){const a=el('section',undefined,w);a.className='panel';el('h3','Resumo por dia',a);const date=field(a,'Dia','date',day());const output=el('p','',a);function update(){const x=dailyStats(state.records,date.value);output.textContent=x.tasks+' tarefas concluídas · '+x.habits+' hábitos realizados · '+duration(x.focus)+' de foco · '+x.manual+' min lançados manualmente'}date.onchange=update;update()}
 function openDataPage(page){if(page==='Histórico')historyView();else render(page);}
+function renderTemporalData(page,panel){
+ const T=globalThis.OrbitarTemporal, controls=el('div',undefined,panel);controls.className='data-period';
+ const select=el('select',undefined,controls);select.setAttribute('aria-label','Período temporal');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
+ const out=el('div',undefined,panel);let index=0;
+ function draw(){out.replaceChildren();const r=T.periodData(state.records,Number(select.value));const action={Tarefas:'Fazer','Hábitos':'Habituar'}[page];const rows=action?r.rows.filter(x=>x.action===action||state.records.some(y=>y.page===action&&y.id===x.link)):r.rows;
+ const total=T.summarize(rows).totalMs;el('p',rows.length?('Tempo registrado: '+duration(total)):'Nenhuma sessão registrada no período.',out);
+ if(!action)el('p','Período anterior: '+duration(r.previousMs),out);
+ if(page==='Ferramentas')el('p','Tempo das ações, não das ferramentas auxiliares; não gera XP por abertura.',out);
+ if(page==='Dimensões')el('p','Dimensões sem vínculo explícito não recebem tempo atribuído.',out);
+ if(page==='Correlações'||page==='Descobertas'||page==='Reflexões')el('p','Contexto temporal descritivo; não demonstra causalidade.',out);
+ if(page==='Histórico'||page==='Gerenciamento'){const sorted=[...rows].sort((a,b)=>b.start-a.start);const max=Math.max(0,Math.ceil(sorted.length/5)-1);index=Math.min(index,max);for(const x of sorted.slice(index*5,index*5+5))el('p',regionalStamp(x.start)+' · '+x.action+' · '+duration(x.end-x.start),out);const nav=el('div',undefined,out);nav.className='actions';btn('Anterior',nav,()=>{index--;draw()}).disabled=index===0;el('span',(index+1)+' / '+(max+1),nav);btn('Próxima',nav,()=>{index++;draw()}).disabled=index===max;}
+ else {const grid=el('div',undefined,out);grid.className='data-metrics';for(const k of Object.keys(T.rates)){const cell=el('div',undefined,grid);el('span',k,cell);el('strong',duration(T.summarize(rows.filter(x=>x.action===k)).totalMs),cell);}}
+ el('p','Perspectivas por ação podem se sobrepor; o total consolidado não duplica intervalos. Sessões sem duração conhecida não são estimadas.',out);
+ }select.onchange=()=>{index=0;draw()};draw();
+}
 function renderDataPage(page,w){
  document.querySelectorAll('#pages button').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current')});
  const panel=el('section',undefined,w);panel.className='panel data-panel';
  const enabled=state.analytics?.enabled===true;
+ if(enabled&&page!=='Privacidade'){
+ const tabs=el('div',undefined,panel);tabs.className='actions';const original=el('div',undefined,panel),temporal=el('div',undefined,panel);temporal.hidden=true;
+ btn('Registros',tabs,()=>{original.hidden=false;temporal.hidden=true});btn('Tempo',tabs,()=>{original.hidden=true;temporal.hidden=false;temporal.replaceChildren();renderTemporalData(page,temporal)});
+ panel.replaceChildren(tabs,original,temporal);return renderDataContent(page,original,enabled);
+ }
+ return renderDataContent(page,panel,enabled);
+}
+function renderDataContent(page,panel,enabled){
  if(page==='Privacidade'){
   el('h3','Controle pessoal',panel);
   el('p',enabled?'Análise pessoal ativa.':'Análise pessoal desativada.',panel);

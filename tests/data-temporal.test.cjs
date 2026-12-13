@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),T=require('../temporal.js');
+test('period clips intervals and consolidates overlapping actions',()=>{const now=new Date(2026,11,13,12).getTime(),start=new Date(2026,11,7).getTime();const r=T.periodData([{id:'a',page:'Fazer',gameIntervals:[[start-60000,start+120000]]},{id:'b',page:'Focar',focusIntervals:[[start,start+60000]]}],7,now);assert.equal(r.totalMs,120000);assert.equal(r.previousMs,60000);assert.equal(r.perspective.Focar,60000);assert.equal(r.perspective.Fazer,120000);});
+test('empty periods and invalid period',()=>{assert.equal(T.periodData([],30).totalMs,0);assert.throws(()=>T.periodData([],8));});
