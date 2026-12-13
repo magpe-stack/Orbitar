@@ -1,0 +1,2 @@
+# v1.18.16 — Gamificação
+Consolidação dos intervalos de crédito por prioridade, validação de créditos importados e registro de XP gasto nas compras. Preservação dos saldos e fases anteriores; sem recálculo retroativo. Testes Node: 331 executados, 330 aprovados, 1 falha no catálogo emocional legado. Sem validação visual/offline em navegador. A política de limite de 5760 horas permanece. Assets não modificados.
