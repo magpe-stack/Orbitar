@@ -9,3 +9,6 @@ test('worker only activates on explicit message',()=>{const handlers={},calls=[]
 
 function runWorker(source,context){vm.createContext(context);context.importScripts=(path)=>{assert.equal(path,'./version.js');vm.runInContext(fs.readFileSync('version.js','utf8'),context)};return vm.runInContext(source,context)}
 test('falha ao preservar mapas bloqueia atualização',()=>{const c=harness();c.flushMapear=()=>{throw Error('mapas pendentes')};c.applyOrbitarUpdate();assert.deepEqual(c.calls,[]);});
+
+test('failed save exposes original diagnostic',()=>{const c=harness();c.save=()=>{c.$().textContent='Outra aba alterou os dados.';return false};c.applyOrbitarUpdate();assert.match(c.$().textContent,/Outra aba alterou os dados/);assert.deepEqual(c.calls,[])});
+test('activation failure restores controls and clears timeout',()=>{const c=harness();let cleared=false;c.clearTimeout=()=>{cleared=true};c.updateRegistration.waiting.postMessage=()=>{throw Error('worker unavailable')};c.applyOrbitarUpdate();assert.equal(c.updateApplying,false);assert.equal(cleared,true)});
