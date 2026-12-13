@@ -1,4 +1,4 @@
-# Orbitar — v1.18.3
+# Orbitar — v1.18.4
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -658,3 +658,6 @@ Correção de posicionamento dos balões, cancelamento de fala e requisições, 
 
 ## v1.18.3 — Cofre seguro
 Em Inteligência, use Desbloquear para migrar chaves antigas ou abrir o cofre. A senha mestra (mínimo 12 caracteres) não é persistida. O backup inclui opcionalmente o envelope AES-256-GCM, com PBKDF2-SHA256 (600 mil iterações). A migração é necessária antes de novas gravações se houver chaves antigas. Backups antigos não são alterados. A criptografia não protege contra scripts maliciosos na sessão desbloqueada. O reconhecimento de voz fica para a próxima versão.
+
+## v1.18.4 — Voz e conectividade
+Ditado pt-BR pela Web Speech API (pode utilizar serviço remoto), favicon PNG e monitor compacto com coleta compartilhada. O botão NetReviews abre o gráfico integrado; endereço externo oficial não consta nas fontes locais.

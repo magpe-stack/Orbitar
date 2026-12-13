@@ -6,3 +6,5 @@
 
 #orbit-pet .pet-input{background:var(--accent);background:color-mix(in srgb,var(--accent) 72%,var(--surface) 28%);padding:12px;}
 #orbit-pet .pet-input textarea{overflow:hidden;}
+
+.pet-mic{flex:0 0 32px;align-self:center;padding:5px;color:var(--ink);background:var(--surface);border:1px solid var(--accent);border-radius:8px}.pet-mic[data-state=listening]{outline:2px solid var(--ink);animation:pet-mic-pulse 1s infinite alternate}.pet-mic[data-state=processing]{opacity:.65}.pet-mic:disabled{opacity:.4}@keyframes pet-mic-pulse{to{outline-offset:3px}}@media(prefers-reduced-motion:reduce){.pet-mic{animation:none!important}}
