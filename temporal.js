@@ -39,5 +39,13 @@
  const perspective=Object.fromEntries(Object.keys(rates).map(k=>[k,summarize(rows.filter(x=>x.action===k)).totalMs]));
  return {start:+start,end:now,rows,previousMs:summarize(previous).totalMs,perspective,...summary};
  }
- const api={periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ // Daily indicators use local calendar boundaries, including daylight-saving changes.
+ function indicators(records,days,now=Date.now()){
+ const r=periodData(records,days,now), daily=[];
+ for(let d=new Date(r.start);+d<now;){const a=+d;d.setDate(d.getDate()+1);const b=Math.min(+d,now);const rows=r.rows.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}));daily.push({start:a,ms:summarize(rows).totalMs});}
+ const active=daily.filter(x=>x.ms>0).length, sorted=daily.filter(x=>x.ms>0).map(x=>x.ms).sort((a,b)=>a-b), mid=Math.floor(sorted.length/2);
+ const tasks=records.filter(x=>x.page==='Fazer'&&x.completedAt>=r.start&&x.completedAt<=now&&x.taskPlanned>0).map(x=>({planned:x.taskPlanned*60000,actual:summarize(sessions([x,...records.filter(y=>y.link===x.id)],now)).totalMs})).filter(x=>x.actual>0);
+ return {...r,daily,active,meanActive:active?r.totalMs/active:null,medianActive:active?(sorted[mid]+sorted[Math.floor((sorted.length-1)/2)])/2:null,change:r.previousMs?(r.totalMs-r.previousMs)/r.previousMs:null,focusShare:r.totalMs?(r.perspective.Focar||0)/r.totalMs:null,estimatedCount:tasks.length,withinEstimate:tasks.filter(x=>x.actual<=x.planned).length};
+ }
+ const api={indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);
