@@ -1,4 +1,4 @@
-# Orbitar — v1.18.6
+# Orbitar — v1.18.7
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -667,3 +667,6 @@ Senha mascarada na entrada, PIN opcional e cofre em memória durante a sessão. 
 
 ## v1.18.6 — Consolidação
 NetReviews sem barra de progresso; Configurações > Senha centraliza a troca de senha; balões do Orbit ampliados para 540 px, com adaptação a telas estreitas.
+
+## v1.18.7 — Despertar
+Abertura de quatro segundos com seis cabeças, tema ativo e símbolo orbital animado. Pular ou desativar Animações em Aparência. Restauração de backup reutiliza a senha da sessão; backups com senha diferente exigem confirmação. A senha fica apenas em memória durante a sessão.
