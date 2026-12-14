@@ -399,3 +399,81 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .isolated .focus-setup,.isolated .focus-ambiance{display:none}
 .isolated .focus-control{border:0;padding:0}
 @media(max-width:760px){.focus-panel{grid-template-columns:minmax(0,1fr);gap:10px}.focus-control{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--line);padding-top:10px}.focus-panel .clock{font-size:clamp(30px,9vw,64px)}}
+
+/* 1.18.55: base visual das ações, dimensionada pelo recipiente. */
+.focus-control{container-type:inline-size;min-width:0;max-width:100%}
+.focus-panel .clock{font-size:clamp(16px,13cqi,76px);max-width:100%;min-width:0;line-height:1.15}
+.focus-state{text-align:center;font-size:.9rem;font-weight:600;color:var(--accent);min-height:1.4em}
+.focus-state::before{content:'';display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#999;margin-inline-end:.45em}
+.focus-state[data-state=paused]::before{background:#9363d4}.focus-state[data-state=running]::before{background:#3696eb}.focus-state[data-state=resting]::before{background:#22b8b0}
+.focus-ambiance>label,.focus-ambiance input[type=range],.focus-ambiance select{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+.focus-ambiance input[type=range]{padding:0}
+.focus-buttons>button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.action-card{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.action-card>h3{margin:0;padding:10px 12px 5px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border-radius:6px 6px 0 0;font-size:1.15rem;line-height:1.3}
+.action-card>h3+p.muted{margin:0 0 12px;padding:0 12px 9px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));border-radius:0 0 6px 6px;font-size:.85rem;opacity:1;color:var(--ink)}
+.action-card>p{margin-block:9px;line-height:1.45}
+.action-card :is(input,select,textarea,button){max-width:100%;min-width:0}
+.action-card .actions{min-width:0;flex-wrap:wrap}
+.action-card .live-clock{font-variant-numeric:tabular-nums;font-weight:600}
+
+/* 1.18.56 — Focar: regiões perceptivas e hierarquia de leitura. */
+.focus-panel{align-items:start;gap:12px;padding:12px;min-width:0}
+.focus-setup,.focus-execution,.focus-ambiance{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;background:var(--surface)}
+.focus-section-title{font-size:.9rem;font-weight:650;color:var(--accent);margin:0 0 2px;grid-column:1/-1;line-height:1.3}
+.focus-setup>label:nth-of-type(-n+2){grid-column:1/-1}
+.focus-setup>label:nth-of-type(n+3){grid-column:auto}
+.focus-control{border:0;padding:0;gap:8px;align-content:start}
+.focus-execution{display:grid;gap:5px;justify-items:stretch;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.focus-execution .focus-section-title{text-align:center}
+.focus-panel .clock{font-size:clamp(14px,11cqi,68px);margin:0;line-height:1.15;letter-spacing:0}
+.focus-panel .focus-activity{font-size:.85rem;line-height:1.3}
+.focus-panel .focus-buttons button{padding:6px 9px;font-size:.9rem}
+.focus-panel .focus-buttons button:first-child{border-color:var(--accent)}
+.focus-ambiance{gap:6px 10px;align-items:center}
+.focus-ambiance .focus-section-title{grid-column:1/-1}
+.focus-panel label{font-size:.85rem;line-height:1.25}
+.focus-panel label input:not([type=range]),.focus-panel label select{min-height:32px;padding:5px 7px}
+.focus-setup>button{padding:6px 9px}
+.isolated .focus-execution{border:0;background:transparent}
+.isolated .focus-panel .clock{font-size:clamp(20px,13cqi,100px)}
+@media(max-width:760px){.focus-panel{gap:8px}.focus-setup,.focus-execution,.focus-ambiance{padding:8px}}
+
+/* 1.18.57 — Fazer: identificação, indicadores e execução. */
+.action-card[data-action=Fazer] .task-meta{font-size:.85rem;margin:4px 0 10px;color:var(--ink)}
+.task-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:8px}
+.task-metrics>div,.task-execution,.task-manual,.task-history,.task-subtasks:not(:empty){border:1px solid var(--line);border-radius:7px;padding:9px;min-width:0}
+.task-metrics>div{background:color-mix(in srgb,var(--accent) 5%,var(--surface));display:grid;gap:4px}
+.task-metrics span,.task-label{font-size:.8rem;color:var(--ink);opacity:.85}
+.task-metrics strong{font-size:1.05rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.task-execution,.task-manual,.task-manage{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-block:8px}
+.task-execution .live-clock{font-size:clamp(1.2rem,3vw,2rem);margin:4px 0;line-height:1.2}
+.task-execution .actions{display:flex;gap:6px;margin:0}.task-execution button,.task-manual button,.task-manage button{margin:0}
+.task-manual{justify-content:flex-start}.task-manual label{margin:0;min-width:0;flex-wrap:wrap}.task-history{margin-block:8px}.task-history summary{cursor:pointer;font-weight:600}
+.task-subtasks h4{margin:0 0 6px}.task-subtasks label{display:flex;align-items:center;gap:8px;justify-content:flex-start;margin:4px 0}.task-subtasks input[type=checkbox]{flex:none}
+@media(max-width:680px){.task-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 1.18.58 — Habituar: indicadores, execução e histórico. */
+.habit-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}
+.habit-metrics>div,.habit-execution,.habit-entry,.habit-history,.habit-slot{border:1px solid var(--line);border-radius:7px;padding:9px;min-width:0;max-width:100%;box-sizing:border-box}
+.habit-metrics>div{display:grid;gap:4px;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.habit-metrics span{font-size:.8rem;opacity:.85}.habit-metrics strong{font-size:1.05rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.habit-execution,.habit-entry{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:8px}.habit-execution{justify-content:space-between}.habit-execution .live-clock{font-size:clamp(1.2rem,3vw,2rem);margin:4px 0}.habit-execution .actions{margin:0;gap:6px}.habit-entry label{margin:0;min-width:0;flex-wrap:wrap}.habit-entry button,.habit-execution button{margin:0}.habit-history{margin-block:8px}.habit-history summary{cursor:pointer;font-weight:600}.habit-slot{margin-block:8px}.habit-slot h4{margin:0 0 8px;color:var(--accent)}.habit-slot label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 8px 4px 0;max-width:100%}.habit-slot button{margin:4px 4px 4px 0}
+
+/* 1.18.59 — Agendar: regiões perceptivas. */
+.event-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:8px}
+.event-metrics>div,.event-entry,.event-execution,.event-info{border:1px solid var(--line);border-radius:7px;padding:9px;min-width:0;max-width:100%;box-sizing:border-box}
+.event-metrics>div{display:grid;gap:4px;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.event-metrics span{font-size:.8rem;opacity:.85}.event-metrics strong{font-size:1.05rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.event-entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}.event-entry label{min-width:0;margin:0}.event-entry input{width:100%;box-sizing:border-box;min-width:0}
+.event-execution{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:8px}.event-execution button{margin:0}.event-execution .live-clock{font-size:clamp(1.2rem,3vw,2rem);margin:0;line-height:1.2}
+.event-info{margin-block:8px}.event-info h4{margin:0 0 6px;color:var(--accent)}.event-info p{margin:4px 0}
+@media(max-width:540px){.event-entry{grid-template-columns:minmax(0,1fr)}.event-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 1.18.60 — Lançar: indicadores, execução e histórico. */
+.launch-metrics,.launch-entry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;min-width:0}
+.launch-metrics{margin-block:8px}.launch-metrics>div,.launch-execution,.launch-history,.launch-info{border:1px solid var(--line);border-radius:7px;padding:9px;min-width:0;max-width:100%;box-sizing:border-box}
+.launch-metrics>div{display:grid;gap:4px;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}.launch-metrics span,.launch-info span{font-size:.8rem;opacity:.85}.launch-metrics strong{font-size:1.05rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.launch-execution{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:8px}.launch-entry label{margin:0;min-width:0}.launch-entry input{width:100%;min-width:0;box-sizing:border-box}.launch-execution button{margin:0}.launch-execution .live-clock{font-size:clamp(1.2rem,3vw,2rem);margin:0;line-height:1.2}
+.launch-history,.launch-info{margin-block:8px}.launch-history h4,.launch-info h4{margin:0 0 6px;color:var(--accent)}.launch-info p{display:grid;grid-template-columns:minmax(65px,auto) minmax(0,1fr);gap:8px;margin:4px 0}.launch-info strong{overflow-wrap:anywhere;font-weight:500}
+@media(max-width:540px){.launch-entry{grid-template-columns:minmax(0,1fr)}}

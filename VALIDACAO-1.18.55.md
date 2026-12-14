@@ -1,0 +1,1 @@
+Base: ZIP incremental 1.18.54. node --check app.js e service-worker.js aprovados. node --test tests/focus-rest.test.cjs tests/orbit-control.test.cjs: 8/8. Validação visual em navegador e suíte completa pendentes. Assets não alterados.

@@ -1,4 +1,4 @@
-# Orbitar — v1.18.54
+# Orbitar — v1.18.60
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -718,3 +718,19 @@ Filtro de status orbital compacto, com quebra responsiva sem rolagem horizontal.
 
 ### v1.18.54
 - Focar: configurações e controles lado a lado, cronômetro compacto e histórico contínuo abaixo.
+
+### v1.18.56 — Estrutura visual
+Estado de Focar separado do cronômetro, tipografia dimensionada pela coluna, volume contido e cabeçalhos compartilhados das caixas de ação. Sem mudanças nas regras temporais.
+
+## v1.18.56
+Focar: regiões de configuração, concentração e ambiente; hierarquia e dimensões responsivas.
+
+## v1.18.57 — Fazer
+Indicadores separados, execução agrupada e subtarefas identificadas; lógica temporal preservada.
+
+## v1.18.59 — Agendar
+Indicadores separados, campos agrupados e controles de execução responsivos.
+
+## v1.18.60 — Lançar
+
+Indicadores, execução e histórico em regiões distintas; campos responsivos e metadados rotulados.
