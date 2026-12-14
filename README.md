@@ -2,7 +2,7 @@
 
 **Magpe Stack · Base funcional v1.18.64**
 
-[Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar)
+[Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html)
 
 Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
 
@@ -677,7 +677,7 @@ Em **Aparência**, escolha uma das oito paletas e ajuste o modo claro, escuro ou
 
 Em **Ações**, ajuste a prioridade inicial e a ordenação das tarefas, os dias habituais e os tempos de concentração e descanso. Em **Ferramentas**, escolha a modalidade inicial da Datadora, a visibilidade do histórico da Calculadora e a precisão e notação da Conversora. Rascunhos existentes podem conservar suas próprias opções.
 
-Em **Acessibilidade**, experimente realçar o foco do teclado, sublinhar links ou reduzir animações. Consulte **Atalhos** para conhecer as combinações disponíveis, como Ctrl+S para salvar e Ctrl+O para abrir no Windows. Em **Redefinir**, selecione apenas as categorias cujas preferências deseja restaurar. Essa operação não equivale a apagar registros. As categorias Inteligência e Gamificação foram apresentadas nos capítulos anteriores.
+Em **Acessibilidade**, experimente realçar o foco do teclado, sublinhar links ou reduzir animações. Consulte **Atalhos** para conhecer as combinações disponíveis, como Ctrl+S para salvar e Ctrl+O para abrir no Windows. Em **Redefinição**, selecione apenas as categorias cujas preferências deseja restaurar. Essa operação não equivale a apagar registros. As categorias Inteligência e Gamificação foram apresentadas nos capítulos anteriores.
 
 ### 24.2. Notificações e conectividade
 
