@@ -1,4 +1,4 @@
-# Orbitar — v1.18.52
+# Orbitar — v1.18.53
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -712,3 +712,6 @@ Avisos opcionais de início e término do descanso, mediante permissão do naveg
 
 ## v1.18.52 — Integridade temporal
 Registro cronológico contínuo; crédito de intervalos encerrados de Fazer sem aguardar conclusão; sessões curtas de Focar preservadas.
+
+### v1.18.53 — Compactação
+Filtro de status orbital compacto, com quebra responsiva sem rolagem horizontal.
