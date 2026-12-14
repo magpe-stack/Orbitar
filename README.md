@@ -1,4 +1,4 @@
-# Orbitar — v1.18.34
+# Orbitar — v1.18.37
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -679,3 +679,9 @@ Cartões orbitais direcionam ao controle do registro e exibem estado semântico.
 
 ### v1.18.34
 - Legenda compacta dos cinco estados orbitais abaixo dos filtros.
+
+### v1.18.37
+Meu Dia: consulta diária, intervalos consolidados e comparação de sete dias.
+
+## v1.18.37
+Meu Dia: gráficos de 7, 30 e 365 dias, totais e média por dia com tempo registrado.

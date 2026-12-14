@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const palettes={Original:['#F6D6BF','#D8B294','#C08C6B','#9E6A47','#664429'],Terracora:['#FFBFCA','#E6868E','#C55860','#A23B48','#721D2F'],Pistashe:['#EAEDBA','#D3D795','#C2C573','#9A9648','#6B6725'],Jade:['#B1F3C4','#87DE9D','#64C67A','#45A461','#167039'],Celeste:['#B0EDF4','#86CFE4','#60B7D2','#4094AD','#185C75'],Safira:['#C1C0FF','#8E93E2','#585AB9','#314096','#23256B'],Lavanda:['#EBBCFB','#C78DDC','#A05CBC','#7E409C','#55246B'],'Grená':['#FFBEDB','#E18AB2','#C55A7E','#A33A5E','#751D35']};
 const pages=['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'];
 const actionPages=['Orbitar',...pages];
-const menus={Iniciar:['Salvar','Abrir','Arquivo'],Ações:actionPages,Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Dados:['Panorama','Tarefas','Hábitos','Ferramentas','Descobertas','Indicadores','Ritmos','Correlações','Dimensões','Evolução','Reflexões','Relatórios','Histórico','Gerenciamento','Privacidade'],Configurações:['Aparência','Interface','Preferências','Ações','Ferramentas','Notificações','Armazenamento','Privacidade','Acessibilidade','Atalhos','Inteligência','Gamificação','Senha','Redefinir'],Gamificação:[],Sistema:['Verificar','NetReviews'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
+const menus={Iniciar:['Salvar','Abrir','Arquivo'],Ações:actionPages,Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Dados:['Meu Dia','Panorama','Tarefas','Hábitos','Ferramentas','Descobertas','Indicadores','Ritmos','Correlações','Dimensões','Evolução','Reflexões','Relatórios','Gerenciamento','Privacidade'],Configurações:['Aparência','Interface','Preferências','Ações','Ferramentas','Notificações','Armazenamento','Privacidade','Acessibilidade','Atalhos','Inteligência','Gamificação','Senha','Redefinir'],Gamificação:[],Sistema:['Verificar','NetReviews'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
 let state={version:1,theme:'Original',dark:false,grade:15,records:[],tags:[],sidebarPinned:true,orbitName:"",orbitPhoto:"",orbitIdentity:true,orbitSound:true,appearance:{},interface:{},preferences:{},actionPrefs:{},toolSettings:{},notificationPrefs:{},storagePrefs:{},privacyPrefs:{},accessibilityPrefs:{},shortcutPrefs:{},aiPrefs:{},gameProfile:{enabled:false,name:"",avatar:null}};
 let storageBaseline=null,storageInvalid=false;
 try{storageBaseline=localStorage.getItem('orbitar.v1');if(storageBaseline!==null){const x=JSON.parse(storageBaseline);if(!x||typeof x!=='object'||Array.isArray(x)||!Array.isArray(x.records)||!Array.isArray(x.tags)||x.records.some(r=>!r||typeof r!=='object'||!Array.isArray(r.tagIds))||x.tags.some(t=>!t||typeof t!=='object'))throw Error('Estrutura inválida');const candidate={...state,...x};delete candidate.gamification;{const checked=validateBackup(candidate);for(const k of Object.keys(candidate))if(Object.hasOwn(checked,k))candidate[k]=checked[k];}state=candidate}}catch(e){storageInvalid=true;$('status').textContent='Dados locais inválidos ou inacessíveis. Gravação bloqueada; abra um backup válido para recuperar.';}
@@ -329,7 +329,7 @@ function agendaTick(){const now=Date.now();document.querySelectorAll('[data-even
 // Estatísticas derivadas dos registros, sem duplicar duração de foco e relógio de ponto.
 function dailyStats(records,k){const rows=records.filter(r=>!activeTag||(r.tagIds||[]).includes(activeTag));return {tasks:rows.filter(r=>r.page==='Fazer'&&r.completedAt&&day(r.completedAt)===k).length,focus:rows.filter(r=>r.page==='Focar'&&day(r.finished)===k).reduce((a,r)=>a+(r.elapsed||0),0),manual:rows.filter(r=>r.page==='Lançar'&&day(r.when)===k).reduce((a,r)=>a+(r.minutes||0),0),habits:rows.filter(r=>r.page==='Habituar'&&(r.days||[]).includes(new Date(k+'T12:00:00').getDay())&&((r.logs?.[k]||0)+records.filter(x=>x.page==='Lançar'&&x.link===r.id&&day(x.when)===k).reduce((a,x)=>a+(x.progress||0),0))>=(r.habitScheduleMode==='scheduled'||r.habitUntimed?r.goal:(r.kind==='numeric'?r.goal:1))).length}}
 function dailyPanel(w){const a=el('section',undefined,w);a.className='panel';el('h3','Resumo por dia',a);const date=field(a,'Dia','date',day());const output=el('p','',a);function update(){const x=dailyStats(state.records,date.value);output.textContent=x.tasks+' tarefas concluídas · '+x.habits+' hábitos realizados · '+duration(x.focus)+' de foco · '+x.manual+' min lançados manualmente'}date.onchange=update;update()}
-function openDataPage(page){if(page==='Histórico')historyView();else render(page);}
+function openDataPage(page){render(page==='Histórico'?'Meu Dia':page);}
 function renderTemporalData(page,panel){
  const T=globalThis.OrbitarTemporal, controls=el('div',undefined,panel);controls.className='data-period';
  const select=el('select',undefined,controls);select.setAttribute('aria-label','Período temporal');for(const n of [7,30,90]){const o=el('option',n+' dias',select);o.value=String(n);}select.value=String(state.analytics?.period||30);
@@ -355,9 +355,35 @@ function renderTemporalData(page,panel){
  el('p','Perspectivas por ação podem se sobrepor; o total consolidado não duplica intervalos. Sessões sem duração conhecida não são estimadas.',out);
  }select.onchange=()=>{index=0;draw()};draw();
 }
+function renderMyDay(panel){
+ let key=day(),index=0,tagIds=[],period="week",chartPage=0;
+ const controls=el('div',undefined,panel);controls.className='actions myday-controls';
+ const shift=n=>{const d=new Date(key+'T12:00:00');d.setDate(d.getDate()+n);key=day(+d);input.value=key;index=0;draw()};
+ btn('‹',controls,()=>shift(-1)).setAttribute('aria-label','Dia anterior');
+ const input=el('input',undefined,controls);input.type='date';input.value=key;input.setAttribute('aria-label','Dia');input.onchange=()=>{if(input.value){key=input.value;index=0;draw()}};
+ btn('›',controls,()=>shift(1)).setAttribute('aria-label','Dia seguinte');btn('Hoje',controls,()=>{key=day();input.value=key;index=0;draw()});
+ const filter=btn('Etiquetas',controls,()=>openTagSelector(tagIds,next=>{tagIds=next;filter.textContent=next.length?'Etiquetas ('+next.length+')':'Etiquetas';index=0;draw()}));
+ const out=el('div',undefined,panel);
+ function draw(){out.replaceChildren();const all=state.records,match=r=>!tagIds.length||(r.tagIds||[]).some(t=>tagIds.includes(t));const data=OrbitarTemporal.dailyData(all,key);const rows=data.rows.filter(match);const total=OrbitarTemporal.summarize(rows);const history=orbitHistory(all,key).filter(match).filter(x=>x.page!=='Agendar'||rows.some(y=>y.recordId===x.id));
+ const entries=rows.map(x=>({id:x.recordId,page:x.action,name:all.find(r=>r.id===x.recordId)?.name||x.action,at:x.start,detail:duration(x.end-x.start)}));
+ for(const x of history){if(entries.some(y=>y.id===x.id))continue;const r=all.find(y=>y.id===x.id);const t=r?.completedAt||r?.finished||r?.when||r?.capturedAt;entries.push({...x,at:Number.isFinite(t)&&day(t)===key?t:null,detail:x.detail+' · sem duração contabilizada'});}
+ entries.sort((a,b)=>(a.at??Infinity)-(b.at??Infinity));
+ el('h3','Tempo consolidado: '+duration(total.totalMs),out);el('p',entries.length+' registros · intervalos simultâneos contabilizados uma única vez.',out);
+ const distribution=el('div',undefined,out);distribution.className='myday-distribution';for(const a of Object.keys(OrbitarTemporal.rates))el('span',a+' · '+duration(total.byAction[a]||0),distribution);
+ el('h3','Registro cronológico',out);const max=Math.max(0,Math.ceil(entries.length/5)-1);index=Math.min(index,max);if(!entries.length)el('p','Nenhuma atividade registrada neste dia.',out);
+ for(const x of entries.slice(index*5,index*5+5)){const b=btn((x.at==null?'—':new Date(x.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))+' · '+x.page+' · '+x.name+' · '+x.detail,out,()=>{const r=all.find(y=>y.id===x.id);if(r)openOrbitalControl(r,key)});b.className='myday-entry';}
+ const nav=el('div',undefined,out);nav.className='actions';btn('Anterior',nav,()=>{index--;draw()}).disabled=index===0;el('span',(index+1)+' / '+(max+1),nav);btn('Próximo',nav,()=>{index++;draw()}).disabled=index===max;
+ el('h3','Evolução diária',out);const options=el('div',undefined,out);options.className='actions';for(const [id,label] of [['week','7 dias'],['month','30 dias'],['year','365 dias']]){const b=btn(label,options,()=>{period=id;chartPage=0;draw()});b.setAttribute('aria-pressed',String(period===id));b.disabled=period===id;}
+ const v=OrbitarTemporal.dayComparison(all,key,period,tagIds);el('p','Total: '+duration(v.totalMs)+' · Dias com tempo: '+v.active+' · Média por dia registrado: '+(v.meanActive===null?'—':duration(Math.round(v.meanActive))),out);
+ const trend=OrbitarTemporal.dayTrend(all,key,period,tagIds);el('p','Comparação de '+trend.days+' dias completos: '+duration(trend.previousMs)+' → '+duration(trend.currentMs)+' · '+(trend.change===null?'Sem base anterior para variação':(trend.change>0?'+':'')+Math.round(trend.change*100)+'%')+' · Dias registrados: '+trend.previousActive+' → '+trend.currentActive,out);el('small','Comparação exclui hoje; ausência de registro não significa ausência de atividade.',out);
+ const compare=el('div',undefined,out);const maxBar=Math.max(1,...v.groups.map(x=>x.ms));const lastPage=Math.max(0,Math.ceil(v.groups.length/7)-1);chartPage=Math.min(chartPage,lastPage);for(const x of v.groups.slice(chartPage*7,chartPage*7+7)){const row=el('div',undefined,compare);row.className='data-bar';el('span',x.label+' · '+(x.ms?duration(x.ms):'Sem tempo registrado'),row);const bar=el('progress',undefined,row);bar.max=maxBar;bar.value=x.ms;bar.setAttribute('aria-label',x.label+' · '+duration(x.ms));}const chartNav=el('div',undefined,out);chartNav.className='actions';btn('Anterior',chartNav,()=>{chartPage--;draw()}).disabled=chartPage===0;el('span',(chartPage+1)+' / '+(lastPage+1),chartNav);btn('Próximo',chartNav,()=>{chartPage++;draw()}).disabled=chartPage===lastPage;
+ el('small','Somente registros existentes e intervalos encerrados. Horários previstos e hábitos negativos não integram o total temporal.',out);
+ }draw();
+}
 function renderDataPage(page,w){
  document.querySelectorAll('#pages button').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current')});
  const panel=el('section',undefined,w);panel.className='panel data-panel';
+ if(page==='Meu Dia'){renderMyDay(panel);return;}
  const enabled=state.analytics?.enabled===true;
  if(enabled&&page!=='Privacidade'){
  const tabs=el('div',undefined,panel);tabs.className='actions';const original=el('div',undefined,panel),temporal=el('div',undefined,panel);temporal.hidden=true;

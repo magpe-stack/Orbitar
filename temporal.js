@@ -16,6 +16,31 @@
  if(r.page==='Lançar'&&records.find(x=>x.id===r.link)?.kind!=='negative')for(const x of launchHistory(r))for(const [i,[a,b]] of x.intervals.entries())add(r,'launch:'+x.id+':'+i,a,b,x.method);
  }return [...out.values()];}
  function summarize(rows){const edges=new Map(),seen=new Set(),byAction={};for(const raw of rows){const s=validate(raw);if(seen.has(s.id))continue;seen.add(s.id);for(const [t,d] of [[s.start,1],[s.end,-1]]){if(!edges.has(t))edges.set(t,[]);edges.get(t).push([s.action,d]);}}let last=null,totalMs=0,xpUnits=0;const active={};for(const t of [...edges.keys()].sort((a,b)=>a-b)){const winner=Object.keys(rates).find(k=>active[k]>0);if(last!==null&&winner){const span=t-last;totalMs+=span;xpUnits+=span*rates[winner];byAction[winner]=(byAction[winner]||0)+span;}for(const [k,d] of edges.get(t))active[k]=(active[k]||0)+d;last=t;}return {totalMs,xpUnits,byAction};}
+ function dailyData(records,key,now=Date.now()){
+ const start=new Date(key+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);
+ const rows=sessions(records,now).filter(x=>x.start<+end&&x.end>+start).map(x=>({...x,start:Math.max(x.start,+start),end:Math.min(x.end,+end)})).sort((a,b)=>a.start-b.start);
+ return {rows,...summarize(rows)};
+ }
+ function dayComparison(records,key,period='week',tagIds=[],now=Date.now()){
+ const selected=new Date(key+'T12:00:00');if(!Number.isFinite(+selected)||!['week','month','year'].includes(period))throw Error('Período inválido.');
+ const end=new Date(selected);end.setHours(0,0,0,0);end.setDate(end.getDate()+1);
+ const start=new Date(end);if(period==='week')start.setDate(start.getDate()-7);else if(period==='month')start.setDate(start.getDate()-30);else start.setDate(start.getDate()-365);
+ const rows=sessions(records,now).filter(x=>!tagIds.length||x.tagIds.some(t=>tagIds.includes(t))),daily=[];
+ for(let d=new Date(start);d<end&&+d<=now;){const a=+d;d.setDate(d.getDate()+1);const b=+d;const ms=summarize(rows.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}))).totalMs;daily.push({start:a,ms});}
+ const active=daily.filter(x=>x.ms>0).length,totalMs=daily.reduce((n,x)=>n+x.ms,0),groups=[];
+ for(const x of daily){const d=new Date(x.start),label=period==='year'?d.toLocaleDateString('pt-BR',{month:'short',year:'numeric'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});const last=groups.at(-1);if(period==='year'&&last?.label===label)last.ms+=x.ms;else groups.push({label,ms:x.ms});}
+ return {daily,groups,active,totalMs,meanActive:active?totalMs/active:null};
+ }
+ // Compare equal numbers of completed local calendar days, excluding today.
+ function dayTrend(records,key,period='week',tagIds=[],now=Date.now()){
+ const n={week:7,month:30,year:365}[period];if(!n)throw Error('Período inválido.');
+ const end=new Date(key+'T12:00:00');end.setHours(0,0,0,0);end.setDate(end.getDate()+1);
+ const today=new Date(now);today.setHours(0,0,0,0);if(end>today)end.setTime(+today);
+ const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ const last=new Date(end);last.setDate(last.getDate()-1);const prior=new Date(last);prior.setDate(prior.getDate()-n);
+ const current=dayComparison(records,dateKey(last),period,tagIds,now),previous=dayComparison(records,dateKey(prior),period,tagIds,now);
+ return {days:n,currentMs:current.totalMs,previousMs:previous.totalMs,currentActive:current.active,previousActive:previous.active,change:previous.totalMs?(current.totalMs-previous.totalMs)/previous.totalMs:null};
+ }
  function timer(action,id,plannedMs=0){if(!Object.hasOwn(rates,action)||!id||!stamp(plannedMs))throw Error('Atividade inválida.');return {action,id,plannedMs,started:null,intervals:[],status:'idle'};}
  function transition(t,event,now){if(!stamp(now))throw Error('Horário inválido.');if(['completed','cancelled'].includes(t.status))throw Error('Atividade encerrada.');if(event==='start'&&['idle','paused'].includes(t.status)){if(t.intervals.some(x=>x[1]>now))throw Error('Horário inválido.');return {...t,started:now,status:'running'};}if(['pause','complete','cancel'].includes(event)){if(t.started!==null&&now<t.started)throw Error('Horário inválido.');return {...t,started:null,intervals:[...t.intervals,...(t.started!==null&&now>t.started?[[t.started,now]]:[])],status:{pause:'paused',complete:'completed',cancel:'cancelled'}[event]};}throw Error('Transição inválida.');}
  function taskTime(r,linked=[],now=Date.now()){const rows=sessions([r,...linked],now);const own=rows.filter(x=>x.recordId===r.id);const known=own.reduce((n,x)=>n+x.end-x.start,0);return summarize(rows).totalMs+Math.max(0,(r.elapsed||0)-known);}
@@ -69,5 +94,5 @@
  const completedEvents=records.filter(x=>x.page==='Agendar').reduce((n,x)=>n+eventHistory(x).filter(y=>{const end=y.intervals.at(-1)?.[1];return end>=v.start&&end<=now;}).length,0);
  return {...v,tagTimes,untaggedMs,completedEvents,findings:discoveries(records,days,now)};
  }
- const api={reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ const api={dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);
