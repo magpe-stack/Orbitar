@@ -1,4 +1,4 @@
-# Orbitar — v1.18.48
+# Orbitar — v1.18.49
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -701,8 +701,11 @@ Descanso automático: aviso imersivo ou discreto, opção desativada e estado or
 ## v1.18.46
 Avisos sonoros opcionais nas transições de descanso e mensagens locais variadas.
 
-## v1.18.48
+## v1.18.49
 Descanso programado registrado separadamente em Meu Dia e Ritmos, sem XP ou tempo trabalhado.
 
-### v1.18.48
+### v1.18.49
 Orbit apresenta serenidade e aviso local durante descanso, sem alterar conversas ou chamar IA.
+
+## v1.18.49 — Notificações
+Avisos opcionais de início e término do descanso, mediante permissão do navegador. Não há agendamento com o aplicativo fechado.
