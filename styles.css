@@ -355,3 +355,5 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .myday-bar-label{display:flex;justify-content:space-between;gap:8px}.myday-chart{grid-template-columns:2.5rem repeat(7,minmax(0,1fr));gap:.35rem}.myday-axis{height:150px;display:flex;flex-direction:column;justify-content:space-between;text-align:right}.myday-track{background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),color-mix(in srgb,currentColor 12%,transparent) calc(25% - 1px),color-mix(in srgb,currentColor 12%,transparent) 25%)}.myday-vertical{border-radius:6px}.myday-column small{font-size:.72rem}@media print{.myday-chart{grid-template-columns:2.5rem repeat(7,minmax(0,1fr))}}
 
 @media print{.report-print-sheet .myday-chart{row-gap:1rem}.report-print-sheet .myday-axis{break-inside:avoid}.report-print-sheet .myday-table thead{display:table-header-group}.report-print-sheet .myday-table tr{break-inside:avoid}}
+
+.orbit-signal i.lit[data-state=paused],.orbit-signal-legend i[data-state=paused]{background:#9363d4}.orbit-signal{gap:3px;padding:3px}.orbit-signal i{width:9px;height:9px}
