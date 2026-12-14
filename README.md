@@ -1,4 +1,4 @@
-# Orbitar — v1.18.39
+# Orbitar — v1.18.40
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -686,5 +686,5 @@ Meu Dia: consulta diária, intervalos consolidados e comparação de sete dias.
 ## v1.18.37
 Meu Dia: gráficos de 7, 30 e 365 dias, totais e média por dia com tempo registrado.
 
-## v1.18.39
+## v1.18.40
 Impressão da visualização atual dos relatórios e total diário dourado. Meu Dia inclui todos os registros e barras do período na impressão.
