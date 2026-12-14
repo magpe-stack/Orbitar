@@ -1,2 +1,2 @@
 'use strict';
-const ORBITAR_VERSION = '1.18.26';
+const ORBITAR_VERSION = '1.18.27';
