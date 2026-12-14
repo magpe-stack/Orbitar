@@ -477,3 +477,22 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .launch-execution{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:8px}.launch-entry label{margin:0;min-width:0}.launch-entry input{width:100%;min-width:0;box-sizing:border-box}.launch-execution button{margin:0}.launch-execution .live-clock{font-size:clamp(1.2rem,3vw,2rem);margin:0;line-height:1.2}
 .launch-history,.launch-info{margin-block:8px}.launch-history h4,.launch-info h4{margin:0 0 6px;color:var(--accent)}.launch-info p{display:grid;grid-template-columns:minmax(65px,auto) minmax(0,1fr);gap:8px;margin:4px 0}.launch-info strong{overflow-wrap:anywhere;font-weight:500}
 @media(max-width:540px){.launch-entry{grid-template-columns:minmax(0,1fr)}}
+
+/* 1.18.61 — Meu Dia, Capturar e Avaliar */
+.data-metrics.day-indicators{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;container-type:inline-size}
+.day-indicators>div{min-width:0;padding:8px;grid-template-rows:1fr auto;text-align:center;overflow-wrap:anywhere}
+.day-indicators span{font-size:.85rem;line-height:1.3}
+.day-indicators strong{font-size:clamp(.8rem,2cqi,1.45rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:850px){.data-metrics.day-indicators{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.data-metrics.day-indicators{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:8px}
+.review-metrics>div,.review-info{border:1px solid var(--line);border-radius:7px;padding:9px;min-width:0;overflow-wrap:anywhere}
+.review-metrics>div{display:grid;gap:4px;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.review-metrics span{font-size:.85rem}.review-metrics strong{color:var(--accent);font-variant-numeric:tabular-nums}
+.review-info{margin-block:8px}.review-info:empty{display:none}.review-info h4{margin:0 0 4px;color:var(--accent)}.review-info p{margin:0 0 10px;white-space:pre-wrap}.review-info p:last-child{margin-bottom:0}
+.review-manage{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}.review-manage button{margin:0}
+@media(max-width:480px){.review-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Sobre: identidade institucional */
+#about-dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow:auto;font-size:clamp(12px,1.8vh,15px)}
+#about-dialog::backdrop{background:#0007}#about-dialog header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}#about-dialog h2{margin:0;font-size:1.25em}#about-dialog header button{font-size:1.4em;min-width:34px}#about-dialog .about-body{display:grid;gap:10px;padding:12px 16px}#about-dialog .about-intro{display:flex;align-items:center;gap:12px}#about-dialog img{width:48px;height:48px;object-fit:contain}#about-dialog h3{font-size:.9em;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px;color:var(--accent)}#about-dialog p{margin:3px 0;line-height:1.35}#about-dialog section{border-top:1px solid var(--line);padding-top:7px}#about-dialog a{display:inline-block;margin:3px 12px 3px 0;color:var(--accent);text-decoration:underline}#about-dialog footer{text-align:center;padding:8px 16px;border-top:1px solid var(--line)}@media(max-height:650px){#about-dialog .about-body{gap:5px;padding:7px 12px}#about-dialog section{padding-top:4px}#about-dialog header,#about-dialog footer{padding:5px 12px}#about-dialog img{width:36px;height:36px}}

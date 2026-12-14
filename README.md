@@ -1,4 +1,4 @@
-# Orbitar — v1.18.60
+# Orbitar — v1.18.63
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -516,7 +516,7 @@ Consentimento confirmado, coleta independente de eventos de ações e aberturas 
 
 ## v1.13.1 — Diagnóstico
 
-Diagnóstico técnico sem alteração da lógica funcional. Consulte [DIAGNOSTICO.md](DIAGNOSTICO.md). Dois testes TODO reproduzem defeitos conhecidos; não representam correções.
+Diagnóstico técnico sem alteração da lógica funcional. O diagnóstico original permanece no histórico Git. Dois testes TODO reproduzem defeitos conhecidos; não representam correções.
 
 ## v1.13.2 — Integridade
 Proteção contra sobrescrita sequencial entre abas e bloqueio de gravação quando a estrutura local básica é inválida. Recuperação mediante abertura de backup válido.
@@ -734,3 +734,9 @@ Indicadores separados, campos agrupados e controles de execução responsivos.
 ## v1.18.60 — Lançar
 
 Indicadores, execução e histórico em regiões distintas; campos responsivos e metadados rotulados.
+
+### v1.18.62 — Sobre
+Janela institucional Magpe Stack, versão dinâmica, links oficiais, licenças MIT verificadas e privacidade.
+
+### v1.18.63 — Limpeza estrutural
+Removidos documentos intermediários de validação, protótipos textuais do Orbit e diagnóstico antigo da raiz. O histórico Git preserva os originais. Código funcional, testes, licenças e assets mantidos.
