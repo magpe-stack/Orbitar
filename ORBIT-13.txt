@@ -1,1 +1,0 @@
-v1.16.84 — integração experimental do Orbit. Adaptador de demonstração, contrato de resposta e tratamento de provedores indisponíveis. Nenhuma API real conectada. Ative em Configurações > Inteligência.

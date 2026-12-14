@@ -1,2 +1,0 @@
-# Validação 1.18.6
-Suíte Node: 317 testes, incluindo três verificações estáticas da nova versão. Sintaxe de app.js, orbit-window.js e service-worker.js verificada. Testes manuais de navegador, microfone e layout ainda necessários. A troca de senha exige confirmação da senha atual por iniciativa do usuário; a sessão continua desbloqueada. Importar outro cofre pode exigir autenticação própria. PIN curto tem menor resistência offline.

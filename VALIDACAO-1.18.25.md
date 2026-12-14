@@ -1,2 +1,0 @@
-# Atualização 1.18.25
-Base 1.18.22. Diagnóstico original de salvamento preservado no atualizador; timeout de ativação de 30 segundos e limpeza em caso de exceção. Nenhuma alteração na rotina de salvamento ou Orbit. Testes Node: 345, 343 aprovados, duas falhas legadas de assets. Sem teste de navegador. A versão antiga pode exigir fechamento de todas as janelas após backup para ativação natural do worker.

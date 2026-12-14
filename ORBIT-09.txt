@@ -1,1 +1,0 @@
-Protótipo de integração sobre v1.16.83. Não publicar ainda. Abra via servidor local para testar. Orbit no cabeçalho. Sem persistência de posição, sem IA, sem InternetReview. Service worker e versão originais preservados.

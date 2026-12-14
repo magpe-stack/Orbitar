@@ -1,2 +1,0 @@
-# Validação 1.18.15
-Sessões de Lançar, cronômetro persistente, registro manual, histórico paginado, previsão e vínculo com agenda. Integração ao motor temporal e validação de importação. Data e duração iniciais ficam imutáveis após salvar; novas sessões são adicionadas separadamente. Assets preservados. Sem validação visual ou offline em navegador. Auditoria de XP e correções retroativas permanecem pendentes.
