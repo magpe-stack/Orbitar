@@ -22,9 +22,9 @@
  return {rows,...summarize(rows)};
  }
  function dayComparison(records,key,period='week',tagIds=[],now=Date.now()){
- const selected=new Date(key+'T12:00:00');if(!Number.isFinite(+selected)||!['week','month','year'].includes(period))throw Error('Período inválido.');
+ const selected=new Date(key+'T12:00:00');if(!Number.isFinite(+selected)||!['week','fortnight','month','year'].includes(period))throw Error('Período inválido.');
  const end=new Date(selected);end.setHours(0,0,0,0);end.setDate(end.getDate()+1);
- const start=new Date(end);if(period==='week')start.setDate(start.getDate()-7);else if(period==='month')start.setDate(start.getDate()-30);else start.setDate(start.getDate()-365);
+ const start=new Date(end);if(period==='week')start.setDate(start.getDate()-7);else if(period==='fortnight')start.setDate(start.getDate()-15);else if(period==='month')start.setDate(start.getDate()-30);else start.setDate(start.getDate()-365);
  const rows=sessions(records,now).filter(x=>!tagIds.length||x.tagIds.some(t=>tagIds.includes(t))),daily=[];
  for(let d=new Date(start);d<end&&+d<=now;){const a=+d;d.setDate(d.getDate()+1);const b=+d;const ms=summarize(rows.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}))).totalMs;daily.push({start:a,ms});}
  const active=daily.filter(x=>x.ms>0).length,totalMs=daily.reduce((n,x)=>n+x.ms,0),groups=[];
@@ -33,7 +33,7 @@
  }
  // Compare equal numbers of completed local calendar days, excluding today.
  function dayTrend(records,key,period='week',tagIds=[],now=Date.now()){
- const n={week:7,month:30,year:365}[period];if(!n)throw Error('Período inválido.');
+ const n={week:7,fortnight:15,month:30,year:365}[period];if(!n)throw Error('Período inválido.');
  const end=new Date(key+'T12:00:00');end.setHours(0,0,0,0);end.setDate(end.getDate()+1);
  const today=new Date(now);today.setHours(0,0,0,0);if(end>today)end.setTime(+today);
  const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
