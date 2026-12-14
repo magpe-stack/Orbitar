@@ -705,6 +705,8 @@ Para recuperar uma cópia, selecione **Iniciar > Abrir**, escolha o JSON e leia 
 
 Em **Configurações > Privacidade**, ative a confirmação de exportação e oculte nomes nos lembretes se compartilhar a tela. Em **Dados > Privacidade**, examine os controles de análise pessoal. Em **Senha**, utilize os campos de senha atual, nova senha e confirmação para alterar a proteção do cofre. Essa proteção não torna todo o armazenamento local criptografado. Evite compartilhar backups ou chaves API.
 
+Em **Sistema > Instalar**, solicite a instalação do Orbitar como aplicativo. Se o navegador não disponibilizar a solicitação nativa, siga as instruções exibidas para instalar pelo menu do navegador. A instalação não substitui o backup.
+
 Em **Sistema > Verificar**, consulte a versão atual e procure atualizações com conexão à internet. Quando uma nova versão estiver disponível, salve o trabalho, feche formulários pendentes e utilize **Atualizar**. Aguarde a ativação e o recarregamento. Se outra aba ativar uma versão, preserve alterações pendentes antes de recarregar. O serviço offline permite utilizar recursos locais já preparados, mas serviços externos continuam dependentes de conexão.
 
 Uma rotina recomendada é salvar ao final do expediente, conservar cópias de datas diferentes e verificar periodicamente se os arquivos estão acessíveis. Consulte **Ajuda > Sobre** para identificar a versão e os canais oficiais do projeto Magpe Stack.
