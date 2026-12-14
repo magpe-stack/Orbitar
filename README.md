@@ -1,4 +1,4 @@
-# Orbitar — v1.18.32
+# Orbitar — v1.18.33
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -673,3 +673,6 @@ Abertura de quatro segundos com seis cabeças, tema ativo e símbolo orbital ani
 
 ### v1.18.32
 Cartões orbitais direcionam ao controle do registro e exibem estado semântico.
+
+### v1.18.33
+- Atualização dos indicadores orbitais em tempo real, pulsação acessível e progresso dos hábitos programados.
