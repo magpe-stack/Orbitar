@@ -379,3 +379,23 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .orbit-filters .orbit-status-filter label{display:inline-flex;flex:0 0 auto;flex-wrap:nowrap;gap:3px;white-space:nowrap;margin:0;padding:2px 0;min-width:0}
 .orbit-filters .orbit-status-filter input[type=checkbox]{flex:none;width:13px;height:13px;min-width:0;margin:0;padding:0}
 .orbit-filters .orbit-status-filter i{width:8px;height:8px}
+
+/* Focar: configuração e execução lado a lado; histórico permanece no fluxo. */
+.focus-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;padding:14px}
+.focus-setup,.focus-control,.focus-ambiance{min-width:0}
+.focus-setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:end}
+.focus-setup>label:nth-child(-n+2){grid-column:1/-1}
+.focus-panel label{margin:0;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.focus-panel label input:not([type=range]),.focus-panel label select{width:100%;min-width:0;padding:7px 9px;min-height:34px}
+.focus-setup>button{justify-self:start;margin:0}
+.focus-control{display:grid;gap:8px;align-content:center;border-inline-start:1px solid var(--line);padding-inline-start:16px}
+.focus-panel .clock{font-size:clamp(30px,5vw,76px);line-height:1.1;margin:4px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.focus-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.focus-buttons button{margin:0}
+.focus-panel .focus-activity{margin:0;overflow-wrap:anywhere}
+.focus-ambiance{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.focus-ambiance input[type=range]{margin:0;max-width:none}
+.isolated .focus-panel{grid-template-columns:minmax(0,1fr)}
+.isolated .focus-setup,.isolated .focus-ambiance{display:none}
+.isolated .focus-control{border:0;padding:0}
+@media(max-width:760px){.focus-panel{grid-template-columns:minmax(0,1fr);gap:10px}.focus-control{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--line);padding-top:10px}.focus-panel .clock{font-size:clamp(30px,9vw,64px)}}
