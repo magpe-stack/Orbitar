@@ -366,3 +366,9 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 
 /* O personagem permanece visível acima do descanso, sem elevar outros controles. */
 #orbit-pet:has(.pet-rest-note:not([hidden])){z-index:9001}#orbit-pet:has(.pet-rest-note:not([hidden])) .pet-head{pointer-events:none}.pet-rest-note{top:100%;transform:translate(-50%,0)}
+
+/* Descanso: anel responsivo, sem moldura no modo imersivo. */
+#focus-rest-overlay:not([data-mode=discreto]) .focus-rest-body{background:none;border:0;border-radius:0;padding:0;display:grid;justify-items:center;gap:clamp(6px,2vh,18px);width:min(100%,540px);max-height:100%;box-sizing:border-box}
+#focus-rest-overlay:not([data-mode=discreto]) .focus-rest-body h2,#focus-rest-overlay:not([data-mode=discreto]) .focus-rest-body p{margin:0}
+#focus-rest-overlay:not([data-mode=discreto]) .focus-rest-clock{--rest-size:min(320px,76vw,46dvh);width:var(--rest-size);height:var(--rest-size);aspect-ratio:1;box-sizing:border-box;border:0;border-radius:50%;font-size:calc(var(--rest-size)*.17);line-height:1;white-space:nowrap;background:radial-gradient(circle closest-side,var(--surface) calc(100% - 5px),transparent calc(100% - 4px)),conic-gradient(var(--accent) var(--rest-progress,100%),var(--line) 0);font-variant-numeric:tabular-nums}
+@media(max-height:400px){#focus-rest-overlay:not([data-mode=discreto]) .focus-rest-body{gap:4px}#focus-rest-overlay:not([data-mode=discreto]) .focus-rest-clock{--rest-size:min(220px,65vw,38dvh)}#focus-rest-overlay:not([data-mode=discreto]) .focus-rest-body h2{font-size:18px}}
