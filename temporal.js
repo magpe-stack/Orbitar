@@ -16,6 +16,10 @@
  if(r.page==='Lançar'&&records.find(x=>x.id===r.link)?.kind!=='negative')for(const x of launchHistory(r))for(const [i,[a,b]] of x.intervals.entries())add(r,'launch:'+x.id+':'+i,a,b,x.method);
  }return [...out.values()];}
  function summarize(rows){const edges=new Map(),seen=new Set(),byAction={};for(const raw of rows){const s=validate(raw);if(seen.has(s.id))continue;seen.add(s.id);for(const [t,d] of [[s.start,1],[s.end,-1]]){if(!edges.has(t))edges.set(t,[]);edges.get(t).push([s.action,d]);}}let last=null,totalMs=0,xpUnits=0;const active={};for(const t of [...edges.keys()].sort((a,b)=>a-b)){const winner=Object.keys(rates).find(k=>active[k]>0);if(last!==null&&winner){const span=t-last;totalMs+=span;xpUnits+=span*rates[winner];byAction[winner]=(byAction[winner]||0)+span;}for(const [k,d] of edges.get(t))active[k]=(active[k]||0)+d;last=t;}return {totalMs,xpUnits,byAction};}
+ function restStats(records,start,end,now=Date.now()){
+ const rows=[];for(const r of records){if(r.page!=='Focar'||!validFocusIntervals(r.restIntervals))continue;for(const [a,b] of r.restIntervals){const x=Math.max(a,start),y=Math.min(b,end,now);if(y>x&&b<=now)rows.push([x,y]);}}
+ rows.sort((a,b)=>a[0]-b[0]);let ms=0,last=-Infinity;for(const [a,b] of rows){ms+=Math.max(0,b-Math.max(a,last));last=Math.max(last,b);}return {ms};
+ }
  function dailyData(records,key,now=Date.now()){
  const start=new Date(key+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);
  const rows=sessions(records,now).filter(x=>x.start<+end&&x.end>+start).map(x=>({...x,start:Math.max(x.start,+start),end:Math.min(x.end,+end)})).sort((a,b)=>a.start-b.start);
@@ -94,5 +98,5 @@
  const completedEvents=records.filter(x=>x.page==='Agendar').reduce((n,x)=>n+eventHistory(x).filter(y=>{const end=y.intervals.at(-1)?.[1];return end>=v.start&&end<=now;}).length,0);
  return {...v,tagTimes,untaggedMs,completedEvents,findings:discoveries(records,days,now)};
  }
- const api={dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ const api={restStats,dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);

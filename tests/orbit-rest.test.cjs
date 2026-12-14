@@ -1,0 +1,3 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const s=fs.readFileSync('orbit-window.js','utf8');
+test('rest note respects visibility and conversation',()=>{const c=vm.createContext({window:{orbitPetRest:()=>true},restBubble:{},wasRest:false,pet:{hidden:false},busy:false,dictation:null,mouth:null,bubbles:{hidden:true}});vm.runInContext(s.slice(s.indexOf('function syncPetRest()'),s.indexOf('let nextPlay=')),c);assert.equal(c.syncPetRest(),true);assert.equal(c.restBubble.hidden,false);c.busy=true;assert.equal(c.syncPetRest(),false);assert.equal(c.restBubble.hidden,true);c.busy=false;c.window.orbitPetRest=()=>false;assert.equal(c.syncPetRest(),false);assert.equal(c.restBubble.textContent,'');});
