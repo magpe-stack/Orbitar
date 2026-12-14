@@ -1,742 +1,751 @@
-# Orbitar — v1.18.63
-
-## Executar
-Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
-
-## Publicar com GitHub Desktop
-Extraia o ZIP. Crie um repositório local usando a pasta Orbitar como raiz (ou copie seu conteúdo para um repositório existente). Faça commit e Publish repository / Push origin. No GitHub, Settings > Pages > Deploy from a branch > main > / (root). Não publique o ZIP como único arquivo.
-
-## Limitações atuais
- O breakpoint escolhido é 1024 px. A gradação ajusta a intensidade de bordas e realces; a validação completa de contraste ainda está pendente. Dados locais não sincronizam entre navegadores. Notificações com PWA fechado não são garantidas.
-
-## Barra lateral
-Fixe pelo alfinete para manter aberta; desafixe para recolher e clique na barra ou em um ícone para expandir temporariamente; passar o mouse não abre a barra. O botão de menu também alterna a expansão. A preferência de fixação é salva localmente.
-
-## Etiquetas
-Crie, edite e exclua etiquetas com nome e cor na barra lateral. Selecione uma etiqueta para filtrar a página atual. A contagem considera registros associados. A associação de etiquetas está integrada aos registros e à ação rápida Etiquetar.
-
-## v0.3.0
-Fazer: tarefas, subtarefas, prioridade, adiamento e relógio de ponto. Habituar: metas, frequência semanal, registros, sequência, congelamento diário e sugestões encadeadas. Focar: ciclos automáticos, isolamento, áudio sintetizado e histórico de ciclos completos. Etiquetas integradas. O cronômetro de foco não reconstrói todos os ciclos perdidos quando o navegador fica fechado. Testes manuais de navegador pendentes.
-
-## v0.4.0
-Agendar: eventos, recorrência diária/semanal/mensal, contagem regressiva e alertas enquanto aberto. Lançar: registros retroativos vinculados, duração e progresso somados dinamicamente aos registros de origem. Capturar: caixa de entrada, triagem, arquivo e descarte confirmado. Avaliar: revisão diária, energia, humor e reflexão. Todas as páginas incluem etiquetas. A triagem converte imediatamente e abre o editor para ajustes. Alertas com aplicativo fechado não são garantidos. Testes de navegador ainda pendentes. Preserve o LICENSE do repositório existente.
-
-## v0.5.0
-- Conclusão e reabertura de tarefas, com encerramento do relógio de ponto ao concluir.
-- Dados > Histórico: histórico integrado e resumo diário, respeitando o filtro global de etiquetas.
-- Avaliar: resumo por data de tarefas concluídas, hábitos realizados, foco e lançamentos manuais.
-- Fazer: duração de foco vinculada exibida separadamente do relógio de ponto, evitando soma duplicada.
-- Focar: preservação da referência temporal dos ciclos; períodos longos sem execução não geram todos os ciclos históricos automaticamente.
-- Ajuda > Github abre o repositório oficial.
-- Mantida a chave de persistência orbitar.v1. Preserve o LICENSE existente.
-- Testes de sintaxe e pacote; testes completos em navegador ainda pendentes.
+# Orbitar — Manual Oficial
 
-## v0.6.0
-- Iniciar > Salvar exporta um backup JSON completo; Iniciar > Abrir valida e restaura mediante confirmação. Não há mesclagem automática. Exporte uma cópia antes de restaurar. Os backups contêm dados pessoais em texto simples.
-- Prevenção de ciclos no encadeamento de hábitos e validação de campos numéricos obrigatórios.
-- Melhorias de foco de teclado, legibilidade e formulários.
-- Cache versionado e fallback offline de navegação. Feche as outras abas do aplicativo para permitir a ativação da atualização.
-- Preserve o LICENSE existente. Testes completos de interação, recorrência e contraste ainda necessários.
+**Magpe Stack · Base funcional v1.18.64**
 
-## v0.7.0
-- Triagem: cancelar mantém a captura original; salvar preserva ID, notas e etiquetas.
-- Recorrências ancoradas na data original, com ajuste ao último dia do mês.
-- Sequências contam realizações em dias congelados; resumo diário considera frequência semanal.
-- Navegação PWA utiliza HTML da mesma versão em cache. Feche todas as abas para ativar a atualização.
-- Mantida a chave orbitar.v1. Preserve o LICENSE existente.
+[Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar)
 
-## v0.8.0
-- Volume ambiente ajustável e persistente; seleção sonora mantida durante renderizações.
-- Encerrar foco registra tempo parcial (a partir de um segundo); controles de duração bloqueados durante ciclo.
-- Modo Isolar com saída por Escape e atividade atual em destaque.
-- Tarefas ordenadas por conclusão, prioridade e data.
-- Cache atualizado; testes de navegador ainda necessários.
+Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
 
-## v0.9.0
-- Validação adicional de backups: datas, volume, revisões duplicadas e ciclos de hábitos.
-- Restauração da preferência de volume em memória.
-- Ajuda > Manual e Sobre funcionais.
-- Melhorias de foco e contraste de controles.
-- Preserve o LICENSE existente.
+## Sumário
 
-### Testes
-Execute `node tests/backup.test.cjs` para validar seis cenários de backup. Testes interativos e offline continuam pendentes: o navegador do ambiente bloqueou o servidor local.
+- [01. Apresentação e filosofia](#capitulo-01)
 
-## v1.0.0-rc.1
-- Manual local disponível em Ajuda > Manual, incluído no cache offline.
-- Navegação do service worker distingue o manual da página principal.
-- Validação de limites de timestamps de tarefas em backups.
-- Testes adicionais de recorrências e backups.
-- Candidata à versão estável; validação interativa e offline ainda necessária.
+- [02. Instalação e primeiros passos](#capitulo-02)
 
-## v1.0.0-rc.2
-- Desvinculação de atividades excluídas sem apagar históricos.
-- Normalização de vínculos órfãos em backups antigos.
-- Estados vazios e indicação acessível da página ativa.
-- Testes adicionais de integridade.
-- Testes de navegador e offline ainda pendentes.
+- [03. Interface, navegação e personalização](#capitulo-03)
 
-## v1.0.0-rc.3
-- Recuperação de foco vencido: registra apenas a fase de foco pendente e inicia a próxima fase a partir do retorno, sem contabilizar ciclos ausentes.
-- Início, encerramento e transição de foco revertem alterações em memória se a gravação falhar.
-- Testes unitários de recuperação temporal.
-- Testes interativos, instalação e operação offline ainda pendentes.
+- [04. A experiência orbital](#capitulo-04)
 
-## v1.0.0
-- Consolidação da rc.3, com versão sincronizada no aplicativo, manual e cache.
-- Preservada a chave orbitar.v1 e as funcionalidades anteriores.
-- Execute `node --test tests/*.cjs` para as 27 verificações existentes.
-- A publicação não equivale a certificação de estabilidade: instalação PWA, áudio e auditoria completa de acessibilidade requerem validação adicional.
+- [05. Etiquetas e organização pessoal](#capitulo-05)
 
-## v1.1.0
-Barra de identificação com logotipo original alinhado à esquerda e cor dos botões ativos. Menu independente com os sete menus à esquerda e controles circulares de tela cheia e modo claro/escuro à direita. A preferência de modo é compartilhada com Aparência e persistida na chave existente. Tela cheia depende da API do navegador; Esc pode encerrá-la. Menus reservados permanecem inalterados.
+- [06. Fazer — transformar intenções em tarefas](#capitulo-06)
 
-## v1.2.0 — Estrutura orbital (etapa 1/5)
-Orbitar é a primeira opção de Ações e da barra lateral. A página apresenta uma esfera central simbólica, uma órbita com 30 marcações ilustrativas e a esfera do usuário, em SVG adaptado à paleta ativa. Nesta etapa a posição é fixa; catraca, histórico e filtros serão implementados posteriormente. Nenhum registro novo é criado e o formato de backup permanece inalterado.
+- [07. Habituar — cultivar regularidade](#capitulo-07)
 
-## v1.2.1 — Mecânica orbital (etapa 2/5)
+- [08. Focar — concentração e recuperação](#capitulo-08)
 
-Catraca de 30 dias locais, terminando hoje. Arraste, clique, use a roda ou as setas; Home/End selecionam os extremos. Encaixes com limiar angular e transição suave. Som opcional, desligado por padrão, sintetizado offline. A navegação para nos extremos; histórico e filtros ficam para as próximas etapas.
+- [09. Agendar — organizar compromissos](#capitulo-09)
 
-## v1.2.2 — Integração dos dados (etapa 3/5)
+- [10. Lançar — registrar o que já aconteceu](#capitulo-10)
 
-Histórico diário real na órbita de 30 dias, com identificação dos sete módulos, etiquetas informativas e estado vazio. Eventos passados são horários agendados, não presença confirmada. Capturas novas recebem data; antigas sem data e capturas convertidas não aparecem como capturas históricas. Tarefas reabertas e registros excluídos não mantêm histórico independente. Filtros orbitais ficam para a etapa 4.
+- [11. Capturar — guardar ideias sem interromper o trabalho](#capitulo-11)
 
-## v1.2.3 — Filtros e visualização (etapa 4/5)
-Períodos de 7, 30, 90 dias, 12 meses e personalizado (até 3660 dias, sem datas futuras). Até 90 dias: encaixes diários; períodos maiores: meses civis, com extremos parciais. Filtros combináveis por etiqueta e ações. Pontos maiores indicam mais registros filtrados, inclusive agendamentos passados não confirmados. Preferências mantidas durante a sessão. O histórico continua derivado dos registros atuais.
+- [12. Avaliar — aprender com a própria experiência](#capitulo-12)
 
-## v1.2.4 — Consolidação orbital (etapa 5/5)
-Catraca circular bidirecional, com passagem contínua entre extremos e voltas sucessivas. O arco fecha ao avançar do último para o primeiro encaixe. As datas se repetem dentro do período escolhido. Intervalos de um único encaixe não giram. Seleção direta pelo caminho angular mais curto; histórico não é reconstruído quando a seleção permanece igual.
+- [13. Calculadora — resolver operações sem abandonar o trabalho](#capitulo-13)
 
-## v1.2.5 — Refinamento visual e sonoro
-Esfera central sem texto. Clique horário original preservado (850–180 Hz); clique anti-horário com a mesma duração e intensidade, mas frequência de 720–230 Hz. A direção é determinada pela variação angular real, inclusive na passagem entre extremos.
+- [14. Datadora — compreender prazos e intervalos](#capitulo-14)
 
-## v1.2.6 — Personalização da identidade orbital
+- [15. Mapeadora — organizar ideias visualmente](#capitulo-15)
 
-Clique no nome junto à esfera menor para editar o nome ou apelido (até 24 caracteres). O nome acompanha a órbita, é salvo localmente e incluído no backup. Campo vazio restaura “Você”. Enter ou Espaço no rótulo também abre o editor.
+- [16. Orçadeira — planejar e comparar custos](#capitulo-16)
 
-## v1.2.7 — Cartão de identidade orbital
-- Cartão horizontal com nome e foto opcional, acompanhando a esfera.
-- Editor local com recorte, ampliação e posição da foto (256 × 256 pixels).
-- Exibir identidade, ao lado do clique sonoro, oculta todo o cartão sem apagar o perfil.
-- Foto e visibilidade persistem localmente e integram o backup; backups antigos continuam compatíveis.
+- [17. Cronografadora — planejar projetos ao longo do tempo](#capitulo-17)
 
-## v1.2.8 — Navegador orbital flutuante (etapa 1/3)
-Painel fixo no canto inferior direito da página Orbitar, com espaço reservado para o histórico logo abaixo dos filtros. Remoção das legendas decorativas e instruções acessíveis pelo botão de ajuda. Movimentação, redimensionamento manual e recolhimento ficam para as próximas etapas.
+- [18. Memorizadora — aprender pela recuperação ativa](#capitulo-18)
 
-## v1.2.9 — Navegador orbital móvel (etapa 2/3)
-Arraste pelo cabeçalho e ajuste a largura pela alça inferior direita. Setas do teclado disponíveis nos dois controles. Posição e largura são salvas localmente, com limites de tela e botão Restaurar posição. O painel pode sobrepor o histórico quando deslocado. Acoplamento e recolhimento ficam para a próxima etapa.
+- [19. Conversora — transformar unidades com clareza](#capitulo-19)
 
-## v1.2.10 — Consolidação do navegador orbital (etapa 3/3)
-Modos flutuante, acoplado à direita e recolhido. O botão Abrir órbita restaura o último modo expandido. Modo e geometria são preservados localmente; a seleção temporal permanece ao alternar modos.
+- [20. Meu Dia — compreender o tempo vivido](#capitulo-20)
 
-## v1.2.11 — Correções do navegador orbital
+- [21. Dados — análises, autoconhecimento e relatórios](#capitulo-21)
 
-- Corrige o bloqueio do arraste na alça de redimensionamento.
-- Ajusta a largura pelo movimento horizontal ou vertical dominante e mantém a alça acessível.
-- Abre a ajuda em diálogo independente do painel.
-- Mantém a navegação temporal existente; suporte ao futuro previsto para os próximos incrementos.
+- [22. Gamificação — transformar esforço em conquistas](#capitulo-22)
 
-## v1.2.12 — Navegação temporal
-- Ajuda não modal, sem bloqueio da página.
-- Intervalos futuros e filtro temporal; registros futuros serão integrados na próxima versão.
+- [23. Orbit: inteligência artificial e companhia digital](#capitulo-23)
 
-## v1.2.13 — Planejamento orbital
+- [24. Configurações e NetReviews](#capitulo-24)
 
-- Tarefas pendentes com data, hábitos conforme frequência semanal e compromissos futuros (incluindo recorrências) aparecem como previsões, sem contar como realizações.
-- Som e identidade ativados por padrão; preferências explícitas são preservadas e incluídas no backup.
+- [25. Persistência, privacidade e atualizações](#capitulo-25)
 
-## v1.2.14 — Consolidação temporal
+- [26. Métodos e boas práticas — transformar registros em escolhas](#capitulo-26)
 
-- Direção temporal também aplicada a intervalos personalizados, incluindo hoje nos filtros passado e futuro.
-- Botão Hoje quando a data está no intervalo; seleção preservada ao alterar etiquetas e ações ou retornar à página.
-- Intervalos exclusivamente passados começam na data mais recente; intervalos futuros na primeira data.
-- Sete verificações adicionais de filtros personalizados.
+<a id="capitulo-01"></a>
 
-## v1.2.15 — Alinhamento global
+## 01. Apresentação e filosofia
 
-- Área de trabalho alinhada ao topo, com centralização apenas horizontal.
-- Títulos e subtítulos dos módulos com tipografia e margens compartilhadas.
-- Retorno ao topo ao trocar de módulo; atualização do mesmo módulo não força rolagem.
-- Modo Isolar de Focar mantém a centralização intencional.
+O Orbitar é um aplicativo de organização pessoal que reúne planejamento, execução, registro do tempo e reflexão em um mesmo ambiente. Sua proposta é ajudar você a perceber a relação entre aquilo que pretende fazer, aquilo que efetivamente realiza e as escolhas que deseja fazer a seguir. Em vez de manter listas, cronômetros e registros completamente separados, você pode consultar suas atividades por meio de uma representação orbital do calendário.
 
-## v1.3.0 — Salvamento diário
-Arquivo contém apenas Salvar e Abrir. Salvar escolhe uma pasta na primeira utilização em navegadores compatíveis com File System Access API, grava Orbitar-AAAA-MM-DD.json pela data local e substitui o arquivo do mesmo dia. A referência da pasta é armazenada em IndexedDB quando permitido. Permissões podem ser solicitadas novamente. Em navegadores sem suporte, usa download, sem garantia de substituição. Abrir mantém a restauração existente; a revisão está prevista para v1.3.1. O armazenamento automático local continua independente.
+O nome remete à ideia de movimento em torno de um centro. Na prática, esse centro representa sua organização pessoal: tarefas, hábitos, compromissos e experiências podem ser examinados em diferentes momentos. O passado oferece informações sobre o que aconteceu; o presente concentra decisões e ações; o futuro permite preparar compromissos e objetivos. Essa metáfora não exige conhecimentos de astronomia.
 
-## v1.3.1 — Abrir arquivo
+As ações possuem finalidades distintas. Fazer organiza tarefas; Habituar acompanha comportamentos recorrentes; Focar oferece controle de períodos de concentração; Agendar organiza compromissos; Lançar registra atividades; Capturar guarda ideias e informações; Avaliar apoia a reflexão. As ferramentas auxiliares complementam essas ações, enquanto o menu Dados permite consultar informações produzidas pelo uso do aplicativo.
 
-- Seletor JSON direto, sem janela de restauração de backup.
-- Validação antes da confirmação; cancelamento ou erro preserva os dados locais.
-- Compatibilidade com backups anteriores e limite de 20 MB.
-- Mensagens na barra de status; confirmação de substituição integral.
+Imagine uma estudante que pretende preparar uma apresentação. Ela pode cadastrar a tarefa, reservar um período de concentração, registrar uma atividade realizada fora do cronômetro e avaliar o resultado ao final do dia. Não precisa transformar cada pequeno movimento em um registro: basta escolher informações úteis para compreender sua rotina.
 
-## v1.3.2 — Consolidação do menu Arquivo
-Ctrl+S salva e Ctrl+O abre (Cmd no macOS). Atalhos não iniciam operações concorrentes nem atuam com diálogo aberto.
+A gamificação é opcional. Quem prefere trabalhar sem recompensas pode utilizar os recursos de organização normalmente. O assistente Orbit também é um recurso complementar, não uma condição para planejar ou executar atividades.
 
-## v1.3.3
-- Modo acoplado padrão (preferências existentes preservadas). Esfera indica etiqueta ou ação única. Logo abre Orbitar; Ajuda > Blog abre o blog oficial. Sistema > Verificar consulta o Service Worker e sinaliza atualização preparada; ativação manual prevista para v1.3.4.
+O benefício esperado é tornar decisões mais informadas, e não impor uma quantidade ideal de horas produtivas. Descanso, imprevistos e mudanças de prioridade fazem parte da vida. Os indicadores refletem os registros disponíveis; não representam uma avaliação absoluta da capacidade ou do valor de uma pessoa. Utilize o Orbitar como instrumento de observação e ajuste, começando com poucas atividades e aumentando a complexidade somente quando isso trouxer utilidade.
 
-## v1.3.4 — Atualizar
-Sistema > Atualizar é habilitado quando há um Service Worker preparado. Confirmação e gravação local precedem a ativação; a aba solicitante recarrega após controllerchange. Outras abas recebem aviso para recarregar. Cronômetros persistidos são recuperados; áudio ambiente precisa ser reiniciado. A primeira migração a partir de v1.3.3 requer fechar todas as abas e reabrir. A instalação automática quando não há abas abertas continua sendo o comportamento nativo.
+<img src="assets/icons/icon-512.png" alt="Ícone do Orbitar" width="180">
 
-## v1.3.5 — Consolidação
-- Bloqueia abertura e salvamento durante ativação; distingue falha de preparação de ausência de atualização.
-- Limpeza restrita aos caches versionados do Orbitar.
-- Teste de publicação: mantenha v1.3.4 aberta, publique v1.3.5, use Sistema > Verificar e Atualizar; confirme em Ajuda > Sobre e teste offline. Preserve um JSON antes do teste.
+*Ícone do Orbitar.*
 
-## v1.3.6 — Janelas de atualização e aparência
-Sistema > Verificar abre uma janela não modal com a versão instalada, estado da consulta e botão Atualizar somente quando preparado. A versão disponível é informada pelo novo Service Worker. Aparência também é não modal, com interruptor alinhado e contraste fixo; o campo legado grade permanece no formato JSON para compatibilidade.
+[Voltar ao sumário](#sumário)
 
-## v1.3.7 — Página inicial
-- O aplicativo inicia na página Orbitar, mantendo Fazer disponível no menu Ações.
+<a id="capitulo-02"></a>
 
-## v1.3.8 — Cabeçalho e rolagem
-- Cabeçalho e rodapé fora da área rolável; rolagem independente do conteúdo e da barra lateral.
-- Limites superiores dos painéis flutuantes ajustados à altura real do cabeçalho.
+## 02. Instalação e primeiros passos
 
+O Orbitar é uma aplicação web progressiva (PWA). Você pode acessá-lo pelo navegador em [magpe-stack.github.io/Orbitar](https://magpe-stack.github.io/Orbitar/), sem precisar configurar um servidor local. A instalação como aplicativo independente é opcional e depende do navegador e do sistema operacional.
 
-## v1.3.9 — Espaçamento lateral
+No computador, abra o endereço oficial em um navegador compatível, como Edge ou Chrome. Aguarde o carregamento inicial. Procure a opção de instalar o site como aplicativo no menu do navegador ou na barra de endereços, quando disponível. Confirme a instalação e abra o atalho criado. Em dispositivos móveis, procure a opção equivalente de instalação ou adição à tela inicial. Os nomes desses comandos pertencem ao navegador e podem variar.
 
-- Área de trabalho ocupa toda a largura da coluna disponível, sem limite de 1200 px ou margens externas automáticas.
-- Preserva o espaçamento interno e a rolagem independente.
+A instalação não significa que todos os serviços passam a funcionar sem internet. O Orbitar utiliza um service worker para armazenar recursos locais em cache. Depois de um carregamento bem-sucedido, funções compatíveis podem continuar disponíveis offline. Consultas externas, atualizações e serviços de inteligência artificial dependem de conectividade. Antes de viajar ou trabalhar desconectado, teste os recursos de que precisará.
 
-## v1.4.0 — Calculadora
+Para experimentar o aplicativo, abra Ações → Fazer e escolha Nova tarefa. Cadastre uma atividade simples, como preparar a mochila para amanhã, e salve. Retorne a Orbitar e ajuste os filtros se necessário para localizar o registro. Abra a tarefa para conhecer seus controles. Não é necessário configurar inteligência artificial ou ativar a gamificação para realizar esse exercício.
 
-Ferramentas > Calculadora abre uma janela não modal, arrastável pelo cabeçalho. Operações básicas, porcentagem, quadrado, raiz, inverso e troca de sinal. Usa vírgula decimal e funciona offline. Memória, histórico e atalhos ficam para a próxima etapa.
+Em seguida, explore Configurações → Aparência e escolha uma combinação confortável de cores e luminosidade. Crie uma etiqueta de teste para organizar a tarefa. Consulte Dados → Meu Dia depois de realizar uma atividade, observando a diferença entre um registro criado e uma duração efetivamente contabilizada.
 
-## v1.4.1 — Memória e produtividade
+Os dados locais dependem do ambiente de armazenamento utilizado. Limpar os dados do navegador ou trocar de dispositivo pode impedir o acesso aos registros anteriores. Utilize Iniciar → Salvar para produzir uma cópia de segurança e Iniciar → Abrir para restaurar um arquivo compatível. Guarde o arquivo em local protegido e não o compartilhe indiscriminadamente. Antes de atualizar ou restaurar dados importantes, preserve uma cópia independente.
 
-Calculadora: memória MC, MR, M+, M− e MS; histórico de até 50 resultados, reutilização e limpeza; teclado quando a janela está em foco; copiar e colar números. Memória e histórico permanecem durante a sessão, inclusive ao fechar a janela, mas não após recarregar.
+[Voltar ao sumário](#sumário)
 
-## v1.4.2 — Consolidação da Calculadora
+<a id="capitulo-03"></a>
 
-- Redimensionamento pela alça inferior direita ou setas quando em foco.
-- Memória, histórico e geometria salvos localmente, separados do backup de atividades.
-- Ajuste aos limites da janela e rolagem interna.
-- O cálculo em andamento não é restaurado após recarregar.
+## 03. Interface, navegação e personalização
 
-## v1.4.3 — Calculadora sem barras de rolagem
+A navegação principal reúne oito menus. Iniciar contém Salvar, Abrir e Arquivo. Ações reúne a experiência orbital e os sete tipos de atividade. Ferramentas oferece recursos auxiliares. Dados concentra consultas e análises. Configurações reúne preferências. Gamificação dá acesso ao jogo quando habilitado. Sistema inclui Verificar e NetReviews. Ajuda reúne Manual, Github, FAQ, Blog e Sobre.
 
-Layout compacto adaptativo, altura mínima de 460 px quando disponível e histórico paginado de cinco resultados. O histórico abre à direita quando há espaço ou substitui temporariamente o teclado.
+Essa divisão permite escolher o ambiente de acordo com a intenção do momento. Para planejar uma tarefa, procure Ações; para consultar a distribuição do tempo, procure Dados; para mudar a aparência, procure Configurações. Não é necessário percorrer todos os menus para começar a trabalhar.
 
-## v1.5.0 — Fundação da Datacalc
+A barra lateral organiza as etiquetas e permite filtrar registros. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura.
 
-Ferramentas → Datacalc: entrada direta de datas, calendário com mês e ano editáveis, atalhos Hoje e Limpar, inversão e intervalo em dias. Motor civil gregoriano de 0001 a 9999. Demais modalidades, histórico e integração serão incrementais.
+O Orbitar oferece oito paletas: Original, Terracora, Pistashe, Jade, Celeste, Safira, Lavanda e Grená. As combinações podem ser utilizadas em modo claro ou escuro. Abra Configurações → Aparência para explorar as opções. O controle rápido de paleta permite avançar para o próximo tema sem precisar retornar à janela de configurações a cada troca.
 
-## v1.5.1 — Cálculos fundamentais da Datacalc
-Intervalo com decomposição civil, deslocamento composto (anos e meses antes de semanas e dias), idade e consulta de data com semana ISO. Entrada direta com formatação de dígitos contínuos. Datas civis gregorianas de 0001 a 9999. Histórico, dias úteis, integração e redimensionamento permanecem planejados.
+Escolha a aparência considerando o contraste e a legibilidade, e não somente a preferência estética. Uma interface confortável durante o dia pode não ser a melhor opção em um ambiente pouco iluminado. As preferências de acessibilidade e interface oferecem outros ajustes; examine os controles disponíveis antes de alterar várias opções de uma só vez.
 
-## v1.5.2 — Calendário de trabalho
-Dias úteis: contagem e deslocamento, jornada semanal configurável e cadastro local de feriados por data e abrangência. Pontos facultativos não são descontados. Não é uma calculadora de prazos legais.
+Em Configurações → Atalhos, consulte as combinações de teclado disponíveis e habilite ou desabilite o recurso conforme sua preferência. Aprender poucos atalhos frequentes costuma ser mais útil do que tentar memorizar todos de imediato.
 
-## v1.5.3 — Histórico e produtividade
+As caixas de execução distinguem títulos, indicadores, controles e históricos. Leia primeiro o nome da atividade, depois os valores dinâmicos e finalmente os comandos. Antes de excluir, editar ou encerrar uma atividade, confirme que está no registro correto. Se uma informação parecer ausente, verifique os filtros ativos antes de concluir que houve perda de dados.
 
-Datacalc: contagem regressiva por data civil, cópia de resultado, registro explícito de até 50 cálculos locais, histórico paginado de três itens, reutilização e exclusão. O histórico pode ser desativado.
+Como exercício, alterne entre dois temas, abra uma tarefa e volte à página Orbitar. A atividade permanece a mesma: a personalização visual não equivale a criar ou concluir registros. Escolha uma configuração confortável e mantenha a atenção no trabalho que deseja realizar.
 
+[Voltar ao sumário](#sumário)
 
-## v1.5.3.1 — Correção e estabilização
+<a id="capitulo-04"></a>
 
-- Corrige a expectativa desatualizada do teste de versionamento.
-- Suporta versões de quatro componentes na limpeza de caches, preservando caches alheios.
-- Mantém as funcionalidades da Datacalc.
+## 04. A experiência orbital
 
-## v1.5.4 — Integração da Datacalc
+A página Orbitar funciona como um navegador temporal dos registros. Seu seletor circular permite percorrer intervalos e consultar atividades relacionadas à posição escolhida. A representação não é um relógio de produtividade: é uma maneira de explorar informações do calendário.
 
-Datas resultantes de deslocamentos, consulta e contagem regressiva podem preencher os formulários Fazer e Agendar. Eventos iniciam às 09:00, editáveis. Nenhum registro é criado sem Salvar. Resultados de duração não habilitam esses atalhos.
+Comece pelo campo Período, nos Filtros da órbita. Estão disponíveis 7 dias, 30 dias, 90 dias, 12 meses e Personalizado. Na modalidade personalizada, informe as datas De e Até. Escolha a Direção temporal: Passado, presente e futuro; Passado; Presente; ou Futuro. Selecione uma etiqueta quando desejar restringir a consulta a um assunto. Marque os tipos de ação que pretende visualizar.
 
-## v1.5.5 — Consolidação da Datacalc
-- Máscara progressiva de datas, fechamento do calendário por Escape e ajuste de abertura vertical.
-- Próximo aniversário com opção de 1º de março para nascidos em 29/02 (a decomposição da idade continua usando o último dia do mês).
-- Progresso percentual opcional na contagem regressiva.
-- Gerenciamento de feriados em página alternativa; janela compacta com ajuste de largura por mouse ou teclado e geometria local.
-- Validação visual e comportamento em alturas extremas ainda pendentes.
+O navegador orbital pode ser movimentado nos dois sentidos. Arraste a esfera ao longo do círculo, utilize a roda do mouse ou os controles Anterior e Próximo. O botão Hoje permite retornar ao intervalo que contém a data atual quando ela está disponível nos filtros. Pontos maiores representam maior quantidade de registros. O controle Clique sonoro permite ajustar a presença do som durante a navegação. A ajuda identificada por um ponto de interrogação apresenta orientações adicionais.
 
-## v1.5.6 — Revisão de qualidade
-- Regra de aniversário aplicada também à idade; barra de progresso; cópia detalhada; ajuste de altura limitado ao espaço disponível e ao conteúdo.
-- Validação visual ainda pendente.
+A identidade orbital pode apresentar nome ou apelido e fotografia. Quando visível, selecione a identidade para editar essas informações. A fotografia é opcional. O controle de identidade permite ocultar sua apresentação sem impedir a navegação temporal.
 
-## v1.6.0 — Integração estrutural do Mapear
+Os filtros de Status permitem selecionar simultaneamente Executando, Pausado, Descansando, Pendente, Concluído, Atrasado e Inativo. A cor azul identifica execução; a roxa, pausa manual; a turquesa, descanso; a amarela, pendência; a verde, conclusão; a vermelha, atraso; e a cinza, inatividade. Os rótulos ajudam a interpretar os estados sem depender exclusivamente das cores. Todos seleciona os estados disponíveis; Nenhum desmarca todos. Os filtros podem ser combinados com o período, a direção, a etiqueta e os tipos de ação.
 
-Ferramentas → Mapear abre o editor original em janela flutuante isolada, com tema sincronizado e cache offline. Mapas usam armazenamento local separado; exportação PDF, backup geral e refinamento da janela ficam para etapas posteriores. Licença MIT em mapear/LICENSE.
+Observe a área Histórico do intervalo. Ela apresenta os registros correspondentes à seleção, incluindo previsões quando aplicáveis. Clique no cartão de uma atividade para acessar sua área de controle. Essa navegação não equivale a concluir a atividade nem a iniciar automaticamente um cronômetro.
 
-## v1.6.0.1 — Recolhimento universal
-Use − para recolher uma janela e seu botão na barra inferior para restaurá-la. Fechar remove o botão. O conteúdo permanece na sessão. A órbita compartilha a barra quando a página Orbitar está ativa.
+Imagine que você queira revisar os compromissos pendentes da próxima semana. Escolha um período adequado, selecione Futuro, mantenha Agendar entre os tipos de ação e marque Pendente. Percorra as datas e abra o compromisso que deseja consultar. Depois, para revisar atividades concluídas, altere a direção e os estados. Se nenhum registro aparecer, amplie os filtros antes de cadastrar novamente uma atividade que talvez já exista.
 
-## v1.6.1 — Editor de mapas
+O principal benefício dessa representação é relacionar planejamento e histórico sem precisar lembrar a localização de cada registro. Uma previsão não comprova que o tempo foi utilizado. Da mesma forma, um cronômetro pausado ou um período de descanso não deve ser confundido com concentração efetiva. Para examinar durações consolidadas, consulte Meu Dia e os relatórios apropriados. A órbita ajuda a localizar e contextualizar atividades; os indicadores temporais complementam essa leitura.
 
-- Atalhos restritos à área de desenho; navegação por Shift+Tab e movimentação por setas.
-- Proteção da composição de texto, correção da exclusão após edição e da duplicação de grupos.
-- Normalização de coordenadas importadas e centro do zoom corrigido.
-- PDF e revisão visual permanecem pendentes.
+[Voltar ao sumário](#sumário)
 
-## v1.6.3 — Ergonomia do Mapear
+<a id="capitulo-05"></a>
 
-Redimensionamento pelo canto inferior direito ou setas (16 px), maximização e restauração, geometria local e barra de edição adaptativa. O ajuste ao mapa considera a altura real das barras. O painel de mapas ainda pode rolar; paginação e PDF permanecem pendentes.
+## 05. Etiquetas e organização pessoal
 
-## v1.6.3
-Mapear: mapas nomeados, lista paginada, duplicação e renomeação; salvamento e abertura pelo arquivo geral do Orbitar. Exportação individual JSON/Markdown removida. PDF previsto para próxima versão.
+Etiquetas classificam registros por assuntos que podem atravessar diferentes ações. Uma etiqueta Estudos, por exemplo, pode reunir uma tarefa de leitura, um hábito de revisão, um compromisso acadêmico e uma sessão de concentração. Isso evita criar estruturas independentes para cada assunto.
 
-## v1.6.4 — Exportação PDF
-Gerar PDF no Mapear exporta o mapa inteiro em uma página, offline, com papel, orientação, fundo, título e data opcionais. PDF rasterizado em alta resolução; mapas muito grandes podem perder legibilidade. Os mapas editáveis continuam no backup geral.
+Na barra lateral, selecione Nova etiqueta, informe um nome e escolha uma cor. Ao cadastrar ou editar uma atividade, procure Etiquetar. Abra o seletor, marque as etiquetas desejadas e confirme. O seletor permite pesquisar nomes, alternar entre Todas e Selecionadas e navegar entre páginas quando há muitos itens. Salve a atividade para registrar a associação.
 
-## v1.6.5 — Revisão do Mapear
-- Prévia gráfica do PDF usando o mesmo renderizador da exportação.
-- Configuração compacta em janelas baixas.
-- PDF permanece rasterizado; exportação vetorial pendente.
+Uma atividade pode receber mais de uma etiqueta. Uma tarefa de preparar uma apresentação pode pertencer simultaneamente a Estudos e Projeto final. Nos filtros que permitem apenas uma etiqueta por consulta, escolha a categoria que deseja examinar naquele momento. Todas as etiquetas remove a restrição da barra lateral; não exclui nenhuma classificação.
 
-## v1.6.6 — Revisão de qualidade
+Comece com poucas categorias abrangentes, como Trabalho, Estudos, Casa e Projetos. Acrescente etiquetas específicas quando houver necessidade real de recuperar registros. Evite criar uma nova categoria para cada atividade, pois isso dificulta encontrar informações e aumenta o esforço de manutenção.
 
-- Limites do PDF incluem pontos de controle das conexões, com margem de 16 unidades.
-- Prévia com resolução reduzida, exportação preservada.
-- Validação de dimensões e correção de informações obsoletas no manual.
+Se uma etiqueta deixar de ser útil, você pode excluí-la mediante confirmação. O código preserva os registros e remove a associação à etiqueta excluída. Ainda assim, considere se a classificação será necessária para consultas futuras antes de removê-la.
 
-## v1.6.7 — Padronização da nomenclatura
+As etiquetas ajudam a contextualizar registros e análises. Não substituem prioridades, datas ou estados de execução: uma tarefa classificada como Trabalho ainda pode estar pendente, atrasada ou concluída. Combine essas dimensões para obter consultas mais úteis.
 
-Calculadora permanece; Datacalc passa a Datadora e Mapear a Mapeadora. Os nomes anteriores nas notas históricas correspondem às versões da época. Identificadores internos, caminhos, chaves de armazenamento e estrutura dos backups permanecem inalterados.
+[Voltar ao sumário](#sumário)
 
-## v1.7.0 — Orçadeira
-Janela flutuante com cadastro, edição e exclusão de itens, quantidades até três casas decimais, preços em reais e total em centavos. Rascunho local nesta etapa; múltiplos orçamentos e backup integrado previstos para v1.7.1.
+<a id="capitulo-06"></a>
 
-## v1.7.1 — Gerenciamento da Orçadeira
-Múltiplos orçamentos, categorias por item, renomeação, duplicação e exclusão. Dados incluídos no backup geral; rascunho anterior migrado na inicialização. Backups anteriores sem orçamentos restauram um orçamento vazio.
+## 06. Fazer — transformar intenções em tarefas
 
-## v1.7.2 — Operações financeiras
-Descontos fixos ou percentuais, frete, taxas, outros acréscimos, limite e realizado por orçamento. Valores em centavos; desconto limitado ao subtotal. Dados incluídos no backup geral.
+Fazer é o espaço para organizar entregas concretas. Uma tarefa tem um resultado identificável: preparar uma apresentação, revisar um documento ou organizar uma gaveta. Ao separar o resultado esperado das horas dedicadas a ele, o Orbitar permite acompanhar tanto a conclusão quanto o esforço empregado.
 
+### Criar e organizar uma tarefa
 
-## v1.7.3 — Comparação de orçamentos
+1. Abra **Ações → Fazer** e escolha **Nova tarefa**.
+2. Informe um nome que descreva o resultado desejado. Em Data, indique o dia planejado.
+3. Escolha a prioridade Normal, Urgente ou Destaque do dia.
+4. Informe a previsão em minutos. Se não houver estimativa, deixe zero.
+5. Escreva as subtarefas, uma por linha, selecione etiquetas e pressione Salvar.
 
-Orçadeira: condições comerciais por orçamento (fornecedor, pagamento, prazo, garantia e observações); comparação de até três propostas distintas pelo total previsto, com barras proporcionais e detalhes paginados. Os dados comerciais integram o backup geral.
+Na caixa de execução, marque as subtarefas conforme avançar. Priorizar alterna a urgência; Adiar para amanhã altera a data; Algum dia retira a data definida. Esses comandos reorganizam o planejamento, não registram trabalho realizado.
 
-## v1.7.4 — PDF da Orçadeira
-Exportação offline do orçamento ativo, texto selecionável, páginas A4 e prévia textual paginada.
+### Acompanhar o esforço
 
-## v1.7.5 — Consolidação da Orçadeira
-Prévia gráfica em canvas e PDF com cabeçalho colorido e rodapé, usando a mesma geometria de página. Texto selecionável preservado. Validação visual no navegador pendente.
+Os indicadores Previsto, Realizado, Restante e Foco vinculado ajudam a comparar intenção e execução. Iniciar abre uma sessão cronometrada; Pausar permite interrompê-la, confirmando o tempo dedicado. Retomar começa outra sessão. Descartar elimina apenas a sessão em andamento, mediante confirmação. Ao concluir a tarefa, utilize o comando de conclusão; Reabrir permite voltar a trabalhar nela. Consulte as sessões registradas para entender como o esforço se distribuiu.
 
-## v1.8.0 — Cronografadora
-Cadastro, edição e exclusão de etapas, duração em dias corridos, progresso e Gantt paginado. Rascunho local independente do backup geral nesta etapa.
+Se preferir concentrar-se em uma tarefa usando Focar, selecione-a no campo Atividade daquele recurso. Também é possível vincular um lançamento retroativo à tarefa. Não registre novamente um intervalo já contabilizado apenas para aumentar o indicador: a consolidação temporal considera sobreposições e não soma duas vezes o mesmo instante.
 
-## v1.8.1 — Gerenciamento da Cronografadora
-Múltiplos cronogramas, criação, renomeação, duplicação, exclusão, migração do rascunho e backup integrado.
+**Exemplo:** Ana estima 60 minutos para preparar um relatório. Divide a tarefa em coletar informações, escrever e revisar. Trabalha 25 minutos pela manhã e 35 à tarde, interrompendo o cronômetro entre as sessões. Ao concluir, compara a previsão com o realizado. Se precisasse de mais tempo, isso seria informação útil para estimar trabalhos futuros, não um motivo para apagar registros.
 
-## v1.8.2 — Organização das etapas
-Subetapas, responsáveis, prioridades, cores e marcos de um dia. Hierarquia validada sem ciclos; ao excluir uma etapa, suas filhas passam ao nível do pai.
+Fazer ajuda a reduzir a carga de lembrar compromissos, explicitar prioridades e descobrir quanto tempo diferentes tarefas realmente exigem. A qualidade da entrega, entretanto, não pode ser medida apenas pela duração.
 
-## v1.8.3 — Dependências
-Vincule etapas pelos quatro tipos temporais. Conflitos são sinalizados; Reprogramar adia etapas mediante confirmação, preservando duração. Excluir remove vínculos associados.
+<img src="docs/images/diagramas/acoes.svg" alt="Da intenção à reflexão" width="720">
 
-## v1.8.4 — Visualização temporal
-Escalas por intervalos, navegação, Hoje, lista cronológica e conexões na página visível.
+*Da intenção à reflexão.*
 
-## v1.8.5 — Acompanhamento
-Indicadores ponderados pelas durações das etapas sem filhas; atrasos após o término previsto. Encaminhamento de etapas para Fazer e marcos para Agendar, com formulário editável e salvamento explícito.
+[Voltar ao sumário](#sumário)
 
-Cronografadora: PDF vetorial A4/A3 paisagem, prévia paginada e exportação offline do projeto inteiro.
+<a id="capitulo-07"></a>
 
+## 07. Habituar — cultivar regularidade
 
-### v1.8.6.1
-Cronografadora: paginação pela altura medida das linhas e da lista, formulários recolhíveis, encaminhamento agrupado e reserva inferior para a bandeja.
+Habituar acompanha comportamentos repetidos. Diferentemente de uma tarefa que termina quando uma entrega fica pronta, um hábito pode voltar a exigir atenção todos os dias ou apenas em determinados dias da semana.
 
-### v1.8.6.2
-- Rolagem vertical discreta apenas nas etapas da Cronografadora, sem paginação da lista. Conexões SVG acompanham o conteúdo; paginação PDF preservada.
+### Configurar um hábito
 
-### v1.8.7
-- PDF: responsáveis e prioridades, ajuste do comprimento dos nomes à coluna.
-- Revisão de regressão e preservação da rolagem das etapas.
+Em **Ações → Habituar**, escolha Novo hábito. O formulário possui três abas:
 
-### v1.9.0
-- Memorizadora: coleção única de cartões frente/verso, cadastro, edição, exclusão, navegação e salvamento integrado. Até 1000 cartões, 500 caracteres por face.
+- **Geral:** nome, tipo, meta numérica, dias da semana e Empilhar após. Positivar representa um comportamento que se deseja praticar; Negativar, um comportamento que se deseja evitar; Mirar, uma meta quantitativa. Empilhar após associa o hábito a outro, como ler depois do café. O encadeamento não pode formar ciclos.
+- **Horários:** Livre permite registrar a prática sem sessões previamente marcadas. Programado permite adicionar horários nos períodos Madrugada, Manhã, Tarde e Noite. Selecione o período, adicione os horários e percorra as páginas quando houver mais sessões. A meta do hábito programado acompanha a quantidade de horários cadastrados.
+- **Duração:** escolha Sem duração ou Com duração. Para hábitos temporizados, configure horas e minutos e a forma de contabilização: Cronômetro, Manual ou Previsto. Os horários programados também admitem minutos próprios.
 
-### v1.9.1
-Baralhos independentes na Memorizadora: criar, renomear, duplicar e excluir. Coleções antigas são migradas para Meu baralho. Até 100 baralhos, 1.000 cartões por baralho.
+Selecione pelo menos um dia da semana, atribua etiquetas e salve. Um hábito pode ser livre sem duração, livre com duração, programado sem duração ou programado com duração. Escolha a combinação que melhor representa a atividade, em vez de forçar todas as práticas a terem um cronômetro.
 
-### v1.9.2
-Sessões de estudo sequenciais ou aleatórias, quantidade configurável, avaliação em quatro níveis e resumo temporário. Sem repetição espaçada ou histórico persistente.
+### Executar e interpretar
 
-### v1.9.3
-Repetição espaçada local: revisões vencidas e cartões novos, intervalos adaptativos em dias (1/2/3/5 iniciais), avaliações salvas imediatamente, próxima revisão e contagem de pendências. Duplicação e alteração de conteúdo reiniciam o progresso.
+A caixa do hábito apresenta a sequência e o progresso de hoje. Nos hábitos livres sem duração, Concluir registra uma realização. Nos temporizados, utilize o controle de tempo ou o registro correspondente à forma de contabilização. Nos programados, consulte as sessões do dia e registre cada ocorrência individualmente. É possível selecionar um dia anterior no campo Dia das sessões. Evite confirmar uma duração prevista se ela não corresponder ao que aconteceu.
 
-### v1.9.4
-Indicadores por baralho, histórico limitado a 200 avaliações por cartão e previsão de sete dias. Backup inclui preferências locais das ferramentas, memória e históricos registrados da Calculadora e Datadora. A abertura de novos backups recarrega a interface.
+A sequência representa a continuidade nos dias aplicáveis. Congelar hoje permite sinalizar uma exceção na sequência; Descongelar hoje desfaz essa escolha. Congelar não equivale a praticar o hábito. Os dias não selecionados não constituem obrigações diárias.
 
-### v1.9.5
-Pesquisa na frente e verso sem distinção de acentos ou maiúsculas, filtros por revisão e movimentação entre baralhos com histórico preservado.
+**Exemplo:** Bruno deseja ler de segunda a sexta por 20 minutos. Cria um hábito Positivar, Programado, com um horário às 19h e duração de 20 minutos. Nos dias em que lê menos, registra a duração efetiva. Para lembrar uma ação breve, como regar uma planta, pode criar um hábito sem duração e apenas confirmar a realização.
 
-### v1.9.6
-- Memorizadora: preparar tarefa, evento ou foco livre para o baralho ativo; lançar sessão concluída com resumo e duração aproximada. Transferências manuais, sem sincronização automática.
+Hábitos negativos podem ter acompanhamento de progresso, sequência e registros, mas seus intervalos não integram o tempo produtivo consolidado nem geram XP temporal. Hábitos positivos sem duração também não inventam minutos. A finalidade é apoiar a regularidade, não premiar a ausência de um comportamento com horas fictícias.
 
-### v1.9.7
-- Consolidação da Memorizadora: proteção da edição, virada por clique e teclado, preferências de sessão incluídas no backup e validação de coleções.
+Use os relatórios de Hábitos para observar padrões ao longo do tempo. Uma sequência interrompida não invalida o esforço anterior: ajuste horários e metas quando necessário, mantendo registros fiéis à realidade.
 
-## v1.10.0
-Conversora offline: comprimento, massa, volume e temperatura; valor e unidades persistidos no JSON geral, geometria nas preferências portáteis.
+[Voltar ao sumário](#sumário)
 
-## v1.10.1
-Conversora: oito categorias adicionais, 49 novas unidades, incluindo distinção SI/IEC para dados digitais. Interface e persistência existentes preservadas. Tempo usa dias de 24 horas e semanas de sete dias.
+<a id="capitulo-08"></a>
 
-## v1.10.2
-Conversora: precisão de 1 a 15 algarismos significativos, notação automática, decimal ou científica, preferências no JSON. Formatação não altera o valor calculado.
+## 08. Focar — concentração e recuperação
 
-## v1.10.3
-Histórico manual e favoritos da Conversora, até 50 registros por coleção, com reutilização, exclusão e persistência no JSON.
+Focar organiza períodos de atenção dedicados a uma atividade. É útil para estudar, escrever, resolver problemas ou realizar trabalhos que exigem continuidade. O recurso separa a concentração do descanso e permite registrar sessões vinculadas a outros objetivos.
 
-### v1.10.4
-Conversora: Todas as unidades apresenta conversões da categoria em páginas de três resultados, respeitando precisão e notação. Usar seleciona a unidade de destino.
+### Preparar uma sessão
 
-### v1.10.5
-- Conversora: envio manual de resultados para Fazer, Capturar e Lançar, com confirmação nos formulários existentes e persistência central.
+Abra **Ações → Focar**. Em Configurações, selecione uma Atividade existente de Fazer, Habituar ou Agendar, ou mantenha Foco livre. Neste último caso, dê um nome descritivo à sessão. Defina Foco (minutos) e Pausa (minutos); ambos aceitam de 1 a 240 minutos.
 
-### v1.10.5.1
-- Versão central em `version.js`, compartilhada entre aplicativo e Service Worker. Corrige Sistema > Verificar e mantém Sobre sincronizado. Atualize também o README e o manual a cada release; os testes verificam a consistência.
+Em Descanso, escolha Imersivo, Discreto ou Desativado, conforme a apresentação desejada para a pausa automática. Em Avisos, escolha Sonoros ou Silenciosos. Notificar solicita autorização do navegador para notificações de descanso; a disponibilidade depende do ambiente e das permissões concedidas. Não dependa desse aviso para compromissos críticos, sobretudo com o aplicativo fechado.
 
-### v1.10.6
-- Conversora: restauração do painel de histórico, favoritos ou todas as unidades; painel de envio permanece temporário. Validação de registros nulos e normalização de favoritos.
+Na região Ambiente, Ambientar permite escolher Silêncio, Ruído branco, Chuva sintetizada ou Batidas binaurais. Ajuste o volume para um nível confortável. Esses sons são opcionais; não constituem tratamento nem garantem melhora cognitiva.
 
-### v1.10.7
-- Consolidação da Conversora: limites de temperatura, conversão na mesma unidade e recuperação de preferências antigas.
-- Seleção de resultado simultâneo respeita falha de salvamento.
+### Controlar a concentração
 
-## v1.11.0 — Sistema de design unificado
+Pressione Iniciar. A região Concentração apresenta o estado e o cronômetro separadamente. Durante a execução, Pausar interrompe a contagem de trabalho e Retomar permite continuar. Encerrar finaliza o ciclo e registra os intervalos válidos; Cancelar descarta o ciclo atual após confirmação. Isolar reduz as distrações da interface, e Voltar à interface restaura a apresentação normal.
 
-Base CSS compartilhada pelas sete ferramentas, incluindo o editor incorporado da Mapeadora. Tokens de cores derivados do tema global, tipografia, bordas, foco e superfícies. Layouts e dados preservados; revisão visual no navegador pendente.
+Quando o período de foco termina, o descanso automático pode aparecer em uma camada imersiva com contagem regressiva. Antecipar permite terminar esse descanso antes do previsto. O ciclo seguinte pode retomar a concentração automaticamente. A pausa manual e o descanso automático são estados diferentes; nenhum dos dois deve ser confundido com tempo de concentração.
 
-## v1.11.1 — Janelas flutuantes
+**Exemplo:** Carla precisa revisar um capítulo. Cria a tarefa correspondente em Fazer, seleciona-a em Focar e define 25 minutos de concentração e cinco de descanso. Ao receber uma ligação, pausa a sessão; depois retoma. Ao terminar, consulta o histórico e o indicador de foco vinculado da tarefa. Assim, distingue o tempo de estudo das interrupções.
 
-Ícones SVG locais nos sete cabeçalhos, controles e alças com estilo comum, maximização e restauração na Calculadora e Datadora, preservando a geometria normal.
+O histórico de Focar registra sessões encerradas. Meu Dia permite consultar a distribuição temporal e os períodos de descanso em seus indicadores próprios. O sistema evita creditar ciclos ausentes como se tivessem sido realizados: deixar o aplicativo aberto não comprova que houve concentração durante toda a ausência.
 
-## v1.11.2 — Componentes internos
+Na gamificação, Focar possui o maior peso temporal entre as cinco ações elegíveis. Isso não significa que todas as atividades devam ser transformadas em sessões de foco. Escolha o recurso adequado ao trabalho e preserve intervalos de recuperação. Uma rotina sustentável é mais importante que acumular horas ou XP.
 
-Campos, rótulos, resultados, estados desabilitados e espaçamentos de navegação compartilham tokens temáticos. A Mapeadora adota os estilos nos painéis, preservando as cores semânticas dos nós. Layouts adaptativos e armazenamento permanecem inalterados.
+<img src="docs/images/diagramas/pausas.svg" alt="Concentração e recuperação" width="720">
 
-## v1.11.3 — Revisão de distribuição
+*Concentração e recuperação.*
 
-Memorizadora com janela flexível, cartão expansível, filtros em duas colunas e destino explícito quando não há outro baralho. Rolagem de contingência no corpo em dimensões reduzidas; controles de janela ordenados por função. Cronografadora mantém a rolagem das etapas.
+[Voltar ao sumário](#sumário)
 
-## v1.11.4 — Contraste temático
+<a id="capitulo-09"></a>
 
-Bordas interativas usam o destaque integral; placeholders usam a cor de texto e o foco respeita cores forçadas. Testes calculam contraste das 16 combinações a partir das paletas e superfícies reais. Inspeção visual completa ainda pendente.
+## 09. Agendar — organizar compromissos
 
-## v1.11.5 — Consolidação técnica
-- O salvamento rejeita arquivos acima de 20 MiB, o mesmo limite da abertura, em vez de produzir um arquivo incompatível.
-- Teste de ida e volta JSON com amostras das sete ferramentas e preferências de aparência; teste do limite em bytes UTF-8.
-- A inspeção visual no Chromium foi bloqueada por ERR_BLOCKED_BY_ADMINISTRATOR. A revisão visual e a restauração de rascunhos não confirmados continuam pendentes.
+Agendar é indicado para acontecimentos com data e hora, como reuniões, aulas e consultas. A agenda representa o que está previsto; a confirmação e o registro temporal representam o que efetivamente aconteceu.
 
+Em **Ações → Agendar**, escolha Novo acontecimento. Informe o nome, a data e hora e a previsão em minutos. Em Repetir, selecione Único, Diário, Semanal ou Mensal. O campo Alertar permite informar quantos minutos antes deseja receber um aviso; deixe-o vazio quando não precisar. Selecione etiquetas e salve. Permitir notificações solicita a autorização do navegador, sem garantir avisos quando o aplicativo estiver indisponível.
 
-## v1.11.6 — A Calculadora preserva o cálculo em andamento no armazenamento local e no JSON geral, com validação e compatibilidade com arquivos antigos. A revisão visual e os demais rascunhos continuam pendentes.
+Na caixa do compromisso, confira Previsto, Realizado e as ocorrências cumpridas. Selecione a ocorrência correspondente, informe a duração efetiva e use Confirmar, ou utilize Iniciar para cronometrar a execução. Consulte o histórico antes de registrar novamente uma ocorrência. A recorrência organiza compromissos sucessivos sem exigir a criação manual de um novo registro para cada data.
 
-## v1.11.7 — Persistência da Datadora
+**Exemplo:** uma reunião semanal ocorre às quartas, às 10h, com previsão de 45 minutos. Cadastre a repetição semanal e um alerta de dez minutos. Se a reunião durar 30 minutos, registre 30; se for cancelada, não confirme uma execução inexistente. Na semana seguinte, registre a nova ocorrência separadamente.
 
-Preserva modalidade e campos de cálculo por modalidade, inclusive datas incompletas, opções e rascunho de feriado, no armazenamento local e no JSON geral. Resultados são recalculados ao restaurar. Arquivos antigos continuam aceitos.
+O benefício de Agendar está em reunir planejamento e evidência de execução. O compromisso previsto não gera XP por si só: é necessário que seja cumprido e tenha tempo elegível registrado. Um evento confirmado sem duração não deve ser interpretado como horas de trabalho. Quando houver foco ou outro registro sobreposto, o total consolidado evita duplicação.
 
-## v1.11.8 — Persistência da Mapeadora
+[Voltar ao sumário](#sumário)
 
-Rascunhos de título e texto de nós, modo de seleção múltipla e opções de PDF integram o estado central e o JSON geral. Salvar não encerra a edição ativa. Mapas antigos continuam compatíveis.
+<a id="capitulo-10"></a>
 
-## v1.11.9 — Persistência da Orçadeira
-Rascunhos de itens (inclusive edição), valores financeiros e condições comerciais são preservados por orçamento no JSON geral, sem aplicar valores ainda não confirmados. Reabra o painel correspondente para recuperar os campos.
+## 10. Lançar — registrar o que já aconteceu
 
-## v1.11.10 — Persistência da Cronografadora
+Nem sempre é possível iniciar um cronômetro antes de uma atividade. Lançar permite registrar retrospectivamente um esforço e também oferece controles de execução para acompanhar uma atividade em andamento.
 
-Os rascunhos de etapas, edição, dependências, escala temporal, visualização e formato PDF são preservados por cronograma no JSON geral. Os cálculos usam apenas etapas confirmadas.
+Em **Ações → Lançar**, escolha Novo lançamento. Informe o nome, Quando ocorreu, a duração em minutos e, se desejar, a previsão. Vincular permite associar o registro a uma tarefa, hábito ou compromisso. O campo Progresso do hábito indica a contribuição quantitativa quando pertinente. Utilize Justificar para explicar o contexto e selecione etiquetas antes de salvar.
 
-## v1.11.11 — Persistência da Memorizadora
+A data do lançamento não pode estar no futuro. Na edição de um lançamento existente, os campos originais de ocorrência e duração ficam protegidos contra alteração direta. Na caixa de execução, consulte os indicadores, o histórico e os controles disponíveis para registrar novos intervalos ou iniciar uma sessão.
 
-Rascunhos de cartões, filtros, posição, face, opções de estudo e sessão em andamento são preservados por baralho no JSON geral. Avaliações confirmadas continuam registradas nos cartões.
+**Exemplo:** Diego trabalhou das 14h às 14h40 sem abrir o aplicativo. Registra o término às 14h40 e a duração de 40 minutos, vinculando o lançamento à tarefa correspondente. Não deve lançar os mesmos 40 minutos novamente se já estiverem registrados em Focar.
 
-## v1.11.12 — Revisão da Conversora
-A página do histórico, favoritos e conversões simultâneas é preservada no JSON geral. A conversão de Fahrenheit evita transbordamento intermediário em valores extremos. Mantidos os rascunhos e as preferências existentes.
+Lançar torna o histórico mais representativo sem exigir monitoramento constante. Use estimativas honestas quando não conhecer a duração exata e não confunda previsão com realização. Registros vinculados a hábitos negativos não integram o tempo produtivo consolidado. O histórico deve ajudar a compreender a rotina, não reconstruir artificialmente cada minuto do dia.
 
-## v1.11.13 — Consolidação geral
+[Voltar ao sumário](#sumário)
 
-O salvamento valida o JSON com as mesmas regras da abertura antes de gravar ou baixar o arquivo. Dados incompatíveis são sinalizados sem substituir o backup anterior. Testes integrados cobrem os oito temas nos dois modos e rascunhos das sete ferramentas.
+<a id="capitulo-11"></a>
 
+## 11. Capturar — guardar ideias sem interromper o trabalho
 
-## v1.12.1
-Fundação do menu Dados: panorama inicial com contagens dos registros existentes, análise voluntária desativada por padrão, preferência incluída no JSON geral e histórico integrado preservado. As demais seções são preparatórias; não há coleta de eventos nesta versão.
+Capturar funciona como uma entrada rápida para informações que ainda não precisam de uma decisão definitiva. Uma ideia pode surgir durante uma leitura, conversa ou sessão de trabalho. Registrá-la permite voltar à atividade original sem depender exclusivamente da memória.
 
-## v1.12.2 — Registro de eventos
+Em **Ações → Capturar**, escolha Capturar ideia. Escreva a Ideia em poucas palavras e acrescente Detalhes opcionais quando necessário. Use etiquetas para identificar o contexto e salve. A data de captura é registrada pelo aplicativo.
 
-Análise voluntária registra eventos de ações confirmadas, sem textos, localmente e no JSON geral. Indicadores mostra os últimos 20 eventos; Privacidade permite apagar o histórico. Limite de 2.000 eventos recentes. Importação não gera eventos. Não há reconstrução retroativa nem registro detalhado das ferramentas nesta etapa.
+Reserve um momento para revisar as ideias. Uma captura pode permanecer como referência, ser editada ou encaminhada por Triar. Nesse comando, escolha Fazer, Habituar ou Agendar e pressione Converter. Complete o formulário de destino e confirme a gravação; cancelar o formulário não deve converter a captura. O nome e as etiquetas são reaproveitados, e os campos específicos da ação precisam ser preenchidos.
 
-## v1.12.3 — Panorama pessoal
+**Exemplo:** durante uma leitura, Elisa lembra que precisa renovar um documento. Captura a ideia sem interromper a concentração. Na revisão posterior, converte-a em tarefa, atribui uma data e uma prioridade. Outra captura, sobre um assunto interessante para estudar, pode permanecer como referência até que exista um objetivo definido.
 
-Indicadores de eventos em 7, 30 ou 90 dias, comparação com período anterior e distribuição por ação. O período selecionado integra o JSON geral. Ausência de eventos não indica ausência de atividade; a cobertura é limitada ao histórico voluntário.
+Capturar não é uma ação temporal elegível para XP. O valor do recurso está na redução de interrupções e na organização de informações ainda indefinidas. Evite transformar toda ideia em obrigação: a triagem existe justamente para decidir o que merece ação.
 
-Validação PWA: o teste de resposta de versão consulta version.js, sem fixar a versão anterior. A consulta não ativa o Service Worker.
+[Voltar ao sumário](#sumário)
 
-## v1.12.4 — Análise de tarefas
+<a id="capitulo-12"></a>
 
-Dados → Análise de tarefas: situação atual, prioridades, conclusões em 7/30/90 dias, comparação anterior, datas planejadas e eventos. Exige consentimento; usa datas atuais, não histórico de alterações. O período é compartilhado com Panorama e salvo no JSON geral.
+## 12. Avaliar — aprender com a própria experiência
 
-## v1.12.5 — Análise de hábitos
-Análise de hábitos: períodos de 7, 30 e 90 dias, metas atingidas entre registros, pausas, comparação temporal e distribuição semanal. Usa metas e calendário atuais; dias sem registro não são falhas. Soma lançamentos vinculados e exclui dias congelados das proporções. Requer consentimento; período compartilhado no JSON geral.
+Avaliar oferece um espaço de reflexão estruturada sobre o dia. Enquanto os indicadores temporais mostram quanto tempo foi registrado, a revisão pessoal permite descrever como esse tempo foi vivido e o que pode ser melhorado.
 
-## v1.12.6 — Análise temporal
+Em **Ações → Avaliar**, escolha Nova revisão. O nome sugerido é Revisão diária. Selecione o Dia e atribua valores de 1 a 5 para energia e humor, usando critérios pessoais consistentes. Em Refletir — aprendizados, descreva algo que compreendeu. Em Vitórias, registre avanços concretos. Em Pontos de melhoria, indique uma mudança possível. Adicione etiquetas e salve.
 
-Dados → Padrões temporais: distribuição de eventos por hora, faixa horária e dia da semana, dias com registros e comparação anterior em 7/30/90 dias. Exige consentimento; período compartilhado no JSON geral. Horários locais da consulta representam registros, não duração ou momento real da atividade.
+O aplicativo aceita uma revisão por dia. Para complementar uma revisão já existente, edite o registro em vez de criar outro para a mesma data. As avaliações podem referir-se ao dia atual ou a dias anteriores, não ao futuro.
 
-## v1.12.7 — Análise das ferramentas
+**Exemplo:** ao terminar a sexta-feira, Fernanda registra energia 3 e humor 4. Percebe que trabalhou melhor pela manhã, reconhece a conclusão de uma tarefa importante e decide reservar o primeiro período da segunda-feira para uma atividade exigente. Na revisão seguinte, verifica se essa mudança ajudou.
 
-Dados → Análise das ferramentas: aberturas explícitas das sete ferramentas, dias com registros e comparação anterior em 7/30/90 dias. Consentimento obrigatório; histórico separado de até 2.000 aberturas, integrado ao JSON geral, sem conteúdos, duração ou resultados.
+Consulte Meu Dia para contextualizar a reflexão com os registros temporais. As páginas de Dados podem auxiliar na observação de padrões, conforme os registros disponíveis e as preferências de privacidade. Uma coincidência entre humor e duração de trabalho não demonstra causalidade. As escalas são avaliações subjetivas, não instrumentos de diagnóstico clínico.
 
-## v1.12.8 — Dimensões
+Avaliar não gera XP temporal. Seu benefício é transformar experiências em aprendizado e orientar decisões futuras. Uma revisão breve e sincera pode ser mais útil que um texto longo escrito apenas para cumprir uma rotina. Preserve a privacidade de informações pessoais, especialmente antes de compartilhar backups ou utilizar serviços externos de inteligência artificial.
 
-Menu Dados com nomes de uma palavra. Roda da Vida voluntária, com 3 a 12 dimensões personalizáveis, notas de 0 a 10 ou sem avaliação. As avaliações atuais integram o JSON geral; não há histórico de avaliações. Privacidade permite apagar avaliações e eventos.
+[Voltar ao sumário](#sumário)
 
-## v1.12.9 — Descobertas
+<a id="capitulo-13"></a>
 
-Motor local voluntário de regras descritivas sobre horários, prazos, hábitos e ferramentas. Períodos de 7/30/90 dias, amostras mínimas, evidências, limitações e perguntas de reflexão. Sem inferência causal ou armazenamento adicional.
+## 13. Calculadora — resolver operações sem abandonar o trabalho
 
-## v1.12.10 — Correlações
+A Calculadora reúne operações aritméticas em uma janela do Orbitar. É útil para conferir despesas, dividir quantidades e calcular proporções enquanto se organiza uma atividade. Não é necessário interromper o planejamento para abrir outro aplicativo.
 
-Correlações: coeficiente de Pearson em seis pares de medidas diárias, com consentimento, mínimo de cinco dias pareados e variação em ambas as medidas. Exclui hoje e dias sem registros de ambas as medidas. Usa registros existentes e configurações atuais; não implica causalidade.
+Abra **Ferramentas → Calculadora**. Digite os números pelo teclado ou pelos botões e escolha a operação. Por exemplo, para repartir R$ 240 entre seis pessoas, digite 240, ÷, 6 e =. O resultado é 40. Use a vírgula para números decimais. Além das quatro operações, estão disponíveis porcentagem, inverso, quadrado, raiz quadrada e alteração de sinal. CE limpa a entrada; C limpa o cálculo; a tecla de apagar permite corrigir o último dígito.
 
-## v1.12.11 — Evolução
-Metas pessoais com progresso manual e registros voluntários das dimensões, com comparação por nome. Dados locais no JSON geral.
+### Memória e histórico
 
-## v1.12.12 — Reflexões
-Diário voluntário com perguntas livres ou derivadas de Descobertas, rascunho persistente, registro datado, edição e exclusão. Até 365 registros de 4.000 caracteres; textos locais incluídos no JSON e apagados pelo controle de privacidade.
+MS guarda o valor exibido na memória; MR recupera esse valor; M+ e M− permitem acrescentar ou subtrair valores da memória; MC a limpa. Experimente guardar o custo de uma compra e acrescentar o custo de outra. O recurso Histórico permite consultar operações anteriores. Copiar e Colar facilitam a transferência de números; se o navegador negar acesso à área de transferência, utilize os atalhos indicados pela interface.
 
-## v1.12.13 — Relatórios
-Síntese local com consentimento, períodos de 7, 30 e 90 dias e exportação TXT mediante confirmação. Inclui indicadores, descobertas, correlações, metas, dimensões e contagem de reflexões, sem seus textos ou rascunhos. Não armazena cópias dos relatórios.
+A calculadora conserva seu estado localmente. Confira as configurações de ferramentas e inclua os dados no backup geral. Para uma proposta comercial com vários itens, prefira a Orçadeira: ela mantém descrições, quantidades e condições, em vez de apenas resultados numéricos. O benefício da Calculadora é a agilidade, não a substituição de uma planilha financeira ou de uma conferência contábil.
 
-## v1.12.14 — Gerenciamento
-Gerenciamento: inventário dos sete grupos analíticos, exclusão seletiva confirmada mesmo com coleta desativada, verificação estrutural do JSON geral e acesso ao salvamento. Não exclui ações originais. Dimensões excluídas retornam à lista padrão sem notas.
+[Voltar ao sumário](#sumário)
 
-## v1.12.15 — Privacidade
-Consentimento confirmado, coleta independente de eventos de ações e aberturas de ferramentas, preferências no JSON geral e exclusão integral com desativação. Desativar categorias não apaga históricos nem impede análise de registros existentes quando ativa. JSON e TXT não são criptografados.
+<a id="capitulo-14"></a>
 
-## v1.12.16 — Consolidação geral
+## 14. Datadora — compreender prazos e intervalos
 
-- Centraliza o encaminhamento do menu Dados, preservando o Histórico integrado.
-- Uniformiza os valores padrão das preferências analíticas em arquivos antigos.
-- Acrescenta acesso à Privacidade em Indicadores quando a análise está desativada.
-- Amplia os testes de integração do menu e do JSON analítico completo.
+A Datadora resolve questões de calendário. Abra **Ferramentas → Datadora** e escolha a modalidade adequada à pergunta:
 
-## v1.13.1 — Diagnóstico
+- **Intervalo:** informe duas datas e consulte a diferença. Marque Incluir ambas as datas quando a contagem precisar considerar os dois extremos. Inverter troca as datas.
+- **Deslocamento:** escolha Adicionar ou Subtrair e informe anos, meses, semanas e dias. A ordem aplicada é anos e meses primeiro, depois semanas e dias.
+- **Idade:** informe as datas pertinentes. Para nascimento em 29 de fevereiro, existe uma opção de considerar o aniversário em 1º de março.
+- **Consultar data:** examine informações sobre uma data específica.
+- **Dias úteis:** conte, adicione ou subtraia dias úteis, considerando a semana de trabalho e os feriados cadastrados.
+- **Contagem regressiva:** acompanhe a distância até uma data e o progresso do período quando disponível.
 
-Diagnóstico técnico sem alteração da lógica funcional. O diagnóstico original permanece no histórico Git. Dois testes TODO reproduzem defeitos conhecidos; não representam correções.
+Imagine que um projeto comece em 1º de junho e termine em 10 de junho. Em Intervalo, a diferença é de nove dias; incluindo ambas as datas, são dez datas de calendário. Essa distinção evita confundir duração com quantidade de dias abrangidos. Para prazos comerciais, configure corretamente os dias de trabalho e os feriados: o resultado depende dessas escolhas e não substitui regras legais de contagem de prazo.
 
-## v1.13.2 — Integridade
-Proteção contra sobrescrita sequencial entre abas e bloqueio de gravação quando a estrutura local básica é inválida. Recuperação mediante abertura de backup válido.
+Use Copiar ou Copiar detalhes para guardar o resultado. Registrar adiciona o cálculo ao histórico quando habilitado. Os botões Fazer e Agendar encaminham a data calculada ao formulário da ação; confira o nome e, no compromisso, o horário antes de salvar. Assim, uma data descoberta deixa de ser apenas uma informação e passa a orientar uma atividade concreta. Os rascunhos por modalidade ajudam a retomar cálculos anteriores.
 
-## v1.13.3 — Consolidação técnica
-Validação completa na leitura local, aviso de conflito entre abas, restauração de preferências a partir dos valores originais, bloqueio de atualização quando mapas não podem ser preservados, redução de gravações redundantes e respeito à preferência de movimento reduzido. Correlações explicitam o possível viés dos dias sem registro. Permanecem as limitações de localStorage, concorrência não atômica e rascunhos de formulários não registrados.
+[Voltar ao sumário](#sumário)
 
-### v1.14.0 — NetReviews
-Sistema > NetReviews abre o monitor integrado de conexão, com nota, indicadores, fila de servidores e gráfico. Iniciar/Pausar controla as requisições HTTP externas; fechar ou recolher pausa a coleta. Até 2.000 medições são preservadas no JSON geral. Adaptado de NetReviews (Magpe, MIT; LICENSE-NetReviews). Não mede ping ICMP nem velocidade de download.
+<a id="capitulo-15"></a>
 
-## v1.14.1
-NetReviews: nota e gráfico em proporção 20/80, monitoramento automático e painel compacto.
+## 15. Mapeadora — organizar ideias visualmente
 
-## v1.14.2
-Botão de paleta na barra superior: alterna os oito temas em ciclo, preserva o modo claro/escuro e salva a preferência no JSON geral.
+A Mapeadora permite representar ideias como caixas conectadas. Ao contrário de uma lista linear, um mapa evidencia relações, hierarquias e caminhos alternativos. É especialmente útil para estudar, planejar textos e decompor problemas.
 
-## v1.15.1
+Abra **Ferramentas → Mapeadora**. No menu de mapas, escolha Novo mapa. Utilize Nó para criar uma caixa independente, Filho para desenvolver uma ideia subordinada e Irmão para criar outra ideia no mesmo nível. Selecione uma caixa e use Editar para alterar o texto. Arraste os elementos para organizar o espaço e use os controles de zoom ou Ajustar à tela para recuperar a visão geral.
 
-Aparência: modo automático, fonte, tamanho, intensidade, arredondamento, opacidade e animações; preferências incluídas no JSON geral.
+### Exemplo: planejar uma apresentação
 
-## v1.15.2 — Interface
-Configurações > Interface: densidade, página inicial, dicas contextuais e restauração opcional das janelas de ferramentas. As dimensões continuam sob controle dos mecanismos individuais das ferramentas.
+Crie uma caixa central chamada Apresentação. Acrescente filhos para Introdução, Desenvolvimento e Conclusão. Em Desenvolvimento, crie caixas para dados, exemplos e argumentos. Use cores para distinguir assuntos, mantendo o mesmo significado para cores semelhantes. Selecione várias caixas quando precisar reorganizar um conjunto. Duplicar reaproveita elementos; Excluir remove a seleção. Os controles de desfazer e refazer permitem corrigir mudanças. Quando uma conexão estiver selecionada, Inverter altera a direção da seta.
 
-## v1.15.3 — Preferências
-Preferências regionais: formatos de data, hora e números, moeda de referência, ordem semanal dos hábitos e confirmação de exclusão de registros. A moeda não converte valores nem altera orçamentos existentes.
+Para compartilhar o resultado, use Gerar PDF. Escolha o formato, a orientação e o fundo; confira a prévia e baixe o documento. O PDF é uma representação para leitura, não um substituto do mapa editável. Preserve os mapas no backup geral do Orbitar.
 
-## v1.15.4 — Ações
+Uma boa prática é transformar os elementos que exigem execução em tarefas de Fazer, manualmente, e reservar um período de Focar para desenvolver o mapa. O benefício está em tornar visível a estrutura do pensamento, sem exigir que todas as ideias sejam tarefas imediatamente. Evite caixas com parágrafos extensos: palavras-chave facilitam a leitura das conexões.
 
-Preferências de ações: prioridade e ordenação de tarefas, visibilidade das concluídas, dias padrão de hábitos e duração de foco e pausa. Não altera registros existentes.
+[Voltar ao sumário](#sumário)
 
-## v1.15.5 — Ferramentas
-Configurações > Ferramentas: histórico inicial da Calculadora, modalidade inicial da Datadora e precisão/notação inicial da Conversora. Preferências validadas no JSON geral; redefinir não apaga dados. Aplicação na inicialização das ferramentas, preservando precisão e notação de conversões já salvas.
+<a id="capitulo-16"></a>
 
-## v1.15.6 — Notificações
+## 16. Orçadeira — planejar e comparar custos
 
-Configurações de lembretes de Agendar: ativação, avisos internos, notificações do sistema e ocultação do nome do acontecimento. Permissão e teste disponíveis na janela. Preferências no JSON geral; permissão do navegador não é exportada. Lembretes dependem do aplicativo em execução.
+A Orçadeira organiza propostas e estimativas financeiras. Abra **Ferramentas → Orçadeira**, escolha Novo e dê um nome ao orçamento. Preencha Descrição, Quantidade, Preço unitário (R$) e, se desejar, Categoria. Pressione Adicionar para registrar cada item. Use Editar para corrigir valores. A ferramenta calcula o subtotal de cada linha e reúne os custos.
 
-## v1.15.7 — Armazenamento
+Por exemplo, para uma pequena reforma, registre três latas de tinta a R$ 80 e dois pincéis a R$ 15. O subtotal será R$ 270. Em Valores financeiros, informe desconto percentual ou fixo, frete, taxas e outros acréscimos. Um frete de R$ 30, sem desconto nem outros acréscimos, eleva o total a R$ 300. O limite opcional permite confrontar o planejamento com o valor disponível; Realizado registra o gasto efetivo informado pelo usuário. Pressione Aplicar valores.
 
-Configurações > Armazenamento: escolha entre pasta e downloads para o backup geral, consulte estimativas de uso e exporte o JSON. A preferência é portátil; permissões e pasta não são. Nenhum dado é excluído.
+Em Condições, registre fornecedor, pagamento, prazo de entrega, garantia e observações. Salve as condições. Para avaliar alternativas, crie ou duplique orçamentos e ajuste os itens de cada proposta. Em Comparar, selecione pelo menos dois orçamentos distintos (até três). Examine tanto os totais quanto as condições: o menor preço nem sempre representa a melhor escolha. Use PDF para visualizar e baixar uma versão do orçamento.
 
-## v1.15.8 — Privacidade
+Mantenha propostas separadas para não misturar fornecedores. Depois de decidir, crie em Fazer as providências necessárias e em Agendar os compromissos de entrega. A Orçadeira auxilia a decisão e a transparência dos custos; não realiza pagamentos nem confirma preços com fornecedores. Atualize manualmente os valores quando receber novas cotações.
 
-Configurações > Privacidade: confirmação opcional de exportação do JSON completo, ocultação prioritária dos nomes nos lembretes e acesso à análise pessoal. Preferências portáteis; sem criptografia ou exclusão de dados.
+[Voltar ao sumário](#sumário)
 
-## v1.15.9 — Acessibilidade
+<a id="capitulo-17"></a>
 
-Configurações > Acessibilidade: foco de teclado reforçado, links sublinhados e movimento reduzido na interface principal. Preferências portáteis no JSON geral; redução de movimento do sistema respeitada.
+## 17. Cronografadora — planejar projetos ao longo do tempo
 
-## v1.15.10 — Atalhos
+A Cronografadora organiza etapas, datas, progresso e dependências. Abra **Ferramentas → Cronografadora**, escolha Novo e nomeie o cronograma. Em Nova etapa, informe Etapa, Início, Término e Progresso (%). Você pode acrescentar responsável, prioridade, cor e relação com uma etapa superior. Marque Marco para representar um acontecimento pontual, com início e término na mesma data.
 
-Iniciar reúne Salvar, Abrir e Arquivo. Arquivo agrupa conteúdos arquivados em gavetas por ação; Restaurar devolve o registro à origem. Configurações > Atalhos permite ativar ou desativar os atalhos globais de Salvar e Abrir; as preferências integram o JSON geral.
+Imagine um projeto de publicação: pesquisa de 1 a 3 de julho, redação de 4 a 8 e revisão de 9 a 10. Cadastre essas etapas e um marco de publicação. Atualize o progresso conforme as entregas avancem, sem confundir percentual concluído com tempo efetivamente trabalhado.
 
-## v1.15.11 — Redefinir
+### Dependências e acompanhamento
 
-Configurações > Redefinir permite restaurar categorias selecionadas, com confirmação e preservação dos conteúdos. Os padrões são gravados no estado geral e acompanham o JSON. A privacidade analítica em Dados e as permissões do navegador não são alteradas.
+Em Dependências, selecione a etapa dependente, a predecessora e o tipo de vínculo. Término–Início indica que uma etapa depende do término de outra; Início–Início relaciona os inícios; Término–Término relaciona os términos; Início–Término relaciona o início da predecessora ao término da dependente. Use Vincular ou Desvincular. Reprogramar propõe adiamentos para resolver conflitos; confira as alterações antes de confirmar.
 
-## v1.15.13 — Integração
+Alterne entre Gantt e Linha do tempo. Escolha a escala de dias, semanas, meses, anos ou projeto inteiro. Hoje reposiciona a visualização. Os indicadores resumem progresso, etapas concluídas, em andamento, pendentes e atrasadas. A exportação PDF oferece formatos A4 e A3.
 
-Menu: Iniciar, Ações, Ferramentas, Dados, Configurações, Sistema e Ajuda. Atalhos em lista vertical com controle geral para comandos de arquivo, Mapeadora e Calculadora. Navegação acessível por teclado permanece disponível. Preferência integrada ao backup e à redefinição.
+Selecione uma etapa e use Fazer para preparar uma tarefa com a data de término. Para um marco, Agendar prepara um compromisso. Revise e salve os formulários resultantes. O cronograma mostra o plano; as ações registram a execução. Essa separação ajuda a detectar atrasos sem inventar horas trabalhadas. Use o cronograma para orientar prioridades e Meu Dia para observar o esforço efetivamente registrado.
 
-## v1.15.13 — Ajuste de Atalhos
-Lista compacta, janela mais larga e rolagem somente quando necessária para manter o conteúdo acessível.
+[Voltar ao sumário](#sumário)
 
+<a id="capitulo-18"></a>
 
-## Gamificação — v1.16.73
-Configurações > Gamificação permite ativar ou desativar a área de jogos (desativada inicialmente). O botão Gamificação, entre Configurações e Sistema, abre Início quando habilitado; caso contrário, abre a configuração. O perfil possui nome ou apelido e 12 avatares em três colunas. A seleção e o nome são salvos localmente e no JSON completo, inclusive quando a área está desativada. Os avatares são recursos fixos em cache offline, com colorização pelo tema via CSS. Não há XP, Loja ou Ateliê nesta etapa.
+## 18. Memorizadora — aprender pela recuperação ativa
 
-## Identidade — v1.16.74
-Página de perfil com avatar, nome, XP persistido (zero por padrão), 36 espaços de conquistas e 60 espaços de inventário (12 armas, 36 elixires, 12 jaquetas). Munições excluídas. Loja e concessão de XP/conquistas ainda não implementadas.
+A Memorizadora trabalha com cartões de pergunta e resposta, organizados em baralhos. Em **Ferramentas → Memorizadora**, escolha Novo baralho e dê um nome ao assunto. Pressione Novo cartão, escreva uma pergunta em Frente / pergunta e a resposta em Verso / resposta. Salve o cartão. Prefira perguntas curtas, com uma ideia por cartão.
 
-## Loja — v1.16.75
-60 artigos únicos, preços provisórios: armas 300 XP, elixires 100 XP, jaquetas 500 XP. Compra debita saldo e registra propriedade no perfil; sem efeito consumível. Imagens disponíveis offline. A concessão de XP permanece pendente.
+Para aprender vocabulário, por exemplo, crie um cartão com a pergunta “O que significa deadline?” e a resposta “Prazo final”. Tente lembrar antes de pressionar Mostrar resposta. O objetivo é recuperar a informação da memória, não apenas reconhecer o texto quando ele aparece.
 
-## Vitrine — v1.16.76
-Catálogo em três colunas com busca, categorias, ordenação, página individual acessível pela imagem, descrição ampliada, artigos relacionados e confirmação de compra. Mantém os preços e a persistência da versão anterior.
+Em Estudar, escolha a quantidade de cartões, a ordem Sequencial ou Aleatória e o modo Revisões de hoje ou Todos os cartões. Pressione Iniciar. Depois de tentar responder, revele a resposta e avalie seu desempenho: Não lembrei, Difícil, Bom ou Fácil. Essas avaliações alimentam o agendamento de revisões. Seja criterioso: marcar Fácil sem realmente recordar reduz a utilidade do método.
 
-## Galeria — v1.16.77
-Ateliê com 48 quadradinhos de 10 XP, sorteio sem repetição, 12 salões com 12 obras cada, retorno ao Ateliê e progresso salvo no perfil e no JSON geral.
+A pesquisa e os filtros Todos, Novos, Pendentes hoje e Revisão futura ajudam a localizar cartões. Indicadores apresenta estatísticas e previsão de revisões dos próximos sete dias. Você pode renomear, duplicar e excluir baralhos, editar cartões e movê-los entre baralhos preservando as revisões. Ao modificar o conteúdo de um cartão, considere que seu histórico de aprendizagem pode ser reiniciado.
 
-## v1.16.79
+Use Fazer, Agendar ou Focar para preparar uma sessão de estudo. Após concluir uma sessão, Lançar estudo abre um formulário com duração aproximada e resumo das avaliações; revise antes de salvar. Evite registrar duas vezes o mesmo esforço. A ferramenta favorece a regularidade e a recuperação ativa, mas não garante memorização: combine revisões com compreensão e aplicação prática.
 
-- Identidade: margem superior de 12 px, igual aos demais painéis da gamificação.
+[Voltar ao sumário](#sumário)
 
-### v1.16.80 — Economia integrada
-Focar 25, Habituar 20, Fazer 15, Lançar 10 e Agendar 5 XP/h. Fases de 480 h (12 fases). Foco contabilizado ao encerrar a sessão; tarefas pelo cronômetro próprio ao concluir; hábitos por duração informada ao cumprir a meta; lançamentos novos pela duração registrada (data/hora de término); agenda por confirmação de ocorrência encerrada e duração realizada. Intervalos sobrepostos recebem a maior taxa, sem duplicar horas, durante a jornada. Créditos registrados são permanentes; edições e exclusões não estornam XP. Dados anteriores preservam o saldo e a taxa histórica. Preços: armas 300, elixires 100, jaquetas 500, quadrados 10 XP (48 por obra). Sem XP por navegação. Dados de duração manual são autodeclarados.
+<a id="capitulo-19"></a>
 
-## v1.16.92 — Conhecimento institucional do Orbit
-Base de orientação incorporada às instruções compartilhadas dos provedores de IA. Não consulta registros pessoais nem executa ações. Modo Demonstração permanece simulado.
+## 19. Conversora — transformar unidades com clareza
 
-## v1.16.93 — Contextualização do Orbit
+Abra **Ferramentas → Conversora**. Escolha Categoria, informe Valor e selecione as unidades De e Para. O resultado é atualizado conforme os campos são modificados. Por exemplo, converta 2,5 quilômetros em metros: o resultado esperado é 2.500 metros. Inverter unidades troca origem e destino, mantendo o valor de entrada; Limpar remove esse valor.
 
-Em Configurações > Inteligência, habilite a solicitação de contexto e salve. Cada mensagem exige confirmação com prévia dos dados e provedor. A recusa envia somente a conversa. A projeção inclui até 20 registros ativos por categoria e totais de ferramentas compatíveis; exclui notas, anexos, credenciais e estado bruto. Respostas anteriores permanecem no histórico até limpar a conversa. A IA não modifica registros.
+Ajuste Algarismos significativos (de 1 a 15) e Notação (Automática, Decimal ou Científica) conforme a necessidade. Mais dígitos exibidos não tornam uma medida original mais precisa. Use Todas as unidades para consultar resultados simultâneos dentro da categoria selecionada.
 
-## v1.16.94 — Privacidade da conversa
-Respostas geradas com contexto autorizado continuam visíveis, mas não são reenviadas automaticamente ao provedor. Trocar provedor ou modelo limpa a conversa e invalida respostas pendentes. Mensagens digitadas pelo usuário continuam no histórico normal; não há garantia de exclusão de dados já enviados ao provedor.
+Registrar guarda a conversão no Histórico; Favoritar guarda a combinação para reutilização. Abra essas coleções e escolha Usar para recuperar uma entrada. Enviar para ações permite preparar registros em Fazer, Capturar ou Lançar. Confira o formulário antes de salvar. Uma conversão não equivale, por si só, a uma duração de trabalho.
 
-## v1.16.95 — Transparência contextual
-Respostas com contexto autorizado recebem identificação no histórico e não são lidas automaticamente em voz alta, mesmo com voz ativada. O histórico continua temporário.
+O benefício é reduzir erros de unidade em estudos, receitas e projetos. Verifique sempre a categoria e o sentido da conversão. Para cálculos críticos, confirme os resultados e os critérios de arredondamento com uma referência apropriada. A Conversora complementa a Calculadora e a Orçadeira, mantendo o planejamento no mesmo ambiente.
 
-## v1.16.96 — Limpeza consciente
-Limpar a conversa exige confirmação quando há mensagens ou resposta pendente; não apaga dados já enviados ao provedor. A projeção contextual tolera registros nulos e preserva valores booleanos permitidos.
+[Voltar ao sumário](#sumário)
 
-## v1.16.97 — Recuperação de mensagens
-Em caso de falha, o texto digitado retorna ao campo se estiver vazio. O contexto autorizado é enviado integralmente, sem truncamento posterior à prévia. A projeção aceita estado ausente.
+<a id="capitulo-20"></a>
 
-## v1.16.98 — Segurança das conexões
-Gemini rejeita redirecionamentos HTTP nas conversas. Provedores online compartilham diagnóstico de erros HTTP sem exibir mensagens arbitrárias do servidor.
+## 20. Meu Dia — compreender o tempo vivido
 
-## v1.17.0 — Janela Orbit
-Layout horizontal adaptativo, histórico com rolagem própria, composição fixa e laboratório em painel sobreposto.
+Meu Dia reúne registros de uma data em uma visão cronológica. Em vez de depender da memória para reconstruir a rotina, você pode consultar atividades, durações e acontecimentos registrados. A página ajuda a distinguir intenção de execução e a perceber quanto tempo foi efetivamente dedicado às ações.
 
-## v1.17.2 — Expressividade
-Enter envia; Shift+Enter insere linha. Laboratório oculto. Provedores remotos podem selecionar gestos validados; fala preserva gesto e expressão modular.
+### Como consultar
 
-### v1.17.2
-Contexto desativado por padrão; autorização manual ou durante a sessão no Orbit. Voz independente do contexto, com controles Ouvir e Parar e diagnóstico visível.
+1. Abra Dados → Meu Dia.
+2. Escolha a data no calendário, use as setas para avançar ou retroceder, ou pressione Hoje para retornar à data atual.
+3. Use Etiquetas para restringir a consulta a um contexto, como Estudos ou Trabalho. Confira o filtro antes de interpretar os totais.
+4. Observe a distribuição de tempo, os indicadores e o registro cronológico. Quando a atividade ainda existe, seu nome na tabela permite acessar o controle correspondente.
+5. Consulte a evolução diária nos intervalos de 7, 15, 30 ou 365 dias. Use Imprimir para abrir a impressão do navegador, que também pode oferecer a opção de salvar em PDF.
 
-## v1.17.3 — Motor emocional
-109 emoções catalogadas; comandos naturais explícitos, estado temporário e imagem emocional durante a voz. As imagens emocionais são estáticas; gestos modulares continuam disponíveis quando não há emoção específica.
+### Entender os indicadores
 
-## v1.17.4 — Personalidade
-Pet fictício com temperamento no diálogo e memória emocional de cinco minutos na sessão. Limpar conversa reinicia a memória. Provedores recebem apenas o identificador emocional validado; nenhuma informação adicional de registros é enviada.
+As barras horizontais mostram a distribuição do tempo entre Focar, Habituar, Fazer, Lançar e Agendar. A maior duração serve de referência visual para as demais. O descanso programado aparece separadamente: não representa trabalho nem gera XP temporal.
 
-### v1.17.5
-Correção do ciclo de animação e retorno à composição modular durante a fala.
+Com a análise pessoal ativa, sete indicadores complementam a consulta. Eventos do dia conta alterações registradas, não necessariamente atividades distintas. Dias registrados indica quantos dias possuem tempo registrado no intervalo de 30 dias. Média por dia considera os dias com tempo; Mediana representa o valor central dessas durações. Variação compara períodos; Parcela em foco expressa a participação do foco no tempo consolidado; Tarefas dentro da estimativa compara tarefas concluídas elegíveis com suas previsões. Um traço pode indicar ausência de dados suficientes, não um resultado igual a zero.
 
-### v1.17.6
-Preserva a imagem emocional durante a fala e por oito segundos após seu término. Movimentos gerais permanecem ativos; sincronização labial modular não se aplica às imagens completas.
+### Ler a cronologia sem contar duas vezes
 
-### v1.17.7 — Reconstrução visual (pré-validação)
-Motor procedural Canvas com seis carcaças, 40 expressões, seleção local, cor temática e animações independentes. O acervo legado permanece no pacote por compatibilidade; a interface flutuante e a integração das novas preferências ao backup ficam para a etapa seguinte. Movimento labial aproximado. A aparência precisa de aprovação visual.
+A tabela apresenta Horário, Atividade e Duração. Eventos administrativos, como criação ou reabertura, podem aparecer sem duração. Não atribua minutos a esses acontecimentos por suposição. O total consolidado, no rodapé, evita contar duas vezes intervalos simultâneos.
 
-### v1.17.8 — Orbit flutuante (pré-validação)
-Cabeça diretamente sobre a interface, arrastável, com balões, seleção e tamanho persistidos em aiPrefs. Acervo PNG antigo e laboratório removidos; catálogo semântico preservado. Voz aproximada, reações locais e integração com adaptadores existentes. Validação visual e provedores reais pendentes.
+Exemplo fictício: uma tarefa foi executada das 9h às 10h, com uma sessão de foco vinculada das 9h15 às 9h45. Embora existam dois registros, o tempo consolidado desse intervalo é uma hora, não uma hora e meia. A distribuição considera a prioridade temporal das ações. Isso permite combinar ferramentas sem inflar o tempo vivido.
 
-### v1.18.0 — Consolidação
-Correção de posicionamento dos balões, cancelamento de fala e requisições, privacidade do contexto e restauração do recurso da Galeria. Acervo antigo removido.
+Use a evolução diária para investigar mudanças na rotina. Um dia sem registro não prova que você ficou inativo. Antes de comparar semanas, considere feriados, pausas, registros incompletos e mudanças de etiquetas. A finalidade é apoiar escolhas conscientes, não transformar cada minuto em obrigação.
 
-## v1.18.3 — Cofre seguro
-Em Inteligência, use Desbloquear para migrar chaves antigas ou abrir o cofre. A senha mestra (mínimo 12 caracteres) não é persistida. O backup inclui opcionalmente o envelope AES-256-GCM, com PBKDF2-SHA256 (600 mil iterações). A migração é necessária antes de novas gravações se houver chaves antigas. Backups antigos não são alterados. A criptografia não protege contra scripts maliciosos na sessão desbloqueada. O reconhecimento de voz fica para a próxima versão.
+<img src="docs/images/diagramas/tempo.svg" alt="Tempo consolidado sem duplicação" width="720">
 
-## v1.18.4 — Voz e conectividade
-Ditado pt-BR pela Web Speech API (pode utilizar serviço remoto), favicon PNG e monitor compacto com coleta compartilhada. O botão NetReviews abre o gráfico integrado; endereço externo oficial não consta nas fontes locais.
+*Tempo consolidado sem duplicação.*
 
-## v1.18.5 — Sessão unificada
-Senha mascarada na entrada, PIN opcional e cofre em memória durante a sessão. NetReviews antes do Orbit. PIN reduz resistência a ataques offline. Dados pessoais fora do cofre não são criptografados.
+[Voltar ao sumário](#sumário)
 
-## v1.18.6 — Consolidação
-NetReviews sem barra de progresso; Configurações > Senha centraliza a troca de senha; balões do Orbit ampliados para 540 px, com adaptação a telas estreitas.
+<a id="capitulo-21"></a>
 
-## v1.18.7 — Despertar
-Abertura de quatro segundos com seis cabeças, tema ativo e símbolo orbital animado. Pular ou desativar Animações em Aparência. Restauração de backup reutiliza a senha da sessão; backups com senha diferente exigem confirmação. A senha fica apenas em memória durante a sessão.
+## 21. Dados — análises, autoconhecimento e relatórios
 
-### v1.18.32
-Cartões orbitais direcionam ao controle do registro e exibem estado semântico.
+O menu Dados oferece perspectivas complementares sobre os registros. A análise pessoal é voluntária: em Dados → Privacidade, você pode ativá-la e escolher a coleta de eventos de ações e aberturas de ferramentas. A ativação não reconstrói eventos antigos inexistentes. Quando disponíveis, as abas Registros e Tempo permitem alternar entre contagens e durações; muitos painéis oferecem períodos de 7, 30 ou 90 dias.
 
-### v1.18.33
-- Atualização dos indicadores orbitais em tempo real, pulsação acessível e progresso dos hábitos programados.
+### Acompanhar atividades e regularidade
 
-### v1.18.34
-- Legenda compacta dos cinco estados orbitais abaixo dos filtros.
+**Panorama:** comece pela visão geral. Escolha o período e compare eventos, dias registrados, tarefas concluídas e focos encerrados. A distribuição por ação mostra a composição dos registros. Uma criação seguida de conclusão pode gerar mais de um evento; portanto, não confunda a contagem com realizações únicas.
 
-### v1.18.37
-Meu Dia: consulta diária, intervalos consolidados e comparação de sete dias.
+**Tarefas:** consulte os registros de Fazer e examine as conclusões e o tempo associado. Compare o que foi planejado com o que realmente aconteceu. Se tarefas semelhantes frequentemente ultrapassam suas estimativas, experimente ajustar a previsão das próximas, em vez de interpretar a diferença como fracasso.
 
-## v1.18.37
-Meu Dia: gráficos de 7, 30 e 365 dias, totais e média por dia com tempo registrado.
+**Hábitos:** observe dias previstos, dias registrados, metas atingidas e pausas. Examine os resultados por hábito e por dia da semana. A proporção de metas atingidas entre registros não equivale à proporção entre todos os dias previstos. Um dia sem informação merece interpretação diferente de um dia registrado com meta não atingida.
 
-## v1.18.40
-Impressão da visualização atual dos relatórios e total diário dourado. Meu Dia inclui todos os registros e barras do período na impressão.
+**Ferramentas:** consulte a frequência de abertura das ferramentas auxiliares e compare períodos. Abrir a Calculadora várias vezes não demonstra quanto tempo foi dedicado a cálculos. Restaurar uma ferramenta pela bandeja não equivale a uma nova abertura pelo menu. Essas contagens ajudam a reconhecer preferências, não a medir produtividade.
 
-## v1.18.41
-Meu Dia: período de 15 dias, escala vertical em horas e rótulos de distribuição alinhados.
+### Investigar padrões
 
-## v1.18.42
-Estabilização: histórico sem novos nomes duplicados, testes alinhados ao menu Meu Dia e repetição da escala dos gráficos impressos.
+**Ritmos:** selecione o período e observe os eventos por faixa horária, dia da semana e hora. O horário do registro pode diferir do horário da atividade, especialmente em Lançar. Use a perspectiva temporal quando quiser examinar durações. O descanso programado é apresentado separadamente.
 
-## v1.18.45
-Descanso automático: aviso imersivo ou discreto, opção desativada e estado orbital turquesa.
+**Descobertas:** leia as observações calculadas a partir dos registros e as informações sobre a amostra. Elas podem sugerir perguntas úteis, como o que mudou entre duas partes de um período. Se faltarem dados, o aplicativo pode não apresentar uma descoberta.
 
-## v1.18.46
-Avisos sonoros opcionais nas transições de descanso e mensagens locais variadas.
+**Correlações:** examine associações entre variáveis registradas no mesmo dia. O cálculo temporal de Pearson exige pelo menos cinco dias pareados e variação nas medidas. Uma associação entre foco e hábitos não demonstra que um provoca o outro. Dias sem registro não são automaticamente zeros, e a seleção de dias registrados pode influenciar os resultados.
 
-## v1.18.50
-Descanso programado registrado separadamente em Meu Dia e Ritmos, sem XP ou tempo trabalhado.
+### Refletir e acompanhar objetivos
 
-### v1.18.50
-Orbit apresenta serenidade e aviso local durante descanso, sem alterar conversas ou chamar IA.
+**Dimensões:** utilize a Roda da Vida para avaliar voluntariamente áreas como Saúde, Relacionamentos, Trabalho e Aprendizado. Escolha notas de zero a dez ou deixe Sem avaliação. Adicione dimensões pertinentes à sua realidade. Não existe uma nota ideal obrigatória; o gráfico é um ponto de partida para reflexão.
 
-## v1.18.50 — Notificações
-Avisos opcionais de início e término do descanso, mediante permissão do navegador. Não há agendamento com o aplicativo fechado.
+**Evolução:** acompanhe metas pessoais e seus percentuais de progresso. Registre avaliações históricas das dimensões para comparar mudanças ao longo do tempo. O percentual informado é uma avaliação do próprio usuário, não uma medição automática de sucesso.
 
-## v1.18.52 — Integridade temporal
-Registro cronológico contínuo; crédito de intervalos encerrados de Fazer sem aguardar conclusão; sessões curtas de Focar preservadas.
+**Reflexões:** registre observações voluntárias sobre sua experiência. Use o espaço para identificar aprendizados e pensar em ajustes possíveis. Relacione essas reflexões às informações de Meu Dia sem confundir observações pessoais com diagnósticos.
 
-### v1.18.54 — Compactação
-Filtro de status orbital compacto, com quebra responsiva sem rolagem horizontal.
+### Relatórios, gerenciamento e privacidade
 
-### v1.18.54
-- Focar: configurações e controles lado a lado, cronômetro compacto e histórico contínuo abaixo.
+Em **Relatórios**, selecione o período e navegue pelas seções com os controles Anterior e Próximo ou pelo seletor de seção. Exportar gera um relatório textual local. Nas páginas com Imprimir, confira a prévia antes de imprimir ou salvar em PDF. Os arquivos podem conter informações pessoais e não devem ser compartilhados indiscriminadamente.
 
-### v1.18.56 — Estrutura visual
-Estado de Focar separado do cronômetro, tipografia dimensionada pela coluna, volume contido e cabeçalhos compartilhados das caixas de ação. Sem mudanças nas regras temporais.
+Em **Gerenciamento**, consulte o inventário analítico e exclua grupos específicos apenas quando necessário. Verificar valida a estrutura do JSON geral, mas não garante a exatidão dos registros nem cria uma cópia. Use Salvar para exportar um backup antes de excluir dados.
 
-## v1.18.56
-Focar: regiões de configuração, concentração e ambiente; hierarquia e dimensões responsivas.
+Em **Privacidade**, desativar a análise interrompe sua utilização e coleta conforme as preferências, sem apagar automaticamente o histórico. Apagar é uma operação distinta, que exige confirmação e preserva as ações originais. Arquivos já exportados não são removidos. A análise local não envia dados analíticos por si só a serviços externos; o uso opcional do Orbit possui controles próprios de contexto.
 
-## v1.18.57 — Fazer
-Indicadores separados, execução agrupada e subtarefas identificadas; lógica temporal preservada.
+[Voltar ao sumário](#sumário)
 
-## v1.18.59 — Agendar
-Indicadores separados, campos agrupados e controles de execução responsivos.
+<a id="capitulo-22"></a>
 
-## v1.18.60 — Lançar
+## 22. Gamificação — transformar esforço em conquistas
 
-Indicadores, execução e histórico em regiões distintas; campos responsivos e metadados rotulados.
+A gamificação do Orbitar oferece uma representação simbólica do desenvolvimento pessoal. Em vez de competir com outras pessoas, você constrói uma coleção a partir do tempo dedicado às próprias atividades. O jogo é opcional: tarefas, hábitos, concentração e análises continuam úteis mesmo quando ele está desligado. Uma conquista não mede o valor de uma pessoa, nem substitui descanso, saúde ou resultados concretos.
 
-### v1.18.62 — Sobre
-Janela institucional Magpe Stack, versão dinâmica, links oficiais, licenças MIT verificadas e privacidade.
+### 22.1. Começar a jogar
 
-### v1.18.63 — Limpeza estrutural
-Removidos documentos intermediários de validação, protótipos textuais do Orbit e diagnóstico antigo da raiz. O histórico Git preserva os originais. Código funcional, testes, licenças e assets mantidos.
+Abra Configurações > Gamificação e selecione Ativar. Também é possível acessar o menu Gamificação, que apresenta o controle de ativação quando necessário. Na página Início, preencha Nome ou apelido e escolha um dos doze avatares disponíveis. A seleção é salva no perfil. Use os botões Início, Identidade, Loja e Galeria para navegar entre as áreas do jogo.
+
+Se desejar interromper a experiência, volte às configurações e selecione Desativar. O perfil permanece preservado, mas novos créditos do jogo não são concedidos enquanto ele estiver desativado. Não confunda o saldo do jogo com o histórico de atividades do aplicativo.
+
+### 22.2. Tempo, experiência e fases
+
+XP significa pontos de experiência. O Orbitar atribui pesos diferentes ao tempo elegível registrado pelas cinco ações temporais:
+
+| Ação | XP por hora |
+|---|---:|
+| Focar | 25 |
+| Habituar | 20 |
+| Fazer | 15 |
+| Lançar | 10 |
+| Agendar | 5 |
+
+Os pontos são proporcionais à duração, com saldo apresentado em unidades inteiras. Uma hora de concentração e uma hora de execução de tarefa, sem sobreposição, correspondem a 40 XP. Se ambas ocorrerem simultaneamente durante a mesma hora, a lógica de consolidação considera o maior peso, evitando premiar duas vezes o mesmo intervalo. Uma previsão de duração não equivale a tempo realizado. Agendar depende da confirmação do compromisso; hábitos negativos não recebem XP temporal. Pausas de recuperação também não geram pontos.
+
+A jornada possui doze fases de 480 horas, totalizando 5.760 horas elegíveis. A cada fase concluída, três conquistas são reveladas: um emblema, uma insígnia e uma medalha. O avanço depende das horas acumuladas, não do saldo disponível para compras. O código limita a progressão temporal a esse total; portanto, planeje as aquisições considerando o saldo que suas atividades efetivamente produzem.
+
+### 22.3. Identidade e Loja
+
+Em Identidade, consulte o avatar, o nome, o XP disponível, acumulado e gasto, as horas e as fases concluídas. A seção Conquistas reúne 36 espaços; Itens adquiridos apresenta a coleção pessoal. Selecione um item revelado para consultar seus detalhes.
+
+Na Loja, use Buscar artigos, os filtros de categoria e a ordenação por preço ou nome. Selecione um artigo para conhecer sua descrição e utilize Comprar quando houver saldo suficiente. Cada aquisição é única, desconta XP e transfere o artigo para Identidade.
+
+| Coleção | Quantidade | Preço unitário |
+|---|---:|---:|
+| Armas simbólicas | 12 | 300 XP |
+| Elixires | 36 | 100 XP |
+| Jaquetas | 12 | 500 XP |
+
+Os artefatos representam qualidades como disciplina e criatividade, sem combate real. Elixires não são medicamentos nem consumíveis; jaquetas não modificam o avatar nesta versão. A coleção completa da Loja custa 13.200 XP.
+
+### 22.4. Ateliê e Galeria
+
+Abra Galeria para encontrar o Ateliê. Uma obra desconhecida está encoberta por 48 quadradinhos. Escolha qualquer quadradinho ainda fechado e confirme a encomenda de 10 XP. A região adquirida revela parte da imagem; completar a obra custa 480 XP. Quando todos os quadradinhos forem revelados, a obra segue automaticamente para seu salão e outra pode ocupar o Ateliê.
+
+A Galeria possui doze salões com doze obras cada, totalizando 144 imagens. Um salão abre quando recebe sua primeira obra. Entre pela porta disponível, selecione uma imagem conquistada para ampliá-la e use Voltar para retornar ao Ateliê. A coleção integral da Galeria custa 69.120 XP, além das compras opcionais da Loja.
+
+### 22.5. Uma estratégia pessoal
+
+Imagine que você acumulou 100 XP estudando e realizando tarefas. Pode adquirir um elixir ou revelar dez quadradinhos de uma obra. Escolha a recompensa que mais significado possui para você. Não é necessário acelerar a jornada: mantenha registros honestos, respeite as pausas e acompanhe o progresso também em Dados > Meu Dia. Salve periodicamente o arquivo geral do Orbitar para preservar seu perfil e suas coleções junto aos demais registros.
+
+<img src="docs/images/diagramas/xp.svg" alt="Experiência por hora elegível" width="720">
+
+*Experiência por hora elegível.*
+
+<img src="assets/avatars/01-avatar-masculino.png" alt="Exemplo de avatar" width="180">
+
+*Exemplo de avatar.*
+
+<img src="assets/avatars/02-avatar-feminino.png" alt="Outro exemplo de avatar" width="180">
+
+*Outro exemplo de avatar.*
+
+<img src="assets/condecoracoes/emblemas/01-despertar.png" alt="Emblema Despertar" width="180">
+
+*Emblema Despertar.*
+
+<img src="assets/condecoracoes/insignias/01-clareza.png" alt="Insígnia Clareza" width="180">
+
+*Insígnia Clareza.*
+
+<img src="assets/condecoracoes/medalhas/01-despertar.png" alt="Medalha Despertar" width="180">
+
+*Medalha Despertar.*
+
+<img src="assets/loja/armas/01-espada-acao.png" alt="Espada simbólica" width="180">
+
+*Espada simbólica.*
+
+<img src="assets/loja/jaquetas/01-despertar.png" alt="Jaqueta Despertar" width="180">
+
+*Jaqueta Despertar.*
+
+<img src="assets/loja/elixires/01-foco.png" alt="Elixir Foco" width="180">
+
+*Elixir Foco.*
+
+<img src="assets/galeria/portas/01-cosmos.png" alt="Porta Cosmos" width="180">
+
+*Porta Cosmos.*
+
+<details>
+
+<summary>Exemplo de pôster (revelação visual)</summary>
+
+
+
+<img src="assets/galeria/cosmos/01-galaxia-espiral.png" alt="Pôster Galáxia espiral" width="180">
+
+*Pôster Galáxia espiral.*
+
+</details>
+
+<details>
+
+<summary>Exemplo de pôster (revelação visual)</summary>
+
+
+
+<img src="assets/galeria/natureza/01-montanhas.png" alt="Pôster Montanhas" width="180">
+
+*Pôster Montanhas.*
+
+</details>
+
+[Voltar ao sumário](#sumário)
+
+<a id="capitulo-23"></a>
+
+## 23. Orbit: inteligência artificial e companhia digital
+
+O Orbit é o personagem interativo do Orbitar. Sua cabeça robótica flutua sobre a interface, sem ocupar uma janela convencional. Você pode arrastá-la para uma posição conveniente e conversar por meio de balões. O assistente é opcional: organizar tarefas, cultivar hábitos e consultar relatórios não depende de contratar um serviço de inteligência artificial.
+
+### 23.1. Primeira configuração
+
+Abra **Configurações > Inteligência**. Na seção Conexão, marque **Ativar Orbit** e escolha o provedor. A opção Demonstração permite conhecer a experiência sem contratar uma API, mas não equivale a uma conversa com um modelo remoto completo. A interface também oferece Gemini, Groq, OpenRouter, OpenAI, Anthropic, Personalizado e IA do navegador. A disponibilidade efetiva depende do serviço, do navegador e das credenciais.
+
+Para experimentar o Gemini, obtenha uma chave na plataforma oficial do provedor, selecione Gemini e preencha **Chave API**. Use **Modelos** para consultar as opções de conversa encontradas pelo aplicativo. Selecione uma delas ou informe um identificador válido no campo Modelo. Clique em **Testar** e, após receber a confirmação, em **Salvar**. Uma resposta de teste confirma a comunicação naquele momento, não garante acesso permanente nem gratuidade. Consulte as condições e limites do provedor antes de conversar extensivamente.
+
+Para a IA do navegador, utilize **Preparar IA local**. A execução depende do suporte do ambiente; não presuma que qualquer computador consiga executar um modelo integrado. A configuração Personalizado exige um endpoint HTTPS compatível, informado para a sessão.
+
+### 23.2. Conversação e personalização
+
+Com o Orbit ativo, utilize seu balão de entrada para escrever uma pergunta e enviar. Experimente solicitar uma explicação sobre planejamento semanal ou pedir sugestões para dividir uma tarefa extensa em passos menores. Arraste o personagem para longe dos controles que estiver utilizando.
+
+Na seção Preferências, você pode alterar o Nome, os Movimentos, as Expressões, a Velocidade da fala, a Frequência das reações e o tempo de Repouso. A opção Voz automática controla a leitura das respostas, quando suportada. Reduza movimentos e reações se preferir uma presença discreta. O personagem também possui opções próprias de aparência e tamanho. As expressões são recursos de comunicação visual, não evidência de sentimentos ou consciência.
+
+### 23.3. Contexto, segurança e privacidade
+
+O controle **Contexto** oferece Desativado, Manual e Sessão. Comece com o contexto desativado e autorize o compartilhamento somente quando precisar de uma análise contextual. Uma pergunta enviada a um provedor remoto sai do navegador; não confunda armazenamento local do Orbitar com processamento exclusivamente local de uma conversa.
+
+As credenciais são protegidas por um cofre criptografado AES-256-GCM com senha mestra. Os backups incluem o cofre criptografado, não uma lista de chaves em texto aberto. Utilize uma chave dedicada, com limites quando disponíveis. O botão **Esquecer** remove a chave do aplicativo; para invalidá-la no serviço, revogue-a também na plataforma do provedor. Não cole senhas ou documentos confidenciais em conversas.
+
+### 23.4. Um parceiro de reflexão
+
+Ao revisar a semana, consulte primeiro Meu Dia e os relatórios. Depois, formule uma pergunta específica, como: “Que mudanças posso experimentar para reservar mais tempo para estudar sem reduzir meu descanso?”. Forneça apenas os dados necessários. Compare as sugestões com os registros originais e escolha uma experiência pequena para a próxima semana.
+
+O Orbit pode ajudar a organizar ideias e formular perguntas, mas suas respostas podem conter erros. Não trate sugestões como diagnósticos, decisões automáticas ou comprovação de relações causais. A responsabilidade pelas escolhas continua sendo sua.
+
+[Voltar ao sumário](#sumário)
+
+<a id="capitulo-24"></a>
+
+## 24. Configurações e NetReviews
+
+Personalizar o Orbitar significa adaptar o ambiente de trabalho às suas necessidades, sem precisar reorganizar os registros existentes. Abra **Configurações** e explore as categorias conforme a necessidade.
+
+### 24.1. Um ambiente pessoal
+
+Em **Aparência**, escolha uma das oito paletas e ajuste o modo claro, escuro ou automático, a tipografia, o tamanho do texto, os cantos e a intensidade visual. Em **Interface**, configure a densidade, a página inicial e as preferências de restauração das janelas. Utilize **Preferências** para adequar a apresentação regional de datas, horários, números e moeda. Essas escolhas facilitam a leitura, mas não alteram o significado dos registros.
+
+Em **Ações**, ajuste a prioridade inicial e a ordenação das tarefas, os dias habituais e os tempos de concentração e descanso. Em **Ferramentas**, escolha a modalidade inicial da Datadora, a visibilidade do histórico da Calculadora e a precisão e notação da Conversora. Rascunhos existentes podem conservar suas próprias opções.
+
+Em **Acessibilidade**, experimente realçar o foco do teclado, sublinhar links ou reduzir animações. Consulte **Atalhos** para conhecer as combinações disponíveis, como Ctrl+S para salvar e Ctrl+O para abrir no Windows. Em **Redefinir**, selecione apenas as categorias cujas preferências deseja restaurar. Essa operação não equivale a apagar registros. As categorias Inteligência e Gamificação foram apresentadas nos capítulos anteriores.
+
+### 24.2. Notificações e conectividade
+
+Em **Notificações**, habilite os lembretes, escolha avisos internos ou notificações do sistema e utilize **Permitir** e **Testar**. O navegador controla a autorização. Não dependa exclusivamente desses lembretes para compromissos críticos: não há entrega garantida com o aplicativo fechado.
+
+Abra **Sistema > NetReviews** para acompanhar a qualidade da conexão por meio da nota e do histórico de latência. O ícone na barra superior oferece acesso compacto à nota e à janela completa. Compare medições em momentos diferentes, especialmente quando perceber lentidão. A latência representa o tempo de resposta das medições, não a velocidade contratada de download. Uma nota isolada não identifica a causa de uma falha. Utilize o recurso como apoio diagnóstico, não como garantia de desempenho.
+
+[Voltar ao sumário](#sumário)
+
+<a id="capitulo-25"></a>
+
+## 25. Persistência, privacidade e atualizações
+
+### 25.1. Salvar e recuperar o trabalho
+
+Os registros são mantidos no navegador. Para conservar uma cópia independente, utilize **Iniciar > Salvar**. Em **Configurações > Armazenamento**, escolha Pasta, quando disponível, ou Downloads. Autorize a pasta desejada e confira a mensagem de salvamento. O arquivo recebe um nome como `Orbitar-2026-12-14.json`. Na modalidade Pasta, o salvamento diário utiliza o mesmo nome; em Downloads, o navegador pode criar cópias numeradas.
+
+O JSON reúne registros, etiquetas, preferências e conteúdos portáveis das ferramentas. Se houver cofre de credenciais, o aplicativo oferece a escolha de incluí-lo criptografado ou exportar sem credenciais. O restante do JSON não é criptografado. Mantenha cópias em local protegido, especialmente antes de trocar de computador, limpar dados do navegador ou restaurar outro arquivo.
+
+Para recuperar uma cópia, selecione **Iniciar > Abrir**, escolha o JSON e leia a confirmação. A abertura substitui os dados locais, em vez de mesclar dois históricos. Salve o estado atual antes de confirmar. A versão documentada aceita arquivos JSON de até 20 MB e valida seu conteúdo. Permissões do navegador e da pasta precisam ser concedidas novamente quando necessário.
+
+**Iniciar > Arquivo** tem outra finalidade: consultar conteúdos arquivados por ação. Utilize **Restaurar** para devolvê-los à origem. Arquivar um registro não cria uma cópia de segurança.
+
+### 25.2. Proteção e manutenção
+
+Em **Configurações > Privacidade**, ative a confirmação de exportação e oculte nomes nos lembretes se compartilhar a tela. Em **Dados > Privacidade**, examine os controles de análise pessoal. Em **Senha**, utilize os campos de senha atual, nova senha e confirmação para alterar a proteção do cofre. Essa proteção não torna todo o armazenamento local criptografado. Evite compartilhar backups ou chaves API.
+
+Em **Sistema > Verificar**, consulte a versão atual e procure atualizações com conexão à internet. Quando uma nova versão estiver disponível, salve o trabalho, feche formulários pendentes e utilize **Atualizar**. Aguarde a ativação e o recarregamento. Se outra aba ativar uma versão, preserve alterações pendentes antes de recarregar. O serviço offline permite utilizar recursos locais já preparados, mas serviços externos continuam dependentes de conexão.
+
+Uma rotina recomendada é salvar ao final do expediente, conservar cópias de datas diferentes e verificar periodicamente se os arquivos estão acessíveis. Consulte **Ajuda > Sobre** para identificar a versão e os canais oficiais do projeto Magpe Stack.
+
+<img src="docs/images/diagramas/backup.svg" alt="Preservação dos registros" width="720">
+
+*Preservação dos registros.*
+
+[Voltar ao sumário](#sumário)
+
+<a id="capitulo-26"></a>
+
+## 26. Métodos e boas práticas — transformar registros em escolhas
+
+O Orbitar reúne recursos que podem ser utilizados separadamente ou como partes de uma rotina. Não é necessário preencher todas as ferramentas para começar. Escolha um objetivo concreto, registre apenas o que ajuda a alcançá-lo e amplie o método quando perceber uma necessidade real. As sugestões deste capítulo são práticas de utilização, não funções automáticas do aplicativo.
+
+### 26.1. Um ciclo diário simples
+
+1. Pela manhã, consulte Orbitar e Agendar para reconhecer compromissos e escolha em Fazer uma tarefa prioritária. Reserve espaço para imprevistos.
+2. Durante a execução, use Focar quando precisar de concentração. Vincule a sessão à atividade correspondente quando pertinente e respeite as pausas. Em Habituar, confirme as ocorrências realizadas conforme a modalidade configurada.
+3. Se surgir uma ideia durante o trabalho, guarde-a em Capturar e retome a atividade. Depois, examine a captura e decida se merece uma tarefa, um compromisso ou apenas uma anotação.
+4. Ao terminar o dia, registre em Lançar atividades realizadas fora do planejamento, informando somente durações conhecidas. Consulte Dados → Meu Dia e use Avaliar para registrar uma dificuldade, um aprendizado e uma possível mudança.
+
+### 26.2. Exemplo integrado: aprender um idioma
+
+Imagine uma estudante que deseja praticar inglês durante quatro semanas. Ela cria a etiqueta Inglês, organiza os conteúdos na Mapeadora e usa a Cronografadora para distribuir etapas. Em Habituar, configura uma prática recorrente de leitura; em Fazer, registra exercícios específicos; em Agendar, inclui uma aula semanal. A Memorizadora auxilia a revisão do vocabulário. Durante um exercício, uma sessão de Focar ajuda a proteger a atenção.
+
+Ao fim da semana, ela consulta Meu Dia e Ritmos com a etiqueta correspondente. Se os registros mostrarem que a prática matinal foi mais regular, pode experimentar manter esse horário na semana seguinte. O resultado não demonstra que a manhã seja universalmente melhor: é uma hipótese pessoal a testar.
+
+### 26.3. Revisar, ajustar e preservar
+
+Reserve um momento semanal para comparar períodos equivalentes, verificar tarefas pendentes e examinar hábitos. Diferencie ausência de registro de ausência de atividade. Use Dimensões para refletir sobre áreas da vida que merecem atenção. Se desejar, peça ao Orbit sugestões, respeitando as permissões de contexto e revisando suas respostas. A gamificação pode celebrar a continuidade, mas não deve incentivar registros artificiais nem substituir descanso.
+
+Ao encerrar a revisão, escolha uma mudança pequena e observável para a próxima semana. Salve uma cópia dos dados em Iniciar → Salvar e mantenha backups separados. O propósito do Orbitar é favorecer autonomia: medir o que importa, aprender com a experiência e ajustar o percurso sem confundir produtividade com valor pessoal.
+
+<img src="docs/images/diagramas/ciclo-diario.svg" alt="Ciclo diário integrado" width="720">
+
+*Ciclo diário integrado.*
+
+[Voltar ao sumário](#sumário)
+
+---
+
+© 2026 — Magpe Stack
