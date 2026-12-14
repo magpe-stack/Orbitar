@@ -1,4 +1,4 @@
-# Orbitar — v1.18.41
+# Orbitar — v1.18.42
 
 ## Executar
 Na pasta do projeto: `python -m http.server 8000`. Abra http://localhost:8000. O service worker requer localhost ou HTTPS. A primeira visita precisa de conexão ao servidor. A instalação e o offline dependem do navegador.
@@ -691,3 +691,6 @@ Impressão da visualização atual dos relatórios e total diário dourado. Meu 
 
 ## v1.18.41
 Meu Dia: período de 15 dias, escala vertical em horas e rótulos de distribuição alinhados.
+
+## v1.18.42
+Estabilização: histórico sem novos nomes duplicados, testes alinhados ao menu Meu Dia e repetição da escala dos gráficos impressos.
