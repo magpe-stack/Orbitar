@@ -2,7 +2,7 @@
 
 **Magpe Stack · Base funcional v1.18.64**
 
-[Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog Oficial do Orbitar](https://magpe-stack.github.io/Orbitar-Blog/)
+[Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html)
 
 Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
 
