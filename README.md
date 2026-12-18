@@ -1,8 +1,8 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.18.64**
+**Magpe Stack · Base funcional v1.19.41**
 
-[Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html)
+[Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
 Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
 
@@ -173,18 +173,17 @@ Fazer é o espaço para organizar entregas concretas. Uma tarefa tem um resultad
 1. Abra **Ações → Fazer** e escolha **Nova tarefa**.
 2. Informe um nome que descreva o resultado desejado. Em Data, indique o dia planejado.
 3. Escolha a prioridade Normal, Urgente ou Destaque do dia.
-4. Informe a previsão em minutos. Se não houver estimativa, deixe zero.
-5. Escreva as subtarefas, uma por linha, selecione etiquetas e pressione Salvar.
+4. Escreva as subtarefas, uma por linha, selecione etiquetas e pressione Salvar.
 
 Na caixa de execução, marque as subtarefas conforme avançar. Priorizar alterna a urgência; Adiar para amanhã altera a data; Algum dia retira a data definida. Esses comandos reorganizam o planejamento, não registram trabalho realizado.
 
 ### Acompanhar o esforço
 
-Os indicadores Previsto, Realizado, Restante e Foco vinculado ajudam a comparar intenção e execução. Iniciar abre uma sessão cronometrada; Pausar permite interrompê-la, confirmando o tempo dedicado. Retomar começa outra sessão. Descartar elimina apenas a sessão em andamento, mediante confirmação. Ao concluir a tarefa, utilize o comando de conclusão; Reabrir permite voltar a trabalhar nela. Consulte as sessões registradas para entender como o esforço se distribuiu.
+Os indicadores Realizado e Foco vinculado mostram o tempo efetivamente registrado. O botão Registrar abre um formulário com data e horário de início e de término; o total é calculado automaticamente. Iniciar abre uma sessão cronometrada; Pausar permite interrompê-la, confirmando o tempo dedicado. Retomar começa outra sessão. Descartar elimina apenas a sessão em andamento, mediante confirmação. Ao concluir a tarefa, utilize o comando de conclusão; Reabrir permite voltar a trabalhar nela. Consulte as sessões registradas para entender como o esforço se distribuiu.
 
 Se preferir concentrar-se em uma tarefa usando Focar, selecione-a no campo Atividade daquele recurso. Também é possível vincular um lançamento retroativo à tarefa. Não registre novamente um intervalo já contabilizado apenas para aumentar o indicador: a consolidação temporal considera sobreposições e não soma duas vezes o mesmo instante.
 
-**Exemplo:** Ana estima 60 minutos para preparar um relatório. Divide a tarefa em coletar informações, escrever e revisar. Trabalha 25 minutos pela manhã e 35 à tarde, interrompendo o cronômetro entre as sessões. Ao concluir, compara a previsão com o realizado. Se precisasse de mais tempo, isso seria informação útil para estimar trabalhos futuros, não um motivo para apagar registros.
+**Exemplo:** Ana divide o relatório em coletar informações, escrever e revisar. Trabalha das 9h às 9h25 e das 14h às 14h35. Pode usar o cronômetro ou registrar cada par de datas e horários com Registrar. O Orbitar calcula uma hora de dedicação, sem exigir contas manuais.
 
 Fazer ajuda a reduzir a carga de lembrar compromissos, explicitar prioridades e descobrir quanto tempo diferentes tarefas realmente exigem. A qualidade da entrega, entretanto, não pode ser medida apenas pela duração.
 
@@ -206,17 +205,17 @@ Em **Ações → Habituar**, escolha Novo hábito. O formulário possui três ab
 
 - **Geral:** nome, tipo, meta numérica, dias da semana e Empilhar após. Positivar representa um comportamento que se deseja praticar; Negativar, um comportamento que se deseja evitar; Mirar, uma meta quantitativa. Empilhar após associa o hábito a outro, como ler depois do café. O encadeamento não pode formar ciclos.
 - **Horários:** Livre permite registrar a prática sem sessões previamente marcadas. Programado permite adicionar horários nos períodos Madrugada, Manhã, Tarde e Noite. Selecione o período, adicione os horários e percorra as páginas quando houver mais sessões. A meta do hábito programado acompanha a quantidade de horários cadastrados.
-- **Duração:** escolha Sem duração ou Com duração. Para hábitos temporizados, configure horas e minutos e a forma de contabilização: Cronômetro, Manual ou Previsto. Os horários programados também admitem minutos próprios.
+- **Duração:** escolha Sem duração ou Com duração. Para hábitos temporizados, não é necessário informar previamente quantas horas ou minutos. Registre o tempo real com cronômetro ou início e término; os horários programados indicam quando lembrar da sessão, não quanto tempo foi gasto.
 
 Selecione pelo menos um dia da semana, atribua etiquetas e salve. Um hábito pode ser livre sem duração, livre com duração, programado sem duração ou programado com duração. Escolha a combinação que melhor representa a atividade, em vez de forçar todas as práticas a terem um cronômetro.
 
 ### Executar e interpretar
 
-A caixa do hábito apresenta a sequência e o progresso de hoje. Nos hábitos livres sem duração, Concluir registra uma realização. Nos temporizados, utilize o controle de tempo ou o registro correspondente à forma de contabilização. Nos programados, consulte as sessões do dia e registre cada ocorrência individualmente. É possível selecionar um dia anterior no campo Dia das sessões. Evite confirmar uma duração prevista se ela não corresponder ao que aconteceu.
+A caixa do hábito apresenta a sequência e o progresso de hoje. Nos hábitos livres sem duração, Concluir registra uma realização. Nos temporizados, utilize o cronômetro ou Registrar, informando início e término reais. Nos programados, consulte as sessões do dia e registre cada ocorrência individualmente. Use Dia das sessões ou Dia do registro para lançar um intervalo em dia anterior. O início deve pertencer ao dia selecionado; o término pode ocorrer no dia seguinte.
 
 A sequência representa a continuidade nos dias aplicáveis. Congelar hoje permite sinalizar uma exceção na sequência; Descongelar hoje desfaz essa escolha. Congelar não equivale a praticar o hábito. Os dias não selecionados não constituem obrigações diárias.
 
-**Exemplo:** Bruno deseja ler de segunda a sexta por 20 minutos. Cria um hábito Positivar, Programado, com um horário às 19h e duração de 20 minutos. Nos dias em que lê menos, registra a duração efetiva. Para lembrar uma ação breve, como regar uma planta, pode criar um hábito sem duração e apenas confirmar a realização.
+**Exemplo:** Bruno deseja ler de segunda a sexta. Cria um hábito Positivar, Programado, com um horário às 19h. Depois de ler, registra os horários de início e término ou conclui o cronômetro. Para lembrar uma ação breve, como regar uma planta, pode criar um hábito sem duração e apenas confirmar a realização.
 
 Hábitos negativos podem ter acompanhamento de progresso, sequência e registros, mas seus intervalos não integram o tempo produtivo consolidado nem geram XP temporal. Hábitos positivos sem duração também não inventam minutos. A finalidade é apoiar a regularidade, não premiar a ausência de um comportamento com horas fictícias.
 
@@ -262,13 +261,13 @@ Na gamificação, Focar possui o maior peso temporal entre as cinco ações eleg
 
 Agendar é indicado para acontecimentos com data e hora, como reuniões, aulas e consultas. A agenda representa o que está previsto; a confirmação e o registro temporal representam o que efetivamente aconteceu.
 
-Em **Ações → Agendar**, escolha Novo acontecimento. Informe o nome, a data e hora e a previsão em minutos. Em Repetir, selecione Único, Diário, Semanal ou Mensal. O campo Alertar permite informar quantos minutos antes deseja receber um aviso; deixe-o vazio quando não precisar. Selecione etiquetas e salve. Permitir notificações solicita a autorização do navegador, sem garantir avisos quando o aplicativo estiver indisponível.
+Em **Ações → Agendar**, escolha Novo acontecimento. Informe o nome e a data e hora de início agendado; se o compromisso tiver um término marcado, informe-o também. Esse horário opcional não comprova realização. Em Repetir, selecione Único, Diário, Semanal ou Mensal. O campo Alertar permite informar quantos minutos antes deseja receber um aviso; deixe-o vazio quando não precisar. Selecione etiquetas e salve. Permitir notificações solicita a autorização do navegador, sem garantir avisos quando o aplicativo estiver indisponível.
 
-Na caixa do compromisso, confira Previsto, Realizado e as ocorrências cumpridas. Selecione a ocorrência correspondente, informe a duração efetiva e use Confirmar, ou utilize Iniciar para cronometrar a execução. Consulte o histórico antes de registrar novamente uma ocorrência. A recorrência organiza compromissos sucessivos sem exigir a criação manual de um novo registro para cada data.
+Na caixa do compromisso, confira Realizado e as ocorrências cumpridas. Selecione a ocorrência correspondente, use Registrar e informe o início e término reais, ou utilize Iniciar para cronometrar a execução. A duração é calculada automaticamente; os horários reais podem diferir dos horários agendados. Consulte o histórico antes de registrar novamente uma ocorrência. A recorrência organiza compromissos sucessivos sem exigir a criação manual de um novo registro para cada data.
 
-**Exemplo:** uma reunião semanal ocorre às quartas, às 10h, com previsão de 45 minutos. Cadastre a repetição semanal e um alerta de dez minutos. Se a reunião durar 30 minutos, registre 30; se for cancelada, não confirme uma execução inexistente. Na semana seguinte, registre a nova ocorrência separadamente.
+**Exemplo:** uma reunião semanal está marcada para quarta às 10h. Cadastre a repetição semanal e um alerta de dez minutos. Se a reunião começar às 10h05 e terminar às 10h35, registre essas datas e horários; se for cancelada, não confirme uma execução inexistente. Na semana seguinte, registre a nova ocorrência separadamente.
 
-O benefício de Agendar está em reunir planejamento e evidência de execução. O compromisso previsto não gera XP por si só: é necessário que seja cumprido e tenha tempo elegível registrado. Um evento confirmado sem duração não deve ser interpretado como horas de trabalho. Quando houver foco ou outro registro sobreposto, o total consolidado evita duplicação.
+O benefício de Agendar está em reunir planejamento e evidência de execução. O compromisso previsto não gera XP por si só: é necessário que seja cumprido e tenha tempo elegível registrado. Apenas intervalos efetivamente registrados são contabilizados. Quando houver foco ou outro registro sobreposto, o total consolidado evita duplicação.
 
 [Voltar ao sumário](#sumário)
 
@@ -276,15 +275,15 @@ O benefício de Agendar está em reunir planejamento e evidência de execução.
 
 ## 10. Lançar — registrar o que já aconteceu
 
-Nem sempre é possível iniciar um cronômetro antes de uma atividade. Lançar permite registrar retrospectivamente um esforço e também oferece controles de execução para acompanhar uma atividade em andamento.
+Nem sempre é possível iniciar um cronômetro antes de uma atividade. Lançar permite registrar retrospectivamente um esforço com data e horário de início e de término.
 
-Em **Ações → Lançar**, escolha Novo lançamento. Informe o nome, Quando ocorreu, a duração em minutos e, se desejar, a previsão. Vincular permite associar o registro a uma tarefa, hábito ou compromisso. O campo Progresso do hábito indica a contribuição quantitativa quando pertinente. Utilize Justificar para explicar o contexto e selecione etiquetas antes de salvar.
+Em **Ações → Lançar**, escolha Novo lançamento. Informe o nome, a data e horário de início e de término. O total aparece automaticamente. Se não souber o início, deixe-o vazio: nesse caso, registra-se a ocorrência, sem duração nem XP. Vincular permite associar o registro a uma tarefa, hábito ou compromisso. O campo Progresso do hábito indica a contribuição quantitativa quando pertinente. Utilize Justificar para explicar o contexto e selecione etiquetas antes de salvar.
 
-A data do lançamento não pode estar no futuro. Na edição de um lançamento existente, os campos originais de ocorrência e duração ficam protegidos contra alteração direta. Na caixa de execução, consulte os indicadores, o histórico e os controles disponíveis para registrar novos intervalos ou iniciar uma sessão.
+A data do lançamento não pode estar no futuro. Na edição de um lançamento existente, a ocorrência original e os intervalos ficam protegidos contra alteração direta. No cartão, use Histórico para consultar os intervalos e Complementar para acrescentar um novo início e término.
 
-**Exemplo:** Diego trabalhou das 14h às 14h40 sem abrir o aplicativo. Registra o término às 14h40 e a duração de 40 minutos, vinculando o lançamento à tarefa correspondente. Não deve lançar os mesmos 40 minutos novamente se já estiverem registrados em Focar.
+**Exemplo:** Diego trabalhou das 14h às 14h40 sem abrir o aplicativo. Registra o início às 14h e o término às 14h40, vinculando o lançamento à tarefa correspondente. Não deve lançar os mesmos 40 minutos novamente se já estiverem registrados em Focar.
 
-Lançar torna o histórico mais representativo sem exigir monitoramento constante. Use estimativas honestas quando não conhecer a duração exata e não confunda previsão com realização. Registros vinculados a hábitos negativos não integram o tempo produtivo consolidado. O histórico deve ajudar a compreender a rotina, não reconstruir artificialmente cada minuto do dia.
+Lançar torna o histórico mais representativo sem exigir monitoramento constante. Se não souber os horários, registre só a ocorrência, sem inventar tempo. Registros vinculados a hábitos negativos não integram o tempo produtivo consolidado. O histórico deve ajudar a compreender a rotina, não reconstruir artificialmente cada minuto do dia.
 
 [Voltar ao sumário](#sumário)
 
@@ -455,7 +454,7 @@ Meu Dia reúne registros de uma data em uma visão cronológica. Em vez de depen
 
 As barras horizontais mostram a distribuição do tempo entre Focar, Habituar, Fazer, Lançar e Agendar. A maior duração serve de referência visual para as demais. O descanso programado aparece separadamente: não representa trabalho nem gera XP temporal.
 
-Com a análise pessoal ativa, sete indicadores complementam a consulta. Eventos do dia conta alterações registradas, não necessariamente atividades distintas. Dias registrados indica quantos dias possuem tempo registrado no intervalo de 30 dias. Média por dia considera os dias com tempo; Mediana representa o valor central dessas durações. Variação compara períodos; Parcela em foco expressa a participação do foco no tempo consolidado; Tarefas dentro da estimativa compara tarefas concluídas elegíveis com suas previsões. Um traço pode indicar ausência de dados suficientes, não um resultado igual a zero.
+Com a análise pessoal ativa, sete indicadores complementam a consulta. Eventos do dia conta alterações registradas, não necessariamente atividades distintas. Dias registrados indica quantos dias possuem tempo registrado no intervalo de 30 dias. Média por dia considera os dias com tempo; Mediana representa o valor central dessas durações. Variação compara períodos; Parcela em foco expressa a participação do foco no tempo consolidado; Tarefas concluídas com tempo indica a quantidade de tarefas concluídas no período que possuem tempo registrado. Um traço pode indicar ausência de dados suficientes, não um resultado igual a zero.
 
 ### Ler a cronologia sem contar duas vezes
 
@@ -481,7 +480,7 @@ O menu Dados oferece perspectivas complementares sobre os registros. A análise 
 
 **Panorama:** comece pela visão geral. Escolha o período e compare eventos, dias registrados, tarefas concluídas e focos encerrados. A distribuição por ação mostra a composição dos registros. Uma criação seguida de conclusão pode gerar mais de um evento; portanto, não confunda a contagem com realizações únicas.
 
-**Tarefas:** consulte os registros de Fazer e examine as conclusões e o tempo associado. Compare o que foi planejado com o que realmente aconteceu. Se tarefas semelhantes frequentemente ultrapassam suas estimativas, experimente ajustar a previsão das próximas, em vez de interpretar a diferença como fracasso.
+**Tarefas:** consulte os registros de Fazer e examine as conclusões e o tempo associado. Observe as conclusões, os prazos e a dedicação efetivamente registrada, sem depender de estimativas.
 
 **Hábitos:** observe dias previstos, dias registrados, metas atingidas e pausas. Examine os resultados por hábito e por dia da semana. A proporção de metas atingidas entre registros não equivale à proporção entre todos os dias previstos. Um dia sem informação merece interpretação diferente de um dia registrado com meta não atingida.
 

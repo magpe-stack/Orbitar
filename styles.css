@@ -502,3 +502,20 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 
 /* 1.19.40 — registro retrospectivo compacto */
 .action-card[data-action="Lan\e7 ar"] .launch-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:7px;margin-block:5px}.action-card[data-action="Lan\e7 ar"] .launch-info h4{grid-column:1/-1;margin:0}.action-card[data-action="Lan\e7 ar"] .launch-info p{margin:0}.action-card[data-action="Lan\e7 ar"] .launch-metrics{margin-block:5px}.launch-complement label{display:grid;gap:4px;margin:6px 0}.launch-complement input{width:100%;min-width:0;box-sizing:border-box}@media(max-width:540px){.action-card[data-action="Lan\e7 ar"] .launch-info{grid-template-columns:1fr}}
+
+/* v1.19.41 — intervalos reais, sem estimativas nem campos de minutos. */
+.actual-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;min-width:0;grid-column:1/-1}
+.actual-range label{min-width:0;gap:3px;margin:0}
+.actual-range input{width:100%;min-width:0;box-sizing:border-box;padding:6px}
+.actual-duration,.actual-error{grid-column:1/-1;margin:2px 0;font-variant-numeric:tabular-nums}
+.actual-error:empty{display:none}
+#dialog:has(.actual-editor){width:min(660px,calc(100vw - 24px));padding:12px}
+#dialog:has(.actual-editor)>h2{margin:4px 0 8px}
+.actual-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px;margin:0}
+.actual-editor>.muted{margin:0;overflow-wrap:anywhere}
+.actual-editor .editor-buttons{display:flex;justify-content:flex-end;gap:6px}
+.task-metrics,.event-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.launch-metrics{grid-template-columns:minmax(0,1fr)}
+.habit-slot .live-clock{font-variant-numeric:tabular-nums;margin:3px 0}
+.event-entry{grid-template-columns:minmax(0,1fr)}
+@media(max-width:480px){.actual-range{grid-template-columns:minmax(0,1fr);gap:4px}.actual-editor{gap:4px}.actual-editor input{padding:4px}}

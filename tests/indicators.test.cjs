@@ -1,3 +1,3 @@
 const test=require('node:test'),assert=require('node:assert/strict'),T=require('../temporal.js');
 test('daily indicators split midnight and deduplicate overlap',()=>{const d=+new Date(2026,11,12),now=+new Date(2026,11,13,12);const r=T.indicators([{id:'a',page:'Fazer',gameIntervals:[[d-60000,d+120000]]},{id:'b',page:'Focar',focusIntervals:[[d,d+60000]]}],7,now);assert.equal(r.active,2);assert.equal(r.totalMs,180000);assert.equal(r.meanActive,90000);assert.equal(r.medianActive,90000);assert.equal(r.focusShare,1/3);assert.equal(r.change,null);});
-test('empty indicators do not invent averages',()=>{const r=T.indicators([],7);assert.equal(r.active,0);assert.equal(r.meanActive,null);assert.equal(r.focusShare,null);assert.equal(r.estimatedCount,0);});
+test('empty indicators do not invent averages',()=>{const r=T.indicators([],7);assert.equal(r.active,0);assert.equal(r.meanActive,null);assert.equal(r.focusShare,null);assert.equal(r.timedTasks,0);});

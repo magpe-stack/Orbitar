@@ -3,6 +3,35 @@
 (function(root){
  const rates=Object.freeze({Focar:25,Habituar:20,Fazer:15,'Lançar':10,Agendar:5});
  const stamp=n=>Number.isSafeInteger(n)&&n>=0;
+ // Entradas locais com data e hora completas; nenhuma duração presumida.
+ function localStamp(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/.test(value))return NaN;
+  const d=new Date(value),n=+d,p=x=>String(x).padStart(2,'0');
+  const local=String(d.getFullYear()).padStart(4,'0')+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  return stamp(n)&&local.slice(0,Math.min(19,value.length))===value.slice(0,19)?n:NaN;
+ }
+ function actualInterval(startValue,endValue,now=Date.now(),optional=false){
+  const b=localStamp(endValue);
+  if(!stamp(b)||!stamp(now)||b>now)throw Error('Informe um término válido, não posterior ao momento atual.');
+  if(optional&&!startValue)return [null,b];
+  const a=localStamp(startValue);
+  if(!stamp(a)||a>=b)throw Error('Informe um início válido, anterior ao término.');
+  return [a,b];
+ }
+ function assertActual(a,b,now){if(!stamp(a)||!stamp(b)||!stamp(now)||a>=b||b>now)throw Error('Intervalo inválido ou no futuro.');}
+ function taskInterval(r,a,b,now=Date.now()){
+  assertActual(a,b,now);
+  if(r.completedAt||r.started)throw Error('Reabra a tarefa ou encerre o cronômetro primeiro.');
+  const intervals=r.gameIntervals||[];
+  if(intervals.some(([c,d])=>c<b&&d>a))throw Error('Intervalo sobreposto a sessão existente.');
+  return {...r,gameIntervals:[...intervals,[a,b]],elapsed:(r.elapsed||0)+b-a};
+ }
+ function checkHabitIntervals(r,intervals,now=Date.now()){
+  if(!validFocusIntervals(intervals))throw Error('Intervalos inválidos ou sobrepostos.');
+  const known=[...(r.habitSessions||[]).map(x=>[x.start,x.end]),...(r.gameHabit?[[r.gameHabit.start,r.gameHabit.end]]:[])];
+  for(const [a,b] of intervals){assertActual(a,b,now);if(known.some(([c,d])=>c<b&&d>a))throw Error('Intervalo sobreposto a sessão existente.');}
+ }
+
  function validate(s){if(!s||typeof s.id!=='string'||!s.id||!Object.hasOwn(rates,s.action)||!stamp(s.start)||!stamp(s.end)||s.end<=s.start||!['manual','clock','confirmed'].includes(s.method))throw Error('Sessão temporal inválida.');return {...s};}
  function sessions(records,now=Date.now()){
  const out=new Map();
@@ -48,13 +77,13 @@
  function timer(action,id,plannedMs=0){if(!Object.hasOwn(rates,action)||!id||!stamp(plannedMs))throw Error('Atividade inválida.');return {action,id,plannedMs,started:null,intervals:[],status:'idle'};}
  function transition(t,event,now){if(!stamp(now))throw Error('Horário inválido.');if(['completed','cancelled'].includes(t.status))throw Error('Atividade encerrada.');if(event==='start'&&['idle','paused'].includes(t.status)){if(t.intervals.some(x=>x[1]>now))throw Error('Horário inválido.');return {...t,started:now,status:'running'};}if(['pause','complete','cancel'].includes(event)){if(t.started!==null&&now<t.started)throw Error('Horário inválido.');return {...t,started:null,intervals:[...t.intervals,...(t.started!==null&&now>t.started?[[t.started,now]]:[])],status:{pause:'paused',complete:'completed',cancel:'cancelled'}[event]};}throw Error('Transição inválida.');}
  function taskTime(r,linked=[],now=Date.now()){const rows=sessions([r,...linked],now);const own=rows.filter(x=>x.recordId===r.id);const known=own.reduce((n,x)=>n+x.end-x.start,0);return summarize(rows).totalMs+Math.max(0,(r.elapsed||0)-known);}
- function taskChange(r,event,now,minutes=0){if(!stamp(now))throw Error('Horário inválido.');if(event==='reopen'&&r.completedAt)return {...r,completedAt:null};if(r.completedAt)throw Error('Tarefa concluída.');const intervals=[...(r.gameIntervals||[])];let elapsed=r.elapsed||0;const append=(start,end)=>{if(!stamp(start)||end<=start)throw Error('Intervalo inválido.');intervals.push([start,end]);elapsed+=end-start;};if(event==='start'&&!r.started)return {...r,started:now,taskPaused:false};if(event==='discard'&&r.started)return {...r,started:null,taskPaused:false};if(event==='manual'&&!r.started){const ms=Math.round(minutes*60000);if(!Number.isFinite(ms)||ms<60000||ms>86400000)throw Error('Duração inválida.');if(intervals.some(([a,b])=>a<now&&b>now-ms))throw Error('Intervalo sobreposto a sessão existente.');append(now-ms,now);return {...r,gameIntervals:intervals,elapsed};}if(event==='complete'||(event==='pause'&&r.started)){if(r.started)append(r.started,now);return {...r,started:null,gameIntervals:intervals,elapsed,taskPaused:event==='pause',completedAt:event==='complete'?now:null};}throw Error('Transição inválida.');}
+ function taskChange(r,event,now,minutes=0){if(!stamp(now))throw Error('Horário inválido.');if(event==='reopen'&&r.completedAt)return {...r,completedAt:null};if(r.completedAt)throw Error('Tarefa concluída.');const intervals=[...(r.gameIntervals||[])];let elapsed=r.elapsed||0;const append=(start,end)=>{if(!stamp(start)||end<=start)throw Error('Intervalo inválido.');intervals.push([start,end]);elapsed+=end-start;};if(event==='start'&&!r.started)return {...r,started:now,taskPaused:false};if(event==='discard'&&r.started)return {...r,started:null,taskPaused:false};if(event==='manual'&&!r.started){const ms=Math.round(minutes*60000);if(!Number.isFinite(ms)||ms<60000||ms>86400000)throw Error('Duração inválida.');return taskInterval(r,now-ms,now,now);}if(event==='complete'||(event==='pause'&&r.started)){if(r.started)append(r.started,now);return {...r,started:null,gameIntervals:intervals,elapsed,taskPaused:event==='pause',completedAt:event==='complete'?now:null};}throw Error('Transição inválida.');}
  function validFocusIntervals(xs){return Array.isArray(xs)&&xs.every((x,i)=>Array.isArray(x)&&x.length===2&&stamp(x[0])&&stamp(x[1])&&x[1]>x[0]&&(!i||xs[i-1][1]<=x[0]));}
  function focusIntervals(f,now){const start=f.segmentStart??f.end-(f.phase==='focus'?f.work:f.rest)*60000,end=Math.min(now,f.end);return [...(f.intervals||[]),...(!f.paused&&end>start?[[start,end]]:[])];}
  function focusPause(f,now){if(f.paused)return {...f,paused:false,segmentStart:now,end:now+f.remaining};return {...f,paused:true,segmentStart:f.segmentStart??f.end-(f.phase==='focus'?f.work:f.rest)*60000,remaining:Math.max(0,f.end-now),intervals:focusIntervals(f,now)};}
  function eventHistory(r){return [...(r.eventSessions||[]),...(r.gameEvent&&!(r.eventSessions||[]).some(x=>x.occurrence===r.gameEvent.start)?[{occurrence:r.gameEvent.start,intervals:[[r.gameEvent.start,r.gameEvent.end]],method:'manual'}]:[])];}
- function eventComplete(r,occurrence,intervals,method,now){if(!stamp(occurrence)||!validFocusIntervals(intervals)||!intervals.length||intervals[0][0]<occurrence||intervals.at(-1)[1]>now||!['clock','manual'].includes(method)||eventHistory(r).some(x=>x.occurrence===occurrence))throw Error('Ocorrência inválida ou já cumprida.');return {...r,eventTimer:null,eventSessions:[...eventHistory(r),{occurrence,intervals,method}]};}
- function validEvent(r){const xs=r.eventSessions??[],t=r.eventTimer;return (r.eventPlanned==null||Number.isInteger(r.eventPlanned)&&r.eventPlanned>=0&&r.eventPlanned<=1440)&&Array.isArray(xs)&&xs.every(x=>x&&stamp(x.occurrence)&&validFocusIntervals(x.intervals)&&x.intervals.length&&x.intervals[0][0]>=x.occurrence&&['clock','manual'].includes(x.method))&&new Set(xs.map(x=>x.occurrence)).size===xs.length&&(!t||t.id===r.id&&t.action==='Agendar'&&stamp(t.occurrence)&&validFocusIntervals(t.intervals)&&['running','paused'].includes(t.status)&&(t.status==='running'?stamp(t.started):t.started===null));}
+ function eventComplete(r,occurrence,intervals,method,now){if(!stamp(occurrence)||!validFocusIntervals(intervals)||!intervals.length||occurrence>now||intervals.at(-1)[1]>now||!['clock','manual'].includes(method)||eventHistory(r).some(x=>x.occurrence===occurrence))throw Error('Ocorrência inválida ou já cumprida.');return {...r,eventTimer:null,eventSessions:[...eventHistory(r),{occurrence,intervals,method}]};}
+ function validEvent(r){const xs=r.eventSessions??[],t=r.eventTimer;return (r.eventPlanned==null||Number.isInteger(r.eventPlanned)&&r.eventPlanned>=0&&r.eventPlanned<=1440)&&Array.isArray(xs)&&xs.every(x=>x&&stamp(x.occurrence)&&validFocusIntervals(x.intervals)&&x.intervals.length&&['clock','manual'].includes(x.method))&&new Set(xs.map(x=>x.occurrence)).size===xs.length&&(!t||t.id===r.id&&t.action==='Agendar'&&stamp(t.occurrence)&&validFocusIntervals(t.intervals)&&['running','paused'].includes(t.status)&&(t.status==='running'?stamp(t.started):t.started===null));}
  function launchHistory(r){return r.launchSessions??(r.minutes>0?[{id:'legacy',method:'manual',intervals:[[r.when-Math.round(r.minutes*60000),r.when]]}]:[]);}
  function launchComplete(r,id,intervals,method,now){const history=launchHistory(r);if(!id||history.some(x=>x.id===id)||!validFocusIntervals(intervals)||!intervals.length||intervals.at(-1)[1]>now||!['manual','clock'].includes(method)||history.some(x=>x.intervals.some(([a,b])=>intervals.some(([c,d])=>a<d&&b>c))))throw Error('Sessão inválida ou sobreposta.');const launchSessions=[...history,{id,intervals,method}];return {...r,launchTimer:null,launchSessions,minutes:launchSessions.reduce((n,x)=>n+x.intervals.reduce((m,[a,b])=>m+b-a,0),0)/60000};}
  function validLaunch(r){const xs=r.launchSessions,t=r.launchTimer;return (r.launchPlanned==null||Number.isInteger(r.launchPlanned)&&r.launchPlanned>=0&&r.launchPlanned<=1440)&& (xs==null||Array.isArray(xs)&&xs.every(x=>x&&typeof x.id==='string'&&x.id&&validFocusIntervals(x.intervals)&&x.intervals.length&&['manual','clock'].includes(x.method))&&new Set(xs.map(x=>x.id)).size===xs.length&&Math.abs(xs.reduce((n,x)=>n+x.intervals.reduce((m,[a,b])=>m+b-a,0),0)/60000-r.minutes)<1e-8)&&(!t||t.id===r.id&&t.action==='Lançar'&&validFocusIntervals(t.intervals)&&['running','paused'].includes(t.status)&&(t.status==='running'?stamp(t.started):t.started===null));}
@@ -73,8 +102,8 @@
  const r=periodData(records,days,now), daily=[];
  for(let d=new Date(r.start);+d<now;){const a=+d;d.setDate(d.getDate()+1);const b=Math.min(+d,now);const rows=r.rows.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}));daily.push({start:a,ms:summarize(rows).totalMs});}
  const active=daily.filter(x=>x.ms>0).length, sorted=daily.filter(x=>x.ms>0).map(x=>x.ms).sort((a,b)=>a-b), mid=Math.floor(sorted.length/2);
- const tasks=records.filter(x=>x.page==='Fazer'&&x.completedAt>=r.start&&x.completedAt<=now&&x.taskPlanned>0).map(x=>({planned:x.taskPlanned*60000,actual:summarize(sessions([x,...records.filter(y=>y.link===x.id)],now)).totalMs})).filter(x=>x.actual>0);
- return {...r,daily,active,meanActive:active?r.totalMs/active:null,medianActive:active?(sorted[mid]+sorted[Math.floor((sorted.length-1)/2)])/2:null,change:r.previousMs?(r.totalMs-r.previousMs)/r.previousMs:null,focusShare:r.totalMs?(r.perspective.Focar||0)/r.totalMs:null,estimatedCount:tasks.length,withinEstimate:tasks.filter(x=>x.actual<=x.planned).length};
+ const timedTasks=records.filter(x=>x.page==='Fazer'&&x.completedAt>=r.start&&x.completedAt<=now&&taskTime(x,records.filter(y=>y.link===x.id),now)>0).length;
+ return {...r,daily,active,meanActive:active?r.totalMs/active:null,medianActive:active?(sorted[mid]+sorted[Math.floor((sorted.length-1)/2)])/2:null,change:r.previousMs?(r.totalMs-r.previousMs)/r.previousMs:null,focusShare:r.totalMs?(r.perspective.Focar||0)/r.totalMs:null,timedTasks};
  }
  // Descriptive findings from completed local days only.
  function discoveries(records,days,now=Date.now()){
@@ -98,5 +127,5 @@
  const completedEvents=records.filter(x=>x.page==='Agendar').reduce((n,x)=>n+eventHistory(x).filter(y=>{const end=y.intervals.at(-1)?.[1];return end>=v.start&&end<=now;}).length,0);
  return {...v,tagTimes,untaggedMs,completedEvents,findings:discoveries(records,days,now)};
  }
- const api={restStats,dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ const api={actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);
