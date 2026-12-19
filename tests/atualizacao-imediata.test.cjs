@@ -78,7 +78,7 @@ test('Meu Dia recalcula a tabela real mantendo o dia selecionado e o intervalo c
  }
  const panel=new Node('section'),k='2026-12-15';
  const c=vm.createContext({document:{createElement:t=>new Node(t)},OrbitarTemporal:T,state:{records:[],analytics:{enabled:false}},orbitHistory:()=>[],openOrbitalControl(){},openTagSelector(){}});
- vm.runInContext(cut('function el(tag','function nextPalette(')+cut('function day(t=','function actualRange(')+cut('function duration(','function editor(page')+cut('function renderMyDay(','function printDataReport('),c);
+ vm.runInContext(cut('function validatePreferences(','function preferencesSettings(')+cut('function el(tag','function nextPalette(')+cut('function day(t=','function actualRange(')+cut('function duration(','function editor(page')+cut('function renderMyDay(','function printDataReport('),c);
  c.renderMyDay(panel);
  const input=panel.all.find(n=>n.type==='date');input.value=k;input.onchange();
  a.ok(panel.all.some(n=>n.textContent==='Nenhuma atividade registrada neste dia.'));
@@ -98,7 +98,7 @@ test('Habituar confirma sessão em página posterior sem voltar às duas primeir
  const habit={id:'habit',page:'Habituar',name:'Hábito',kind:'positive',habitScheduleMode:'scheduled',habitUntimed:true,goal:3,days:[0,1,2,3,4,5,6],habitSlots:[{id:'a',time:'06:00',period:'Manhã'},{id:'b',time:'12:00',period:'Tarde'},{id:'c',time:'18:00',period:'Noite'}],tagIds:[]};
  const errors=[];
  const c=vm.createContext({document:{createElement:t=>new Node(t)},OrbitarTemporal:T,state:{records:[habit],gameProfile:{enabled:false}},current:'Habituar',save:()=>true,renderTags(){},$:id=>id==='status'?status:null,alert:msg=>errors.push(msg),render(){root.replaceChildren();c.renderScheduledHabit(root,c.state.records[0],k)}});
- vm.runInContext(cut('function el(tag','function nextPalette(')+cut('function commit(r)','// Preserve historical')+cut('function gameCatalog(','function gameSettingsWindow(')+cut('function renderScheduledHabit(','function renderHabitTime('),c);
+ vm.runInContext(cut('function validatePreferences(','function preferencesSettings(')+cut('function el(tag','function nextPalette(')+cut('function commit(r)','// Preserve historical')+cut('function gameCatalog(','function gameSettingsWindow(')+cut('function renderScheduledHabit(','function renderHabitTime('),c);
  c.renderScheduledHabit(root,habit,k);
  root.all.find(n=>n.tagName==='button'&&n.textContent==='Próximo').onclick();
  a.ok(root.all.some(n=>n.textContent==='18:00 · Noite · Pendente'));

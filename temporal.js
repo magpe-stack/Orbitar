@@ -81,7 +81,7 @@
  const rows=sessions(records,now).filter(x=>!tagIds.length||x.tagIds.some(t=>tagIds.includes(t))),daily=[];
  for(let d=new Date(start);d<end&&+d<=now;){const a=+d;d.setDate(d.getDate()+1);const b=+d;const ms=summarize(rows.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}))).totalMs;daily.push({start:a,ms});}
  const active=daily.filter(x=>x.ms>0).length,totalMs=daily.reduce((n,x)=>n+x.ms,0),groups=[];
- for(const x of daily){const d=new Date(x.start),label=period==='year'?d.toLocaleDateString('pt-BR',{month:'short',year:'numeric'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});const last=groups.at(-1);if(period==='year'&&last?.label===label)last.ms+=x.ms;else groups.push({label,ms:x.ms});}
+ for(const x of daily){const d=new Date(x.start),label=period==='year'?d.toLocaleDateString('pt-BR',{month:'short',year:'numeric'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});const last=groups.at(-1);if(period==='year'&&last?.label===label)last.ms+=x.ms;else groups.push({label,start:x.start,ms:x.ms});}
  return {daily,groups,active,totalMs,meanActive:active?totalMs/active:null};
  }
  // Compare equal numbers of completed local calendar days, excluding today.

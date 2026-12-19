@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.43**
+**Magpe Stack · Base funcional v1.19.44**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -672,7 +672,7 @@ Personalizar o Orbitar significa adaptar o ambiente de trabalho às suas necessi
 
 ### 24.1. Um ambiente pessoal
 
-Em **Aparência**, escolha uma das oito paletas e ajuste o modo claro, escuro ou automático, a tipografia, o tamanho do texto, os cantos e a intensidade visual. Em **Interface**, configure a densidade, a página inicial e as preferências de restauração das janelas. Utilize **Preferências** para adequar a apresentação regional de datas, horários, números e moeda. Essas escolhas facilitam a leitura, mas não alteram o significado dos registros.
+Em **Aparência**, escolha uma das oito paletas e ajuste o modo claro, escuro ou automático, a tipografia, o tamanho do texto, os cantos e a intensidade visual. Em **Interface**, configure a densidade, a página inicial e as preferências de restauração das janelas. Utilize **Preferências** para adequar a apresentação regional de datas, horários, números e moeda. Escolha DD/MM/AAAA, AAAA-MM-DD ou MM/DD/AAAA. A mesma escolha formata datas de fichas, históricos, Dados, resultados e calendários da Datadora, períodos e PDF da Cronografadora, revisão da Memorizadora e cabeçalho datado do PDF da Mapeadora. As visualizações abertas são atualizadas após a confirmação da preferência. Gráficos compactos podem abreviar o ano, mantendo a data completa no texto acessível. Os seletores nativos de calendário do navegador podem seguir a configuração regional do próprio navegador ou sistema operacional, embora o Orbitar informe o idioma correspondente. Essas escolhas não alteram as datas armazenadas, a cronologia, os cálculos, os créditos ou os backups.
 
 Em **Ações**, ajuste a prioridade inicial e a ordenação das tarefas, os dias habituais e os tempos de concentração e descanso. Em **Ferramentas**, escolha a modalidade inicial da Datadora, a visibilidade do histórico da Calculadora e a precisão e notação da Conversora. Rascunhos existentes podem conservar suas próprias opções.
 

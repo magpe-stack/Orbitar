@@ -785,14 +785,14 @@ pdfDialog.addEventListener('change',pdfInfo);
 pdfDialog.addEventListener('change',save);
 function restorePrefs(){const p=store.pdfPrefs||{};for(const [id,key,allowed] of [['paper','paper',['A4','A3','A5','Carta','mapa']],['orientation','orientation',['auto','landscape','portrait']]])$('#pdf-'+id).value=allowed.includes(p[key])?p[key]:allowed[0];$('#pdf-bg').value=p.theme===true?'theme':'white';$('#pdf-title').checked=p.title!==false;$('#pdf-date').checked=p.date===true;multiMode=store.multiMode===true;}
 function refreshPDFPreview(){try{const canvas=renderPDFPage(true);const preview=$('#pdf-preview');preview.width=canvas.width;preview.height=canvas.height;preview.getContext('2d').drawImage(canvas,0,0);}catch(e){$('#pdf-info').textContent='Prévia indisponível: '+e.message;}}
-pdfDialog.addEventListener('change',refreshPDFPreview);
+pdfDialog.addEventListener('change',refreshPDFPreview);window.orbitarRefreshRegional=()=>{if(pdfDialog.open)refreshPDFPreview()};
 function renderPDFPage(preview=false){
  const b=pdfBounds(),o=pdfOptions(),l=MapearPDF.layout(b,o.paper,o.orientation,o.header);
  const canvas=document.createElement('canvas'),density=Math.min(preview?1:3,(preview?900:4096)/Math.max(l.w,l.h));canvas.width=Math.ceil(l.w*density);canvas.height=Math.ceil(l.h*density);
  const ctx=canvas.getContext('2d');ctx.scale(canvas.width/l.w,canvas.height/l.h);
  const css=getComputedStyle(document.documentElement),ink=o.theme?css.getPropertyValue('--ink').trim():'#222';
  ctx.fillStyle=o.theme?css.getPropertyValue('--bg').trim():'#fff';ctx.fillRect(0,0,l.w,l.h);ctx.fillStyle=ink;ctx.textBaseline='alphabetic';
- let ty=24;if(o.title){ctx.font='bold 16px system-ui';ctx.fillText(map.name,24,ty+16,l.w-48);ty+=24;}if(o.date){ctx.font='11px system-ui';ctx.fillText(new Date().toLocaleDateString('pt-BR'),24,ty+11);}
+ let ty=24;if(o.title){ctx.font='bold 16px system-ui';ctx.fillText(map.name,24,ty+16,l.w-48);ty+=24;}if(o.date){ctx.font='11px system-ui';let date=new Date().toLocaleDateString('pt-BR');try{if(typeof parent.orbitarRegionalDate==='function')date=parent.orbitarRegionalDate(Date.now());else{const d=new Date(),f=JSON.parse(localStorage.getItem('orbitar.v1')||'{}')?.preferences?.date,y=String(d.getFullYear()).padStart(4,'0'),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');date=f==='iso'?y+'-'+m+'-'+day:f==='us'?m+'/'+day+'/'+y:day+'/'+m+'/'+y;}}catch{}ctx.fillText(date,24,ty+11);}
  ctx.translate(l.x,l.y);ctx.scale(l.scale,l.scale);ctx.translate(-b.x,-b.y);
  ctx.strokeStyle=o.theme?css.getPropertyValue('--line').trim():'#777';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;
  for(const e of map.edges){const a=N(e.from),z=N(e.to);if(!a||!z)continue;const d=pathFor(rectOf(a),rectOf(z));ctx.stroke(new Path2D(d));const nums=d.match(/-?\d+(?:\.\d+)?/g).map(Number);const [cx,cy,x,y]=nums.slice(-4),angle=Math.atan2(y-cy,x-cx);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10*Math.cos(angle-.45),y-10*Math.sin(angle-.45));ctx.lineTo(x-10*Math.cos(angle+.45),y-10*Math.sin(angle+.45));ctx.closePath();ctx.fill();}

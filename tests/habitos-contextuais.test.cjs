@@ -41,7 +41,7 @@ test('editor de Lançar apresenta controles por tipo e salva somente contribuiç
  }
  const dialog=new Element('dialog'),errors=[];
  const c=vm.createContext({document:{createElement:t=>new Element(t),getElementById:()=>dialog},OrbitarTemporal:T,crypto:require('node:crypto').webcrypto,state:{records:[positive,negative,numeric,scheduled],tags:[],gameProfile:{enabled:true}},renderTags(){},save:()=>true,render(){},current:'Lançar',alert:x=>errors.push(x),tagPicker:()=>()=>[]});
- vm.runInContext('const $=()=>document.getElementById("dialog");'+cut('function el(tag','function nextPalette(')+cut('function commit(r)','// Preserve historical')+cut('function field(host','function editor(page')+cut('function localDateTimeExact(','// Recorrências ancoradas')+cut('function gameCatalog(','function gameSettingsWindow('),c);
+ vm.runInContext('const $=()=>document.getElementById("dialog");'+cut('function validatePreferences(','function preferencesSettings(')+cut('function el(tag','function nextPalette(')+cut('function commit(r)','// Preserve historical')+cut('function field(host','function editor(page')+cut('function localDateTimeExact(','// Recorrências ancoradas')+cut('function gameCatalog(','function gameSettingsWindow('),c);
  const input=label=>dialog.all.find(n=>n.tagName==='label'&&n.textContent===label)?.children[0];
  const submit=()=>dialog.all.find(n=>n.tagName==='form').onsubmit({preventDefault(){}});
  const pick=id=>{const link=input('Vincular');link.value=id;link.onchange()};
