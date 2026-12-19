@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.42**
+**Magpe Stack · Base funcional v1.19.43**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -692,7 +692,7 @@ Abra **Sistema > NetReviews** para acompanhar a qualidade da conexão por meio d
 
 ### 25.1. Salvar e recuperar o trabalho
 
-Os registros são mantidos no navegador. Para conservar uma cópia independente, utilize **Iniciar > Salvar**. Em **Configurações > Armazenamento**, escolha Pasta, quando disponível, ou Downloads. Autorize a pasta desejada e confira a mensagem de salvamento. O arquivo recebe um nome como `Orbitar-2026-12-14.json`. Na modalidade Pasta, o salvamento diário utiliza o mesmo nome; em Downloads, o navegador pode criar cópias numeradas.
+Os registros são mantidos no navegador. Ao confirmar uma ficha em **Salvar**, **Registrar** ou **Concluir**, a gravação local é realizada antes da atualização visual. As fichas e os Dados exibem o resultado atualizado, inclusive quando um ciclo de foco termina em segundo plano. A data selecionada e a paginação das sessões são preservadas durante a atualização; se um formulário estiver em edição, a atualização de segundo plano aguarda sua conclusão. Quando uma etiqueta deixaria uma ficha recém-salva invisível, o filtro daquela página é retirado com aviso. Em janelas simultâneas, alterações de registros compatíveis podem ser sincronizadas sem recarregar; alterações divergentes continuam protegidas contra sobrescrita. Para conservar uma cópia independente, utilize **Iniciar > Salvar**. Em **Configurações > Armazenamento**, escolha Pasta, quando disponível, ou Downloads. Autorize a pasta desejada e confira a mensagem de salvamento. O arquivo recebe um nome como `Orbitar-2026-12-14.json`. Na modalidade Pasta, o salvamento diário utiliza o mesmo nome; em Downloads, o navegador pode criar cópias numeradas.
 
 O JSON reúne registros, etiquetas, preferências e conteúdos portáveis das ferramentas. Se houver cofre de credenciais, o aplicativo oferece a escolha de incluí-lo criptografado ou exportar sem credenciais. O restante do JSON não é criptografado. Mantenha cópias em local protegido, especialmente antes de trocar de computador, limpar dados do navegador ou restaurar outro arquivo.
 

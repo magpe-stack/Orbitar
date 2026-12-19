@@ -566,3 +566,6 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 }
 
 #workspace .data-metrics.day-indicators{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}
+
+/* 1.19.43 — falha de gravação visível na própria ficha, sem criar uma janela. */
+.record-save-error{grid-column:1/-1;margin:4px 0;line-height:1.3;overflow-wrap:break-word}
