@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.44**
+**Magpe Stack · Base funcional v1.19.45**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -634,7 +634,7 @@ Imagine que você acumulou 100 XP estudando e realizando tarefas. Pode adquirir 
 
 ## 23. Orbit: inteligência artificial e companhia digital
 
-O Orbit é o personagem interativo do Orbitar. Sua cabeça robótica flutua sobre a interface, sem ocupar uma janela convencional. Você pode arrastá-la para uma posição conveniente e conversar por meio de balões. O assistente é opcional: organizar tarefas, cultivar hábitos e consultar relatórios não depende de contratar um serviço de inteligência artificial.
+O Orbit é o personagem interativo do Orbitar. Sua cabeça robótica flutua sobre a interface, sem ocupar uma janela convencional. Você pode arrastá-la para uma posição conveniente e conversar por meio de balões. O assistente é opcional: organizar tarefas, cultivar hábitos e consultar relatórios não depende de contratar um serviço de inteligência artificial. O Orbit também pode conversar de maneira descontraída, improvisar brincadeiras e criar trocadilhos conforme o contexto, preservando a objetividade nos assuntos sérios. O comportamento depende do modelo de IA selecionado.
 
 ### 23.1. Primeira configuração
 
