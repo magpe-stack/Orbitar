@@ -26,6 +26,26 @@
   if(intervals.some(([c,d])=>c<b&&d>a))throw Error('Intervalo sobreposto a sessão existente.');
   return {...r,gameIntervals:[...intervals,[a,b]],elapsed:(r.elapsed||0)+b-a};
  }
+ // Uma contribuição de Lançar é independente do intervalo temporal.
+ function habitGoal(h){return h.habitScheduleMode==='scheduled'?h.goal||h.habitSlots?.length||1:h.habitUntimed||h.kind==='numeric'?h.goal||1:1;}
+ function habitDay(t){const d=new Date(t);return [String(d.getFullYear()).padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+ function habitProgressDay(x){return x.habitProgressDay||habitDay(x.when);}
+ function habitProgress(records,h,k,now=Date.now(),excludeId=null){
+  const direct=new Set((h.habitCompletions||[]).filter(x=>x.day===k).map(x=>x.slotId));
+  const slots=new Set(direct);let extra=0,recorded=Object.hasOwn(h.logs||{},k)||direct.size>0;
+  for(const x of records){
+   if(!h.id||x.page!=='Lançar'||x.link!==h.id||(excludeId!=null&&x.id===excludeId)||!stamp(x.when)||x.when>now||habitProgressDay(x)!==k||x.habitProgressMode==='none')continue;
+   const n=Number.isFinite(x.progress)&&x.progress>=0?x.progress:0;
+   if(x.habitProgressMode==='scheduled'){
+    if(typeof x.habitProgressSlotId==='string'&&n===1){slots.add(x.habitProgressSlotId);recorded=true;}
+    continue;
+   }
+   recorded=true;extra+=n;
+  }
+  const own=Math.max(0,h.logs?.[k]||0),scheduled=h.habitScheduleMode==='scheduled';
+  const total=Math.max(own,direct.size)+slots.size-direct.size+extra;
+  return {total:scheduled?Math.min(habitGoal(h),total):total,recorded,slots:[...slots]};
+ }
  function checkHabitIntervals(r,intervals,now=Date.now()){
   if(!validFocusIntervals(intervals))throw Error('Intervalos inválidos ou sobrepostos.');
   const known=[...(r.habitSessions||[]).map(x=>[x.start,x.end]),...(r.gameHabit?[[r.gameHabit.start,r.gameHabit.end]]:[])];
@@ -127,5 +147,5 @@
  const completedEvents=records.filter(x=>x.page==='Agendar').reduce((n,x)=>n+eventHistory(x).filter(y=>{const end=y.intervals.at(-1)?.[1];return end>=v.start&&end<=now;}).length,0);
  return {...v,tagTimes,untaggedMs,completedEvents,findings:discoveries(records,days,now)};
  }
- const api={actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ const api={habitGoal,habitProgress,habitProgressDay,actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);

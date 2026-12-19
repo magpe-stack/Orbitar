@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const s=fs.readFileSync('app.js','utf8'),c=vm.createContext({day:t=>new Date(t).toISOString().slice(0,10),duration:String});
+const s=fs.readFileSync('app.js','utf8'),c=vm.createContext({OrbitarTemporal:require("../temporal.js"),day:t=>new Date(t).toISOString().slice(0,10),duration:String});
 vm.runInContext(s.slice(s.indexOf('function orbitHistory('),s.indexOf('let orbitPosition='))+'\n'+s.slice(s.indexOf('function orbitCardStatus('),s.indexOf('function orbitHabitProgress(')),c);
 const now=Date.parse('2026-12-14T12:00:00Z'),k='2026-12-14',bucket={from:k,to:k},records=[{id:'a',page:'Fazer',date:k,tagIds:['x']},{id:'b',page:'Fazer',date:k,taskPaused:true,tagIds:['y']},{id:'c',page:'Fazer',completedAt:now,tagIds:['x']}];
 const rows=(statuses,tag='',types=['Fazer','Focar'],focus=null)=>Array.from(c.orbitBucketRows(records,bucket,tag,types,now,focus,statuses),r=>r.id);

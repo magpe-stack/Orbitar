@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.41**
+**Magpe Stack · Base funcional v1.19.42**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -277,7 +277,7 @@ O benefício de Agendar está em reunir planejamento e evidência de execução.
 
 Nem sempre é possível iniciar um cronômetro antes de uma atividade. Lançar permite registrar retrospectivamente um esforço com data e horário de início e de término.
 
-Em **Ações → Lançar**, escolha Novo lançamento. Informe o nome, a data e horário de início e de término. O total aparece automaticamente. Se não souber o início, deixe-o vazio: nesse caso, registra-se a ocorrência, sem duração nem XP. Vincular permite associar o registro a uma tarefa, hábito ou compromisso. O campo Progresso do hábito indica a contribuição quantitativa quando pertinente. Utilize Justificar para explicar o contexto e selecione etiquetas antes de salvar.
+Em **Ações → Lançar**, escolha Novo lançamento. Informe o nome, a data e horário de início e de término. O total aparece automaticamente. Se não souber o início, deixe-o vazio: nesse caso, registra-se a ocorrência, sem duração nem XP. Vincular permite associar o registro a uma tarefa, hábito ou compromisso. Se vincular um hábito, aparece apenas o controle adequado: **Hábito realizado?** (Positivar), **Comportamento evitado?** (Negativar), **Quantidade realizada** (Mirar) ou **Sessão realizada** (Programado). Deixe sem informação se não quiser contribuir para a meta; zero é uma quantidade explicitamente registrada. As sessões já concluídas não podem ser marcadas novamente. A contribuição corresponde ao dia local do início (ou do término quando não há início) e é independente da duração e do XP. Utilize Justificar para explicar o contexto e selecione etiquetas antes de salvar.
 
 A data do lançamento não pode estar no futuro. Na edição de um lançamento existente, a ocorrência original e os intervalos ficam protegidos contra alteração direta. No cartão, use Histórico para consultar os intervalos e Complementar para acrescentar um novo início e término.
 
