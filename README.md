@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.53**
+**Magpe Stack · Base funcional v1.19.54**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -462,7 +462,7 @@ Com a análise pessoal ativa, sete indicadores complementam a consulta. Eventos 
 
 ### Ler a cronologia sem contar duas vezes
 
-A tabela apresenta Horário, Atividade e Duração. Eventos administrativos, como criação ou reabertura, podem aparecer sem duração. Não atribua minutos a esses acontecimentos por suposição. O total consolidado, no rodapé, evita contar duas vezes intervalos simultâneos.
+A tabela apresenta Horário, Atividade e Duração. Cada intervalo mostra o início real; para ações sem duração, o horário corresponde à conclusão, captura, lançamento ou marcação registrada. Habituar salva cada nova marcação sem cronômetro, incluindo o dia escolhido e a hora em que o usuário a fez; hábitos programados aproveitam a conclusão já armazenada. Avaliar guarda o horário em que a revisão foi salva. Esses registros não dependem da coleta analítica opcional. Quando a data de marcação difere do dia selecionado, o relatório apresenta também a data real. Registros antigos sem informação temporal suficiente aparecem como Sem horário, sem atribuir uma hora fictícia. Eventos administrativos, como criação ou reabertura, podem aparecer sem duração. Não atribua minutos a esses acontecimentos por suposição. O total consolidado, no rodapé, evita contar duas vezes intervalos simultâneos.
 
 Exemplo fictício: uma tarefa foi executada das 9h às 10h, com uma sessão de foco vinculada das 9h15 às 9h45. Embora existam dois registros, o tempo consolidado desse intervalo é uma hora, não uma hora e meia. A distribuição considera a prioridade temporal das ações. Isso permite combinar ferramentas sem inflar o tempo vivido.
 

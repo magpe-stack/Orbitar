@@ -38,6 +38,11 @@
   const total=prior+amount;if(!Number.isFinite(total)||(h.kind!=='numeric'&&!Number.isSafeInteger(total)))throw Error('Quantidade muito grande.');
   return total;
  }
+ // Cada marcação sem cronômetro recebe seu próprio horário real e o dia ao qual se refere.
+ function recordHabitMark(h,key,total,at,id){
+  if(typeof key!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(key)||!Number.isFinite(Date.parse(key))||new Date(key).toISOString().slice(0,10)!==key||!stamp(at)||at>8640000000000000||!Number.isFinite(total)||total<0||typeof id!=='string'||!id||(h.habitMarkings||[]).some(x=>x.id===id))throw Error('Marcação de hábito inválida.');
+  return {...h,logs:{...h.logs,[key]:total},habitMarkings:[...(h.habitMarkings||[]),{id,day:key,at,total}]};
+ }
  function habitDay(t){const d=new Date(t);return [String(d.getFullYear()).padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
  function habitProgressDay(x){return x.habitProgressDay||habitDay(x.when);}
  function habitProgress(records,h,k,now=Date.now(),excludeId=null){
@@ -83,6 +88,76 @@
  const start=new Date(key+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);
  const rows=sessions(records,now).filter(x=>x.start<+end&&x.end>+start).map(x=>({...x,start:Math.max(x.start,+start),end:Math.min(x.end,+end)})).sort((a,b)=>a.start-b.start);
  return {rows,...summarize(rows)};
+ }
+ // The diary includes point-in-time markings as well as real intervals.
+ // Markings never participate in the productive-time or XP calculation.
+ function dayTimeline(records,key,now=Date.now(),events=[],tagIds=[],timeRows=null){
+  const dayStart=+new Date(key+'T00:00:00'),finish=new Date(dayStart);finish.setDate(finish.getDate()+1);const dayEnd=+finish;
+  const validAt=t=>stamp(t)&&t<=now&&t<=8640000000000000;
+  const on=t=>validAt(t)&&habitDay(t)===key;
+  const matches=r=>!tagIds.length||(r.tagIds||[]).some(t=>tagIds.includes(t));
+  const byId=new Map(records.map(r=>[r.id,r])),out=[],linkedById=new Map();
+  for(const x of records)if(x.page==='Lançar'&&x.link){if(!linkedById.has(x.link))linkedById.set(x.link,[]);linkedById.get(x.link).push(x);}
+  const selectedEvents=events.filter(e=>on(e.at)&&matches(e));
+  const mark=(r,at,label,extra={})=>out.push({id:r.id,page:r.page,name:r.name||r.page,at:validAt(at)?at:null,label,durationMs:null,...extra});
+  const interval=(r,a,b,outsideTotal=false,extra={})=>{
+   if(!validAt(b)||!stamp(a)||a>=b||a>=dayEnd||b<=dayStart)return;
+   const start=Math.max(a,dayStart),end=Math.min(b,dayEnd);
+   mark(r,start,'',{durationMs:end-start,source:'Início registrado',outsideTotal,...extra});
+  };
+  for(const x of timeRows||dailyData(records,key,now).rows){if(matches(x)){const r=byId.get(x.recordId)||{id:x.recordId,page:x.action,name:x.action};interval(r,x.start,x.end);}}
+  // Negative habits and their linked launches have real times, but remain outside productive totals.
+  for(const r of records.filter(matches)){
+   if(r.page==='Habituar'&&r.kind==='negative'){
+    if(r.gameHabit)interval(r,r.gameHabit.start,r.gameHabit.end,true);
+    for(const x of r.habitSessions||[])interval(r,x.start,x.end,true);
+   }
+   if(r.page==='Lançar'&&byId.get(r.link)?.kind==='negative')for(const x of launchHistory(r))for(const [a,b] of x.intervals)interval(r,a,b,true);
+  }
+  // The timestamps stored for actual activities take precedence over optional analytics.
+  for(const r of records.filter(matches)){
+   const hasInterval=out.some(x=>x.id===r.id&&x.durationMs!==null);
+   if(r.page==='Fazer'&&on(r.completedAt)&&!hasInterval&&!selectedEvents.some(e=>e.recordId===r.id&&e.kind==='completed'))mark(r,r.completedAt,'Tarefa concluída',{source:'Conclusão'});
+   if(r.page==='Focar'&&on(r.finished)&&!hasInterval&&!selectedEvents.some(e=>e.recordId===r.id&&e.kind==='focus-finished'))mark(r,r.finished,'Sessão concluída',{source:'Conclusão'});
+   if(r.page==='Lançar'&&on(r.when)&&!hasInterval)mark(r,r.when,'Lançamento sem duração neste dia',{source:'Horário registrado'});
+   if(r.page==='Capturar'&&on(r.capturedAt))mark(r,r.capturedAt,'Ideia capturada',{source:'Captura'});
+   if(r.page==='Avaliar'&&r.date===key&&dayStart<=now){
+    const created=events.find(e=>e.recordId===r.id&&e.kind==='created'&&validAt(e.at));
+    mark(r,validAt(r.reviewedAt)?r.reviewedAt:created?.at,'Revisão · energia '+r.energy+'/5 · humor '+r.mood+'/5',{source:'Revisão salva'});
+   }
+   if(r.page!=='Habituar'||dayStart>now)continue;
+   const marks=(r.habitMarkings||[]).filter(x=>x.day===key&&validAt(x.at));
+   for(const x of marks)mark(r,x.at,'Progresso registrado · total '+x.total,{source:'Marcação',markId:x.id});
+   const completions=(r.habitCompletions||[]).filter(x=>x.day===key),directSlots=new Set(completions.map(x=>x.slotId));
+   for(const x of completions){
+    const timed=(r.habitSessions||[]).some(y=>y.id.startsWith(x.key+':'));
+    if(!timed)mark(r,x.completedAt,'Sessão concluída sem duração',{source:'Conclusão',slotId:x.slotId});
+   }
+   // A launch's actual timestamp is also evidence of its linked habit marking.
+   const linkedSlots=new Set(directSlots);
+   for(const x of linkedById.get(r.id)||[]){
+    if(x.habitProgressMode==='none'||!validAt(x.when)||habitProgressDay(x)!==key||!Number.isFinite(x.progress)||x.progress<0||(!x.habitProgressMode&&x.progress===0))continue;
+    if(x.habitProgressMode==='scheduled'){
+     if(x.progress!==1||!x.habitProgressSlotId||linkedSlots.has(x.habitProgressSlotId))continue;
+     linkedSlots.add(x.habitProgressSlotId);
+    }
+    mark(r,x.when,'Progresso via Lançar · '+x.progress,{source:'Horário registrado',slotId:x.habitProgressSlotId||null});
+   }
+   const hasEvent=selectedEvents.some(e=>e.recordId===r.id&&e.kind==='habit-progress');
+   const directTime=(r.habitSessions||[]).some(x=>x.day===key&&validAt(x.end))||(r.gameHabit&&(r.gameHabit.day===key||on(r.gameHabit.start))&&validAt(r.gameHabit.end));
+   // A known linked launch or interval from the previous day must not hide a direct legacy marking.
+   if(Object.hasOwn(r.logs||{},key)&&!marks.length&&!completions.length&&!directTime&&!hasEvent)
+    mark(r,null,'Progresso registrado · '+r.logs[key],{source:'Registro antigo sem horário'});
+  }
+  const labels={created:'Criação',deleted:'Exclusão',completed:'Conclusão',reopened:'Reabertura','habit-progress':'Alteração de progresso','focus-finished':'Foco encerrado'};
+  for(const e of selectedEvents){
+   // Avoid adding an analytics event for precisely the same action already displayed.
+   const duplicate=out.some(x=>x.id===e.recordId&&x.at!==null&&Math.abs(x.at-e.at)<1000&&((e.kind==='habit-progress'&&['Marcação','Conclusão'].includes(x.source))||(e.kind==='created'&&['Captura','Revisão salva'].includes(x.source))));
+   if(duplicate)continue;
+   const r=byId.get(e.recordId);
+   mark({id:e.recordId,page:e.page,name:e.name||r?.name||e.page},e.at,labels[e.kind]||e.kind,{source:'Registro de análise'});
+  }
+  return out.sort((a,b)=>(a.at??Infinity)-(b.at??Infinity));
  }
  function dayComparison(records,key,period='week',tagIds=[],now=Date.now()){
  const selected=new Date(key+'T12:00:00');if(!Number.isFinite(+selected)||!['week','fortnight','month','year'].includes(period))throw Error('Período inválido.');
@@ -157,5 +232,5 @@
  const completedEvents=records.filter(x=>x.page==='Agendar').reduce((n,x)=>n+eventHistory(x).filter(y=>{const end=y.intervals.at(-1)?.[1];return end>=v.start&&end<=now;}).length,0);
  return {...v,tagTimes,untaggedMs,completedEvents,findings:discoveries(records,days,now)};
  }
- const api={isDayHabit,habitGoal,habitDayReached,habitDayLog,habitProgress,habitProgressDay,actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ const api={isDayHabit,habitGoal,habitDayReached,habitDayLog,recordHabitMark,habitProgress,habitProgressDay,actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,dayTimeline,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);
