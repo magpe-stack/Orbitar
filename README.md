@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.51**
+**Magpe Stack · Base funcional v1.19.52**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -522,7 +522,7 @@ A gamificação do Orbitar oferece uma representação simbólica do desenvolvim
 
 ### 22.1. Começar a jogar
 
-Abra Configurações > Gamificação e selecione Ativar. Também é possível acessar o menu Gamificação, que apresenta o controle de ativação quando necessário. Na página Início, preencha Nome ou apelido e escolha um dos doze avatares disponíveis. A seleção é salva no perfil. Use os botões Início, Identidade, Loja e Galeria para navegar entre as áreas do jogo.
+Abra Configurações > Gamificação e selecione Ativar. Também é possível acessar o menu Gamificação, que apresenta o controle de ativação quando necessário. Na página Início, preencha Nome ou apelido e escolha um dos doze avatares disponíveis. A seleção é salva no perfil. Até salvar um nome não vazio e escolher um avatar, o menu Gamificação abre Início. Com o perfil completo, cada novo clique no menu Gamificação abre Identidade, inclusive após reabrir o aplicativo ou restaurar um backup com o perfil. A aba Início permanece disponível para editar o nome e o avatar. Use os botões Início, Identidade, Loja e Galeria para navegar entre as áreas do jogo.
 
 Se desejar interromper a experiência, volte às configurações e selecione Desativar. O perfil permanece preservado, mas novos créditos do jogo não são concedidos enquanto ele estiver desativado. Não confunda o saldo do jogo com o histórico de atividades do aplicativo.
 

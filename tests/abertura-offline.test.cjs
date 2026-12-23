@@ -1,7 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const sw=fs.readFileSync('service-worker.js','utf8'),app=fs.readFileSync('app.js','utf8'),splash=fs.readFileSync('splash.js','utf8');
 const base='https://example.com/Orbitar/';
-function worker({online=true,failCore=false,failNetwork=false,published='1.19.51'}={}){
+const version=fs.readFileSync('version.js','utf8').match(/ORBITAR_VERSION\s*=\s*['"]([^'"]+)['"]/)[1];
+function worker({online=true,failCore=false,failNetwork=false,published=version}={}){
  const handlers={},entries=new Map(),calls=[],nav={onLine:online};
  const key=req=>new URL(typeof req==='string'?req:(req.href||req.url),base).href;
  const cache={
