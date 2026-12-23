@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.49**
+**Magpe Stack · Base funcional v1.19.50**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -108,7 +108,7 @@ A navegação principal reúne oito menus. Iniciar contém Salvar, Abrir e Arqui
 
 Essa divisão permite escolher o ambiente de acordo com a intenção do momento. Para planejar uma tarefa, procure Ações; para consultar a distribuição do tempo, procure Dados; para mudar a aparência, procure Configurações. Não é necessário percorrer todos os menus para começar a trabalhar.
 
-A barra lateral apresenta exclusivamente as oito ações do Orbitar. O gerenciamento de etiquetas fica em Configurações → Etiquetas; os filtros ficam nas próprias páginas. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura.
+A barra lateral apresenta exclusivamente as oito ações do Orbitar. O gerenciamento de etiquetas fica em Configurações → Etiquetas; os filtros ficam nas próprias páginas. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura. A abertura de painéis laterais do navegador, como o Copilot, ou a redução da janela em um computador não bloqueiam o Orbitar; o aviso de telas maiores é reservado aos navegadores identificados como celulares.
 
 O Orbitar oferece oito paletas: Original, Terracora, Pistashe, Jade, Celeste, Safira, Lavanda e Grená. As combinações podem ser utilizadas em modo claro ou escuro. Abra Configurações → Aparência para explorar as opções. O controle rápido de paleta permite avançar para o próximo tema sem precisar retornar à janela de configurações a cada troca.
 
