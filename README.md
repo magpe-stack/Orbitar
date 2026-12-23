@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.52**
+**Magpe Stack · Base funcional v1.19.53**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -89,6 +89,8 @@ O benefício esperado é tornar decisões mais informadas, e não impor uma quan
 O Orbitar é uma aplicação web progressiva (PWA). Você pode acessá-lo pelo navegador em [magpe-stack.github.io/Orbitar](https://magpe-stack.github.io/Orbitar/), sem precisar configurar um servidor local. A instalação como aplicativo independente é opcional e depende do navegador e do sistema operacional.
 
 No computador, abra o endereço oficial em um navegador compatível, como Edge ou Chrome. Aguarde o carregamento inicial. Procure a opção de instalar o site como aplicativo no menu do navegador ou na barra de endereços, quando disponível. Confirme a instalação e abra o atalho criado. Em dispositivos móveis, procure a opção equivalente de instalação ou adição à tela inicial. Os nomes desses comandos pertencem ao navegador e podem variar.
+
+Ao tentar fechar ou recarregar o Orbitar com execuções de Fazer, Habituar, Focar, Agendar ou Lançar ainda abertas, o navegador pode apresentar uma confirmação de saída. Incluem-se cronômetros pausados e o descanso de um ciclo de foco. O indicador Ativas no rodapé permite consultar as fichas e concluí-las manualmente. Confirmar a saída não encerra nem pausa cronômetros automaticamente; o estado salvo é mantido. Atividades apenas planejadas e ideias sem cronômetro não acionam esse aviso. A confirmação nativa depende de interação prévia com a página e não é garantida em encerramentos forçados.
 
 A instalação não significa que todos os serviços passam a funcionar sem internet. O Orbitar utiliza um service worker para armazenar recursos locais em cache. Após uma abertura conectada e a confirmação de que o Orbitar está preparado para uso offline, as funções locais podem ser abertas sem internet. O núcleo do aplicativo é preparado antes das imagens da gamificação, que são baixadas em segundo plano e podem precisar de mais tempo de conexão. Quando o navegador já indica falta de conexão, a animação de abertura é pulada; uma falha na animação não deve impedir o acesso aos dados. O aviso de arquivos offline indisponíveis indica que o cache precisa ser preparado novamente, não que os dados pessoais foram apagados. Consultas externas, atualizações e serviços de inteligência artificial dependem de conectividade. Antes de viajar ou trabalhar desconectado, teste os recursos de que precisará.
 

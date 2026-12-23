@@ -661,3 +661,20 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
   .orbit-layout[data-orbit-mode="docked"]{grid-template-columns:minmax(0,1fr)}
   .orbit-floating[data-mode="docked"]{position:static}
 }
+
+/* Proteção de saída: indicador discreto, sem aumentar a altura normal do rodapé. */
+#desktop>footer{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.isolated #desktop>footer{display:none}
+#status{min-width:0;flex:1;overflow-wrap:anywhere}
+#active-actions-toggle{flex:none;padding:2px 10px;border-radius:5px;font-size:.85rem;color:var(--accent);background:var(--surface)}
+#active-actions-toggle[hidden]{display:none!important}
+#active-actions-dialog{width:min(640px,calc(100vw - 24px));padding:16px;border:1px solid var(--line);border-radius:10px;max-height:calc(100dvh - 24px)}
+#active-actions-dialog h2{margin:0 0 8px}
+#active-actions-dialog>p{margin:0 0 10px}
+.active-actions-list{display:grid;gap:6px}
+.active-actions-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--line);border-radius:6px}
+.active-actions-row>div{min-width:0;flex:1}
+.active-actions-row strong,.active-actions-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.active-actions-row button{flex:none}
+.active-actions-nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:10px}
+@media(max-height:500px){#active-actions-dialog{padding:10px}.active-actions-row{padding:4px}.active-actions-nav{margin-top:6px}}
