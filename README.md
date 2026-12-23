@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.46**
+**Magpe Stack · Base funcional v1.19.47**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -137,6 +137,8 @@ A identidade orbital pode apresentar nome ou apelido e fotografia. Quando visív
 Os filtros de Status permitem selecionar simultaneamente Executando, Pausado, Descansando, Pendente, Concluído, Atrasado e Inativo. A cor azul identifica execução; a roxa, pausa manual; a turquesa, descanso; a amarela, pendência; a verde, conclusão; a vermelha, atraso; e a cinza, inatividade. Os rótulos ajudam a interpretar os estados sem depender exclusivamente das cores. Todos seleciona os estados disponíveis; Nenhum desmarca todos. Os filtros podem ser combinados com o período, a direção, a etiqueta e os tipos de ação.
 
 Observe a área Histórico do intervalo. Ela apresenta os registros correspondentes à seleção, incluindo previsões quando aplicáveis. Clique no cartão de uma atividade para acessar sua área de controle. Essa navegação não equivale a concluir a atividade nem a iniciar automaticamente um cronômetro.
+
+Nas ações Fazer, Habituar, Focar (sessões registradas), Agendar, Lançar, Capturar e Avaliar, cada ficha pode ser expandida ou recolhida pelo próprio título. As fichas começam compactas, exceto atividades com execução em curso ou sessão pausada. Clique no título ou use Enter ou Espaço quando o controle estiver em foco. A ficha recolhida mostra apenas seu título e o indicador de expansão; seus registros, campos, cronômetros e botões permanecem disponíveis ao reabri-la. A escolha de expansão é mantida durante a sessão, inclusive quando a página é redesenhada. O navegador orbital abre automaticamente a ficha de destino, e as fichas em Arquivo também podem ser recolhidas. O painel de concentração atual de Focar continua visível para iniciar, pausar ou terminar o foco.
 
 Imagine que você queira revisar os compromissos pendentes da próxima semana. Escolha um período adequado, selecione Futuro, mantenha Agendar entre os tipos de ação e marque Pendente. Percorra as datas e abra o compromisso que deseja consultar. Depois, para revisar atividades concluídas, altere a direção e os estados. Se nenhum registro aparecer, amplie os filtros antes de cadastrar novamente uma atividade que talvez já exista.
 
