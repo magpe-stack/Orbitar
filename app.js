@@ -262,15 +262,53 @@ function orbitHabitProgress(r,k,records,now=Date.now()){
  const n=OrbitarTemporal.habitProgress(records,r,k,now).total;
  return Math.min(goal,n)+'/'+goal+' sessões';
 }
+// Expansão independente para cada registro, dia e tipo de ocorrência da órbita.
+const orbitExpandedEntries=new Set();
+let orbitEntrySerial=0;
+function orbitEntryKey(r){return JSON.stringify([r.page,r.id,r.date,!!r.planned]);}
+function paintOrbitEntryStatus(card,status){
+ const name=orbitStatusOptions().find(([key])=>key===status)?.[1]||'Inativo';
+ const compact=card.querySelector('.orbit-status-dot');
+ if(compact){compact.dataset.state=status;compact.title=name;compact.setAttribute('aria-label','Status: '+name);}
+ for(const dot of card.querySelectorAll('.orbit-signal i'))dot.classList.toggle('lit',dot.dataset.state===status);
+ const label=card.querySelector('.orbit-state-label');if(label)label.textContent=name;
+ const signal=card.querySelector('.orbit-signal');if(signal)signal.title=name;
+}
+function renderOrbitEntry(host,r){
+ const card=el('div',undefined,host);card.className='orbit-entry'+(r.planned?' orbit-planned':'');
+ card.dataset.orbitId=r.id;card.dataset.orbitDate=r.date;card.dataset.orbitPage=r.page;
+ const key=orbitEntryKey(r);
+ const toggle=btn('',card,()=>setExpanded(card.dataset.expanded!=='true'));toggle.className='orbit-entry-toggle';
+ el('strong',(r.planned?'Previsto · ':'')+r.page+' · '+r.name,toggle).className='orbit-entry-name';
+ const compact=el('span',undefined,toggle);compact.className='orbit-status-dot';compact.setAttribute('role','img');
+ const details=el('div',undefined,card);details.className='orbit-entry-details';details.id='orbit-entry-details-'+(++orbitEntrySerial);toggle.setAttribute('aria-controls',details.id);
+ el('span',regionalDate(r.date)+' · '+r.detail,details);
+ const tags=r.tagIds.map(id=>state.tags.find(t=>t.id===id)?.name).filter(Boolean);
+ if(tags.length)el('span',tags.join(' · '),details).className='muted';
+ const record=orbitRecord(r.id,r.page);
+ const signal=el('span',undefined,details);signal.className='orbit-signal';signal.setAttribute('aria-hidden','true');
+ for(const key of ['running','paused','resting','pending','done','late']){const dot=el('i',undefined,signal);dot.dataset.state=key;dot.setAttribute('aria-hidden','true');}
+ el('span','',details).className='orbit-state-label';
+ if(record?.page==='Habituar'&&record.habitScheduleMode==='scheduled')el('span',orbitHabitProgress(record,r.date,state.records),details).className='orbit-habit-progress';
+ const open=btn('Abrir',details,()=>{const record=orbitRecord(r.id,r.page);if(!record)return;openOrbitalControl(record,r.date)});open.className='orbit-entry-open';open.disabled=!record;
+ open.setAttribute('aria-label','Abrir ficha: '+r.page+' · '+r.name);
+ function setExpanded(expanded){
+  if(expanded)orbitExpandedEntries.add(key);else orbitExpandedEntries.delete(key);
+  card.dataset.expanded=String(expanded);details.hidden=!expanded;
+  toggle.setAttribute('aria-expanded',String(expanded));toggle.title=expanded?'Recolher cartão':'Expandir cartão';
+ }
+ paintOrbitEntryStatus(card,record?orbitCardStatus(record,r.date,state.records):'inactive');
+ setExpanded(orbitExpandedEntries.has(key));
+ return card;
+}
 function refreshOrbitSignals(){
  if(current!=='Orbitar')return;
  orbitStatusRefresh?.();
  for(const a of document.querySelectorAll('.orbit-entry[data-orbit-id]')){
- const r=orbitRecord(a.dataset.orbitId,a.dataset.orbitId==='@live-focus'?'Focar':null);if(!r)continue;
- const status=orbitCardStatus(r,a.dataset.orbitDate,state.records);
- for(const dot of a.querySelectorAll('.orbit-signal i'))dot.classList.toggle('lit',dot.dataset.state===status);
- const label=a.querySelector('.orbit-state-label');if(label)label.textContent=({running:'Executando',paused:'Pausado',resting:'Descansando',pending:'Pendente',done:'Concluído',late:'Atrasado',inactive:'Inativo'})[status];
- const signal=a.querySelector('.orbit-signal');if(signal&&label)signal.title=label.textContent;const progress=a.querySelector('.orbit-habit-progress');if(progress)progress.textContent=orbitHabitProgress(r,a.dataset.orbitDate,state.records);
+  const r=orbitRecord(a.dataset.orbitId,a.dataset.orbitPage|| (a.dataset.orbitId==='@live-focus'?'Focar':null));
+  paintOrbitEntryStatus(a,r?orbitCardStatus(r,a.dataset.orbitDate,state.records):'inactive');
+  const open=a.querySelector('.orbit-entry-open');if(open)open.disabled=!r;
+  const progress=a.querySelector('.orbit-habit-progress');if(progress&&r)progress.textContent=orbitHabitProgress(r,a.dataset.orbitDate,state.records);
  }
 }
 // Estado exclusivamente visual, independente dos dados e do relógio das ações.
@@ -325,7 +363,7 @@ function renderOrbit(w){
  const coreLabel=el('p','',panel);coreLabel.className='orbit-core-label';const controls=el('div',undefined,panel);controls.className='orbit-controls';const prev=btn('← Anterior',controls,()=>select(orbitPosition-1)),date=el('strong','',controls),next=btn('Próximo →',controls,()=>select(orbitPosition+1));date.setAttribute('aria-live','polite');
  const todayButton=btn('Hoje',panel,()=>{const i=buckets.findIndex(b=>b.from<=day()&&b.to>=day());if(i>=0)select(Math.round(orbitNearest(i,rotation,buckets.length)),true,true)});todayButton.className='orbit-today-button';const options=el('div',undefined,panel);options.className='orbit-controls';const label=el('label',undefined,options),sound=el('input',undefined,label);sound.type='checkbox';sound.checked=state.orbitSound!==false;sound.onchange=()=>{const old=state.orbitSound;state.orbitSound=sound.checked;if(!save()){state.orbitSound=old;sound.checked=old!==false}orbitClick()};label.append(' Clique sonoro');const idLabel=el('label',undefined,options),visible=el('input',undefined,idLabel);visible.type='checkbox';visible.checked=state.orbitIdentity!==false;idLabel.append(' Exibir identidade');visible.onchange=()=>{const old=state.orbitIdentity;state.orbitIdentity=visible.checked;if(!save()){state.orbitIdentity=old;visible.checked=old!==false}updateName()};
  const history=el('section',undefined,content);history.className='orbit-history panel';const historyTitle=el('h3','Histórico do intervalo',history);const summary=el('p','',history);summary.setAttribute('aria-live','polite');const entries=el('div',undefined,history);
- function updateHistory(rows){summary.textContent=rows.length+' registro(s) · '+rows.filter(r=>!r.planned&&r.page!=='Agendar').length+' ação(ões) registradas · '+rows.filter(r=>r.planned).length+' agendamento(s)';entries.replaceChildren();if(!rows.length)el('p','Nenhum registro para estes filtros.',entries).className='muted';for(const r of rows){const a=el('button',undefined,entries);a.type='button';a.dataset.orbitId=r.id;a.dataset.orbitDate=r.date;a.onclick=()=>{const record=orbitRecord(r.id,r.page);if(!record)return;openOrbitalControl(record,r.date)};a.setAttribute('aria-label','Controlar '+r.page+': '+r.name);a.className='orbit-entry'+(r.planned?' orbit-planned':'');el('strong',(r.planned?'Previsto · ':'')+r.page+' · '+r.name,a);el('span',regionalDate(r.date)+' · '+r.detail,a);const tags=r.tagIds.map(id=>state.tags.find(t=>t.id===id)?.name).filter(Boolean);if(tags.length)el('span',tags.join(' · '),a).className='muted';const record=orbitRecord(r.id,r.page);if(record){const status=orbitCardStatus(record,r.date,state.records);const signal=el('span',undefined,a);signal.className='orbit-signal';const names={running:'Executando',paused:'Pausado',resting:'Descansando',pending:'Pendente',done:'Concluído',late:'Atrasado',inactive:'Inativo'};for(const key of ['running','paused','resting','pending','done','late']){const dot=el('i',undefined,signal);dot.dataset.state=key;dot.classList.toggle('lit',key===status);dot.setAttribute('aria-hidden','true')}signal.title=names[status];el('span',names[status],a).className='orbit-state-label';if(record.page==='Habituar'&&record.habitScheduleMode==='scheduled')el('span',orbitHabitProgress(record,r.date,state.records),a).className='orbit-habit-progress';}}}
+ function updateHistory(rows){summary.textContent=rows.length+' registro(s) · '+rows.filter(r=>!r.planned&&r.page!=='Agendar').length+' ação(ões) registradas · '+rows.filter(r=>r.planned).length+' agendamento(s)';entries.replaceChildren();if(!rows.length)el('p','Nenhum registro para estes filtros.',entries).className='muted';for(const r of rows)renderOrbitEntry(entries,r);}
  function rebuild(reset=true){const selected=orbitSelectedDate;drag=null;wheel=0;const custom=period.value==='custom';from.parentElement.hidden=to.parentElement.hidden=!custom;orbitPrefs={mode:period.value,direction:direction.value,from:from.value,to:to.value,tag:tag.value,types:pages.filter((_,i)=>checks[i].checked)};const core=orbitCoreColor(state.tags,orbitPrefs.tag,orbitPrefs.types);coreLabel.textContent=core.label;const stops=svg.querySelectorAll('#orbit-core stop');['var(--color-1)','var(--color-3)','var(--color-5)'].forEach((fallback,i)=>stops[i].setAttribute('stop-color',core.color?[`color-mix(in srgb, ${core.color} 35%, white)`,core.color,`color-mix(in srgb, ${core.color} 65%, black)`][i]:fallback));buckets=orbitBuckets(period.value,from.value,to.value,new Date(),direction.value);error.textContent=buckets.length?'':'Nenhuma data neste filtro. Verifique o intervalo e a direção temporal (máximo de 3660 dias).';svg.hidden=!buckets.length;controls.hidden=!buckets.length;todayButton.hidden=!buckets.some(b=>b.from<=day()&&b.to>=day());marks.replaceChildren();if(!buckets.length){date.textContent='';prev.disabled=next.disabled=true;updateHistory([]);return}step=2*Math.PI/buckets.length;const now=Date.now();cache=buckets.map(b=>orbitBucketRows(state.records,b,orbitPrefs.tag,orbitPrefs.types,now,state.focus,normalizeOrbitStatuses(state.orbitStatuses)));svg.setAttribute('aria-label','Catraca orbital de '+buckets.length+' encaixes');arm.setAttribute('aria-valuemax',buckets.length-1);for(let i=0;i<buckets.length;i++){const a=i*step,c=document.createElementNS(ns,'circle'),n=cache[i].length;c.setAttribute('cx',170+108*Math.sin(a));c.setAttribute('cy',145-108*Math.cos(a));c.setAttribute('r',n?Math.min(5,2.5+Math.log2(n+1)):1.6);c.classList.toggle('has-activity',n>0);c.classList.toggle('orbit-future',buckets[i].from>day());c.classList.toggle('orbit-today',buckets[i].from<=day()&&buckets[i].to>=day());const title=document.createElementNS(ns,'title');title.textContent=regionalDate(buckets[i].from)+' — '+regionalDate(buckets[i].to)+': '+n+' registros';c.append(title);marks.append(c)}const todayIndex=buckets.findIndex(b=>b.from<=day()&&b.to>=day());const retained=selected?buckets.findIndex(b=>b.from<=selected&&b.to>=selected):-1;rotation=orbitClamp(!reset&&retained>=0?retained:todayIndex>=0?todayIndex:buckets[buckets.length-1].to<day()?buckets.length-1:0,buckets.length);shown=-1;completed=false;arm.style.transition="none";select(rotation,false,true);arm.getBoundingClientRect();arm.style.transition=""}
  function select(i,audio=true,absolute=false){if(!buckets.length)return;const old=orbitPosition;orbitPosition=orbitWrap(i,buckets.length);const previousRotation=rotation;rotation=absolute?i:rotation+(i-old);if(rotation!==previousRotation&&orbitPosition===0&&rotation>previousRotation)completed=true;else if(orbitPosition!==0)completed=false;const a=orbitPosition*step,x=170+108*Math.sin(a),y=145-108*Math.cos(a),b=buckets[orbitPosition],fmt=k=>regionalDate(k),text=fmt(b.from)+(b.from===b.to?'':' – '+fmt(b.to));arm.style.transform=`rotate(${rotation*360/buckets.length}deg)`;arm.setAttribute('aria-valuenow',orbitPosition);arm.setAttribute('aria-valuetext',text);identity.setAttribute('transform',`translate(${170+155*Math.sin(a)-58} ${145-155*Math.cos(a)-19})`);updateName();trail.setAttribute('d',completed?'M170 37 A108 108 0 0 1 170 253 A108 108 0 0 1 170 37':orbitPosition?`M170 37 A108 108 0 ${a>Math.PI?1:0} 1 ${x} ${y}`:'');date.textContent=text;orbitSelectedDate=b.from<=day()&&b.to>=day()?day():b.from;historyTitle.textContent=b.from>day()?'Planejamento':b.to<day()?'Histórico':b.from===b.to?'Hoje':'Registros do intervalo';if(shown!==orbitPosition){updateHistory(cache[orbitPosition]);shown=orbitPosition}prev.disabled=next.disabled=buckets.length===1;Array.from(marks.children).forEach((c,j)=>c.classList.toggle('selected',j===orbitPosition));if(audio&&old!==orbitPosition)orbitClick(Math.sign(rotation-previousRotation))}
  function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
@@ -1306,7 +1344,7 @@ async function readOrbitarFile(file){
 function chooseOrbitarFile(){
  return new Promise(resolve=>{const input=el('input',undefined,document.body);input.type='file';input.accept='.json,application/json';input.hidden=true;const finish=file=>{input.remove();resolve(file)};input.addEventListener('change',()=>finish(input.files[0]),{once:true});input.addEventListener('cancel',()=>finish(null),{once:true});input.click()});
 }
-function replaceOrbitarState(next,restoredSession){const previous=state;state=next;if(!save(true,true)){state=previous;throw Error('Não foi possível gravar os dados locais. O arquivo atual foi preservado.')}if(typeof recordViewChoices!=='undefined'){recordViewChoices.clear();pendingExternalRecords=null;}if(typeof recordCardVisibility!=='undefined')recordCardVisibility.clear();if(typeof vaultSession!=='undefined'){vaultSession=restoredSession||null;if(!vaultSession&&typeof document!=='undefined')queueMicrotask(()=>ensureVault());}if(typeof document!=='undefined')document.getElementById('ai-settings-window')?.remove();if(typeof window!=='undefined')window.dispatchEvent(new Event('orbit-prefs'));}
+function replaceOrbitarState(next,restoredSession){const previous=state;state=next;if(!save(true,true)){state=previous;throw Error('Não foi possível gravar os dados locais. O arquivo atual foi preservado.')}if(typeof recordViewChoices!=='undefined'){recordViewChoices.clear();pendingExternalRecords=null;}if(typeof recordCardVisibility!=='undefined')recordCardVisibility.clear();if(typeof orbitExpandedEntries!=='undefined')orbitExpandedEntries.clear();if(typeof vaultSession!=='undefined'){vaultSession=restoredSession||null;if(!vaultSession&&typeof document!=='undefined')queueMicrotask(()=>ensureVault());}if(typeof document!=='undefined')document.getElementById('ai-settings-window')?.remove();if(typeof window!=='undefined')window.dispatchEvent(new Event('orbit-prefs'));}
 let openBusy=false;
 async function importBackup(){
  if(openBusy||backupBusy||updateApplying)return;openBusy=true;const status=$('status');
