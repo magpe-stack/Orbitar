@@ -12,7 +12,7 @@ async function installOrbitar(){if(orbitarInstalling)return;if(orbitarInstalled|
 const palettes={Original:['#F6D6BF','#D8B294','#C08C6B','#9E6A47','#664429'],Terracora:['#FFBFCA','#E6868E','#C55860','#A23B48','#721D2F'],Pistashe:['#EAEDBA','#D3D795','#C2C573','#9A9648','#6B6725'],Jade:['#B1F3C4','#87DE9D','#64C67A','#45A461','#167039'],Celeste:['#B0EDF4','#86CFE4','#60B7D2','#4094AD','#185C75'],Safira:['#C1C0FF','#8E93E2','#585AB9','#314096','#23256B'],Lavanda:['#EBBCFB','#C78DDC','#A05CBC','#7E409C','#55246B'],'Grená':['#FFBEDB','#E18AB2','#C55A7E','#A33A5E','#751D35']};
 const pages=['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'];
 const actionPages=['Orbitar',...pages];
-const menus={Iniciar:['Salvar','Abrir','Arquivo'],Ações:actionPages,Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Dados:['Meu Dia','Panorama','Tarefas','Hábitos','Ferramentas','Descobertas','Ritmos','Correlações','Dimensões','Evolução','Reflexões','Relatórios','Gerenciamento','Privacidade'],Configurações:['Aparência','Interface','Preferências','Ações','Ferramentas','Notificações','Armazenamento','Privacidade','Acessibilidade','Atalhos','Inteligência','Gamificação','Senha','Redefinição'],Gamificação:[],Sistema:['Verificar','NetReviews','Instalar'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
+const menus={Iniciar:['Salvar','Abrir','Arquivo'],Ações:actionPages,Ferramentas:['Calculadora','Datadora','Mapeadora','Orçadeira','Cronografadora','Memorizadora','Conversora'],Dados:['Meu Dia','Panorama','Tarefas','Hábitos','Ferramentas','Descobertas','Ritmos','Correlações','Dimensões','Evolução','Reflexões','Relatórios','Gerenciamento','Privacidade'],Configurações:['Aparência','Interface','Preferências','Etiquetas','Ações','Ferramentas','Notificações','Armazenamento','Privacidade','Acessibilidade','Atalhos','Inteligência','Gamificação','Senha','Redefinição'],Gamificação:[],Sistema:['Verificar','NetReviews','Instalar'],Ajuda:['Manual','Github','FAQ','Blog','Sobre']};
 let state={version:1,theme:'Original',dark:false,grade:15,records:[],tags:[],sidebarPinned:true,orbitName:"",orbitPhoto:"",orbitIdentity:true,orbitSound:true,appearance:{},interface:{},preferences:{},actionPrefs:{},toolSettings:{},notificationPrefs:{},storagePrefs:{},privacyPrefs:{},accessibilityPrefs:{},shortcutPrefs:{},aiPrefs:{},gameProfile:{enabled:false,name:"",avatar:null}};
 let storageBaseline=null,storageInvalid=false;
 try{storageBaseline=localStorage.getItem('orbitar.v1');if(storageBaseline!==null){const x=JSON.parse(storageBaseline);if(!x||typeof x!=='object'||Array.isArray(x)||!Array.isArray(x.records)||!Array.isArray(x.tags)||x.records.some(r=>!r||typeof r!=='object'||!Array.isArray(r.tagIds))||x.tags.some(t=>!t||typeof t!=='object'))throw Error('Estrutura inválida');const candidate={...state,...x};delete candidate.gamification;{const checked=validateBackup(candidate);for(const k of Object.keys(candidate))if(Object.hasOwn(checked,k))candidate[k]=checked[k];}state=candidate}}catch(e){storageInvalid=true;$('status').textContent='Dados locais inválidos ou inacessíveis. Gravação bloqueada; abra um backup válido para recuperar.';}
@@ -65,11 +65,70 @@ function tagEditor(id){
  const cl=el('label','Cor',f), color=el('input',undefined,cl);color.type='color';color.value=existing?.color||'#9e6a47';
  const error=el('p','',f);error.setAttribute('role','alert');
  const actions=el('div',undefined,f);actions.className='actions';const submit=el('button','Salvar',actions);submit.type='submit';btn('Cancelar',actions,()=>d.close());
- f.onsubmit=e=>{e.preventDefault();const name=tagName(input.value);if(!name||state.tags.some(t=>t.id!==id&&t.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))){error.textContent='Informe um nome não vazio e único.';return}const previous=state.tags;state.tags=existing?previous.map(t=>t.id===id?{...t,name,color:color.value}:t):[...previous,{id:crypto.randomUUID(),name,color:color.value}];if(!save()){state.tags=previous;error.textContent='Não foi possível salvar.';return}d.close();renderTags();render(current)};
+ f.onsubmit=e=>{e.preventDefault();const name=tagName(input.value);if(!name||state.tags.some(t=>t.id!==id&&t.name.toLocaleLowerCase('pt-BR')===name.toLocaleLowerCase('pt-BR'))){error.textContent='Informe um nome não vazio e único.';return}const previous=state.tags;state.tags=existing?previous.map(t=>t.id===id?{...t,name,color:color.value}:t):[...previous,{id:crypto.randomUUID(),name,color:color.value}];if(!save()){state.tags=previous;error.textContent='Não foi possível salvar.';return}d.close();renderTags();render(current);$('tag-settings-dialog')?.querySelector('input[type=search]')?.focus()};
  d.showModal();input.focus();
 }
-function deleteTag(id){const t=state.tags.find(t=>t.id===id);if(!t||!confirm('Excluir permanentemente a etiqueta “'+t.name+'”? Os registros serão preservados.'))return;const oldTags=state.tags,oldRecords=state.records;state.tags=oldTags.filter(t=>t.id!==id);state.records=oldRecords.map(r=>({...r,tagIds:(r.tagIds||[]).filter(x=>x!==id)}));if(!save()){state.tags=oldTags;state.records=oldRecords;return}if(activeTag===id)activeTag='';renderTags();render(current)}
-function renderTags(){const host=$('tags');host.replaceChildren();btn('+ Nova etiqueta',host,()=>tagEditor());const all=btn('Todas as etiquetas',host,()=>setTagFilter(''));all.classList.toggle('active',!activeTag);if(!state.tags.length)el('p','Nenhuma etiqueta criada.',host).className='muted';for(const t of state.tags){const row=el('div',undefined,host);row.className='tag-row';const b=btn('',row,()=>setTagFilter(t.id));b.className='tag-filter';b.classList.toggle('active',activeTag===t.id);const dot=el('span','',b);dot.className='tag-dot';dot.style.background=t.color;el('span',t.name,b);el('small',String(state.records.filter(r=>(r.tagIds||[]).includes(t.id)).length),b);const edit=btn('✎',row,()=>tagEditor(t.id));edit.title='Editar '+t.name;edit.setAttribute('aria-label',edit.title);const del=btn('×',row,()=>deleteTag(t.id));del.title='Excluir '+t.name;del.setAttribute('aria-label',del.title)}}
+function deleteTag(id){
+ const t=state.tags.find(t=>t.id===id);
+ if(!t||!confirm('Excluir permanentemente a etiqueta “'+t.name+'”? Os registros serão preservados.'))return false;
+ const oldTags=state.tags,oldRecords=state.records;
+ state.tags=oldTags.filter(t=>t.id!==id);
+ state.records=oldRecords.map(r=>({...r,tagIds:(r.tagIds||[]).filter(x=>x!==id)}));
+ if(!save()){state.tags=oldTags;state.records=oldRecords;const msg=$('tag-settings-error');if(msg)msg.textContent=$('status').textContent||'Não foi possível salvar.';return false;}
+ if(activeTag===id)activeTag='';
+ if(orbitalPreviousTag===id)orbitalPreviousTag=null;
+ if(orbitPrefs.tag===id)orbitPrefs.tag='';
+ renderTags();render(current);return true;
+}
+// A barra lateral não contém etiquetas; os controles são administrados em Configurações.
+function renderTags(){const d=$('tag-settings-dialog');if(d?.open)d.refreshTags?.();}
+function tagSearchText(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');}
+function tagSettingsRows(tags,records,query,page,pageSize){
+ const q=tagSearchText(query).trim();
+ const counts=new Map();
+ for(const r of records)for(const id of new Set(r.tagIds||[]))counts.set(id,(counts.get(id)||0)+1);
+ const filtered=tags.filter(t=>tagSearchText(t.name).includes(q));
+ const size=Math.max(1,Math.min(6,Math.floor(Number(pageSize)||1)));
+ const totalPages=Math.max(1,Math.ceil(filtered.length/size));
+ const index=Math.max(0,Math.min(Math.floor(Number(page)||0),totalPages-1));
+ return {page:index,totalPages,total:filtered.length,rows:filtered.slice(index*size,(index+1)*size).map(t=>({...t,count:counts.get(t.id)||0}))};
+}
+function tagSettingsWindow(){
+ const existing=$('tag-settings-dialog');if(existing?.open){existing.refreshTags?.();return;}
+ const d=el('dialog',undefined,document.body);d.id='tag-settings-dialog';d.setAttribute('aria-labelledby','tag-settings-title');
+ const head=el('div',undefined,d);head.className='tag-settings-head';
+ const title=el('h2','Etiquetas',head);title.id='tag-settings-title';
+ const close=btn('×',head,()=>d.close());close.setAttribute('aria-label','Fechar etiquetas');
+ const tools=el('div',undefined,d);tools.className='tag-settings-tools';
+ const q=el('input',undefined,tools);q.type='search';q.placeholder='Pesquisar etiquetas';q.setAttribute('aria-label','Pesquisar etiquetas');
+ btn('Nova',tools,()=>tagEditor()).title='Nova etiqueta';
+ const list=el('div',undefined,d);list.className='tag-settings-list';
+ const nav=el('div',undefined,d);nav.className='tag-settings-nav';
+ let page=0;
+ const prev=btn('Anterior',nav,()=>{page--;draw()});
+ const info=el('span','',nav);info.setAttribute('aria-live','polite');
+ const next=btn('Próximo',nav,()=>{page++;draw()});
+ const error=el('small','',d);error.id='tag-settings-error';error.setAttribute('role','alert');
+ function draw(){
+  const size=Math.max(1,Math.min(6,Math.floor((list.clientHeight+4)/44)));
+  const result=tagSettingsRows(state.tags,state.records,q.value,page,size);page=result.page;list.replaceChildren();error.textContent='';
+  for(const t of result.rows){
+   const row=el('div',undefined,list);row.className='tag-settings-row';
+   const dot=el('span','',row);dot.className='tag-dot';dot.style.background=t.color;dot.setAttribute('aria-hidden','true');
+   const name=el('span',t.name,row);name.className='tag-settings-name';name.title=t.name;
+   const count=el('small',String(t.count),row);count.title=t.count+' registro(s) associado(s)';count.setAttribute('aria-label',count.title);
+   const edit=btn('✎',row,()=>tagEditor(t.id));edit.title='Editar '+t.name;edit.setAttribute('aria-label',edit.title);
+   const del=btn('×',row,()=>{if(deleteTag(t.id))q.focus()});del.title='Excluir '+t.name;del.setAttribute('aria-label',del.title);
+  }
+  if(!result.rows.length)el('p',q.value.trim()?'Nenhuma etiqueta encontrada.':'Nenhuma etiqueta criada.',list).className='muted';
+  info.textContent=(page+1)+'/'+result.totalPages+' · '+result.total+' etiqueta(s)';
+  prev.disabled=page===0;next.disabled=page+1>=result.totalPages;
+ }
+ q.oninput=()=>{page=0;draw()};d.refreshTags=draw;
+ const resize=()=>{if(d.open)draw()};window.addEventListener('resize',resize);
+ d.addEventListener('close',()=>{window.removeEventListener('resize',resize);d.remove()},{once:true});
+ d.showModal();draw();q.focus();
+}
 function setTagFilter(id){activeTag=id;renderTags();render(current)}
 function renderTagFilter(host){btn('Etiqueta: '+(state.tags.find(t=>t.id===activeTag)?.name||'Todas'),host,()=>openTagSelector(activeTag?[activeTag]:[],ids=>setTagFilter(ids[0]||''),true))}
 // API reutilizável pelas futuras páginas CRUD, sem criar registros fictícios.
@@ -224,7 +283,7 @@ function renderOrbit(w){
  const field=(name,kind)=>{const l=el('label',name,filters);return el(kind,undefined,l)};
  const period=field('Período','select');for(const [v,t] of [['7','7 dias'],['30','30 dias'],['90','90 dias'],['year','12 meses'],['custom','Personalizado']]){el('option',t,period).value=v}period.value=orbitPrefs.mode;
  const from=field('De','input'),to=field('Até','input');from.type=to.type='date';regionalNativeInput(from);regionalNativeInput(to);from.value=orbitPrefs.from||day(orbitDate(0));to.value=orbitPrefs.to||day();
- const direction=field('Direção temporal','select');for(const [v,t] of [['all','Passado, presente e futuro'],['past','Passado'],['today','Presente'],['future','Futuro']])el('option',t,direction).value=v;direction.value=orbitPrefs.direction||'all';const tag=field('Etiqueta','select');el('option','Todas',tag).value='';for(const t of state.tags)el('option',t.name,tag).value=t.id;tag.value=orbitPrefs.tag;if(tag.selectedIndex<0)tag.value='';tag.hidden=true;const tagButton=btn('',tag.parentElement,()=>openTagSelector(tag.value?[tag.value]:[],ids=>{tag.value=ids[0]||'';refreshTag();tag.dispatchEvent(new Event('change',{bubbles:true}))},true));function refreshTag(){tagButton.textContent=state.tags.find(t=>t.id===tag.value)?.name||'Todas'}refreshTag();
+ const direction=field('Direção temporal','select');for(const [v,t] of [['all','Passado, presente e futuro'],['past','Passado'],['today','Presente'],['future','Futuro']])el('option',t,direction).value=v;direction.value=orbitPrefs.direction||'all';const tag=field('Etiquetas','select');el('option','Todas',tag).value='';for(const t of state.tags)el('option',t.name,tag).value=t.id;tag.value=orbitPrefs.tag;if(tag.selectedIndex<0)tag.value='';tag.hidden=true;const tagButton=btn('',tag.parentElement,()=>openTagSelector(tag.value?[tag.value]:[],ids=>{tag.value=ids[0]||'';refreshTag();tag.dispatchEvent(new Event('change',{bubbles:true}))},true));tagButton.classList.add('orbit-tag-filter');function refreshTag(){const name=state.tags.find(t=>t.id===tag.value)?.name||'Todas';tagButton.textContent=name;tagButton.title='Filtrar por etiqueta: '+name;tagButton.setAttribute('aria-label',tagButton.title)}refreshTag();
  const types=el('div',undefined,filters);types.className='orbit-types';const checks=pages.map(p=>{const l=el('label',undefined,types),c=el('input',undefined,l);c.type='checkbox';c.checked=orbitPrefs.types.includes(p);l.append(p);return c});
  const statusHead=el('div',undefined,filters);statusHead.className='orbit-status-head';el('strong','Status',statusHead);
  const statusGroup=el('div',undefined,filters);statusGroup.className='orbit-signal-legend orbit-status-filter';statusGroup.setAttribute('role','group');statusGroup.setAttribute('aria-label','Filtrar por status');
@@ -1258,9 +1317,17 @@ function openAbout(){
  const footer=el('footer',undefined,d);el('strong','© 2026 — Magpe Stack',footer);el('p','Transforme seu tempo em evolução.',footer);
  d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();close.focus();
 }
-for(const [name,items] of Object.entries(menus)){if(name==='Gamificação'){const b=btn(name,$('menus'),()=>{document.querySelectorAll('nav details').forEach(x=>x.open=false);openGame()});b.id='game-menu';continue}const d=el('details',undefined,$('menus'));el('summary',name,d);const list=el('div',undefined,d);list.className='dropdown';for(const item of items){const menuButton=btn(item,list,()=>{d.open=false;if(name==='Iniciar'&&item==='Arquivo')archiveView();else if(name==='Configurações'&&item==='Inteligência')aiSettingsWindow();else if(name==='Configurações'&&item==='Gamificação')gameSettingsWindow();else if(name==='Configurações'&&item==='Senha')passwordSettingsWindow();else if(name==='Configurações'&&item==='Redefinição')resetSettingsWindow();else if(name==='Configurações'&&item==='Atalhos')shortcutSettingsWindow();else if(name==='Configurações'&&item==='Acessibilidade')accessibilitySettingsWindow();else if(name==='Configurações'&&item==='Privacidade')privacySettingsWindow();else if(name==='Configurações'&&item==='Armazenamento')storageSettingsWindow();else if(name==='Configurações'&&item==='Notificações')notificationSettingsWindow();else if(name==='Configurações'&&item==='Ferramentas')toolSettingsWindow();else if(name==='Configurações'&&item==='Ações')actionSettings();else if(actionPages.includes(item))render(item);else if(item==='Calculadora')openCalculator();else if(item==='Datadora')openDatacalc();else if(item==='Mapeadora')openMapear();else if(item==='Orçadeira')openOrcadora();else if(item==='Cronografadora')openCronografadora();else if(item==='Memorizadora')openMemorizadora();else if(item==='Conversora')openConversora();else if(item==='Aparência')appearance();else if(item==='Interface')interfaceSettings();else if(item==='Preferências')preferencesSettings();else if(item==='Salvar')exportBackup();else if(item==='Abrir')importBackup();else if(name==='Dados')openDataPage(item);else if(item==='Manual')window.open('./manual.html','_blank','noopener');else if(name==='Ajuda'&&item==='FAQ')window.open('./faq.html','_blank','noopener');else if(item==='Sobre')openAbout();else if(item==='Verificar')openUpdateWindow();else if(item==='NetReviews')openNetReviews();else if(name==='Sistema'&&item==='Instalar')installOrbitar();else if(item==='Blog')window.open('https://magpe-stack.github.io/Orbitar-Blog/','_blank','noopener');else if(item==='Github')window.open('https://github.com/magpe-stack/Orbitar','_blank','noopener');else $('status').textContent=item+' — Módulo em desenvolvimento.'});}d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('nav details').forEach(x=>{if(x!==d)x.open=false})})}
+for(const [name,items] of Object.entries(menus)){if(name==='Gamificação'){const b=btn(name,$('menus'),()=>{document.querySelectorAll('nav details').forEach(x=>x.open=false);openGame()});b.id='game-menu';continue}const d=el('details',undefined,$('menus'));el('summary',name,d);const list=el('div',undefined,d);list.className='dropdown';for(const item of items){const menuButton=btn(item,list,()=>{d.open=false;if(name==='Iniciar'&&item==='Arquivo')archiveView();else if(name==='Configurações'&&item==='Etiquetas')tagSettingsWindow();else if(name==='Configurações'&&item==='Inteligência')aiSettingsWindow();else if(name==='Configurações'&&item==='Gamificação')gameSettingsWindow();else if(name==='Configurações'&&item==='Senha')passwordSettingsWindow();else if(name==='Configurações'&&item==='Redefinição')resetSettingsWindow();else if(name==='Configurações'&&item==='Atalhos')shortcutSettingsWindow();else if(name==='Configurações'&&item==='Acessibilidade')accessibilitySettingsWindow();else if(name==='Configurações'&&item==='Privacidade')privacySettingsWindow();else if(name==='Configurações'&&item==='Armazenamento')storageSettingsWindow();else if(name==='Configurações'&&item==='Notificações')notificationSettingsWindow();else if(name==='Configurações'&&item==='Ferramentas')toolSettingsWindow();else if(name==='Configurações'&&item==='Ações')actionSettings();else if(actionPages.includes(item))render(item);else if(item==='Calculadora')openCalculator();else if(item==='Datadora')openDatacalc();else if(item==='Mapeadora')openMapear();else if(item==='Orçadeira')openOrcadora();else if(item==='Cronografadora')openCronografadora();else if(item==='Memorizadora')openMemorizadora();else if(item==='Conversora')openConversora();else if(item==='Aparência')appearance();else if(item==='Interface')interfaceSettings();else if(item==='Preferências')preferencesSettings();else if(item==='Salvar')exportBackup();else if(item==='Abrir')importBackup();else if(name==='Dados')openDataPage(item);else if(item==='Manual')window.open('./manual.html','_blank','noopener');else if(name==='Ajuda'&&item==='FAQ')window.open('./faq.html','_blank','noopener');else if(item==='Sobre')openAbout();else if(item==='Verificar')openUpdateWindow();else if(item==='NetReviews')openNetReviews();else if(name==='Sistema'&&item==='Instalar')installOrbitar();else if(item==='Blog')window.open('https://magpe-stack.github.io/Orbitar-Blog/','_blank','noopener');else if(item==='Github')window.open('https://github.com/magpe-stack/Orbitar','_blank','noopener');else $('status').textContent=item+' — Módulo em desenvolvimento.'});}d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('nav details').forEach(x=>{if(x!==d)x.open=false})})}
 document.addEventListener('click',e=>{if(!e.target.closest('nav'))document.querySelectorAll('nav details').forEach(d=>d.open=false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('nav details').forEach(d=>d.open=false)});// Barra lateral: fixada ocupa espaço; desafixada abre sobre a área principal.
 const sidebar=$('sidebar'), toggle=$('sidebar-toggle'), pin=$('sidebar-pin');
+// Compatibilidade com o HTML de versões anteriores: retire somente o bloco legado.
+const legacyTagHost=$('tags');
+if(legacyTagHost&&sidebar.contains(legacyTagHost)){
+ const heading=legacyTagHost.previousElementSibling;
+ if(heading?.tagName==='H3'&&heading.textContent.trim()==='Etiquetas'){const separator=heading.previousElementSibling;if(separator?.tagName==='HR')separator.remove();heading.remove();}
+ legacyTagHost.remove();
+}
+toggle.setAttribute('aria-controls','pages');
 let sidebarOpen=false;
 function updateSidebar(){
  const expanded=state.sidebarPinned||sidebarOpen;
@@ -1271,7 +1338,7 @@ function updateSidebar(){
  toggle.title=expanded?'Recolher barra':'Expandir barra';toggle.setAttribute('aria-label',toggle.title);
  pin.setAttribute('aria-pressed',String(state.sidebarPinned));
  pin.title=state.sidebarPinned?'Desafixar barra':'Fixar barra';pin.setAttribute('aria-label',pin.title);
- $('tags').inert=!expanded;
+
 }
 toggle.onclick=()=>{if(state.sidebarPinned){state.sidebarPinned=false;sidebarOpen=false;save()}else sidebarOpen=!sidebarOpen;updateSidebar()};
 pin.onclick=()=>{state.sidebarPinned=!state.sidebarPinned;sidebarOpen=false;save();updateSidebar()};

@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.45**
+**Magpe Stack · Base funcional v1.19.46**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -108,7 +108,7 @@ A navegação principal reúne oito menus. Iniciar contém Salvar, Abrir e Arqui
 
 Essa divisão permite escolher o ambiente de acordo com a intenção do momento. Para planejar uma tarefa, procure Ações; para consultar a distribuição do tempo, procure Dados; para mudar a aparência, procure Configurações. Não é necessário percorrer todos os menus para começar a trabalhar.
 
-A barra lateral organiza as etiquetas e permite filtrar registros. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura.
+A barra lateral apresenta exclusivamente as oito ações do Orbitar. O gerenciamento de etiquetas fica em Configurações → Etiquetas; os filtros ficam nas próprias páginas. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura.
 
 O Orbitar oferece oito paletas: Original, Terracora, Pistashe, Jade, Celeste, Safira, Lavanda e Grená. As combinações podem ser utilizadas em modo claro ou escuro. Abra Configurações → Aparência para explorar as opções. O controle rápido de paleta permite avançar para o próximo tema sem precisar retornar à janela de configurações a cada troca.
 
@@ -150,9 +150,9 @@ O principal benefício dessa representação é relacionar planejamento e histó
 
 Etiquetas classificam registros por assuntos que podem atravessar diferentes ações. Uma etiqueta Estudos, por exemplo, pode reunir uma tarefa de leitura, um hábito de revisão, um compromisso acadêmico e uma sessão de concentração. Isso evita criar estruturas independentes para cada assunto.
 
-Na barra lateral, selecione Nova etiqueta, informe um nome e escolha uma cor. Ao cadastrar ou editar uma atividade, procure Etiquetar. Abra o seletor, marque as etiquetas desejadas e confirme. O seletor permite pesquisar nomes, alternar entre Todas e Selecionadas e navegar entre páginas quando há muitos itens. Salve a atividade para registrar a associação.
+Abra **Configurações → Etiquetas**, selecione **Nova**, informe um nome e escolha uma cor. Na mesma janela, pesquise etiquetas, consulte a quantidade de registros associados, edite nomes e cores, exclua mediante confirmação e navegue pelas páginas com Anterior e Próximo. Ao cadastrar ou editar uma atividade, procure Etiquetar. Abra o seletor, marque as etiquetas desejadas e confirme. O seletor permite pesquisar nomes, alternar entre Todas e Selecionadas e navegar entre páginas quando há muitos itens. Salve a atividade para registrar a associação.
 
-Uma atividade pode receber mais de uma etiqueta. Uma tarefa de preparar uma apresentação pode pertencer simultaneamente a Estudos e Projeto final. Nos filtros que permitem apenas uma etiqueta por consulta, escolha a categoria que deseja examinar naquele momento. Todas as etiquetas remove a restrição da barra lateral; não exclui nenhuma classificação.
+Uma atividade pode receber mais de uma etiqueta. Uma tarefa de preparar uma apresentação pode pertencer simultaneamente a Estudos e Projeto final. Nos filtros que permitem apenas uma etiqueta por consulta, escolha a categoria que deseja examinar naquele momento. Na página Orbitar, use o filtro **Etiquetas**, ao lado dos filtros de período e direção temporal. Escolha uma etiqueta ou desmarque a seleção e confirme para retornar a Todas. Nas demais ações, o filtro de etiqueta também permanece disponível. Filtrar não exclui nenhuma classificação.
 
 Comece com poucas categorias abrangentes, como Trabalho, Estudos, Casa e Projetos. Acrescente etiquetas específicas quando houver necessidade real de recuperar registros. Evite criar uma nova categoria para cada atividade, pois isso dificulta encontrar informações e aumenta o esforço de manutenção.
 
@@ -673,6 +673,8 @@ Personalizar o Orbitar significa adaptar o ambiente de trabalho às suas necessi
 ### 24.1. Um ambiente pessoal
 
 Em **Aparência**, escolha uma das oito paletas e ajuste o modo claro, escuro ou automático, a tipografia, o tamanho do texto, os cantos e a intensidade visual. Em **Interface**, configure a densidade, a página inicial e as preferências de restauração das janelas. Utilize **Preferências** para adequar a apresentação regional de datas, horários, números e moeda. Escolha DD/MM/AAAA, AAAA-MM-DD ou MM/DD/AAAA. A mesma escolha formata datas de fichas, históricos, Dados, resultados e calendários da Datadora, períodos e PDF da Cronografadora, revisão da Memorizadora e cabeçalho datado do PDF da Mapeadora. As visualizações abertas são atualizadas após a confirmação da preferência. Gráficos compactos podem abreviar o ano, mantendo a data completa no texto acessível. Os seletores nativos de calendário do navegador podem seguir a configuração regional do próprio navegador ou sistema operacional, embora o Orbitar informe o idioma correspondente. Essas escolhas não alteram as datas armazenadas, a cronologia, os cálculos, os créditos ou os backups.
+
+Em **Etiquetas**, administre as classificações globais, consulte as contagens de registros e use pesquisa e paginação. O seletor nas fichas continua permitindo múltiplas classificações.
 
 Em **Ações**, ajuste a prioridade inicial e a ordenação das tarefas, os dias habituais e os tempos de concentração e descanso. Em **Ferramentas**, escolha a modalidade inicial da Datadora, a visibilidade do histórico da Calculadora e a precisão e notação da Conversora. Rascunhos existentes podem conservar suas próprias opções.
 
