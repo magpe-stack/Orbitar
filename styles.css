@@ -678,3 +678,5 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .active-actions-row button{flex:none}
 .active-actions-nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:10px}
 @media(max-height:500px){#active-actions-dialog{padding:10px}.active-actions-row{padding:4px}.active-actions-nav{margin-top:6px}}
+
+.orbit-controls button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,var(--surface));border-color:var(--accent)}

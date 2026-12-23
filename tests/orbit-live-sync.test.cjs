@@ -1,0 +1,88 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8'),T=require('../temporal.js');
+const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+1));
+const now=Date.now(),task={id:'task',page:'Fazer',name:'Trabalho',tagIds:[],sub:[],date:''};
+function boot(input){
+ const status={textContent:''};let raw=JSON.stringify(input);
+ const c=vm.createContext({$:()=>status,localStorage:{getItem:()=>raw,setItem:(k,v)=>raw=v},OrbitarTemporal:T,OrbitarCronografadora:require('../cronografadora.js'),OrbitarOrcadora:require('../orcadora.js'),OrbitarMemorizadora:require('../memorizadora.js'),OrbitarConversora:require('../conversora.js'),TextEncoder,TextDecoder,atob,btoa});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../orbit/vault.js'),'utf8'),c);
+ // Deliberately evaluate initialization BEFORE the later lexical declarations, as app.js does.
+ vm.runInContext(cut('const palettes=','// Same-origin bridge')+'\n'+cut('function orbitStatusOptions(','function orbitRowStatus(')+'\n'+cut('function validateMapear(','function dailyBackupName(')+'\n'+cut('function save(','function el(tag')+'\nglobalThis.getState=()=>state;globalThis.isInvalid=()=>storageInvalid;',c);
+ return {c,status,get raw(){return raw}};
+}
+const base=()=>({version:1,theme:'Original',dark:false,grade:15,tags:[],records:[{...task,started:now-1000}],gameProfile:{enabled:true,credits:[{key:'previous',start:now-10000,end:now-5000,rate:15}],activityMs:5000,xpUnits:75000}});
+test('abertura depois de atualização preserva registros e XP mesmo com créditos existentes',()=>{
+ const input=base(),h=boot(input);assert.equal(h.c.isInvalid(),false);assert.equal(h.c.getState().records[0].started,input.records[0].started);assert.equal(h.c.getState().gameProfile.credits[0].rate,15);assert.equal(h.status.textContent,'');assert.equal(h.c.save(),true);
+ const again=boot(JSON.parse(h.raw));assert.equal(again.c.isInvalid(),false);assert.equal(again.c.getState().records.length,1);assert.equal(again.c.getState().gameProfile.xpUnits,75000);
+});
+test('cofre armazenado continua intacto, sem exigir importação de arquivo',()=>{
+ const input=base();input.orbitVault={version:1,iterations:600000,salt:btoa('s'.repeat(16)),iv:btoa('i'.repeat(12)),data:btoa('d'.repeat(32))};
+ const h=boot(input);assert.equal(h.c.isInvalid(),false);assert.deepEqual(JSON.parse(JSON.stringify(h.c.getState().orbitVault)),input.orbitVault);assert.equal(h.c.getState().records.length,1);
+});
+test('dados realmente inválidos permanecem protegidos contra sobrescrita',()=>{
+ const input=base();input.records[0].sub='inválido';const h=boot(input);assert.equal(h.c.isInvalid(),true);assert.equal(h.c.save(),false);assert.deepEqual(JSON.parse(h.raw),input);
+});
+class Node{
+ constructor(tag,text=''){this.tagName=tag;this.textContent=text;this.children=[];this.dataset={};this.attributes={};this.style={};this.hidden=false;this.value='';this.selectedIndex=0;this.className='';this.isConnected=true;
+ this.classList={contains:k=>this.className.split(/\s+/).includes(k),toggle:(k,on)=>{const names=new Set(this.className.split(/\s+/).filter(Boolean));if(on)names.add(k);else names.delete(k);this.className=[...names].join(' ');},add:k=>this.classList.toggle(k,true)}}
+ append(n){if(typeof n==='string')return;n.parentElement=this;this.children.push(n)}
+ replaceChildren(){this.children=[]}
+ setAttribute(k,v){this.attributes[k]=String(v)}
+ removeAttribute(k){delete this.attributes[k]}
+ addEventListener(){}
+ getBoundingClientRect(){return {width:100,height:100}}
+ getComputedTextLength(){return 20}
+ get descendants(){return this.children.flatMap(n=>[n,...n.descendants])}
+ querySelectorAll(s){if(s==='#orbit-core stop')return this.descendants.filter(n=>n.tagName==='stop');if(s==='.orbit-signal i')return this.descendants.filter(n=>n.tagName==='i'&&n.parentElement.classList.contains('orbit-signal'));if(s.startsWith('.'))return this.descendants.filter(n=>n.classList.contains(s.slice(1)));return this.descendants.filter(n=>n.tagName===s)}
+ querySelector(s){return this.querySelectorAll(s)[0]||null}
+ set innerHTML(v){if(this.tagName!=='svg')return;
+ const add=(tag,cls,parent=this)=>{const n=new Node(tag);n.className=cls;parent.append(n);return n};
+ for(let i=0;i<3;i++)add('stop','');for(const cls of ['orbit-marks','orbit-arm','orbit-trail'])add('g',cls);
+ const id=add('g','orbit-identity');add('image','',id);add('text','orbit-id-initial',id);add('text','orbit-you',id);
+ }
+}
+function liveHarness(){
+ const host=new Node('main'),jobs=[];let raw=null,writeCount=0,clock=now;
+ class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]))}static now(){return clock}}
+ const ctx=vm.createContext({Date:Clock,document:{createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t)},$:()=>({textContent:''}),queueMicrotask:fn=>jobs.push(fn),localStorage:{getItem:()=>raw,setItem:(k,v)=>{raw=v;writeCount++}},state:{records:[],tags:[],preferences:{},gameProfile:{enabled:false}},storageBaseline:null,storageInvalid:false,current:'Orbitar',pages:['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'],OrbitarTemporal:T,regionalNativeInput(){},regionalDate:t=>typeof t==='string'?t:new Date(t).toISOString().slice(0,10),regionalTime:t=>new Date(t).toISOString().slice(11,16),duration:String,setupOrbitWindow(){},orbitClick(){},orbitDisplayName:v=>v||'Você',orbitCoreColor:()=>({label:'Tema',color:''}),refreshCommittedViews(){},showRecordSaveFailure(){},creditGameAction(){},openOrbitalControl(){},crypto:require('node:crypto').webcrypto});
+ vm.runInContext(cut('function save(','function nextPalette(')+cut('function orbitClamp(','function orbitClick(')+cut('function captureStatus(','// Estado exclusivamente visual,')+cut('function renderOrbit(w)','// Módulos operacionais')+cut('function commit(r)','// Refresh is a presentation')+cut('function occurrence(','function agendaTick')+'\n'+src.match(/function day\(.*\}/)[0],ctx);
+ ctx.renderOrbit(host);
+ const cards=()=>host.descendants.filter(n=>n.classList.contains('orbit-entry'));
+ const statuses=()=>Object.fromEntries(cards().map(n=>[n.dataset.orbitId,n.querySelector('.orbit-status-dot').dataset.state]));
+ const flush=()=>{while(jobs.length)jobs.shift()()};
+ return {ctx,host,statuses,flush,advance:ms=>clock+=ms,get writes(){return writeCount},get raw(){return raw}};
+}
+test('criar, iniciar, pausar, retomar, concluir e reabrir uma tarefa atualiza o cartão real, sem recarga nem importação',()=>{
+ const h=liveHarness(),c=h.ctx;
+ assert.deepEqual(h.statuses(),{});assert.equal(c.commit(task),true);h.flush();assert.deepEqual(h.statuses(),{task:'pending'});
+ for(const [event,expected] of [['start','running'],['pause','paused'],['start','running'],['complete','done'],['reopen','pending']]){
+  h.advance(1000);const r=T.taskChange(c.state.records[0],event,c.Date.now());assert.equal(c.commit(r),true);h.flush();assert.deepEqual(h.statuses(),{task:expected});
+ }
+ assert.equal(h.writes,6);assert.equal(JSON.parse(h.raw).records.length,1);
+});
+test('todas as sete áreas surgem no mesmo painel e status manuais/cronômetros são sincronizados',()=>{
+ const h=liveHarness(),c=h.ctx,day=c.day();
+ for(const r of [task,{id:'h',page:'Habituar',name:'Hábito',tagIds:[],days:[0,1,2,3,4,5,6],goal:1,kind:'positive'},{id:'f',page:'Focar',name:'Foco',tagIds:[],finished:now,elapsed:1000},{id:'a',page:'Agendar',name:'Agenda',tagIds:[],when:now+60000,repeat:'none'},{id:'l',page:'Lançar',name:'Lançamento',tagIds:[],when:now,minutes:0,progress:0},{id:'c',page:'Capturar',name:'Ideia',tagIds:[],ideaStatus:'pending'},{id:'v',page:'Avaliar',name:'Avaliação',tagIds:[],date:day,energy:3,mood:3}]){
+  assert.equal(c.commit(r),true);
+ }
+ h.flush();assert.equal(Object.keys(h.statuses()).length,7);
+ const capture=c.state.records.find(r=>r.id==='c');c.commit({...capture,ideaStatus:'running'});h.flush();assert.equal(h.statuses().c,'running');
+ const habit=c.state.records.find(r=>r.id==='h');c.commit({...habit,habitTimer:{status:'running'}});h.flush();assert.equal(h.statuses().h,'running');
+ c.state.focus={name:'Foco ativo',phase:'focus'};c.save();h.flush();assert.equal(h.statuses()['@live-focus'],'running');
+ c.state.focus={...c.state.focus,paused:true};c.save();h.flush();assert.equal(h.statuses()['@live-focus'],'paused');
+ c.state.focus=null;c.save();h.flush();assert.equal(h.statuses()['@live-focus'],undefined);
+ c.state.records=c.state.records.filter(r=>r.id!=='c');c.save();h.flush();assert.equal(h.statuses().c,undefined);
+});
+test('visão temporal também atualiza com todos os estados habilitados e respeita conflitos de gravação',()=>{
+ const h=liveHarness(),c=h.ctx;
+ h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Hoje').onclick();
+ assert.equal(c.commit(task),true);h.flush();assert.equal(h.statuses().task,'pending');
+ c.commit({...task,started:now});h.flush();assert.equal(h.statuses().task,'running');
+ c.localStorage.setItem=()=>{throw Error('quota')};assert.equal(c.commit({...task,completedAt:now}),false);h.flush();assert.equal(h.statuses().task,'running');
+});
+test('Limpar restaura a visão geral sem filtros ocultando ações',()=>{
+ const h=liveHarness(),c=h.ctx;c.commit(task);h.flush();
+ h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Nenhum').onclick();h.flush();assert.deepEqual(h.statuses(),{});
+ h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Limpar').onclick();h.flush();assert.equal(h.statuses().task,'pending');
+});

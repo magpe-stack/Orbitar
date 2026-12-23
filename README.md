@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.54**
+**Magpe Stack · Base funcional v1.19.56**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -137,6 +137,8 @@ O navegador orbital pode ser movimentado nos dois sentidos. Arraste a esfera ao 
 A identidade orbital pode apresentar nome ou apelido e fotografia. Quando visível, selecione a identidade para editar essas informações. A fotografia é opcional. O controle de identidade permite ocultar sua apresentação sem impedir a navegação temporal.
 
 Os filtros de Status permitem selecionar simultaneamente Executando, Pausado, Descansando, Pendente, Concluído, Atrasado e Inativo. A cor azul identifica execução; a roxa, pausa manual; a turquesa, descanso; a amarela, pendência; a verde, conclusão; a vermelha, atraso; e a cinza, inatividade. Os rótulos ajudam a interpretar os estados sem depender exclusivamente das cores. Todos seleciona os estados disponíveis; Nenhum desmarca todos. Os filtros podem ser combinados com o período, a direção, a etiqueta e os tipos de ação.
+
+Ao entrar em Orbitar, a visão **Todas as ações** apresenta todas as fichas cadastradas, inclusive tarefas sem prazo, vencidas, futuras, concluídas e ideias arquivadas, independentemente das datas. Execuções abertas aparecem primeiro, com seu estado atual; etiquetas, tipos de ação e status continuam filtrando a lista. Cada ficha aparece uma vez nessa visão. Criar, editar, iniciar, pausar, retomar, concluir ou excluir uma ação atualiza a visão e seu semáforo a partir do mesmo registro salvo, sem recarregar a aplicação nem importar um backup. A contagem indica quantas ações estão visíveis; **Limpar** remove os filtros de etiqueta, tipo e status e retorna à visão geral. Selecione uma data na órbita ou altere o período/direção para consultar o histórico e o planejamento; use **Todas** para retornar à visão geral. Hoje também inclui execuções abertas e tarefas pendentes sem prazo ou atrasadas, sem alterar suas datas originais.
 
 Observe a área Histórico do intervalo. Ela apresenta os registros correspondentes à seleção, incluindo previsões quando aplicáveis. Os cartões começam recolhidos e mostram o título e uma única luz com a cor do estado atual (cinza para inativo). Clique no título para expandir e consultar data, detalhes, etiquetas, status e o semáforo completo. Use **Abrir** no cartão expandido para acessar a ficha de origem. O estado do semáforo continua atualizado quando o cartão está recolhido, e a opção de expansão é lembrada durante a sessão para cada registro e dia. Essa navegação não equivale a concluir a atividade nem a iniciar automaticamente um cronômetro.
 
