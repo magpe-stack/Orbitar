@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.48**
+**Magpe Stack · Base funcional v1.19.49**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -206,14 +206,14 @@ Habituar acompanha comportamentos repetidos. Diferentemente de uma tarefa que te
 Em **Ações → Habituar**, escolha Novo hábito. O formulário possui três abas:
 
 - **Geral:** nome, tipo, meta numérica, dias da semana e Empilhar após. Positivar representa um comportamento que se deseja praticar; Negativar, um comportamento que se deseja evitar; Mirar, uma meta quantitativa. Empilhar após associa o hábito a outro, como ler depois do café. O encadeamento não pode formar ciclos.
-- **Horários:** Livre permite registrar a prática sem sessões previamente marcadas. Programado permite adicionar horários nos períodos Madrugada, Manhã, Tarde e Noite. Selecione o período, adicione os horários e percorra as páginas quando houver mais sessões. A meta do hábito programado acompanha a quantidade de horários cadastrados.
+- **Horários:** Livre permite registrar a prática sem sessões previamente marcadas. Em Período, escolha **Dia** para um hábito que pode ocorrer a qualquer hora das 24 horas, em quantidade variável, sem meta diária obrigatória. A opção Dia só está disponível para horários livres. Os dias da semana selecionados continuam sendo os dias de referência. Programado permite adicionar horários nos períodos Madrugada, Manhã, Tarde e Noite. Selecione o período, adicione os horários e percorra as páginas quando houver mais sessões. A meta do hábito programado acompanha a quantidade de horários cadastrados.
 - **Duração:** escolha Sem duração ou Com duração. Para hábitos temporizados, não é necessário informar previamente quantas horas ou minutos. Registre o tempo real com cronômetro ou início e término; os horários programados indicam quando lembrar da sessão, não quanto tempo foi gasto.
 
 Selecione pelo menos um dia da semana, atribua etiquetas e salve. Um hábito pode ser livre sem duração, livre com duração, programado sem duração ou programado com duração. Escolha a combinação que melhor representa a atividade, em vez de forçar todas as práticas a terem um cronômetro.
 
 ### Executar e interpretar
 
-A caixa do hábito apresenta a sequência e o progresso de hoje. Nos hábitos livres sem duração, Concluir registra uma realização. Nos temporizados, utilize o cronômetro ou Registrar, informando início e término reais. Nos programados, consulte as sessões do dia e registre cada ocorrência individualmente. Use Dia das sessões ou Dia do registro para lançar um intervalo em dia anterior. O início deve pertencer ao dia selecionado; o término pode ocorrer no dia seguinte.
+A caixa do hábito apresenta a sequência e o progresso de hoje. No período Dia, o total de realizações (ou quantidade de Mirar) é acumulativo e não tem limite de ocorrências predefinido. Em hábitos sem duração, informe a quantidade a acrescentar e pressione Registrar; em hábitos com duração, inicie ou registre cada sessão real. O total não é sobrescrito e o cronômetro não se encerra por atingir uma meta. Para Negativar, registre as evitações; a regra original de não conceder XP por esse tipo permanece. Um dia sem realização não é tratado como atrasado na órbita. Dados → Hábitos e os relatórios apresentam os hábitos Dia separadamente das taxas de metas, com total por hábito e dias com realização. A sequência mostra dias com realização, não uma obrigação de frequência. Nos hábitos livres sem duração, Concluir registra uma realização. Nos temporizados, utilize o cronômetro ou Registrar, informando início e término reais. Nos programados, consulte as sessões do dia e registre cada ocorrência individualmente. Use Dia das sessões ou Dia do registro para lançar um intervalo em dia anterior. O início deve pertencer ao dia selecionado; o término pode ocorrer no dia seguinte.
 
 A sequência representa a continuidade nos dias aplicáveis. Congelar hoje permite sinalizar uma exceção na sequência; Descongelar hoje desfaz essa escolha. Congelar não equivale a praticar o hábito. Os dias não selecionados não constituem obrigações diárias.
 

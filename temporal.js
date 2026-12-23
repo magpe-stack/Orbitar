@@ -27,7 +27,17 @@
   return {...r,gameIntervals:[...intervals,[a,b]],elapsed:(r.elapsed||0)+b-a};
  }
  // Uma contribuição de Lançar é independente do intervalo temporal.
- function habitGoal(h){return h.habitScheduleMode==='scheduled'?h.goal||h.habitSlots?.length||1:h.habitUntimed||h.kind==='numeric'?h.goal||1:1;}
+ function isDayHabit(h){return h?.habitScheduleMode!=='scheduled'&&h?.habitPeriod==='Dia';}
+ function habitGoal(h){return isDayHabit(h)?null:h.habitScheduleMode==='scheduled'?h.goal||h.habitSlots?.length||1:h.habitUntimed||h.kind==='numeric'?h.goal||1:1;}
+ // Um dia livre não tem meta; a presença de realização identifica atividade, não obrigação diária.
+ function habitDayReached(h,total){return isDayHabit(h)?total>0:total>=habitGoal(h);}
+ function habitDayLog(h,k,amount){
+  if(!isDayHabit(h))throw Error('O hábito não usa o período Dia.');
+  if(!Number.isFinite(amount)||amount<=0||(h.kind!=='numeric'&&!Number.isSafeInteger(amount)))throw Error('Informe uma quantidade positiva válida.');
+  const prior=Math.max(h.logs?.[k]||0,new Set((h.habitCompletions||[]).filter(x=>x.day===k).map(x=>x.slotId)).size);
+  const total=prior+amount;if(!Number.isFinite(total)||(h.kind!=='numeric'&&!Number.isSafeInteger(total)))throw Error('Quantidade muito grande.');
+  return total;
+ }
  function habitDay(t){const d=new Date(t);return [String(d.getFullYear()).padStart(4,'0'),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
  function habitProgressDay(x){return x.habitProgressDay||habitDay(x.when);}
  function habitProgress(records,h,k,now=Date.now(),excludeId=null){
@@ -147,5 +157,5 @@
  const completedEvents=records.filter(x=>x.page==='Agendar').reduce((n,x)=>n+eventHistory(x).filter(y=>{const end=y.intervals.at(-1)?.[1];return end>=v.start&&end<=now;}).length,0);
  return {...v,tagTimes,untaggedMs,completedEvents,findings:discoveries(records,days,now)};
  }
- const api={habitGoal,habitProgress,habitProgressDay,actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ const api={isDayHabit,habitGoal,habitDayReached,habitDayLog,habitProgress,habitProgressDay,actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);

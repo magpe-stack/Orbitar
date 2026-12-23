@@ -635,3 +635,9 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .orbit-entry-details{display:grid;gap:4px;padding:0 62px 10px 12px;min-width:0;overflow-wrap:anywhere}
 .orbit-entry-details[hidden]{display:none!important}
 .orbit-entry-details .orbit-entry-open{justify-self:start;margin:4px 0 0;min-height:32px;padding:5px 12px}
+
+
+/* v1.19.49 — Dia: hábitos livres sem horários, sem meta de ocorrências. */
+.habit-editor .habit-day-goal[hidden],.habit-schedule>button[hidden],.habit-day-help[hidden]{display:none!important}
+.habit-day-help{grid-column:1/-1;line-height:1.35;color:var(--ink)}
+.habit-day-total{display:block;margin:2px 0 6px;color:var(--ink)}
