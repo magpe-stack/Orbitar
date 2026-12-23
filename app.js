@@ -1433,7 +1433,34 @@ const watchedUpdateRegistrations=new WeakSet();
 function registerOrbitarWorker(){if(!('serviceWorker' in navigator))return Promise.reject(new Error('Navegador sem suporte ao serviço offline'));if(!updateRegistrationPromise)updateRegistrationPromise=navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>{updateRegistration=reg;if(!watchedUpdateRegistrations.has(reg)){watchedUpdateRegistrations.add(reg);watchUpdate(reg)}return reg}).finally(()=>{updateRegistrationPromise=null});return updateRegistrationPromise}
 async function prepareOrbitarWorker(){const sw=navigator.serviceWorker;if(!sw)throw Error('Serviço offline indisponível');let reg=await sw.getRegistration(location.href);if(!reg||(!reg.active&&!reg.waiting&&!reg.installing))reg=await registerOrbitarWorker();updateRegistration=reg;if(!watchedUpdateRegistrations.has(reg)){watchedUpdateRegistrations.add(reg);watchUpdate(reg)}if(reg.waiting||reg.installing)return reg;try{await reg.update();return reg}catch(e){if(e.name!=='InvalidStateError')throw e;reg=await registerOrbitarWorker();return reg}}
 window.addEventListener('storage',e=>{if((e.key==='orbitar.v1'||e.key===null)&&e.newValue!==storageBaseline){pendingExternalRecords=null;if(!syncExternalRecords(e.newValue))updateNotice('Dados alterados em outra aba. Se houver edição aberta ou conflito, preserve suas alterações antes de recarregar.');}});
-applyInterface();current=validateInterface(state.interface).home;updateSidebar();renderTags();theme();render(current);if(storageInvalid)updateNotice('Dados locais inválidos ou inacessíveis. Gravação bloqueada; abra um backup válido para recuperar.');if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('controllerchange',onOrbitarControllerChange);registerOrbitarWorker().catch(()=>{$('status').textContent='Cache offline indisponível neste ambiente.'});}
+applyInterface();current=validateInterface(state.interface).home;updateSidebar();renderTags();theme();render(current);if(storageInvalid)updateNotice('Dados locais inválidos ou inacessíveis. Gravação bloqueada; abra um backup válido para recuperar.');if('serviceWorker'in navigator){
+ const sw=navigator.serviceWorker;
+ let hadController=Boolean(sw.controller),reportedController=null;
+ function offlineStatus(){
+  const controller=sw.controller;if(!controller)return;
+  if(controller!==reportedController){
+   reportedController=controller;
+   try{const channel=new MessageChannel(),timeout=setTimeout(()=>channel.port1.close(),3000);
+    channel.port1.onmessage=e=>{clearTimeout(timeout);channel.port1.close();if(sw.controller===controller&&e.data?.version===ORBITAR_VERSION){const status=$('status');if(status&&!updateApplying&&!updateChecking)status.textContent=e.data.ready?(navigator.onLine===false?'Sem internet. Orbitar em modo offline.':'Orbitar preparado para uso offline.'):'Arquivos offline incompletos. Reconecte para preparar o cache.';}};
+    controller.postMessage({type:'ORBITAR_OFFLINE_STATUS'},[channel.port2]);
+   }catch{}
+  }
+  if(navigator.onLine!==false)try{controller.postMessage({type:'ORBITAR_WARM_ART'})}catch{}
+ }
+ async function initializeOffline(){
+  try{
+   const reg=await sw.getRegistration(location.href);
+   if(reg&&(reg.active||reg.waiting||reg.installing)){updateRegistration=reg;if(!watchedUpdateRegistrations.has(reg)){watchedUpdateRegistrations.add(reg);watchUpdate(reg)}offlineStatus();}
+   else if(navigator.onLine!==false)await registerOrbitarWorker();
+   else if(!updateChecking&&!updateApplying)updateNotice('Sem internet. Abra o Orbitar conectado uma vez para preparar o modo offline.');
+  }catch{if(!sw.controller&&!updateChecking&&!updateApplying)updateNotice('Cache offline ainda não preparado. Reconecte e abra novamente.')}
+ }
+ sw.addEventListener('controllerchange',()=>{if(hadController||updateApplying)onOrbitarControllerChange();hadController=Boolean(sw.controller);offlineStatus()});
+ window.addEventListener('online',()=>{reportedController=null;initializeOffline()});
+ window.addEventListener('offline',()=>{if(sw.controller&&!updateChecking&&!updateApplying)updateNotice('Sem internet. Os recursos locais continuam disponíveis.')});
+ // Não espera registro, atualização, interface de rede ou arte para exibir os dados.
+ initializeOffline();
+}
 
 // Keep floating windows below the actual header, including wrapped menus.
 function appHeaderBottom(){return Math.max(0,document.querySelector('#desktop>header')?.getBoundingClientRect().bottom||0)}
@@ -1783,7 +1810,18 @@ async function prepareImportedVault(next){
 function vaultPassword(title,creating=false){return new Promise(resolve=>{const d=el('dialog',undefined,document.body);d.className='vault-login';const f=el('form',undefined,d);el('h2',title,f);const i=field(f,creating?'PIN de 4 a 8 dígitos ou senha de 12+ caracteres':'Senha','password','');i.required=true;i.autocomplete=creating?'new-password':'current-password';const reveal=btn('Mostrar',f,()=>{i.type=i.type==='password'?'text':'password';reveal.textContent=i.type==='password'?'Mostrar':'Ocultar';});const submit=el('button','Entrar',f);submit.type='submit';const finish=v=>{d.close();d.remove();resolve(v);};f.onsubmit=e=>{e.preventDefault();finish(i.value);};d.oncancel=e=>e.preventDefault();d.showModal();i.focus();});}
 async function newVaultSession(){const password=await vaultPassword('Criar senha',true);const session=await OrbitVault.create(password);sessionPassword=password;return session;}
 async function ensureVault(){if(vaultSession)return vaultSession;if(vaultPending)return vaultPending;vaultPending=(async()=>{for(;;){try{if(state.orbitVault){const password=await vaultPassword('Entrar no Orbitar');vaultSession=await OrbitVault.unlock(state.orbitVault,password);sessionPassword=password;}else{vaultSession=await newVaultSession();vaultSession.keys=validateOrbitCredentials(state.orbitCredentials);const old=state.orbitCredentials;state.orbitVault=await OrbitVault.seal(vaultSession.keys,vaultSession.key,vaultSession.salt);state.orbitCredentials={};if(!save()){state.orbitVault=null;state.orbitCredentials=old;throw Error('Falha ao salvar');}}return vaultSession;}catch(e){vaultSession=null;alert('Não foi possível desbloquear ou salvar o cofre. '+e.message);}}})();try{return await vaultPending;}finally{vaultPending=null;}}
-if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',async()=>{try{await window.orbitarSplash?.();}catch(e){console.warn('Abertura indisponível');}if(!storageInvalid)ensureVault();});
+async function finishOrbitarStartup(){
+ let watchdog;
+ try{
+  if(navigator.onLine!==false&&!document.documentElement.classList.contains('orbitar-phone')){
+   const deadline=new Promise(resolve=>{watchdog=setTimeout(resolve,4500)});
+   await Promise.race([(async()=>{await window.orbitarSplash?.()})(),deadline]);
+  }
+ }catch(e){console.warn('Abertura indisponível');}
+ finally{clearTimeout(watchdog);document.querySelectorAll('.orbitar-splash').forEach(d=>d.remove())}
+ if(!storageInvalid&&!document.documentElement.classList.contains('orbitar-phone'))ensureVault();
+}
+if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',finishOrbitarStartup);
 async function writeVault(k,v){const session=await ensureVault();const next=validateOrbitCredentials({...session.keys,[k]:v});const envelope=await OrbitVault.seal(next,session.key,session.salt);const old=state.orbitVault,legacy=state.orbitCredentials;state.orbitVault=envelope;state.orbitCredentials={};if(!save()){state.orbitVault=old;state.orbitCredentials=legacy;throw Error('Não foi possível salvar o cofre.');}session.keys=next;return true;}
 const orbitSessionKeys={get:k=>vaultSession?.keys[k]||state.orbitCredentials?.[k],set:writeVault,delete:k=>writeVault(k,'')};let orbitSessionEndpoint='';if(typeof window!=='undefined'){window.orbitProviderKey=async provider=>{if(!['gemini','groq','openrouter','openai','anthropic','custom'].includes(provider))return '';if(state.orbitVault||Object.keys(state.orbitCredentials||{}).length){await ensureVault();if(!state.orbitVault)await writeVault(provider,vaultSession.keys[provider]||'');}return orbitSessionKeys.get(provider)||''};window.orbitProviderEndpoint=()=>orbitSessionEndpoint;}
 if(typeof window!=='undefined'){window.orbitPetFocus=()=>state.focus?.phase==='focus';window.orbitPetRest=()=>Boolean(state.focus?.phase==='rest'&&!state.focus.paused&&validateActionPrefs(state.actionPrefs).restVisual!=='nenhum');window.orbitPetUpdate=v=>{const old=state.aiPrefs;state.aiPrefs=validateAIPrefs({...old,...v});if(!save())state.aiPrefs=old;};window.orbitAIPrefs=()=>validateAIPrefs(state.aiPrefs);window.orbitContextPreview=(question)=>{const p=validateAIPrefs(state.aiPrefs);return p.enabled&&p.context!=='off'&&p.provider!=='demo'?window.OrbitArchitecture.analyticalContext(state,question,globalThis.OrbitarTemporal):'';};}

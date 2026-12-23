@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.50**
+**Magpe Stack · Base funcional v1.19.51**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -90,7 +90,7 @@ O Orbitar é uma aplicação web progressiva (PWA). Você pode acessá-lo pelo n
 
 No computador, abra o endereço oficial em um navegador compatível, como Edge ou Chrome. Aguarde o carregamento inicial. Procure a opção de instalar o site como aplicativo no menu do navegador ou na barra de endereços, quando disponível. Confirme a instalação e abra o atalho criado. Em dispositivos móveis, procure a opção equivalente de instalação ou adição à tela inicial. Os nomes desses comandos pertencem ao navegador e podem variar.
 
-A instalação não significa que todos os serviços passam a funcionar sem internet. O Orbitar utiliza um service worker para armazenar recursos locais em cache. Depois de um carregamento bem-sucedido, funções compatíveis podem continuar disponíveis offline. Consultas externas, atualizações e serviços de inteligência artificial dependem de conectividade. Antes de viajar ou trabalhar desconectado, teste os recursos de que precisará.
+A instalação não significa que todos os serviços passam a funcionar sem internet. O Orbitar utiliza um service worker para armazenar recursos locais em cache. Após uma abertura conectada e a confirmação de que o Orbitar está preparado para uso offline, as funções locais podem ser abertas sem internet. O núcleo do aplicativo é preparado antes das imagens da gamificação, que são baixadas em segundo plano e podem precisar de mais tempo de conexão. Quando o navegador já indica falta de conexão, a animação de abertura é pulada; uma falha na animação não deve impedir o acesso aos dados. O aviso de arquivos offline indisponíveis indica que o cache precisa ser preparado novamente, não que os dados pessoais foram apagados. Consultas externas, atualizações e serviços de inteligência artificial dependem de conectividade. Antes de viajar ou trabalhar desconectado, teste os recursos de que precisará.
 
 Para experimentar o aplicativo, abra Ações → Fazer e escolha Nova tarefa. Cadastre uma atividade simples, como preparar a mochila para amanhã, e salve. Retorne a Orbitar e ajuste os filtros se necessário para localizar o registro. Abra a tarefa para conhecer seus controles. Não é necessário configurar inteligência artificial ou ativar a gamificação para realizar esse exercício.
 
