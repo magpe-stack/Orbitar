@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.63**
+**Magpe Stack · Base funcional v1.19.64**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -443,6 +443,14 @@ O benefício é reduzir erros de unidade em estudos, receitas e projetos. Verifi
 [Voltar ao sumário](#sumário)
 
 <a id="capitulo-20"></a>
+
+### Periodizadora — grades semanais
+
+Abra **Ferramentas → Periodizadora** e clique em **Nova grade**. Dê um nome (por exemplo, Estudos), defina a vigência e use **Adicionar** para criar uma atividade ou intervalo. Informe os horários de início e término e os dias da semana; a duração é calculada automaticamente. Horários que atravessam a meia-noite terminam no dia seguinte.
+
+Navegue pelas semanas e pelos cartões paginados. Clique no cabeçalho de um dia para adicionar atividades, copiar os horários para outro dia da semana ou suspender aquela data. Clique no cartão para editar a recorrência ou abrir a ocorrência existente de Agendar. Grades podem ser duplicadas, suspensas, reativadas e impressas. Uma cópia começa suspensa. Sobreposições entre grades ativas são sinalizadas, permitindo que você ajuste os horários.
+
+O aplicativo cria ocorrências de **Agendar** para hoje e os seis dias seguintes, ao salvar a grade e na abertura ou mudança de dia, sem duplicá-las. As ocorrências aparecem em Orbitar e nos lembretes; intervalos não criam ações. A grade não registra presença nem concede XP automaticamente. Use Registrar ou Iniciar/Concluir na ficha de Agendar para contabilizar o tempo real. A exclusão de uma ocorrência em Agendar impede sua recriação naquela data; a edição direta vale apenas para aquela ocorrência. Sessões em andamento e históricos existentes são conservados ao mudar a grade. Dias antigos que nunca foram preparados enquanto o aplicativo estava aberto não são preenchidos retroativamente. Grades e exceções integram o salvamento local e o backup JSON. Em Dados → Ferramentas, com análise pessoal ativa, consulte as ocorrências preparadas, as cumpridas e os tempos programado e realizado sem sobreposição. Não há sincronização em segundo plano quando o PWA está fechado.
 
 ## 20. Meu Dia — compreender o tempo vivido
 

@@ -52,6 +52,6 @@ test('controle da Datadora mantém o dia e o rascunho ao alternar formato na jan
 test('Preferências atualiza visualizações e ferramentas abertas somente depois de salvar',()=>{
  let refreshes=0,tools=0,ok=true;const input={type:'date',value:'2026-12-21'};
  const c=context({save:()=>ok,refreshCommittedViews:()=>{refreshes++},document:{getElementById:()=>({refreshRegional(){tools++}}),querySelectorAll:()=>[input]}});
- a.equal(c.updatePreferences({date:'us'}),true);a.equal(refreshes,1);a.equal(tools,3);a.equal(input.value,'2026-12-21');a.equal(input.lang,'en-US');
+ a.equal(c.updatePreferences({date:'us'}),true);a.equal(refreshes,1);a.equal(tools,4);a.equal(input.value,'2026-12-21');a.equal(input.lang,'en-US');
  ok=false;a.equal(c.updatePreferences({date:'iso'}),false);a.equal(c.state.preferences.date,'us');a.equal(refreshes,1);
 });
