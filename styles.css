@@ -727,3 +727,19 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .orbit-history-head>.card-batch-controls{margin:0}
 .archive-drawer>.card-batch-controls{display:flex;margin:8px 0}
 .isolated #workspace>.card-batch-controls{display:none}
+
+/* v1.19.61 — confirmação discreta, temporária, sem deslocar as fichas. */
+#action-feedback{
+ position:fixed;z-index:120;inset-inline-end:16px;bottom:62px;
+ display:flex;align-items:center;gap:9px;max-width:min(440px,calc(100vw - 32px));
+ padding:10px 14px;border:1px solid var(--line);border-inline-start:4px solid #168a32;
+ border-radius:var(--appearance-radius,8px);background:var(--surface);color:var(--ink);
+ box-shadow:0 3px 14px #0002;pointer-events:none;overflow-wrap:anywhere;word-break:normal;line-height:1.35;
+}
+#action-feedback[hidden]{display:none!important}
+#action-feedback::before{content:"✓";font-size:1.15em;font-weight:700;color:#168a32;flex:none}
+#action-feedback[data-kind="error"]{border-inline-start-color:#dc4242}
+#action-feedback[data-kind="error"]::before{content:"!";color:#dc4242}
+#action-feedback[data-kind="info"]{border-inline-start-color:var(--accent)}
+#action-feedback[data-kind="info"]::before{content:"i";color:var(--accent)}
+.isolated #action-feedback{bottom:16px}
