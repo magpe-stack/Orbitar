@@ -51,7 +51,7 @@ test('a new notice replaces the old one, expiration does not clear persistent fo
 });
 test('registration uses explicit persistence outcome and feedback is outside the workspace, non-blocking',()=>{
  assert.match(html,/<span id="status" role="status"/);
- assert.match(html,/<dialog id="dialog"><\/dialog><div id="action-feedback" role="status" aria-hidden="true" hidden>/);
+ assert.match(html,/<\/footer><\/div><dialog id="dialog"><\/dialog>[\s\S]*<div id="action-feedback" role="status" aria-hidden="true" hidden>/);
  assert.match(css,/#action-feedback\s*\{[^}]*position:fixed;[^}]*pointer-events:none/);
  assert.match(css,/#action-feedback\[hidden\]\{display:none!important\}/);
  assert.match(src,/if\(persist\(api.record\(read\(\),'history'\)\)\)\{[^}]*actionFeedback\('Conversão registrada'\)/);

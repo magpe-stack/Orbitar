@@ -36,6 +36,7 @@ function notifyOrbitalSaved(){
  orbitalRefreshQueued=true;queueMicrotask(()=>{
   orbitalRefreshQueued=false;
   try{if(current==='Orbitar'&&typeof orbitStatusRefresh==='function')orbitStatusRefresh(true);}catch{ /* The next refresh still reads the saved state. */ }
+  try{if(typeof refreshDailyReminders==='function')refreshDailyReminders();}catch{/* A reminder must not interfere with saving. */}
  });
 }
 function el(tag,text,parent){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(parent)parent.append(n);return n}
@@ -934,6 +935,101 @@ function occurrence(r,now=Date.now()){
  n=Math.max(0,n);return at(n)>=now?at(n):at(n+1);
 }
 function agendaTick(){const now=Date.now();document.querySelectorAll('[data-event]').forEach(n=>{const r=state.records.find(x=>x.id===n.dataset.event);if(r){const t=occurrence(r,now);n.textContent=regionalStamp(t)+' · '+(t<now?'Encerrado':duration(t-now))}});document.querySelectorAll('[data-event-end]').forEach(n=>{const r=state.records.find(x=>x.id===n.dataset.eventEnd);if(r&&Number.isFinite(r.eventEnd))n.textContent='Término agendado: '+regionalStamp(occurrence(r,now)+r.eventEnd-r.when)});const prefs=validateNotificationPrefs(state.notificationPrefs);if(!prefs.enabled||(!prefs.internal&&!prefs.desktop))return;let changed=false;for(const r of state.records.filter(x=>x.page==='Agendar'&&x.alert!=null)){const t=occurrence(r,now-60000);if(now>=t-r.alert*60000&&now<=t+60000&&r.notified!==t){r.notified=t;changed=true;if(prefs.internal)$('status').textContent='Lembrete: '+(agendaReminderText(r.name,prefs,state.privacyPrefs));if(prefs.desktop)sendAgendaNotification(agendaReminderText(r.name,prefs,state.privacyPrefs));}}if(changed)save()}
+// Daily reminders use only records that already express a schedule or due date.
+function dailyReminderRows(records,now=Date.now()){
+ const k=day(now),start=new Date(k+'T00:00:00'),end=new Date(start);end.setDate(end.getDate()+1);
+ const T=OrbitarTemporal,rows=[],active=t=>t?.status==='running'||t?.status==='paused';
+ const atHour=h=>{const t=new Date(start);t.setHours(h,0,0,0);return +t};
+ function add(r,extra){
+  rows.push({id:r.id,page:r.page,name:r.name,date:k,...extra,key:JSON.stringify([r.page,r.id,k,extra.slotId||'',extra.occurrence??'',extra.date||k]),due:extra.notifyAt<=now});
+ }
+ for(const r of records){
+  if(!r||r.archived)continue;
+  if(r.page==='Fazer'&&!r.completedAt&&!r.started&&!r.taskPaused&&r.date&&r.date<=k){
+   const late=r.date<k;add(r,{date:r.date,notifyAt:+start,late,priority:r.priority==='urgent'?0:r.priority==='highlight'?1:2,detail:late?'Tarefa atrasada · '+regionalDate(r.date):'Tarefa de hoje'});
+  }else if(r.page==='Habituar'&&(r.days||[]).includes(start.getDay())&&!r.frozen?.includes(k)){
+   const progress=T.habitProgress(records,r,k,now);
+   if(T.habitDayReached(r,progress.total))continue;
+   if(r.habitScheduleMode==='scheduled'){
+    for(const slot of r.habitSlots||[]){
+     if(progress.slots.includes(slot.id)||active(r.habitSlotTimers?.[k+':'+slot.id]))continue;
+     const at=+new Date(k+'T'+slot.time+':00');if(!Number.isFinite(at))continue;
+     add(r,{slotId:slot.id,notifyAt:at,when:at,late:now>at,priority:2,detail:'Sessão · '+regionalClock(slot.time)+(now>at?' · horário passado':'')});
+    }
+   }else if(!active(r.habitTimer)){
+    const hour=({Madrugada:0,'Manhã':6,Tarde:12,Noite:18,Dia:0})[r.habitPeriod]??0;
+    add(r,{notifyAt:atHour(hour),late:false,priority:2,detail:T.isDayHabit(r)?'Hábito livre · sem meta':r.habitPeriod?'Hábito · '+r.habitPeriod:'Hábito de hoje'});
+   }
+  }else if(r.page==='Agendar'&&!active(r.eventTimer)){
+   const t=occurrence(r,+start);
+   if(!Number.isFinite(t)||t<+start||t>=+end||T.eventHistory(r).some(x=>x.occurrence===t))continue;
+   const lead=Number.isFinite(r.alert)&&r.alert>=0?r.alert:0;
+   add(r,{occurrence:t,when:t,notifyAt:t-lead*60000,late:now>t,priority:1,detail:'Compromisso · '+regionalTime(t)+(now>t?' · horário passado':'')});
+  }
+ }
+ return rows.sort((a,b)=>Number(b.due)-Number(a.due)||Number(b.late)-Number(a.late)||a.priority-b.priority||(a.when??a.notifyAt)-(b.when??b.notifyAt)||String(a.name||'').localeCompare(String(b.name||''),'pt-BR')||a.key.localeCompare(b.key));
+}
+function dailyReminderTitle(row,prefs,privacy){
+ if(prefs.details&&!validatePrivacyPrefs(privacy).hideReminderDetails)return row.name||row.page;
+ return ({Fazer:'Tarefa',Habituar:'Hábito',Agendar:'Compromisso'})[row.page]||'Ação';
+}
+// UI state is session-only: not a record, not XP, not a new persistence transaction.
+var dailyReminderStartupFinished=false,dailyReminderUI;
+function dailyReminderSession(){
+ const panel=$('daily-reminder-panel'),toggle=$('daily-reminder-toggle');
+ if(!panel||!toggle)return null;
+ if(dailyReminderUI)return dailyReminderUI;
+ const ui={panel,toggle,day:'',seen:new Set(),openedOnce:false,open:false,key:'',rows:[],signature:''};
+ const close=()=>{ui.open=false;refreshDailyReminders();};
+ const step=delta=>{const i=ui.rows.findIndex(r=>r.key===ui.key),next=ui.rows[i+delta];if(next){ui.key=next.key;refreshDailyReminders();}};
+ $('daily-reminder-close').onclick=close;
+ $('daily-reminder-prev').onclick=()=>step(-1);
+ $('daily-reminder-next').onclick=()=>step(1);
+ toggle.onclick=()=>{ui.open=!ui.open;refreshDailyReminders();if(ui.open&&!panel.hidden)$('daily-reminder-go').focus();};
+ $('daily-reminder-go').onclick=()=>{
+  if(panel.hidden)return;
+  const prefs=validateNotificationPrefs(state.notificationPrefs);
+  if(!prefs.enabled||!prefs.internal||!prefs.daily||document.querySelector('dialog[open]')){refreshDailyReminders();return;}
+  const row=dailyReminderRows(state.records,Date.now()).find(r=>r.key===ui.key);
+  const record=row&&state.records.find(r=>r.id===row.id&&r.page===row.page);
+  if(!record){refreshDailyReminders();return;}
+  ui.open=false;panel.hidden=true;toggle.setAttribute('aria-expanded','false');
+  openOrbitalControl(record,row.date,row.slotId||null);
+  refreshDailyReminders();
+ };
+ // Escape only when the panel owns focus; no interference with dialogs or text editors.
+ panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();toggle.focus();}});
+ dailyReminderUI=ui;return ui;
+}
+function refreshDailyReminders(now=Date.now()){
+ if(!dailyReminderStartupFinished||typeof document==='undefined')return;
+ if(storageInvalid||!vaultSession||vaultPending||document.documentElement.classList.contains('orbitar-phone')){
+  const panel=$('daily-reminder-panel'),toggle=$('daily-reminder-toggle');if(panel)panel.hidden=true;if(toggle){toggle.hidden=true;toggle.setAttribute('aria-expanded','false');}return;
+ }
+ const ui=dailyReminderSession();if(!ui)return;
+ const prefs=validateNotificationPrefs(state.notificationPrefs),k=day(now);
+ if(ui.day!==k){ui.day=k;ui.seen.clear();ui.openedOnce=false;ui.open=false;ui.key='';}
+ if(!prefs.enabled||!prefs.internal||!prefs.daily){ui.rows=[];ui.panel.hidden=ui.toggle.hidden=true;ui.toggle.setAttribute('aria-expanded','false');ui.open=false;ui.openedOnce=false;ui.seen.clear();return;}
+ ui.rows=dailyReminderRows(state.records,now);
+ const blocked=document.hidden||document.body.classList.contains('isolated')||!!document.querySelector('dialog[open]');
+ if(!ui.rows.length){ui.open=false;ui.panel.hidden=ui.toggle.hidden=true;ui.toggle.setAttribute('aria-expanded','false');ui.key='';return;}
+ const newDue=ui.rows.filter(r=>r.due&&!ui.seen.has(r.key));
+ if(!blocked&&(!ui.openedOnce||newDue.length)){
+  if(!ui.open){ui.open=true;ui.key=(newDue[0]||ui.rows[0]).key;}
+  ui.openedOnce=true;for(const r of newDue)ui.seen.add(r.key);
+ }
+ let index=ui.rows.findIndex(r=>r.key===ui.key);if(index<0){index=0;ui.key=ui.rows[0].key;}
+ const row=ui.rows[index],title=dailyReminderTitle(row,prefs,state.privacyPrefs),count=ui.rows.length;
+ const countLabel='Lembretes ('+count+')';if(ui.toggle.textContent!==countLabel)ui.toggle.textContent=countLabel;
+ ui.toggle.hidden=false;ui.panel.hidden=blocked||!ui.open;ui.toggle.setAttribute('aria-expanded',String(!ui.panel.hidden));
+ const signature=JSON.stringify([row.key,title,row.detail,index,count]);
+ if(ui.signature===signature)return;ui.signature=signature;
+ $('daily-reminder-title').textContent=title;$('daily-reminder-title').title=title;
+ $('daily-reminder-type').textContent=row.page+' · '+row.detail;
+ $('daily-reminder-count').textContent=(index+1)+' de '+count;
+ $('daily-reminder-prev').disabled=index===0;$('daily-reminder-next').disabled=index===count-1;
+ $('daily-reminder-go').setAttribute('aria-label','Ir para '+title);
+}
 // Estatísticas derivadas dos registros, sem duplicar duração de foco e relógio de ponto.
 function dailyStats(records,k){const rows=records.filter(r=>!activeTag||(r.tagIds||[]).includes(activeTag));const intervals=OrbitarTemporal.dailyData(records,k).rows.filter(x=>rows.some(r=>r.id===x.recordId));return {tasks:rows.filter(r=>r.page==='Fazer'&&r.completedAt&&day(r.completedAt)===k).length,focus:OrbitarTemporal.summarize(intervals.filter(x=>x.action==='Focar')).totalMs,manual:OrbitarTemporal.summarize(intervals.filter(x=>x.action==='Lançar')).totalMs/60000,habits:rows.filter(r=>r.page==='Habituar'&&(r.days||[]).includes(new Date(k+'T12:00:00').getDay())&&OrbitarTemporal.habitDayReached(r,OrbitarTemporal.habitProgress(records,r,k).total)).length}}
 function dailyPanel(w){const a=el('section',undefined,w);a.className='panel';el('h3','Resumo por dia',a);const date=field(a,'Dia','date',day());trackRecordView(date,'review-summary-day');const output=el('p','',a);function update(){const x=dailyStats(state.records,date.value);output.textContent=x.tasks+' tarefas concluídas · '+x.habits+' hábitos realizados · '+duration(x.focus)+' de foco · '+duration(x.manual*60000)+' em lançamentos'}date.onchange=update;update()}
@@ -1397,7 +1493,7 @@ function renderReports(panel,enabled){
  btn('Exportar',controls,()=>{if(state.analytics?.enabled!==true||!report)return;if(!confirm('Exportar relatório pessoal em texto? O arquivo contém informações pessoais sem criptografia.'))return;const url=URL.createObjectURL(new Blob([reportText(report)],{type:'text/plain;charset=utf-8'})),link=el('a',undefined,document.body);link.href=url;link.download='Orbitar-relatorio-'+day()+'.txt';link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
  select.onchange=()=>{const old=state.analytics;state.analytics={...old,period:Number(select.value)};if(!save()){state.analytics=old;select.value=String(old.period||30);}update();};update();
 }
-function validateNotificationPrefs(v){const d={enabled:true,internal:true,desktop:true,details:true};if(v==null)return d;if(typeof v!=='object'||Array.isArray(v))throw Error('Preferências de notificações inválidas.');const a={...d,...v};for(const k of Object.keys(d))if(typeof a[k]!=='boolean')throw Error('Preferências de notificações inválidas.');return Object.fromEntries(Object.keys(d).map(k=>[k,a[k]]));}
+function validateNotificationPrefs(v){const d={enabled:true,internal:true,desktop:true,details:true,daily:true};if(v==null)return d;if(typeof v!=='object'||Array.isArray(v))throw Error('Preferências de notificações inválidas.');const a={...d,...v};for(const k of Object.keys(d))if(typeof a[k]!=='boolean')throw Error('Preferências de notificações inválidas.');return Object.fromEntries(Object.keys(d).map(k=>[k,a[k]]));}
 function updateNotificationPrefs(patch){const old=state.notificationPrefs;state.notificationPrefs=validateNotificationPrefs({...validateNotificationPrefs(old),...patch});if(!save()){state.notificationPrefs=old;return false}return true;}
 async function sendAgendaNotification(body){try{if(!('Notification'in window)||Notification.permission!=='granted')return false;const reg=await navigator.serviceWorker?.getRegistration();if(!reg?.active)return false;await reg.showNotification('Orbitar — lembrete',{body});return true}catch{return false}}
 function resetSettingsDefaults(){return {theme:'Original',dark:false,appearance:validateAppearance(null),interface:validateInterface(null),preferences:validatePreferences(null),actionPrefs:validateActionPrefs(null),toolSettings:validateToolSettings(null),notificationPrefs:validateNotificationPrefs(null),storagePrefs:validateStoragePrefs(null),privacyPrefs:validatePrivacyPrefs(null),accessibilityPrefs:validateAccessibilityPrefs(null),shortcutPrefs:validateShortcutPrefs(null)};}
@@ -1417,7 +1513,7 @@ function privacySettingsWindow(){const d=floatingWindow('privacy-settings-window
 function validateStoragePrefs(raw){if(raw==null)return {destination:'folder'};if(typeof raw!=='object'||Array.isArray(raw))throw Error('Preferências de armazenamento inválidas.');const destination=raw.destination??'folder';if(!['folder','download'].includes(destination))throw Error('Destino inválido.');return {destination};}
 function updateStoragePrefs(patch){const old=state.storagePrefs;state.storagePrefs=validateStoragePrefs({...validateStoragePrefs(old),...patch});if(!save()){state.storagePrefs=old;return false}return true;}
 function storageSettingsWindow(){const d=floatingWindow('storage-settings-window','Armazenamento');d.querySelector('.storage-settings-grid')?.remove();const body=el('div',undefined,d);body.className='floating-body appearance-grid storage-settings-grid';const label=el('label','Destino do backup',body),select=el('select',undefined,label);for(const [value,text] of [['folder','Pasta (quando disponível)'],['download','Downloads']]){const o=el('option',text,select);o.value=value}select.value=validateStoragePrefs(state.storagePrefs).destination;select.onchange=()=>{updateStoragePrefs({destination:select.value});select.value=validateStoragePrefs(state.storagePrefs).destination};const info=el('p','',body);info.setAttribute('aria-live','polite');const refresh=async()=>{try{const bytes=new TextEncoder().encode(localStorage.getItem('orbitar.v1')||'').length;info.textContent='Dados principais gravados: '+Math.round(bytes/1024)+' KiB.';const estimate=await navigator.storage?.estimate?.();if(estimate&&Number.isFinite(estimate.usage)&&Number.isFinite(estimate.quota))info.textContent+=' Origem: '+Math.round(estimate.usage/1024)+' KiB usados de aproximadamente '+Math.round(estimate.quota/1024)+' KiB.';}catch{info.textContent='Estimativa indisponível.'}};refresh();btn('Atualizar',body,refresh);btn('Salvar',body,exportBackup);el('p','A estimativa da origem inclui outros dados do navegador. A pasta e suas permissões não são transferidas pelo JSON. Nenhum conteúdo é excluído.',body);}
-function notificationSettingsWindow(){const d=floatingWindow('notification-settings-window','Notificações');d.querySelector('.notification-settings-grid')?.remove();const body=el('div',undefined,d);body.className='floating-body appearance-grid notification-settings-grid';el('p','Lembretes de Agendar enquanto o Orbitar estiver em execução.',body);for(const [k,label] of [['enabled','Ativar lembretes'],['internal','Exibir avisos internos'],['desktop','Exibir notificações do sistema'],['details','Exibir nome do acontecimento']]){const l=el('label',undefined,body),c=el('input',undefined,l);c.type='checkbox';c.checked=validateNotificationPrefs(state.notificationPrefs)[k];el('span',label,l);c.onchange=()=>{updateNotificationPrefs({[k]:c.checked});c.checked=validateNotificationPrefs(state.notificationPrefs)[k]};}const status=el('p','',body);status.setAttribute('aria-live','polite');const sync=()=>status.textContent='Permissão do navegador: '+(!('Notification'in window)?'indisponível':({granted:'concedida',denied:'bloqueada',default:'não solicitada'}[Notification.permission]||'desconhecida'));sync();btn('Permitir',body,async()=>{try{if('Notification'in window)await Notification.requestPermission();sync()}catch{status.textContent='Não foi possível solicitar permissão.'}});btn('Testar',body,async()=>{const p=validateNotificationPrefs(state.notificationPrefs);if(!p.enabled||(!p.internal&&!p.desktop)){status.textContent='Lembretes desativados.';return}if(p.internal)$('status').textContent='Orbitar — teste de lembrete';const sent=p.desktop?await sendAgendaNotification('Teste de lembrete'):false;status.textContent=(p.internal?'Aviso interno exibido. ':'')+(p.desktop?(sent?'Notificação enviada.':'Notificação indisponível; verifique a permissão e o PWA.'):'');});el('p','A permissão pertence ao navegador e não é transferida pelo backup. Não há entrega garantida com o aplicativo fechado.',body);}
+function notificationSettingsWindow(){const d=floatingWindow('notification-settings-window','Notificações');d.querySelector('.notification-settings-grid')?.remove();const body=el('div',undefined,d);body.className='floating-body appearance-grid notification-settings-grid';el('p','Lembretes de ações do dia e compromissos enquanto o Orbitar estiver em execução.',body);for(const [k,label] of [['enabled','Ativar lembretes'],['internal','Exibir avisos internos'],['daily','Avisos de ações do dia'],['desktop','Exibir notificações do sistema'],['details','Exibir nomes nos lembretes']]){const l=el('label',undefined,body),c=el('input',undefined,l);c.type='checkbox';c.checked=validateNotificationPrefs(state.notificationPrefs)[k];el('span',label,l);c.onchange=()=>{updateNotificationPrefs({[k]:c.checked});c.checked=validateNotificationPrefs(state.notificationPrefs)[k]};}const status=el('p','',body);status.setAttribute('aria-live','polite');const sync=()=>status.textContent='Permissão do navegador: '+(!('Notification'in window)?'indisponível':({granted:'concedida',denied:'bloqueada',default:'não solicitada'}[Notification.permission]||'desconhecida'));sync();btn('Permitir',body,async()=>{try{if('Notification'in window)await Notification.requestPermission();sync()}catch{status.textContent='Não foi possível solicitar permissão.'}});btn('Testar',body,async()=>{const p=validateNotificationPrefs(state.notificationPrefs);if(!p.enabled||(!p.internal&&!p.desktop)){status.textContent='Lembretes desativados.';return}if(p.internal)$('status').textContent='Orbitar — teste de lembrete';const sent=p.desktop?await sendAgendaNotification('Teste de lembrete'):false;status.textContent=(p.internal?'Aviso interno exibido. ':'')+(p.desktop?(sent?'Notificação enviada.':'Notificação indisponível; verifique a permissão e o PWA.'):'');});el('p','A permissão pertence ao navegador e não é transferida pelo backup. Não há entrega garantida com o aplicativo fechado.',body);}
 function validateToolSettings(v){const d={calculatorHistory:false,dateMode:'remember',converterPrecision:12,converterNotation:'auto'};if(v==null)return d;if(typeof v!=='object'||Array.isArray(v))throw Error('Configurações de ferramentas inválidas.');const a={...d,...v};if(typeof a.calculatorHistory!=='boolean'||!['remember','interval','shift','age','info','work','countdown'].includes(a.dateMode)||!Number.isInteger(a.converterPrecision)||a.converterPrecision<1||a.converterPrecision>15||!['auto','decimal','scientific'].includes(a.converterNotation))throw Error('Configurações de ferramentas inválidas.');return Object.fromEntries(Object.keys(d).map(k=>[k,a[k]]));}
 function updateToolSettings(patch){const old=state.toolSettings;state.toolSettings=validateToolSettings({...validateToolSettings(old),...patch});if(!save()){state.toolSettings=old;return false}return true;}
 function toolSettingsWindow(){const d=floatingWindow('tool-settings-window','Ferramentas');if(d.querySelector('.tool-settings-grid'))return;const body=el('div',undefined,d);body.className='floating-body appearance-grid tool-settings-grid';el('p','Preferências iniciais. Não apagam históricos, rascunhos ou registros existentes.',body);const controls=[];function select(k,t,opts){const l=el('label',t,body),n=el('select',undefined,l);for(const [v,label] of opts)el('option',label,n).value=v;const sync=()=>n.value=String(validateToolSettings(state.toolSettings)[k]);controls.push(sync);n.onchange=()=>{updateToolSettings({[k]:k==='converterPrecision'?Number(n.value):n.value});sync()};sync();}const l=el('label',undefined,body),c=el('input',undefined,l);c.type='checkbox';el('span','Calculadora: abrir com histórico visível',l);const sync=()=>c.checked=validateToolSettings(state.toolSettings).calculatorHistory;controls.push(sync);sync();c.onchange=()=>{updateToolSettings({calculatorHistory:c.checked});sync()};select('dateMode','Datadora: modalidade inicial',[['remember','Última utilizada'],['interval','Intervalo'],['shift','Deslocamento'],['age','Idade'],['info','Consultar data'],['work','Dias úteis'],['countdown','Contagem regressiva']]);select('converterPrecision','Conversora: precisão inicial',Array.from({length:15},(_,i)=>[String(i+1),String(i+1)]));select('converterNotation','Conversora: notação inicial',[['auto','Automática'],['decimal','Decimal'],['scientific','Científica']]);el('p','Aplicadas na próxima inicialização da ferramenta; a Conversora mantém a precisão e a notação de rascunhos já salvos.',body);btn('Redefinir',body,()=>{updateToolSettings(validateToolSettings(null));controls.forEach(fn=>fn())});}
@@ -1618,7 +1714,10 @@ function fileShortcut(e){
 }
 document.addEventListener('keydown',e=>{const action=fileShortcut(e);if(!action||!validateShortcutPrefs(state.shortcutPrefs)[action]||!validateShortcutPrefs(state.shortcutPrefs).enabled)return;e.preventDefault();if(e.repeat||openBusy||backupBusy||document.querySelector('dialog[open]'))return;document.querySelectorAll('nav details').forEach(d=>d.open=false);if(action==='save')exportBackup();else importBackup()});
 
-setInterval(tick,500);setInterval(agendaTick,1000);
+setInterval(tick,500);setInterval(agendaTick,1000);setInterval(refreshDailyReminders,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDailyReminders()});
+document.addEventListener('focusin',()=>{if(typeof dailyReminderUI!=='undefined'&&dailyReminderUI?.open)refreshDailyReminders()});
+document.addEventListener('close',()=>{if(typeof dailyReminderUI!=='undefined'&&dailyReminderUI)refreshDailyReminders()},true);
 function openAbout(){
  const d=el('dialog',undefined,document.body);d.id='about-dialog';d.setAttribute('aria-labelledby','about-title');
  const h=el('header',undefined,d);const title=el('h2','Sobre o Orbitar',h);title.id='about-title';const close=btn('×',h,()=>d.close());close.setAttribute('aria-label','Fechar');
@@ -2111,7 +2210,8 @@ async function finishOrbitarStartup(){
   }
  }catch(e){console.warn('Abertura indisponível');}
  finally{clearTimeout(watchdog);document.querySelectorAll('.orbitar-splash').forEach(d=>d.remove())}
- if(!storageInvalid&&!document.documentElement.classList.contains('orbitar-phone'))ensureVault();
+ dailyReminderStartupFinished=true;
+ if(!storageInvalid&&!document.documentElement.classList.contains('orbitar-phone')){const unlocked=ensureVault();if(unlocked?.then)unlocked.then(()=>{if(typeof refreshDailyReminders==='function')refreshDailyReminders()}).catch(()=>{});}
 }
 if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',finishOrbitarStartup);
 async function writeVault(k,v){const session=await ensureVault();const next=validateOrbitCredentials({...session.keys,[k]:v});const envelope=await OrbitVault.seal(next,session.key,session.salt);const old=state.orbitVault,legacy=state.orbitCredentials;state.orbitVault=envelope;state.orbitCredentials={};if(!save()){state.orbitVault=old;state.orbitCredentials=legacy;throw Error('Não foi possível salvar o cofre.');}session.keys=next;return true;}

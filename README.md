@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.61**
+**Magpe Stack · Base funcional v1.19.62**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -688,7 +688,7 @@ Em **Acessibilidade**, experimente realçar o foco do teclado, sublinhar links o
 
 ### 24.2. Notificações e conectividade
 
-Em **Notificações**, habilite os lembretes, escolha avisos internos ou notificações do sistema e utilize **Permitir** e **Testar**. O navegador controla a autorização. Não dependa exclusivamente desses lembretes para compromissos críticos: não há entrega garantida com o aplicativo fechado.
+Em **Notificações**, habilite os lembretes, escolha avisos internos ou notificações do sistema e utilize **Permitir** e **Testar**. O navegador controla a autorização. Não dependa exclusivamente desses lembretes para compromissos críticos: não há entrega garantida com o aplicativo fechado. A opção **Avisos de ações do dia** cria um painel interno no canto inferior direito, distinto das confirmações de salvamento. Ele reúne tarefas de hoje ou atrasadas, hábitos previstos para o dia (incluindo sessões programadas e hábitos livres sem meta) e compromissos de hoje, inclusive recorrentes. Fichas concluídas, congeladas, arquivadas ou em execução/pausa não geram novos lembretes daquela ocorrência. Use **Ir para** para abrir a ficha, e Anterior/Próximo para navegar. Fechar recolhe o painel; **Lembretes (n)** no rodapé permite reabri-lo. A cada sessão do aplicativo, os itens devidos são avisados uma vez, com novos avisos quando outras ocorrências chegam ao horário ou se tornam pendentes. O cálculo usa o fuso local e é atualizado após gravações e periodicamente enquanto o aplicativo estiver aberto. O painel é suspenso durante janelas modais e foco isolado. A preferência de privacidade para ocultar nomes também é respeitada. Abrir um lembrete não inicia cronômetro, não marca realização e não gera XP.
 
 Abra **Sistema > NetReviews** para acompanhar a qualidade da conexão por meio da nota e do histórico de latência. O ícone na barra superior oferece acesso compacto à nota e à janela completa. Compare medições em momentos diferentes, especialmente quando perceber lentidão. A latência representa o tempo de resposta das medições, não a velocidade contratada de download. Uma nota isolada não identifica a causa de uma falha. Utilize o recurso como apoio diagnóstico, não como garantia de desempenho.
 
