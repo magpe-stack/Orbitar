@@ -717,3 +717,13 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 .memo-habit-actions{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}
 .memo-habit-actions button{white-space:nowrap}
 @media(max-height:550px){.memo-habit-picker{padding:8px}.memo-habit-picker h2{font-size:1.15rem;margin:0 0 4px}.memo-habit-list label{min-height:25px;padding:1px 4px}.memo-habit-picker button,.memo-habit-picker input:not([type=radio]){min-height:28px;padding:4px 6px}}
+
+/* v1.19.60 — controles coletivos de fichas; não alteram a estrutura das listas. */
+.card-batch-controls{display:inline-flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;max-width:100%;vertical-align:middle;margin:4px 0}
+.card-batch-controls>button{margin:0;min-height:32px;padding:5px 10px;white-space:nowrap}
+#workspace>.card-batch-controls{margin-inline-start:6px}
+.orbit-history-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
+.orbit-history-head>h3{margin:0}
+.orbit-history-head>.card-batch-controls{margin:0}
+.archive-drawer>.card-batch-controls{display:flex;margin:8px 0}
+.isolated #workspace>.card-batch-controls{display:none}

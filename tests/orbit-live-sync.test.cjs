@@ -86,3 +86,23 @@ test('Limpar restaura a visão geral sem filtros ocultando ações',()=>{
  h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Nenhum').onclick();h.flush();assert.deepEqual(h.statuses(),{});
  h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Limpar').onclick();h.flush();assert.equal(h.statuses().task,'pending');
 });
+
+test('Abrir todos e Fechar todos atuam só nos cartões filtrados, preservando semáforos e expansão no redesenho',()=>{
+ const h=liveHarness(),c=h.ctx,card=id=>h.host.descendants.find(n=>n.classList.contains('orbit-entry')&&n.dataset.orbitId===id);
+ const button=name=>h.host.descendants.find(n=>n.tagName==='button'&&n.textContent===name);
+ assert.equal(button('Abrir todos').disabled,true);
+ c.commit(task);c.commit({id:'capture',page:'Capturar',name:'Ideia',tagIds:[],ideaStatus:'done',capturedAt:now});h.flush();
+ const writes=h.writes;
+ assert.equal(button('Abrir todos').disabled,false);
+ button('Abrir todos').onclick();assert.equal(card('task').dataset.expanded,'true');assert.equal(card('capture').dataset.expanded,'true');
+ assert.equal(h.statuses().task,'pending');assert.equal(h.statuses().capture,'done');assert.equal(h.writes,writes);
+ // Deseleciona Capturar via o filtro de ações.
+ const types=h.host.descendants.find(n=>n.classList.contains('orbit-types')),checks=types.descendants.filter(n=>n.tagName==='input');
+ const check=checks[c.pages.indexOf('Capturar')];
+ assert.ok(check);check.checked=false;check.onchange();
+ assert.ok(card('task'));assert.equal(card('capture'),undefined);assert.equal(card('task').dataset.expanded,'true');
+ button('Fechar todos').onclick();assert.equal(card('task').dataset.expanded,'false');
+ check.checked=true;check.onchange();
+ assert.equal(card('task').dataset.expanded,'false');assert.equal(card('capture').dataset.expanded,'true');
+ button('Fechar todos').onclick();assert.equal(card('capture').dataset.expanded,'false');
+});
