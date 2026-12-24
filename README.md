@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.66**
+**Magpe Stack · Base funcional v1.19.67**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -147,9 +147,9 @@ Nas ações Fazer, Habituar, Focar (sessões registradas), Agendar, Lançar, Cap
 
 ### Gravidade Zero
 
-Na lista da ação **Orbitar**, clique em **Gravidade Zero** para abrir uma visualização que ocupa toda a área principal, mantendo o menu superior. Os cartões flutuam suavemente dentro de regiões seguras: ações urgentes e atrasadas ficam mais próximas do centro; execuções abertas, destaques e tarefas, hábitos ou compromissos de hoje ou amanhã aparecem na órbita intermediária; as demais ações não concluídas ficam na região externa. O semáforo e seu rótulo mantêm os estados reais das fichas. A classificação é um auxílio visual, não uma nova prioridade armazenada. A visão respeita os filtros da lista, omite as ações concluídas e distribui as restantes em páginas quando o espaço disponível não comporta todos os cartões.
+Na lista da ação **Orbitar**, clique em **Gravidade Zero** para abrir uma visualização que ocupa toda a área principal, mantendo o menu superior. Os cartões circulam continuamente em trajetórias elípticas, permanecendo na horizontal: ações urgentes e atrasadas ficam mais próximas do centro; execuções abertas, destaques e tarefas, hábitos ou compromissos de hoje ou amanhã aparecem na órbita intermediária; as demais ações não concluídas ficam na região externa. O semáforo e seu rótulo mantêm os estados reais das fichas. A classificação é um auxílio visual, não uma nova prioridade armazenada. A visão respeita os filtros da lista, omite as ações concluídas e distribui as restantes em páginas quando o espaço disponível não comporta todos os cartões.
 
-Clique em um cartão para abrir a ficha de origem. Passe o mouse ou coloque o foco do teclado sobre um cartão para suspender seu movimento; use **Pausar** para interromper toda a animação. As preferências de movimento reduzido são respeitadas. Clique em **Voltar**, no canto superior esquerdo, ou pressione Esc (quando nenhuma caixa de diálogo estiver aberta) para retornar à lista anterior. Nenhuma dessas operações inicia ou encerra cronômetros, altera registros, concede XP ou modifica os filtros.
+Clique em um cartão para abrir a ficha de origem. Ajuste **Velocidade** de 0% (imóvel) a 100% (máxima); 25% é o padrão. A mudança é imediata, sem voltar os cartões à posição inicial, e o valor é salvo nas preferências e no backup. As órbitas internas giram mais rápido que as externas. Passe o mouse ou coloque o foco do teclado sobre um cartão para pausar apenas sua órbita, mantendo os vizinhos separados; use **Pausar** para interromper toda a animação independentemente da velocidade. Em janelas menores, a quantidade de órbitas simultâneas diminui e os demais cartões ficam nas próximas páginas. As preferências de movimento reduzido são respeitadas. Clique em **Voltar**, no canto superior esquerdo, ou pressione Esc (quando nenhuma caixa de diálogo estiver aberta) para retornar à lista anterior. Nenhuma dessas operações inicia ou encerra cronômetros, altera registros, concede XP ou modifica os filtros.
 
 Imagine que você queira revisar os compromissos pendentes da próxima semana. Escolha um período adequado, selecione Futuro, mantenha Agendar entre os tipos de ação e marque Pendente. Percorra as datas e abra o compromisso que deseja consultar. Depois, para revisar atividades concluídas, altere a direção e os estados. Se nenhum registro aparecer, amplie os filtros antes de cadastrar novamente uma atividade que talvez já exista.
 

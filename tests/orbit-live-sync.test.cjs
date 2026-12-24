@@ -16,6 +16,15 @@ test('abertura depois de atualização preserva registros e XP mesmo com crédit
  const input=base(),h=boot(input);assert.equal(h.c.isInvalid(),false);assert.equal(h.c.getState().records[0].started,input.records[0].started);assert.equal(h.c.getState().gameProfile.credits[0].rate,15);assert.equal(h.status.textContent,'');assert.equal(h.c.save(),true);
  const again=boot(JSON.parse(h.raw));assert.equal(again.c.isInvalid(),false);assert.equal(again.c.getState().records.length,1);assert.equal(again.c.getState().gameProfile.xpUnits,75000);
 });
+test('preferência de velocidade orbital: backup e reinício preservam zero e 100; backup anterior recebe padrão',()=>{
+ const legacy=boot(base());assert.equal(legacy.c.isInvalid(),false);assert.equal(legacy.c.getState().preferences.gravitySpeed,25);
+ for(const gravitySpeed of [0,100,47]){
+  const data=base();data.preferences={gravitySpeed};
+  const h=boot(data);assert.equal(h.c.isInvalid(),false);assert.equal(h.c.getState().preferences.gravitySpeed,gravitySpeed);assert.equal(h.c.save(),true);
+  const restored=boot(JSON.parse(h.raw));assert.equal(restored.c.isInvalid(),false);assert.equal(restored.c.getState().preferences.gravitySpeed,gravitySpeed);
+  assert.equal(restored.c.getState().gameProfile.xpUnits,data.gameProfile.xpUnits);
+ }
+});
 test('cofre armazenado continua intacto, sem exigir importação de arquivo',()=>{
  const input=base();input.orbitVault={version:1,iterations:600000,salt:btoa('s'.repeat(16)),iv:btoa('i'.repeat(12)),data:btoa('d'.repeat(32))};
  const h=boot(input);assert.equal(h.c.isInvalid(),false);assert.deepEqual(JSON.parse(JSON.stringify(h.c.getState().orbitVault)),input.orbitVault);assert.equal(h.c.getState().records.length,1);
