@@ -5,7 +5,7 @@ const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+1));
 const now=Date.now(),task={id:'task',page:'Fazer',name:'Trabalho',tagIds:[],sub:[],date:''};
 function boot(input){
  const status={textContent:''};let raw=JSON.stringify(input);
- const c=vm.createContext({$:()=>status,localStorage:{getItem:()=>raw,setItem:(k,v)=>raw=v},OrbitarTemporal:T,OrbitarCronografadora:require('../cronografadora.js'),OrbitarOrcadora:require('../orcadora.js'),OrbitarMemorizadora:require('../memorizadora.js'),OrbitarConversora:require('../conversora.js'),TextEncoder,TextDecoder,atob,btoa});
+ const c=vm.createContext({$:()=>status,localStorage:{getItem:()=>raw,setItem:(k,v)=>raw=v},OrbitarTemporal:T,OrbitarCronografadora:require('../cronografadora.js'),OrbitarOrcadora:require('../orcadora.js'),OrbitarMemorizadora:require('../memorizadora.js'),OrbitarConversora:require('../conversora.js'),OrbitarPeriodizadora:require('../periodizadora.js'),TextEncoder,TextDecoder,atob,btoa});
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../orbit/vault.js'),'utf8'),c);
  // Deliberately evaluate initialization BEFORE the later lexical declarations, as app.js does.
  vm.runInContext(cut('const palettes=','// Same-origin bridge')+'\n'+cut('function orbitStatusOptions(','function orbitRowStatus(')+'\n'+cut('function validateMapear(','function dailyBackupName(')+'\n'+cut('function save(','function el(tag')+'\nglobalThis.getState=()=>state;globalThis.isInvalid=()=>storageInvalid;',c);
@@ -24,14 +24,16 @@ test('dados realmente inválidos permanecem protegidos contra sobrescrita',()=>{
  const input=base();input.records[0].sub='inválido';const h=boot(input);assert.equal(h.c.isInvalid(),true);assert.equal(h.c.save(),false);assert.deepEqual(JSON.parse(h.raw),input);
 });
 class Node{
- constructor(tag,text=''){this.tagName=tag;this.textContent=text;this.children=[];this.dataset={};this.attributes={};this.style={};this.hidden=false;this.value='';this.selectedIndex=0;this.className='';this.isConnected=true;
+ constructor(tag,text=''){this.tagName=tag;this.textContent=text;this.children=[];this.dataset={};this.attributes={};this.style={setProperty(k,v){this[k]=v}};this.hidden=false;this.value='';this.selectedIndex=0;this.className='';this.isConnected=true;
  this.classList={contains:k=>this.className.split(/\s+/).includes(k),toggle:(k,on)=>{const names=new Set(this.className.split(/\s+/).filter(Boolean));if(on)names.add(k);else names.delete(k);this.className=[...names].join(' ');},add:k=>this.classList.toggle(k,true)}}
  append(n){if(typeof n==='string')return;n.parentElement=this;this.children.push(n)}
  replaceChildren(){this.children=[]}
  setAttribute(k,v){this.attributes[k]=String(v)}
  removeAttribute(k){delete this.attributes[k]}
  addEventListener(){}
- getBoundingClientRect(){return {width:100,height:100}}
+ getBoundingClientRect(){return {width:100,height:100,top:200,bottom:800}}
+ contains(n){return n===this||this.descendants.includes(n)}
+ focus(){}
  getComputedTextLength(){return 20}
  get descendants(){return this.children.flatMap(n=>[n,...n.descendants])}
  querySelectorAll(s){if(s==='#orbit-core stop')return this.descendants.filter(n=>n.tagName==='stop');if(s==='.orbit-signal i')return this.descendants.filter(n=>n.tagName==='i'&&n.parentElement.classList.contains('orbit-signal'));if(s.startsWith('.'))return this.descendants.filter(n=>n.classList.contains(s.slice(1)));return this.descendants.filter(n=>n.tagName===s)}
@@ -43,15 +45,16 @@ class Node{
  }
 }
 function liveHarness(){
- const host=new Node('main'),jobs=[];let raw=null,writeCount=0,clock=now;
+ const host=new Node('main'),jobs=[],opened=[];let raw=null,writeCount=0,clock=now;
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]))}static now(){return clock}}
- const ctx=vm.createContext({Date:Clock,document:{createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t)},$:()=>({textContent:''}),queueMicrotask:fn=>jobs.push(fn),localStorage:{getItem:()=>raw,setItem:(k,v)=>{raw=v;writeCount++}},state:{records:[],tags:[],preferences:{},gameProfile:{enabled:false}},storageBaseline:null,storageInvalid:false,current:'Orbitar',pages:['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'],OrbitarTemporal:T,regionalNativeInput(){},regionalDate:t=>typeof t==='string'?t:new Date(t).toISOString().slice(0,10),regionalTime:t=>new Date(t).toISOString().slice(11,16),duration:String,setupOrbitWindow(){},orbitClick(){},orbitDisplayName:v=>v||'Você',orbitCoreColor:()=>({label:'Tema',color:''}),refreshCommittedViews(){},showRecordSaveFailure(){},creditGameAction(){},openOrbitalControl(){},crypto:require('node:crypto').webcrypto});
+ const ctx=vm.createContext({Date:Clock,document:{createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t)},$:()=>({textContent:''}),queueMicrotask:fn=>jobs.push(fn),localStorage:{getItem:()=>raw,setItem:(k,v)=>{raw=v;writeCount++}},state:{records:[],tags:[],preferences:{},gameProfile:{enabled:false}},storageBaseline:null,storageInvalid:false,current:'Orbitar',pages:['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'],OrbitarTemporal:T,regionalNativeInput(){},regionalDate:t=>typeof t==='string'?t:new Date(t).toISOString().slice(0,10),regionalTime:t=>new Date(t).toISOString().slice(11,16),duration:String,setupOrbitWindow(){},orbitClick(){},orbitDisplayName:v=>v||'Você',orbitCoreColor:()=>({label:'Tema',color:''}),refreshCommittedViews(){},showRecordSaveFailure(){},creditGameAction(){},openOrbitalControl(r,k,slot){opened.push({id:r.id,k,slot})},crypto:require('node:crypto').webcrypto});
  vm.runInContext(cut('function save(','function nextPalette(')+cut('function orbitClamp(','function orbitClick(')+cut('function captureStatus(','// Estado exclusivamente visual,')+cut('function renderOrbit(w)','// Módulos operacionais')+cut('function commit(r)','// Refresh is a presentation')+cut('function occurrence(','function agendaTick')+'\n'+src.match(/function day\(.*\}/)[0],ctx);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../gravidade-zero.js'),'utf8'),ctx);
  ctx.renderOrbit(host);
  const cards=()=>host.descendants.filter(n=>n.classList.contains('orbit-entry'));
  const statuses=()=>Object.fromEntries(cards().map(n=>[n.dataset.orbitId,n.querySelector('.orbit-status-dot').dataset.state]));
  const flush=()=>{while(jobs.length)jobs.shift()()};
- return {ctx,host,statuses,flush,advance:ms=>clock+=ms,get writes(){return writeCount},get raw(){return raw}};
+ return {ctx,host,statuses,flush,opened,advance:ms=>clock+=ms,get writes(){return writeCount},get raw(){return raw}};
 }
 test('criar, iniciar, pausar, retomar, concluir e reabrir uma tarefa atualiza o cartão real, sem recarga nem importação',()=>{
  const h=liveHarness(),c=h.ctx;
@@ -105,4 +108,17 @@ test('Abrir todos e Fechar todos atuam só nos cartões filtrados, preservando s
  check.checked=true;check.onchange();
  assert.equal(card('task').dataset.expanded,'false');assert.equal(card('capture').dataset.expanded,'true');
  button('Fechar todos').onclick();assert.equal(card('capture').dataset.expanded,'false');
+});
+
+test('Gravidade Zero follows real status changes and opens the existing ficha without a save',()=>{
+ const h=liveHarness(),c=h.ctx,button=name=>h.host.descendants.find(n=>n.tagName==='button'&&n.textContent===name),cards=()=>h.host.descendants.filter(n=>n.classList.contains('zero-card'));
+ c.commit(task);h.flush();const writes=h.writes;
+ button('Gravidade Zero').onclick();aCheck();
+ function aCheck(){assert.equal(cards().length,1);assert.equal(cards()[0].querySelector('.orbit-status-dot').dataset.state,'pending');}
+ cards()[0].onclick();assert.equal(h.opened[0].id,'task');assert.equal(h.writes,writes);
+ button('Pausar').onclick();assert.equal(h.host.querySelector('.zero-board').dataset.paused,'true');
+ h.advance(1000);c.commit(T.taskChange(c.state.records[0],'start',c.Date.now()));h.flush();assert.equal(cards()[0].querySelector('.orbit-status-dot').dataset.state,'running');
+ h.advance(1000);c.commit(T.taskChange(c.state.records[0],'complete',c.Date.now()));h.flush();assert.equal(cards().length,0);
+ const check=h.host.querySelector('.zero-tools').descendants.find(n=>n.tagName==='input');check.checked=true;check.onchange();assert.equal(cards()[0].querySelector('.orbit-status-dot').dataset.state,'done');
+ const finalWrites=h.writes;button('Lista').onclick();assert.equal(h.statuses().task,'done');assert.equal(h.writes,finalWrites);
 });

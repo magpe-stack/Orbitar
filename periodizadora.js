@@ -38,6 +38,24 @@ function entries(v,k,{gradeId=null,includeInactive=false}={}){
   return g.slots.filter(s=>s.days.includes(weekday(k))&&!excluded.has(key(s,k))).map(s=>({...s,...interval(s,k),id:key(s,k),slotId:s.id,gradeId:g.id,gradeName:g.name,date:k,startClock:s.start,endClock:s.end,active:g.active}));
  }).filter(x=>Number.isFinite(x.start)&&x.end>x.start).sort((a,b)=>a.start-b.start||a.end-b.end||a.name.localeCompare(b.name,'pt-BR'));
 }
+// Template projection is visual only: no vigency, exceptions or dates govern the recurring model.
+function templateEntries(g,k){
+ if(!g)return [];
+ return g.slots.filter(s=>s.days.includes(weekday(k))).map(s=>({...s,...interval(s,k),id:key(s,k),slotId:s.id,gradeId:g.id,gradeName:g.name,date:k,startClock:s.start,endClock:s.end,active:g.active})).sort((a,b)=>a.startClock.localeCompare(b.startClock)||a.endClock.localeCompare(b.endClock)||a.name.localeCompare(b.name,'pt-BR'));
+}
+function nominalDuration(s){
+ const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+ return ((mins(s.endClock)-mins(s.startClock)+1440)%1440)*60000;
+}
+function templateConflicts(g,dates){
+ if(!g||!dates.length)return new Set();
+ // Use nominal weekly offsets so DST cannot alter structural conflicts.
+ const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+ const all=[move(dates[0],-1),...dates,move(dates.at(-1),1)].flatMap((k,i)=>templateEntries(g,k).map(e=>({...e,start:i*1440+mins(e.startClock),end:i*1440+mins(e.startClock)+nominalDuration(e)/60000}))).sort((a,b)=>a.start-b.start);
+ const bad=new Set();
+ for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length&&all[j].start<all[i].end;j++){bad.add(all[i].id);bad.add(all[j].id)}
+ return bad;
+}
 function conflicts(v,dates){
  if(!dates.length)return new Set();
  const all=[move(dates[0],-1),...dates,move(dates.at(-1),1)].flatMap(k=>entries(v,k)).sort((a,b)=>a.start-b.start);
@@ -74,6 +92,6 @@ function summary(records,from,to,gradeId=null){
  for(const [a,b] of intervals){actualMs+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b);}
  return {occurrences:rows.length,completed,plannedMs:rows.reduce((n,r)=>n+Math.max(0,(r.eventEnd??r.when)-r.when),0),actualMs};
 }
-const api={validate,date,clock,civil,move,weekday,week,key,interval,entries,conflicts,generated,protectedRecord,reconcile,exclude,stripTag,summary};
+const api={validate,date,clock,civil,move,weekday,week,key,interval,entries,templateEntries,templateConflicts,nominalDuration,conflicts,generated,protectedRecord,reconcile,exclude,stripTag,summary};
 if(typeof module!=='undefined')module.exports=api;else root.OrbitarPeriodizadora=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

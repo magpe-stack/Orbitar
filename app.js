@@ -559,7 +559,21 @@ function renderOrbit(w){
  const coreLabel=el('p','',panel);coreLabel.className='orbit-core-label';const controls=el('div',undefined,panel);controls.className='orbit-controls';const prev=btn('← Anterior',controls,()=>select(orbitPosition-1)),date=el('strong','',controls),next=btn('Próximo →',controls,()=>select(orbitPosition+1));date.setAttribute('aria-live','polite');
  const dateButtons=el('div',undefined,panel);dateButtons.className='orbit-controls';const allActionsButton=btn('Todas',dateButtons,()=>{orbitOverview=true;showOverview()});allActionsButton.title='Exibir todas as ações, independentemente de data';const todayButton=btn('Hoje',dateButtons,()=>{const i=buckets.findIndex(b=>b.from<=day()&&b.to>=day());if(i>=0)select(Math.round(orbitNearest(i,rotation,buckets.length)),true,true)});todayButton.className='orbit-today-button';const options=el('div',undefined,panel);options.className='orbit-controls';const label=el('label',undefined,options),sound=el('input',undefined,label);sound.type='checkbox';sound.checked=state.orbitSound!==false;sound.onchange=()=>{const old=state.orbitSound;state.orbitSound=sound.checked;if(!save()){state.orbitSound=old;sound.checked=old!==false}orbitClick()};label.append(' Clique sonoro');const idLabel=el('label',undefined,options),visible=el('input',undefined,idLabel);visible.type='checkbox';visible.checked=state.orbitIdentity!==false;idLabel.append(' Exibir identidade');visible.onchange=()=>{const old=state.orbitIdentity;state.orbitIdentity=visible.checked;if(!save()){state.orbitIdentity=old;visible.checked=old!==false}updateName()};
  const history=el('section',undefined,content);history.className='orbit-history panel';const historyHead=el('div',undefined,history);historyHead.className='orbit-history-head';const historyTitle=el('h3','Histórico do intervalo',historyHead);const summary=el('p','',history);summary.setAttribute('aria-live','polite');const entries=el('div',undefined,history);const syncBatch=renderCardBatchControls(historyHead,()=>entries.children,'cartões orbitais');
- function updateHistory(rows){summary.textContent=orbitOverview?rows.length+' de '+(state.records.length+(state.focus?1:0))+' ação(ões) · todas as datas':rows.length+' registro(s) · '+rows.filter(r=>!r.planned&&r.page!=='Agendar'&&!r.overview).length+' ação(ões) registradas · '+rows.filter(r=>r.planned).length+' agendamento(s)';entries.replaceChildren();if(!rows.length)el('p','Nenhum registro para estes filtros.',entries).className='muted';for(const r of rows)renderOrbitEntry(entries,r);syncBatch();}
+ let gravityView=null,gravityHost=null,historyRows=[];
+ const gravityToggle=btn('Gravidade Zero',historyHead,()=>{
+  if(!gravityView){
+   gravityHost=el('section',undefined,history);gravityHost.hidden=true;
+   gravityView=OrbitarGravidadeZero.mount(gravityHost,{el,btn,workspace:w,present:r=>{
+    const record=orbitRecord(r.id,r.page),tag=(r.tagIds||[]).map(id=>state.tags.find(t=>t.id===id)).find(Boolean);
+    return {row:r,canOpen:!!record,key:JSON.stringify([r.page,r.id,r.date,r.slotId||'',!!r.planned]),name:r.name,page:r.page,status:orbitRowStatus(r,state.records,Date.now()),priority:record?.priority||'',date:r.date,detail:r.detail,tagId:tag?.id||'',tagName:tag?.name||'',tagColor:tag?.color||''};
+   },open:r=>{const record=orbitRecord(r.id,r.page);if(record)openOrbitalControl(record,r.date,r.slotId||null)}});
+  }
+  const active=gravityHost.hidden;gravityHost.hidden=!active;entries.hidden=active;
+  const batch=historyHead.querySelector('.card-batch-controls');if(batch)batch.hidden=active;
+  gravityToggle.setAttribute('aria-pressed',String(active));gravityToggle.textContent=active?'Lista':'Gravidade Zero';
+  if(active){entries.replaceChildren();gravityView.update(historyRows);gravityView.show();}else{gravityView.hide();updateHistory(historyRows);}
+ });gravityToggle.setAttribute('aria-pressed','false');gravityToggle.className='zero-toggle';
+ function updateHistory(rows){historyRows=rows;summary.textContent=orbitOverview?rows.length+' de '+(state.records.length+(state.focus?1:0))+' ação(ões) · todas as datas':rows.length+' registro(s) · '+rows.filter(r=>!r.planned&&r.page!=='Agendar'&&!r.overview).length+' ação(ões) registradas · '+rows.filter(r=>r.planned).length+' agendamento(s)';if(gravityView&&!gravityHost.hidden){gravityView.update(rows);return}entries.replaceChildren();if(!rows.length)el('p','Nenhum registro para estes filtros.',entries).className='muted';for(const r of rows)renderOrbitEntry(entries,r);syncBatch();}
  let overviewSignature='',intervalSignature='',projectionKey='',projectionDay='';
  function showOverview(){const now=Date.now(),rows=orbitOverviewRows(state.records,orbitPrefs.tag,orbitPrefs.types,now,state.focus,normalizeOrbitStatuses(state.orbitStatuses));historyTitle.textContent='Todas as ações';allActionsButton.setAttribute('aria-pressed','true');overviewSignature=orbitRowsSignature(rows,state.records,now);updateHistory(rows);}
  function rebuild(reset=true){syncTagOptions();refreshTag();projectionKey=orbitProjectionKey(state);projectionDay=day();const selected=orbitSelectedDate;drag=null;wheel=0;const custom=period.value==='custom';from.parentElement.hidden=to.parentElement.hidden=!custom;orbitPrefs={mode:period.value,direction:direction.value,from:from.value,to:to.value,tag:tag.value,types:pages.filter((_,i)=>checks[i].checked)};const core=orbitCoreColor(state.tags,orbitPrefs.tag,orbitPrefs.types);coreLabel.textContent=core.label;const stops=svg.querySelectorAll('#orbit-core stop');['var(--color-1)','var(--color-3)','var(--color-5)'].forEach((fallback,i)=>stops[i].setAttribute('stop-color',core.color?[`color-mix(in srgb, ${core.color} 35%, white)`,core.color,`color-mix(in srgb, ${core.color} 65%, black)`][i]:fallback));buckets=orbitBuckets(period.value,from.value,to.value,new Date(),direction.value);error.textContent=buckets.length?'':'Nenhuma data neste filtro. Verifique o intervalo e a direção temporal (máximo de 3660 dias).';svg.hidden=!buckets.length;controls.hidden=!buckets.length;todayButton.hidden=!buckets.some(b=>b.from<=day()&&b.to>=day());marks.replaceChildren();if(!buckets.length){date.textContent='';prev.disabled=next.disabled=true;if(orbitOverview)showOverview();else updateHistory([]);return}step=2*Math.PI/buckets.length;const now=Date.now();cache=buckets.map(b=>orbitBucketRows(state.records,b,orbitPrefs.tag,orbitPrefs.types,now,state.focus,normalizeOrbitStatuses(state.orbitStatuses)));svg.setAttribute('aria-label','Catraca orbital de '+buckets.length+' encaixes');arm.setAttribute('aria-valuemax',buckets.length-1);for(let i=0;i<buckets.length;i++){const a=i*step,c=document.createElementNS(ns,'circle'),n=cache[i].length;c.setAttribute('cx',170+108*Math.sin(a));c.setAttribute('cy',145-108*Math.cos(a));c.setAttribute('r',n?Math.min(5,2.5+Math.log2(n+1)):1.6);c.classList.toggle('has-activity',n>0);c.classList.toggle('orbit-future',buckets[i].from>day());c.classList.toggle('orbit-today',buckets[i].from<=day()&&buckets[i].to>=day());const title=document.createElementNS(ns,'title');title.textContent=regionalDate(buckets[i].from)+' — '+regionalDate(buckets[i].to)+': '+n+' registros';c.append(title);marks.append(c)}const todayIndex=buckets.findIndex(b=>b.from<=day()&&b.to>=day());const retained=selected?buckets.findIndex(b=>b.from<=selected&&b.to>=selected):-1;rotation=orbitClamp(!reset&&retained>=0?retained:todayIndex>=0?todayIndex:buckets[buckets.length-1].to<day()?buckets.length-1:0,buckets.length);shown=-1;completed=false;arm.style.transition="none";select(rotation,false,true,true);arm.getBoundingClientRect();arm.style.transition=""}
@@ -2261,7 +2275,7 @@ function openPeriodizadora(){
  const d=floatingWindow('periodizadora-window','Periodizadora');
  if(d.querySelector('.period-body'))return;
  const P=OrbitarPeriodizadora,body=el('div',undefined,d);body.className='period-body';
- let gradeId='',anchor=day(),page=0;
+ let gradeId='',anchor=day(),page=0,periodMode='grade';
  const toolbar=el('div',undefined,body);toolbar.className='period-toolbar';
  const selector=el('select',undefined,toolbar);selector.setAttribute('aria-label','Grade semanal');
  btn('Nova grade',toolbar,()=>gradeEditor());
@@ -2270,10 +2284,12 @@ function openPeriodizadora(){
  const suspend=btn('Suspender',toolbar,()=>{const g=grade();if(g)replaceGrade({...g,active:!g.active})});
  const remove=btn('Excluir',toolbar,()=>{const g=grade();if(!g||!confirmRecordDelete('Excluir esta grade? Sessões registradas e ocorrências em andamento serão preservadas.'))return;const data=periodState();if(periodCommit({...data,grades:data.grades.filter(x=>x.id!==g.id)})){gradeId='';page=0;draw()}});
  const nav=el('div',undefined,body);nav.className='period-toolbar period-week-nav';
- btn('←',nav,()=>shift(-7)).setAttribute('aria-label','Semana anterior');
+ const gradeMode=btn('Grade',nav,()=>{periodMode='grade';page=0;draw()});gradeMode.className='period-mode';
+ const weekMode=btn('Semana',nav,()=>{periodMode='week';page=0;draw()});weekMode.className='period-mode';
+ const weekPrev=btn('←',nav,()=>shift(-7));weekPrev.setAttribute('aria-label','Semana anterior');
  const todayButton=btn('Hoje',nav,()=>{anchor=day();page=0;draw()});
  const weekTitle=el('strong','',nav);
- btn('→',nav,()=>shift(7)).setAttribute('aria-label','Próxima semana');
+ const weekNext=btn('→',nav,()=>shift(7));weekNext.setAttribute('aria-label','Próxima semana');
  const add=btn('Adicionar',nav,()=>slotEditor(null,anchor));
  const print=btn('Imprimir',nav,printWeek);
  const summary=el('p','',body);summary.className='period-summary';summary.setAttribute('aria-live','polite');
@@ -2288,6 +2304,12 @@ function openPeriodizadora(){
  const grade=()=>periodState().grades.find(g=>g.id===gradeId);
  const selectedWeek=()=>P.week(anchor,validatePreferences(state.preferences).week);
  const shift=n=>{anchor=P.move(anchor,n);page=0;draw()};
+ const perPage=()=>Math.max(1,Math.min(5,Math.floor((innerHeight-appHeaderBottom()-300)/57)));
+ function revealSlot(id){
+  periodMode='grade';const g=grade(),dates=selectedWeek();
+  const positions=dates.map(k=>P.templateEntries(g,k).findIndex(e=>e.slotId===id)).filter(i=>i>=0);
+  page=positions.length?Math.floor(Math.min(...positions)/perPage()):0;draw();
+ }
  selector.onchange=()=>{gradeId=selector.value;page=0;draw()};
  function replaceGrade(g){
   const data=periodState(),exists=data.grades.some(x=>x.id===g.id);
@@ -2338,17 +2360,17 @@ function openPeriodizadora(){
    const indexes=checks.filter(x=>x.checked).map(x=>Number(x.value));if(!indexes.length)throw Error('Selecione pelo menos um dia da semana.');
    const slot={id:s?.id||crypto.randomUUID(),name:n.value,kind:kind.value,start:start.value,end:end.value,days:indexes,tagIds:tags(),alert:alarm.value===''?null:Number(alarm.value)};
    const value={...fresh,slots:s?fresh.slots.map(x=>x.id===s.id?slot:x):[...fresh.slots,slot]};
-   P.validate({grades:[value],excluded:[]});if(replaceGrade(value))modal.close();else error.textContent='Não foi possível salvar.';
+   P.validate({grades:[value],excluded:[]});if(replaceGrade(value)){modal.close();revealSlot(slot.id);}else error.textContent='Não foi possível salvar.';
   }catch(err){error.textContent=err.message}};modal.showModal();
  }
  function dayEditor(k){
   const g=grade();if(!g)return;
-  const modal=$('dialog');modal.replaceChildren();el('h2',fullDays[P.weekday(k)]+' · '+regionalDate(k),modal);
+  const modal=$('dialog');modal.replaceChildren();el('h2',fullDays[P.weekday(k)]+(periodMode==='week'?' · '+regionalDate(k):''),modal);
   const controls=el('div',undefined,modal);controls.className='period-day-actions';
   btn('Adicionar atividade',controls,()=>{modal.close();slotEditor(null,k)});
-  btn(g.skip.includes(k)?'Reativar dia':'Suspender dia',controls,()=>{const fresh=grade();if(!fresh)return;const skip=fresh.skip.includes(k)?fresh.skip.filter(x=>x!==k):[...fresh.skip,k];if(replaceGrade({...fresh,skip}))modal.close()});
+  if(periodMode==='week'){btn(g.skip.includes(k)?'Reativar dia':'Suspender dia',controls,()=>{const fresh=grade();if(!fresh)return;const skip=fresh.skip.includes(k)?fresh.skip.filter(x=>x!==k):[...fresh.skip,k];if(replaceGrade({...fresh,skip}))modal.close()});
   const excluded=periodState().excluded.filter(id=>g.slots.some(s=>P.key(s,k)===id));
-  if(excluded.length)btn('Restaurar ocorrências',controls,()=>{const data=periodState();if(periodCommit({...data,excluded:data.excluded.filter(id=>!excluded.includes(id))})){modal.close();draw()}});
+  if(excluded.length)btn('Restaurar ocorrências',controls,()=>{const data=periodState();if(periodCommit({...data,excluded:data.excluded.filter(id=>!excluded.includes(id))})){modal.close();draw()}});}
   const target=choice(modal,'Copiar atividades deste dia para',regionalWeek().filter(i=>i!==P.weekday(k)).map(i=>[String(i),fullDays[i]]));
   btn('Copiar',modal,()=>{const fresh=grade();if(!fresh)return;const from=P.weekday(k),to=Number(target.value);if(replaceGrade({...fresh,slots:fresh.slots.map(s=>s.days.includes(from)?{...s,days:[...new Set([...s.days,to])]}:s)}))modal.close()});
   btn('Fechar',modal,()=>modal.close());modal.showModal();
@@ -2356,9 +2378,9 @@ function openPeriodizadora(){
  function inspect(e){
   const g=grade(),slot=g?.slots.find(s=>s.id===e.slotId);if(!slot)return;
   const modal=$('dialog');modal.replaceChildren();el('h2',slot.name,modal);
-  el('p',regionalDate(e.date)+' · '+regionalClock(slot.start)+' — '+regionalClock(slot.end)+(slot.end<slot.start?' (+1 dia)':''),modal);
-  el('p',slot.kind==='break'?'Intervalo · não gera ação nem XP':'Atividade · '+duration(e.end-e.start),modal);
-  const record=state.records.find(r=>r.id===e.id);if(record){
+  el('p',(periodMode==='grade'?fullDays[P.weekday(e.date)]:regionalDate(e.date))+' · '+regionalClock(slot.start)+' — '+regionalClock(slot.end)+(slot.end<slot.start?' (+1 dia)':''),modal);
+  el('p',slot.kind==='break'?'Intervalo · não gera ação nem XP':'Atividade · '+duration(periodMode==='grade'?P.nominalDuration(e):e.end-e.start),modal);
+  const record=periodMode==='week'?state.records.find(r=>r.id===e.id):null;if(record){
    const status=orbitStatusOptions().find(x=>x[0]===orbitCardStatus(record,e.date,state.records))?.[1]||'Pendente';
    el('p','Agendar · '+status,modal);
   }
@@ -2370,38 +2392,40 @@ function openPeriodizadora(){
  function draw(){
   const data=periodState();if(!data.grades.some(g=>g.id===gradeId))gradeId=data.grades[0]?.id||'';
   selector.replaceChildren();if(!data.grades.length)el('option','Nenhuma grade',selector).value='';for(const g of data.grades)el('option',g.name+(g.active?'':' · suspensa'),selector).value=g.id;selector.value=gradeId;
-  const g=grade(),dates=selectedWeek(),days=dates.map(k=>P.entries(data,k,{gradeId,includeInactive:true})),bad=P.conflicts(data,dates);
+  const g=grade(),dates=selectedWeek(),template=periodMode==='grade',days=dates.map(k=>template?P.templateEntries(g,k):P.entries(data,k,{gradeId})),bad=template?P.templateConflicts(g,dates):P.conflicts(data,dates);
   for(const b of [edit,copy,suspend,remove,add,print])b.disabled=!g;suspend.textContent=g?.active?'Suspender':'Reativar';
-  weekTitle.textContent=regionalDate(dates[0])+' — '+regionalDate(dates[6]);
+  gradeMode.setAttribute('aria-pressed',String(template));weekMode.setAttribute('aria-pressed',String(!template));
+  for(const b of [weekPrev,todayButton,weekNext])b.hidden=template;
+  weekTitle.textContent=template?'Modelo semanal':regionalDate(dates[0])+' — '+regionalDate(dates[6]);
   grid.replaceChildren();
   if(!g){summary.textContent='Crie uma grade para começar.';details.textContent='';count.textContent='0 / 0';prev.disabled=next.disabled=true;return}
-  const all=days.flat(),planned=all.filter(e=>e.kind==='activity').reduce((n,e)=>n+e.end-e.start,0);
+  const all=days.flat(),planned=all.filter(e=>e.kind==='activity').reduce((n,e)=>n+(template?P.nominalDuration(e):e.end-e.start),0);
   const actual=P.summary(state.records,dates[0],dates[6],gradeId).actualMs;
   const collisionCount=all.filter(x=>bad.has(x.id)).length;
-  summary.textContent=(g.active?'':'Grade suspensa · ')+all.filter(x=>x.kind==='activity').length+' atividade(s) · Programado: '+duration(planned)+' · Realizado: '+duration(actual)+' · '+collisionCount+' com conflito';
-  const perPage=Math.max(1,Math.min(5,Math.floor((innerHeight-appHeaderBottom()-300)/57)));
-  const pages=Math.max(1,Math.ceil(Math.max(...days.map(a=>a.length))/perPage));page=Math.min(page,pages-1);
+  summary.textContent=(g.active?'':'Grade suspensa · ')+all.filter(x=>x.kind==='activity').length+' atividade(s) · '+(template?'Carga semanal: ':'Programado: ')+duration(planned)+(template?'':' · Realizado: '+duration(actual))+' · '+collisionCount+' com conflito';
+  const limit=perPage();
+  const pages=Math.max(1,Math.ceil(Math.max(...days.map(a=>a.length))/limit));page=Math.min(page,pages-1);
   const table=el('table',undefined,grid);table.className='period-grid';const head=el('thead',undefined,table),hr=el('tr',undefined,head);
-  dates.forEach(k=>{const th=el('th',undefined,hr);th.scope='col';const b=btn(weekdayNames[P.weekday(k)]+' '+regionalDate(k,validatePreferences(state.preferences),{precision:'short'}),th,()=>dayEditor(k));b.title=fullDays[P.weekday(k)]+' — opções do dia';if(k===day())b.classList.add('period-today');if(g.skip.includes(k)){b.classList.add('period-skipped');b.title+=' · suspenso'}});
+  dates.forEach(k=>{const th=el('th',undefined,hr);th.scope='col';const b=btn(weekdayNames[P.weekday(k)]+(template?'':' '+regionalDate(k,validatePreferences(state.preferences),{precision:'short'})),th,()=>dayEditor(k));b.title=fullDays[P.weekday(k)]+' — opções do dia';if(!template&&k===day())b.classList.add('period-today');if(!template&&g.skip.includes(k)){b.classList.add('period-skipped');b.title+=' · suspenso'}});
   const tbody=el('tbody',undefined,table);
-  const visible=Math.min(perPage,Math.max(1,Math.max(...days.map(a=>a.length))-page*perPage));
-  for(let i=0;i<visible;i++){const tr=el('tr',undefined,tbody);days.forEach((rows,j)=>{const td=el('td',undefined,tr),e=rows[page*perPage+i];if(!e){if(i===0&&page===0)el('span',g.skip.includes(dates[j])?'Suspenso':'—',td).className='period-empty';return}
+  const visible=Math.min(limit,Math.max(1,Math.max(...days.map(a=>a.length))-page*limit));
+  for(let i=0;i<visible;i++){const tr=el('tr',undefined,tbody);days.forEach((rows,j)=>{const td=el('td',undefined,tr),e=rows[page*limit+i];if(!e){if(i===0&&page===0)el('span',!template&&g.skip.includes(dates[j])?'Suspenso':'—',td).className='period-empty';return}
    const b=btn('',td,()=>inspect(e));b.className='period-slot';b.classList.toggle('period-break',e.kind==='break');b.classList.toggle('period-conflict',bad.has(e.id));const clock=regionalClock(e.startClock)+'–'+regionalClock(e.endClock)+(e.endClock<e.startClock?' +1':'');el('small',clock,b);el('strong',e.name,b);b.title=clock+' · '+e.name+(bad.has(e.id)?' · conflito de horários':'');b.setAttribute('aria-label',b.title);
    const tag=state.tags.find(t=>e.tagIds.includes(t.id));if(tag)b.style.setProperty('--period-tag',tag.color);
   })}
   count.textContent=(page+1)+' / '+pages;prev.disabled=page===0;next.disabled=page>=pages-1;
-  details.textContent='Clique no dia para opções; na atividade para editar ou abrir a ficha. Horários sobrepostos são sinalizados.';
+  details.textContent=template?'Vigência: '+regionalDate(g.from)+(g.until?' até '+regionalDate(g.until):' · sem término')+' · Grade exibe todos os horários recorrentes. Use Semana para as ocorrências datadas.':'Clique no dia para opções; na atividade para editar ou abrir a ficha. Horários sobrepostos entre grades ativas são sinalizados.';
  }
  function printWeek(){
-  const g=grade();if(!g)return;const dates=selectedWeek(),data=periodState();
+  const g=grade();if(!g)return;const dates=selectedWeek(),data=periodState(),template=periodMode==='grade';
   const sheet=el('section',undefined,document.body);sheet.className='report-print-sheet';
-  el('h1',g.name+' — Periodizadora',sheet);el('p',regionalDate(dates[0])+' — '+regionalDate(dates[6])+(g.active?'':' · suspensa'),sheet);
-  for(const k of dates){el('h2',fullDays[P.weekday(k)]+' · '+regionalDate(k),sheet);const rows=P.entries(data,k,{gradeId,includeInactive:true});if(!rows.length)el('p',g.skip.includes(k)?'Dia suspenso':'Sem atividades',sheet);for(const e of rows)el('p',regionalClock(e.startClock)+' — '+regionalClock(e.endClock)+(e.endClock<e.startClock?' (+1 dia)':'')+' · '+e.name+(e.kind==='break'?' (intervalo)':''),sheet)}
+  el('h1',g.name+' — Periodizadora',sheet);el('p',(template?'Grade semanal · Vigência: '+regionalDate(g.from)+(g.until?' até '+regionalDate(g.until):' · sem término'):regionalDate(dates[0])+' — '+regionalDate(dates[6]))+(g.active?'':' · suspensa'),sheet);
+  for(const k of dates){el('h2',fullDays[P.weekday(k)]+(template?'':' · '+regionalDate(k)),sheet);const rows=template?P.templateEntries(g,k):P.entries(data,k,{gradeId});if(!rows.length)el('p',!template&&g.skip.includes(k)?'Dia suspenso':'Sem atividades',sheet);for(const e of rows)el('p',regionalClock(e.startClock)+' — '+regionalClock(e.endClock)+(e.endClock<e.startClock?' (+1 dia)':'')+' · '+e.name+(e.kind==='break'?' (intervalo)':''),sheet)}
   document.body.classList.add('printing-data-report');try{window.print()}finally{document.body.classList.remove('printing-data-report');sheet.remove()}
  }
  function place(g){const w=Math.min(innerWidth-24,Math.max(520,g?.width||1000)),left=Math.max(8,Math.min(innerWidth-w-8,g?.left??(innerWidth-w)/2));d.style.width=w+'px';d.style.transform='none';d.style.left=left+'px';d.style.top=Math.max(appHeaderBottom()+8,Math.min(g?.top??appHeaderBottom()+16,innerHeight-d.offsetHeight-8))+'px';}
  d.interfacePlace=place;d.refreshRegional=()=>{draw();place()};d.refreshPeriod=()=>{if(!d.hidden){draw();place()}};
- d.addEventListener('period-reload',()=>{gradeId='';anchor=day();page=0;draw();place()});
+ d.addEventListener('period-reload',()=>{gradeId='';anchor=day();page=0;periodMode='grade';draw();place()});
  d.addEventListener('floating-restore',()=>{draw();place()});
  window.addEventListener('resize',()=>{if(!d.hidden){draw();place()}});
  const max=toolMaxButton(d,()=>{const expanded=max.getAttribute('aria-pressed')==='true';max.setAttribute('aria-pressed',String(!expanded));max.textContent=expanded?'□':'❐';place({width:expanded?1000:innerWidth-24});});

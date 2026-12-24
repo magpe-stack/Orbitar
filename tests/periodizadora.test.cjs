@@ -57,3 +57,24 @@ test('transaction rolls back grade, projected records and focus after a failed l
  assert.equal(ctx.periodCommit(data([grade('g',[slot('a')])]),{now}),false);
  assert.equal(ctx.state.periodizadora,old);assert.equal(ctx.state.records,records);assert.equal(ctx.state.focus,focus);
 });
+test('template displays Monday immediately even if vigency begins Thursday, with no retroactive creation',()=>{
+ const g=grade('g',[slot('a',{days:[1]})],{from:'2026-12-24',until:'',skip:['2026-12-21']});
+ const v=data([g],['period:a:2026-12-21']);
+ assert.equal(P.templateEntries(v.grades[0],'2026-12-21').length,1);
+ assert.equal(P.entries(v,'2026-12-21').length,0);
+ assert.equal(P.reconcile(v,[],+new Date('2026-12-24T07:00:00')).length,1);
+ assert.equal(P.reconcile(v,[],+new Date('2026-12-24T07:00:00'))[0].periodOrigin.date,'2026-12-28');
+ assert.equal(P.templateEntries({...g,active:false},'2026-12-21').length,1);
+ assert.equal(P.nominalDuration(P.templateEntries(g,'2026-12-21')[0]),2400000);
+});
+test('template has nominal overnight conflict detection independent of vigency, skips and active state',()=>{
+ const g=grade('g',[slot('a',{days:[1],start:'23:30',end:'00:30'}),slot('b',{days:[2],start:'00:15',end:'00:45'}),slot('c',{days:[2],start:'00:45',end:'01:00'})],{active:false,from:'2027-01-01',skip:['2026-12-21']});
+ assert.deepEqual([...P.templateConflicts(g,P.week(k))].sort(),['period:a:2026-12-21','period:b:2026-12-22']);
+ assert.equal(P.nominalDuration(P.templateEntries(g,k)[0]),3600000);
+});
+test('the default template view is separated from week projection and saving reveals the new slot',()=>{
+ const s=fs.readFileSync(require.resolve('../app.js'),'utf8');
+ assert.match(s,/periodMode='grade'/);assert.match(s,/template\?P\.templateEntries\(g,k\):P\.entries\(data,k,\{gradeId\}\)/);
+ assert.match(s,/modal\.close\(\);revealSlot\(slot.id\)/);
+ assert.match(s,/periodMode==='grade'\?fullDays/);
+});

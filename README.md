@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.64**
+**Magpe Stack · Base funcional v1.19.65**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -45,6 +45,7 @@ Este manual apresenta os recursos do aplicativo, com exemplos de utilização e 
 - [18. Memorizadora — aprender pela recuperação ativa](#capitulo-18)
 
 - [19. Conversora — transformar unidades com clareza](#capitulo-19)
+  - [Periodizadora — grades semanais](#periodizadora-grades)
 
 - [20. Meu Dia — compreender o tempo vivido](#capitulo-20)
 
@@ -149,6 +150,12 @@ Imagine que você queira revisar os compromissos pendentes da próxima semana. E
 O principal benefício dessa representação é relacionar planejamento e histórico sem precisar lembrar a localização de cada registro. Uma previsão não comprova que o tempo foi utilizado. Da mesma forma, um cronômetro pausado ou um período de descanso não deve ser confundido com concentração efetiva. Para examinar durações consolidadas, consulte Meu Dia e os relatórios apropriados. A órbita ajuda a localizar e contextualizar atividades; os indicadores temporais complementam essa leitura.
 
 [Voltar ao sumário](#sumário)
+
+### Gravidade Zero
+
+Em **Ações → Orbitar**, clique em **Gravidade Zero** no cabeçalho da lista orbital. É uma visualização alternativa dos mesmos registros filtrados, não uma nova ação ou ferramenta. O modo Orbital coloca atividades prioritárias mais próximas do centro da grade espacial; Flutuação distribui os cartões com movimento lento; Constelação aproxima os cartões pela primeira etiqueta; Serenidade apresenta uma atividade por vez; Estático conserva a distribuição sem animações. Todas as opções usam paginação e as cores do tema.
+
+Os cartões preservam o título, o tipo de ação, o semáforo e as etiquetas. Por padrão, registros concluídos e inativos ficam ocultos nesse modo; marque Concluídas e inativas para incluí-los, desde que os filtros de Orbitar permitam. Clique em um cartão para abrir a ficha original, ou em **Lista** para retornar à lista tradicional. Use Pausar para interromper a flutuação; o movimento também para enquanto o cartão tem foco ou está sob o ponteiro. As preferências de redução de movimento do navegador e do Orbitar são respeitadas. A visualização não modifica ações, prioridades, cronômetros, registros, XP nem backups.
 
 <a id="capitulo-05"></a>
 
@@ -442,15 +449,17 @@ O benefício é reduzir erros de unidade em estudos, receitas e projetos. Verifi
 
 [Voltar ao sumário](#sumário)
 
-<a id="capitulo-20"></a>
+<a id="periodizadora-grades"></a>
 
 ### Periodizadora — grades semanais
 
 Abra **Ferramentas → Periodizadora** e clique em **Nova grade**. Dê um nome (por exemplo, Estudos), defina a vigência e use **Adicionar** para criar uma atividade ou intervalo. Informe os horários de início e término e os dias da semana; a duração é calculada automaticamente. Horários que atravessam a meia-noite terminam no dia seguinte.
 
-Navegue pelas semanas e pelos cartões paginados. Clique no cabeçalho de um dia para adicionar atividades, copiar os horários para outro dia da semana ou suspender aquela data. Clique no cartão para editar a recorrência ou abrir a ocorrência existente de Agendar. Grades podem ser duplicadas, suspensas, reativadas e impressas. Uma cópia começa suspensa. Sobreposições entre grades ativas são sinalizadas, permitindo que você ajuste os horários.
+**Grade** é a visualização padrão: ela mostra todos os horários recorrentes, inclusive os dias anteriores ao início da vigência, sem criar compromissos retroativos. Ao salvar, o cartão aparece na página correspondente. **Semana** mostra o calendário datado, respeitando a vigência, as suspensões e as exceções. Nesse modo, navegue pelas semanas e, se uma ocorrência já tiver sido preparada em Agendar, abra a ficha por Ir para. Clique no cabeçalho de um dia para adicionar ou copiar atividades; a suspensão de uma data específica está em Semana. Grades podem ser duplicadas, suspensas, reativadas e impressas. Uma cópia começa suspensa. Grade sinaliza sobreposições do modelo; Semana sinaliza conflitos entre grades ativas.
 
 O aplicativo cria ocorrências de **Agendar** para hoje e os seis dias seguintes, ao salvar a grade e na abertura ou mudança de dia, sem duplicá-las. As ocorrências aparecem em Orbitar e nos lembretes; intervalos não criam ações. A grade não registra presença nem concede XP automaticamente. Use Registrar ou Iniciar/Concluir na ficha de Agendar para contabilizar o tempo real. A exclusão de uma ocorrência em Agendar impede sua recriação naquela data; a edição direta vale apenas para aquela ocorrência. Sessões em andamento e históricos existentes são conservados ao mudar a grade. Dias antigos que nunca foram preparados enquanto o aplicativo estava aberto não são preenchidos retroativamente. Grades e exceções integram o salvamento local e o backup JSON. Em Dados → Ferramentas, com análise pessoal ativa, consulte as ocorrências preparadas, as cumpridas e os tempos programado e realizado sem sobreposição. Não há sincronização em segundo plano quando o PWA está fechado.
+
+<a id="capitulo-20"></a>
 
 ## 20. Meu Dia — compreender o tempo vivido
 
