@@ -22,59 +22,87 @@
     String(a.due||'9999').localeCompare(String(b.due||'9999'))||
     String(a.name).localeCompare(String(b.name),'pt-BR')||String(a.key).localeCompare(String(b.key)));
  }
- // Normalize both axes by padded card dimensions. A center separation
- // of sqrt(2) in this space guarantees non-intersecting horizontal cards,
- // even when two independent orbital phases pass each other.
+ // Normalize the trajectory axes by the padded marker footprint. A chord
+ // or radial separation >= sqrt(2) guarantees non-overlap of horizontal
+ // labels, even when different rings move or pause independently.
  const TAU=2*Math.PI,SEPARATION=Math.SQRT2+.015,MIN_RADIUS=.12;
- const PERIODS=[18000,28000,40000]; // One revolution at 100%, in ms.
- function normalizeSpeed(value){return Number.isFinite(Number(value))?Math.max(0,Math.min(100,Math.round(Number(value)))):25;}
- function geometry(width,height,scale=1){
-  width=Math.max(0,Math.floor(width));height=Math.max(0,Math.floor(height));
-  scale=Math.max(.85,Math.min(1.65,Number(scale)||1));
-  const gap=8,edge=8,cardW=Math.round(168*scale),cardH=Math.round(60*scale);
-  const ax=(width-cardW)/2-edge,ay=(height-cardH)/2-edge;
-  const maxR=Math.min(ax/(cardW+gap),ay/(cardH+gap));
-  if(maxR<MIN_RADIUS)return {width,height,cardW,cardH,capacity:0,maxR:0,maxRings:0};
-  // Use both available axes; all concentric paths share the same aspect ratio.
-  const sx=ax/maxR,sy=ay/maxR;
-  const maxRings=Math.min(3,1+Math.floor((maxR-MIN_RADIUS)/SEPARATION));
-  return {width,height,cardW,cardH,capacity:ringCapacity(maxR),maxR,maxRings,sx,sy};
- }
+ const PERIODS=[18000,28000,40000];
+ function normalizeSpeed(value){return Number.isFinite(Number(value))?Math.max(0,Math.min(100,Math.round(Number(value)))):5;}
  function ringCapacity(radius){
   if(radius<SEPARATION/2)return 1;
-  return Math.max(1,Math.min(24,Math.floor(Math.PI/Math.asin(SEPARATION/(2*radius)))));
+  return Math.max(1,Math.floor(Math.PI/Math.asin(SEPARATION/(2*radius))));
  }
- function ringsFor(tiers,g){
-  if(!g.capacity||!tiers.length)return [];
-  const selected=tiers.slice(0,g.maxRings),n=selected.length;
-  let previous=MIN_RADIUS-SEPARATION;
-  return selected.map((tier,i)=>{
-   const min=previous+SEPARATION,max=g.maxR-(n-1-i)*SEPARATION;
-   // Keep the semantic bands near their intended radii, but reserve sufficient
-   // space for the full trajectories of every other ring on this page.
-   const radius=Math.max(min,Math.min(max,g.maxR*[.32,.66,1][tier]));
-   previous=radius;
-   return {tier,radius,rx:radius*g.sx,ry:radius*g.sy,capacity:ringCapacity(radius)};
-  });
+ function geometry(width,height,shape){
+  const {w,h,dot,font,gap,edge,labels}=shape;
+  const ax=(width-w)/2-edge,ay=(height-h)/2-edge;
+  const maxR=Math.min(ax/(w+gap),ay/(h+gap));
+  if(maxR<MIN_RADIUS)return null;
+  const sx=ax/maxR,sy=ay/maxR,radii=[];
+  // Reserve all possible lanes, with the largest one close to the edge.
+  for(let r=maxR;r>=MIN_RADIUS-1e-8;r-=SEPARATION)radii.push({radius:r,rx:r*sx,ry:r*sy,capacity:ringCapacity(r)});
+  radii.reverse();
+  return {width,height,w,h,dot,font,gap,edge,labels,radii,maxR,sx,sy};
  }
- function paginate(items,g){
-  if(!g.capacity||!items.length)return [];
-  const queues=[0,1,2].map(t=>items.filter(i=>i.tier===t)),offsets=[0,0,0],pages=[];
-  while(offsets.some((offset,t)=>offset<queues[t].length)){
-   const tiers=[0,1,2].filter(t=>offsets[t]<queues[t].length);
-   const rings=ringsFor(tiers,g);
-   if(!rings.length)break;
-   pages.push(rings.map(r=>{
-    const items=queues[r.tier].slice(offsets[r.tier],offsets[r.tier]+r.capacity);
-    offsets[r.tier]+=items.length;
-    return {...r,items};
-   }));
+ function allocate(groups,g){
+  if(!g)return null;
+  const rings=g.radii,counts=groups.map(a=>a.length),prefix=[0];
+  for(const r of rings)prefix.push(prefix.at(-1)+r.capacity);
+  if(prefix.at(-1)<counts.reduce((a,b)=>a+b,0))return null;
+  const memo=new Map();
+  // Work from the outer band inward. Try radii near the band's preferred
+  // position first, reserving enough inner lanes for the higher priorities.
+  function solve(t,upper){
+   if(t<0)return [];
+   if(!counts[t])return solve(t-1,upper);
+   if(upper<0||prefix[upper+1]<counts.slice(0,t+1).reduce((a,b)=>a+b,0))return null;
+   const key=t+':'+upper;if(memo.has(key))return memo.get(key);
+   const target=g.maxR*[.27,.62,1][t];
+   const ends=Array.from({length:upper+1},(_,i)=>i).sort((a,b)=>Math.abs(rings[a].radius-target)-Math.abs(rings[b].radius-target)||a-b);
+   for(const end of ends){
+    let begin=end,capacity=0;
+    while(begin>=0&&capacity<counts[t])capacity+=rings[begin--].capacity;
+    if(capacity<counts[t])continue;
+    const inside=solve(t-1,begin);if(inside===null)continue;
+    const selected=rings.slice(begin+1,end+1);let offset=0;
+    const outer=selected.map((r,i)=>{
+     const items=groups[t].slice(offset,offset+r.capacity);offset+=items.length;
+     return {...r,tier:t,id:t+':'+i,items};
+    }).filter(r=>r.items.length);
+    const result=inside.concat(outer);memo.set(key,result);return result;
+   }
+   memo.set(key,null);return null;
   }
-  return pages;
+  return solve(2,rings.length-1);
  }
- function place(rings,g){
-  return rings.flatMap(r=>r.items.map((item,i)=>({
-   item,tier:r.tier,radius:r.radius,rx:r.rx,ry:r.ry,w:g.cardW,h:g.cardH,
+ function layout(items,width,height,scale=1){
+  width=Math.max(0,Math.floor(width));height=Math.max(0,Math.floor(height));
+  scale=Math.max(.85,Math.min(1.65,Number(scale)||1));
+  if(width<1||height<1)return null;
+  const groups=[0,1,2].map(t=>items.filter(i=>i.tier===t));
+  const sizes=[
+   {w:112*scale,h:28*scale,dot:12*scale,font:11*scale,gap:6,edge:7,labels:true},
+   {w:86*scale,h:25*scale,dot:10*scale,font:10.5*scale,gap:5,edge:6,labels:true},
+   {w:62*scale,h:23*scale,dot:9*scale,font:10*scale,gap:4,edge:5,labels:true},
+   {w:48*scale,h:21*scale,dot:8*scale,font:10*scale,gap:3,edge:4,labels:true}
+  ];
+  for(const shape of sizes){
+   const g=geometry(width,height,shape),rings=allocate(groups,g);
+   if(rings!==null)return {...g,rings,density:'labels'};
+  }
+  // At extreme density, preserve every individual action on this page.
+  // Titles remain available via hover, keyboard focus and the action's label.
+  // Shrink point footprints only as far as needed, instead of paging them.
+  let dot=Math.min(10*scale,Math.max(.1,Math.min(width,height)/5));
+  for(let i=0;i<32;i++,dot*=.72){
+   const gap=dot*.45,edge=Math.min(5,Math.min(width,height)*.035);
+   const g=geometry(width,height,{w:dot,h:dot,dot,font:10*scale,gap,edge,labels:false}),rings=allocate(groups,g);
+   if(rings!==null)return {...g,rings,density:'points'};
+  }
+  return null; // Only an effectively unavailable viewport can reach this.
+ }
+ function place(g){
+  return g.rings.flatMap(r=>r.items.map((item,i)=>({
+   item,tier:r.tier,laneId:r.id,radius:r.radius,rx:r.rx,ry:r.ry,w:g.w,h:g.h,
    angle:-Math.PI/2+r.tier*.53+TAU*i/r.items.length
   })));
  }
@@ -85,7 +113,7 @@
  function advancePhase(phase,elapsed,speed,tier){
   return (phase+TAU*Math.max(0,elapsed)*normalizeSpeed(speed)/100/PERIODS[tier])%TAU;
  }
- function mount(workspace,{items=[],onBack,onOpen,initial={},speed:initialSpeed=25,onSpeedChange=()=>true}={}){
+ function mount(workspace,{items=[],onBack,onOpen,initial={},speed:initialSpeed=5,onSpeedChange=()=>true}={}){
   const doc=workspace.ownerDocument,win=doc.defaultView;
   const make=(tag,cls,content,parent)=>{
    const e=doc.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;
@@ -94,15 +122,15 @@
   const button=(name,parent,action,cls)=>{
    const b=make('button',cls,name,parent);b.type='button';b.addEventListener('click',action);return b;
   };
-  let page=Math.max(0,initial.page||0),paused=!!initial.paused,dead=false,signature='',rows=items;
+  let paused=!!initial.paused,dead=false,signature='',rows=items;
   let speed=normalizeSpeed(initialSpeed),savedSpeed=speed;
-  const phases=[0,1,2].map(t=>Number.isFinite(initial.phases?.[t])?initial.phases[t]%TAU:0);
+  const phases=Object.create(null);for(const [k,v] of Object.entries(initial.phases||{}))if(/^\d+:\d+$/.test(k)&&Number.isFinite(v))phases[k]=v%TAU;
   let lanes=[],renderGeometry=null,frame=null,lastTime=null;
   const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)');
   function reducedMotion(){const classes=doc.documentElement.classList;return !!(reduced?.matches||classes?.contains('a11y-motion')||classes?.contains('appearance-still'));}
   function moveLane(lane){
-   for(const {slot,p} of lane.cards){
-    const q=point(p,renderGeometry,phases[lane.tier]);
+   for(const {slot,p} of lane.markers){
+    const q=point(p,renderGeometry,phases[lane.id]);
     slot.style.transform='translate3d('+(q.x-p.w/2)+'px,'+(q.y-p.h/2)+'px,0)';
    }
   }
@@ -111,7 +139,7 @@
    const dt=lastTime===null?0:Math.min(80,Math.max(0,time-lastTime));lastTime=time;
    if(!paused&&speed>0&&!doc.hidden&&!reducedMotion())for(const lane of lanes){
     if(lane.hover||lane.focus)continue;
-    phases[lane.tier]=advancePhase(phases[lane.tier],dt,speed,lane.tier);moveLane(lane);
+    phases[lane.id]=advancePhase(phases[lane.id],dt,speed,lane.tier);moveLane(lane);
    }
    frame=win.requestAnimationFrame(tick);
   }
@@ -130,63 +158,65 @@
   const speedControl=make('label','gravity-speed',undefined,bar);
   make('span','gravity-speed-label','Velocidade',speedControl);
   const slider=make('input','gravity-speed-slider',undefined,speedControl);slider.type='range';slider.min='0';slider.max='100';slider.step='1';slider.setAttribute('aria-label','Velocidade orbital');
-  slider.title='0% imóvel · 25% lenta · 100% máxima';
+  slider.title='0% imóvel · 5% padrão · 100% máxima';
   const speedValue=make('output','gravity-speed-value','',speedControl);
   slider.addEventListener('input',()=>{speed=normalizeSpeed(slider.value);syncSpeed();});
   slider.addEventListener('change',()=>{speed=normalizeSpeed(slider.value);syncSpeed();commitSpeed();});
   syncSpeed();
   const pause=button('',bar,()=>{paused=!paused;syncPause();},'gravity-pause');
-  function syncPause(){view.dataset.paused=String(paused);pause.textContent=paused?'Animar':'Pausar';pause.setAttribute('aria-pressed',String(paused));pause.title=paused?'Retomar movimento dos cartões':'Pausar movimento dos cartões';}
+  function syncPause(){view.dataset.paused=String(paused);pause.textContent=paused?'Animar':'Pausar';pause.setAttribute('aria-pressed',String(paused));pause.title=paused?'Retomar movimento das ações':'Pausar movimento das ações';}
   syncPause();
   const legend=make('div','gravity-legend',undefined,view);
   zones.forEach((z,i)=>{const s=make('span','',z,legend);s.dataset.tier=String(i);});
   const board=make('div','gravity-board',undefined,view);board.setAttribute('aria-label','Ações em órbita');
-  const controls=make('div','gravity-pagination',undefined,view);
-  const prev=button('← Anterior',controls,()=>{page--;draw();});
-  const count=make('span','', '',controls);count.setAttribute('aria-live','polite');
-  const next=button('Próximo →',controls,()=>{page++;draw();});
+  const inspect=make('div','gravity-inspect','',view);inspect.setAttribute('role','status');
+  function refreshInspect(){
+   const active=lanes.map(l=>l.focus).find(Boolean)||lanes.map(l=>l.hover).find(Boolean);
+   inspect.textContent=active?active.title:renderGeometry?.density==='points'?'Passe o mouse ou use Tab para identificar uma ação.':'';
+   inspect.title=active?.title||'';
+  }
   function draw(){
    if(dead||!view.isConnected)return;
    const scale=parseFloat(win.getComputedStyle(doc.documentElement).fontSize)/15;
-   const g=geometry(board.clientWidth,board.clientHeight,scale);
-   const pagesList=paginate(rows,g),pages=Math.max(1,pagesList.length);page=Math.max(0,Math.min(page,pages-1));
-   const sig=JSON.stringify([board.clientWidth,board.clientHeight,scale,page,rows.map(x=>[x.key,x.name,x.page,x.status,x.tier,x.detail])]);
+   const sig=JSON.stringify([board.clientWidth,board.clientHeight,scale,rows.map(x=>[x.key,x.name,x.page,x.status,x.tier,x.detail])]);
    if(sig===signature)return;signature=sig;
    const focusKey=board.contains(doc.activeElement)?doc.activeElement.dataset.key:null;
+   const g=layout(rows,board.clientWidth,board.clientHeight,scale);
    total.textContent=rows.length+' '+(rows.length===1?'ação na órbita':'ações na órbita');
-   prev.disabled=page===0||!g.capacity;next.disabled=page+1>=pages||!g.capacity;
-   count.textContent=g.capacity?'Página '+(page+1)+' de '+pages:'';
-   controls.dataset.single=String(pages===1||!g.capacity);
    board.replaceChildren();lanes=[];renderGeometry=g;
-   if(!rows.length||!g.capacity){
-    make('p','gravity-empty',!rows.length?'Nenhuma ação não concluída nos filtros atuais.':'Amplie a janela para visualizar as ações.',board);
+   board.dataset.density=g?.density||'labels';refreshInspect();
+   if(!rows.length||!g){
+    make('p','gravity-empty',!rows.length?'Nenhuma ação não concluída nos filtros atuais.':'Amplie a área visível para exibir as ações.',board);
     if(focusKey)back.focus();return;
    }
-   const rings=pagesList[page],placements=place(rings,g);let restore=null;
+   const placements=place(g);let restore=null;
+   board.style.setProperty('--gravity-dot',g.dot+'px');board.style.setProperty('--gravity-font',g.font+'px');board.style.setProperty('--gravity-track-shift',(g.labels?(2+1.1*g.font)/2:0)+'px');
+   board.dataset.manyRings=String(g.rings.length>12);
    const core=make('div','gravity-core',undefined,board);core.setAttribute('aria-hidden','true');
-   for(const r of rings){
+   const laneById=new Map();
+   for(const r of g.rings){
     const track=make('div','gravity-track',undefined,board);track.dataset.tier=String(r.tier);
     track.style.width=2*r.rx+'px';track.style.height=2*r.ry+'px';track.setAttribute('aria-hidden','true');
-    lanes.push({tier:r.tier,hover:null,focus:null,cards:[]});
+    const lane={id:r.id,tier:r.tier,hover:null,focus:null,markers:[]};
+    if(!Number.isFinite(phases[r.id]))phases[r.id]=0;
+    lanes.push(lane);laneById.set(r.id,lane);
    }
    for(const p of placements){
-    const item=p.item,slot=make('div','gravity-slot',undefined,board),lane=lanes.find(l=>l.tier===p.tier);
-    slot.style.width=p.w+'px';slot.style.height=p.h+'px';lane.cards.push({slot,p});
-    const card=button('',slot,()=>{commitSpeed();onOpen(item);},'gravity-card');
-    card.dataset.key=item.key;card.dataset.tier=String(item.tier);
-    // Pause the entire ring, not just one card, so neighbors remain separated.
-    card.addEventListener('pointerenter',()=>{lane.hover=card;});
-    card.addEventListener('pointerleave',()=>{if(lane.hover===card)lane.hover=null;});
-    card.addEventListener('focus',()=>{lane.focus=card;});
-    card.addEventListener('blur',()=>{if(lane.focus===card)lane.focus=null;});
-    const top=make('span','gravity-card-top',undefined,card);
-    const dot=make('i','orbit-status-dot',undefined,top);dot.dataset.state=item.status;dot.setAttribute('aria-hidden','true');
-    make('span','gravity-type',item.page,top);
-    make('span','gravity-state',statuses[item.status]||'Inativo',top);
-    make('strong','gravity-name',item.name,card);
-    card.title=[item.name,item.page,statuses[item.status],zones[item.tier],item.detail,'Abrir ficha'].filter(Boolean).join(' · ');
-    card.setAttribute('aria-label',card.title);
-    if(focusKey===item.key)restore=card;
+    const item=p.item,slot=make('div','gravity-slot',undefined,board),lane=laneById.get(p.laneId);
+    slot.style.width=p.w+'px';slot.style.height=p.h+'px';lane.markers.push({slot,p});
+    const marker=button('',slot,()=>{commitSpeed();onOpen(item);},'gravity-marker');
+    marker.dataset.key=item.key;marker.dataset.tier=String(item.tier);marker.dataset.lane=p.laneId;
+    // Suspend only the marker's orbit, preserving separation between points.
+    marker.addEventListener('pointerenter',()=>{lane.hover=marker;refreshInspect();});
+    marker.addEventListener('pointerleave',()=>{if(lane.hover===marker)lane.hover=null;refreshInspect();});
+    marker.addEventListener('focus',()=>{lane.focus=marker;refreshInspect();});
+    marker.addEventListener('blur',()=>{if(lane.focus===marker)lane.focus=null;refreshInspect();});
+    const dot=make('i','orbit-status-dot',undefined,marker);dot.dataset.state=item.status;dot.setAttribute('aria-hidden','true');
+    // Always retain the full title, even when extreme density requires a point-only view.
+    const name=make('span','gravity-name',item.name,marker);name.hidden=!g.labels;
+    marker.title=[item.name,item.page,statuses[item.status],zones[item.tier],item.detail,'Abrir ficha'].filter(Boolean).join(' · ');
+    marker.setAttribute('aria-label',marker.title);
+    if(focusKey===item.key)restore=marker;
    }
    for(const lane of lanes)moveLane(lane);
    if(focusKey)(restore||back).focus({preventScroll:true});
@@ -203,9 +233,9 @@
   if(initial.focus!==false)back.focus({preventScroll:true});
   return {
    update(nextRows){rows=nextRows;draw();},
-   snapshot(){return {page,paused,phases:phases.slice(),focus:false};},
+   snapshot(){return {paused,phases:{...phases},focus:false};},
    destroy(){if(dead)return;dead=true;if(frame!==null)win.cancelAnimationFrame(frame);observer.disconnect();win.removeEventListener('resize',draw);doc.removeEventListener('keydown',escape);view.remove();}
   };
  }
- return {tier,project,geometry,ringsFor,paginate,place,point,advancePhase,normalizeSpeed,mount};
+ return {tier,project,layout,place,point,advancePhase,normalizeSpeed,mount};
 });

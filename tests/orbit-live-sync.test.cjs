@@ -17,8 +17,8 @@ test('abertura depois de atualização preserva registros e XP mesmo com crédit
  const again=boot(JSON.parse(h.raw));assert.equal(again.c.isInvalid(),false);assert.equal(again.c.getState().records.length,1);assert.equal(again.c.getState().gameProfile.xpUnits,75000);
 });
 test('preferência de velocidade orbital: backup e reinício preservam zero e 100; backup anterior recebe padrão',()=>{
- const legacy=boot(base());assert.equal(legacy.c.isInvalid(),false);assert.equal(legacy.c.getState().preferences.gravitySpeed,25);
- for(const gravitySpeed of [0,100,47]){
+ const legacy=boot(base());assert.equal(legacy.c.isInvalid(),false);assert.equal(legacy.c.getState().preferences.gravitySpeed,5);
+ for(const gravitySpeed of [0,5,25,100,47]){
   const data=base();data.preferences={gravitySpeed};
   const h=boot(data);assert.equal(h.c.isInvalid(),false);assert.equal(h.c.getState().preferences.gravitySpeed,gravitySpeed);assert.equal(h.c.save(),true);
   const restored=boot(JSON.parse(h.raw));assert.equal(restored.c.isInvalid(),false);assert.equal(restored.c.getState().preferences.gravitySpeed,gravitySpeed);
