@@ -16,7 +16,7 @@ function harness(){
  return {c,add,sync,host,other,open,close,get saves(){return saves},get renders(){return renders}};
 }
 test('all eight action lists use the common controls above records; archive groups also use them',()=>{
- const orbit=cut('function renderOrbit(w)','// Módulos operacionais');
+ const orbit=cut('function renderOrbit(','// Módulos operacionais');
  assert.match(orbit,/renderCardBatchControls\(historyHead,\(\)=>entries.children/);
  assert.match(orbit,/for\(const r of rows\)renderOrbitEntry\(entries,r\);syncBatch\(\)/);
  const a=cut('function operational(','let audio=null'),b=cut('function extendedPage(','// Backup portátil:'),archive=cut('function renderArchive(','function launchComplement(');

@@ -1,96 +1,137 @@
-/* Gravidade Zero: apresentação somente leitura das linhas filtradas de Orbitar. */
-(function(root){
-'use strict';
-const modes=[['orbital','Orbital'],['float','Flutuação'],['constellation','Constelação'],['calm','Serenidade'],['static','Estático']];
-const labels={running:'Executando',paused:'Pausado',resting:'Descansando',pending:'Pendente',done:'Concluído',late:'Atrasado',inactive:'Inativo'};
-const rank={late:0,running:1,paused:2,resting:3,pending:4,done:5,inactive:6};
-const hiddenStates=new Set(['done','inactive']);
-const compareText=(a,b)=>String(a||'').localeCompare(String(b||''),'pt-BR');
-function score(x){return (x.priority==='urgent'?0:x.priority==='highlight'?1:2)*10+(rank[x.status]??7);}
-function sorted(items,mode){
- const priority=(a,b)=>score(a)-score(b)||compareText(a.date,b.date)||compareText(a.name,b.name)||compareText(a.key,b.key);
- return [...items].sort(mode==='constellation'?(a,b)=>compareText(a.tagName||'Sem etiqueta',b.tagName||'Sem etiqueta')||compareText(a.tagId,b.tagId)||priority(a,b):priority);
-}
-function visible(items,includeClosed=false){return items.filter(x=>includeClosed||!hiddenStates.has(x.status))}
-function dimensions(width,height,mode){
- if(mode==='calm')return {cols:1,rows:1,size:1};
- const cols=width>=660?3:width>=400?2:1;
- const rows=height>=405?3:height>=265?2:1;
- return {cols,rows,size:cols*rows};
-}
-function hash(value){let n=2166136261;for(const c of String(value)){n=Math.imul(n^c.charCodeAt(0),16777619);}return n>>>0;}
-function positions(cols,rows,mode,page=0){
- const cells=Array.from({length:cols*rows},(_,i)=>({col:i%cols+1,row:Math.floor(i/cols)+1,index:i}));
- const dist=c=>(c.col-(cols+1)/2)**2+(c.row-(rows+1)/2)**2;
- if(mode==='orbital'||mode==='static')cells.sort((a,b)=>dist(a)-dist(b)||a.index-b.index);
- else if(mode==='float')cells.sort((a,b)=>hash(page+'-'+a.index)-hash(page+'-'+b.index)||a.index-b.index);
- return cells;
-}
-function pageView(items,{includeClosed=false,mode='orbital',page=0,width=640,height=300}={}){
- const all=sorted(visible(items,includeClosed),mode),dim=dimensions(width,height,mode),pages=Math.max(1,Math.ceil(all.length/dim.size));
- const index=Math.min(Math.max(0,Math.floor(page)||0),pages-1),slice=all.slice(index*dim.size,(index+1)*dim.size),rows=mode==='calm'?1:Math.min(dim.rows,Math.max(1,Math.ceil(slice.length/dim.cols))),cells=positions(dim.cols,rows,mode,index);
- return {total:all.length,hidden:items.length-all.length,page:index,pages,cols:dim.cols,rows,cards:slice.map((item,i)=>({item,cell:cells[i]}))};
-}
-function mount(host,{el,btn,present,open,workspace}){
- let mode='orbital',paused=false,includeClosed=false,page=0,items=[],shown=false,signature='',observer=null;
- host.className='zero-panel';
- const controls=el('div',undefined,host);controls.className='zero-tools';
- const modeLabel=el('label','Visualização',controls),select=el('select',undefined,modeLabel);select.setAttribute('aria-label','Visualização Gravidade Zero');
- for(const [v,t] of modes)el('option',t,select).value=v;select.value=mode;
- const pause=btn('Pausar',controls,()=>{paused=!paused;applyMotion()});
- const filter=el('label',undefined,controls),check=el('input',undefined,filter);check.type='checkbox';filter.append(' Concluídas e inativas');
- const count=el('p','',host);count.className='zero-count';count.setAttribute('role','status');
- const board=el('div',undefined,host);board.className='zero-board';board.setAttribute('role','group');board.setAttribute('aria-label','Cartões de Gravidade Zero');
- const navigation=el('div',undefined,host);navigation.className='zero-nav';
- const prev=btn('Anterior',navigation,()=>{page--;draw(true)}),pager=el('span','',navigation),next=btn('Próximo',navigation,()=>{page++;draw(true)});pager.setAttribute('aria-live','polite');
- select.onchange=()=>{mode=select.value;page=0;signature='';draw(true)};
- check.onchange=()=>{includeClosed=check.checked;page=0;signature='';draw(true)};
- function applyMotion(){
-  const off=paused||mode==='static'||mode==='calm';
-  board.dataset.paused=String(off);pause.disabled=mode==='static'||mode==='calm';pause.textContent=paused?'Retomar':'Pausar';pause.setAttribute('aria-pressed',String(paused));
+// Gravidade Zero: projeção somente de leitura das ações orbitais.
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.OrbitarGravidadeZero=api;
+})(typeof globalThis==='object'?globalThis:this,function(){
+ 'use strict';
+ const ACTIVE=new Set(['running','paused','resting']);
+ const statuses={running:'Executando',paused:'Pausado',resting:'Descansando',pending:'Pendente',late:'Atrasado',inactive:'Inativo'};
+ const zones=['Centro · urgentes e atrasadas','Órbita intermediária · andamento e próximas','Órbita externa · demais ações'];
+ function tier(item,today,tomorrow){
+  if(item.status==='late')return 0;
+  if(item.status==='inactive')return 2;
+  if(item.priority==='urgent')return 0;
+  if(ACTIVE.has(item.status)||item.priority==='highlight'||(item.due&&item.due>=today&&item.due<=tomorrow))return 1;
+  return 2;
  }
- function measure(){
-  const width=Math.max(0,host.clientWidth||board.clientWidth||640),bottom=workspace?.getBoundingClientRect?.().bottom||root.innerHeight||800,top=board.getBoundingClientRect?.().top||0;
-  return {width,height:Math.max(120,Math.min(440,bottom-top-62))};
+ function project(items,today,tomorrow){
+  const statusRank={late:0,running:1,paused:2,resting:3,pending:4,inactive:5};
+  return items.filter(x=>x.status!=='done').map(x=>({...x,tier:tier(x,today,tomorrow)}))
+   .sort((a,b)=>a.tier-b.tier||(statusRank[a.status]??6)-(statusRank[b.status]??6)||
+    String(a.due||'9999').localeCompare(String(b.due||'9999'))||
+    String(a.name).localeCompare(String(b.name),'pt-BR')||String(a.key).localeCompare(String(b.key)));
  }
- function draw(force=false){
-  if(!shown||!host.isConnected)return;
-  const {width,height}=measure(),view=pageView(items,{mode,page,width,height,includeClosed});
-  // Keep placement stable between status refreshes if the visible projection did not change.
-  const key=JSON.stringify([mode,includeClosed,view,paused]);
-  if(!force&&key===signature)return;signature=key;page=view.page;
-  const focused=board.contains(root.document.activeElement)?root.document.activeElement?.dataset?.zeroKey:null;
-  count.textContent=view.total+' ação(ões) visíveis'+(view.hidden?' · '+view.hidden+' concluída(s) ou inativa(s) ocultas':'');
-  board.replaceChildren();board.dataset.mode=mode;
-  board.style.setProperty('--zero-cols',String(view.cols));
-  // Radial slots can occupy the outer row even with only a few cards.
-  const usedRows=Math.max(view.rows,...view.cards.map(x=>x.cell.row),1);
-  board.style.setProperty('--zero-rows',String(usedRows));
-  applyMotion();
-  if(!view.cards.length){const empty=el('p','Nenhuma ação para estes filtros.',board);empty.className='zero-empty'}
-  for(const {item,cell} of view.cards){
-   const slot=el('div',undefined,board);slot.className='zero-slot';slot.style.gridColumn=String(cell.col);slot.style.gridRow=String(cell.row);
-   const card=btn('',slot,()=>open(item.row));card.className='zero-card';card.dataset.zeroKey=item.key;card.disabled=item.canOpen===false;
-   card.style.setProperty('--zero-tag',/^#[\da-f]{6}$/i.test(item.tagColor||'')?item.tagColor:'var(--color-4)');
-   card.style.setProperty('--zero-delay',(-hash(item.key)%24000/1000)+'s');card.style.setProperty('--zero-duration',(19+hash(item.key)%13)+'s');
-   const top=el('div',undefined,card);top.className='zero-card-top';
-   el('small',item.page,top);const dot=el('i',undefined,top);dot.className='orbit-status-dot';dot.dataset.state=item.status;dot.setAttribute('aria-hidden','true');
-   el('strong',item.name,card).className='zero-name';
-   const meta=el('span',labels[item.status]||'Inativo',card);meta.className='zero-status';
-   if(mode==='constellation'||item.tagName)el('small',item.tagName||'Sem etiqueta',card).className='zero-tag';
-   if(mode==='calm')el('span',item.detail||'',card).className='zero-detail';
-   card.title=item.page+' · '+item.name+' · '+(labels[item.status]||'Inativo')+(item.tagName?' · '+item.tagName:'');
-   card.setAttribute('aria-label','Abrir ficha: '+card.title);
-   if(focused===item.key)card.focus({preventScroll:true});
+ // Centros em células não sobrepostas. A margem contém o movimento inteiro
+ // de cada cartão, inclusive quando vizinhos oscilam em sentidos opostos.
+ function geometry(width,height,scale=1){
+  width=Math.max(0,Math.floor(width));height=Math.max(0,Math.floor(height));
+  const gap=26,drift=7;
+  scale=Math.max(.85,Math.min(1.65,Number(scale)||1));
+  const cols=Math.min(6,Math.max(1,Math.floor(width/(180*scale+gap)))),rows=Math.min(5,Math.max(1,Math.floor(height/(82*scale+gap))));
+  const dx=width/cols,dy=height/rows;
+  const cardW=Math.min(230*scale,dx-gap),cardH=Math.min(88*scale,dy-gap);
+  if(cardW<86*scale||cardH<70*scale)return {cells:[],capacity:0,cardW:0,cardH:0,drift};
+  const cells=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+   const x=(c+.5)*dx,y=(r+.5)*dy,ux=(x-width/2)/(width/2),uy=(y-height/2)/(height/2);
+   cells.push({x,y,radius:Math.hypot(ux,uy),angle:Math.atan2(uy,ux)});
   }
-  pager.textContent=(view.page+1)+' / '+view.pages;prev.disabled=view.page===0;next.disabled=view.page>=view.pages-1;
+  cells.sort((a,b)=>a.radius-b.radius||a.angle-b.angle);
+  return {cells,capacity:cells.length,cardW,cardH,drift};
  }
- function update(rows){items=rows.map(present);draw();}
- function show(){shown=true;signature='';draw(true);if(!observer&&typeof root.ResizeObserver==='function'){observer=new root.ResizeObserver(()=>{if(!host.isConnected){observer?.disconnect();observer=null;return}draw()});observer.observe(host);if(workspace)observer.observe(workspace);}}
- function hide(){shown=false;observer?.disconnect();observer=null;board.replaceChildren();signature='';}
- applyMotion();
- return {update,show,hide};
-}
-const api={modes,labels,score,sorted,visible,dimensions,positions,pageView,mount};
-if(typeof module!=='undefined')module.exports=api;else root.OrbitarGravidadeZero=api;
-})(typeof globalThis!=='undefined'?globalThis:this);
+ function place(items,g){
+  if(!g.capacity)return [];
+  const groups=[0,1,2].map(t=>items.filter(i=>i.tier===t));
+  const n=g.capacity,u=groups[0].length,m=groups[1].length,o=groups[2].length;
+  if(u+m+o>n)throw new RangeError('Número de ações maior que a capacidade da órbita.');
+  const middleLimit=n-o-m;
+  let mid=u,best=Infinity;
+  // Use the available ring closest to the middle while keeping the outer
+  // and central bands strictly ordered by distance.
+  if(m)for(let j=u;j<=middleLimit;j++){
+   const distance=Math.abs(g.cells.slice(j,j+m).reduce((s,c)=>s+c.radius,0)/m-.58);
+   if(distance<best){best=distance;mid=j;}
+  }
+  const bands=[g.cells.slice(0,u),g.cells.slice(mid,mid+m),g.cells.slice(n-o)];
+  return groups.flatMap((group,t)=>group.map((item,i)=>({...bands[t][i],item,w:g.cardW,h:g.cardH,drift:g.drift})));
+ }
+ function mount(workspace,{items=[],onBack,onOpen,initial={}}={}){
+  const doc=workspace.ownerDocument,win=doc.defaultView;
+  const make=(tag,cls,content,parent)=>{
+   const e=doc.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;
+   if(parent)parent.append(e);return e;
+  };
+  const button=(name,parent,action,cls)=>{
+   const b=make('button',cls,name,parent);b.type='button';b.addEventListener('click',action);return b;
+  };
+  let page=Math.max(0,initial.page||0),paused=!!initial.paused,dead=false,signature='',rows=items;
+  const view=make('section','gravity-immersive',undefined,workspace);view.setAttribute('aria-label','Gravidade Zero');
+  const bar=make('div','gravity-toolbar',undefined,view);
+  const back=button('← Voltar',bar,()=>onBack(),'gravity-back');back.title='Voltar à lista de Orbitar (Esc)';
+  const title=make('div','gravity-title',undefined,bar);make('h2','', 'Gravidade Zero',title);
+  const total=make('span','gravity-total','',title);total.setAttribute('role','status');
+  const pause=button('',bar,()=>{paused=!paused;syncPause();},'gravity-pause');
+  function syncPause(){view.dataset.paused=String(paused);pause.textContent=paused?'Animar':'Pausar';pause.setAttribute('aria-pressed',String(paused));pause.title=paused?'Retomar movimento dos cartões':'Pausar movimento dos cartões';}
+  syncPause();
+  const legend=make('div','gravity-legend',undefined,view);
+  zones.forEach((z,i)=>{const s=make('span','',z,legend);s.dataset.tier=String(i);});
+  const board=make('div','gravity-board',undefined,view);board.setAttribute('aria-label','Ações em órbita');
+  const controls=make('div','gravity-pagination',undefined,view);
+  const prev=button('← Anterior',controls,()=>{page--;draw();});
+  const count=make('span','', '',controls);count.setAttribute('aria-live','polite');
+  const next=button('Próximo →',controls,()=>{page++;draw();});
+  function draw(){
+   if(dead||!view.isConnected)return;
+   const scale=parseFloat(win.getComputedStyle(doc.documentElement).fontSize)/15;
+   const g=geometry(board.clientWidth,board.clientHeight,scale);
+   const pages=Math.max(1,Math.ceil(rows.length/Math.max(1,g.capacity)));page=Math.max(0,Math.min(page,pages-1));
+   const sig=JSON.stringify([board.clientWidth,board.clientHeight,scale,page,rows.map(x=>[x.key,x.name,x.page,x.status,x.tier,x.detail])]);
+   if(sig===signature)return;signature=sig;
+   const focusKey=board.contains(doc.activeElement)?doc.activeElement.dataset.key:null;
+   total.textContent=rows.length+' '+(rows.length===1?'ação na órbita':'ações na órbita');
+   prev.disabled=page===0||!g.capacity;next.disabled=page+1>=pages||!g.capacity;
+   count.textContent=g.capacity?'Página '+(page+1)+' de '+pages:'';
+   controls.dataset.single=String(pages===1||!g.capacity);
+   board.replaceChildren();
+   if(!rows.length||!g.capacity){
+    make('p','gravity-empty',!rows.length?'Nenhuma ação não concluída nos filtros atuais.':'Amplie a janela para visualizar as ações.',board);
+    if(focusKey)back.focus();return;
+   }
+   const placements=place(rows.slice(page*g.capacity,(page+1)*g.capacity),g);let restore=null;
+   for(const [i,p] of placements.entries()){
+    const item=p.item,slot=make('div','gravity-slot',undefined,board);
+    slot.style.left=(p.x-p.w/2)+'px';slot.style.top=(p.y-p.h/2)+'px';slot.style.width=p.w+'px';slot.style.height=p.h+'px';
+    slot.style.setProperty('--gx',((i%2?1:-1)*p.drift)+'px');slot.style.setProperty('--gy',((i%3?1:-1)*p.drift)+'px');
+    slot.style.setProperty('--gd',(16+(i*7)%15)+'s');slot.style.setProperty('--gp',(-i*3)+'s');
+    const card=button('',slot,()=>onOpen(item),'gravity-card');
+    card.dataset.key=item.key;card.dataset.tier=String(item.tier);
+    const top=make('span','gravity-card-top',undefined,card);
+    const dot=make('i','orbit-status-dot',undefined,top);dot.dataset.state=item.status;dot.setAttribute('aria-hidden','true');
+    make('span','gravity-type',item.page,top);
+    make('strong','gravity-name',item.name,card);
+    make('span','gravity-state',statuses[item.status]||'Inativo',card);
+    card.title=[item.name,item.page,statuses[item.status],zones[item.tier],item.detail,'Abrir ficha'].filter(Boolean).join(' · ');
+    card.setAttribute('aria-label',card.title);
+    if(focusKey===item.key)restore=card;
+   }
+   if(focusKey)(restore||back).focus({preventScroll:true});
+  }
+  // Keep keyboard return available, without overriding another dialog.
+  function escape(e){
+   if(dead||!view.isConnected||e.key!=='Escape'||e.defaultPrevented||doc.querySelector('dialog[open], :popover-open'))return;
+   e.preventDefault();onBack();
+  }
+  doc.addEventListener('keydown',escape);
+  const observer=new win.ResizeObserver(draw);observer.observe(board);
+  win.addEventListener('resize',draw);
+  draw();
+  if(initial.focus!==false)back.focus({preventScroll:true});
+  return {
+   update(nextRows){rows=nextRows;draw();},
+   snapshot(){return {page,paused,focus:false};},
+   destroy(){if(dead)return;dead=true;observer.disconnect();win.removeEventListener('resize',draw);doc.removeEventListener('keydown',escape);view.remove();}
+  };
+ }
+ return {tier,project,geometry,place,mount};
+});
