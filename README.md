@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.70**
+**Magpe Stack · Base funcional v1.19.71**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -226,7 +226,7 @@ Selecione pelo menos um dia da semana, atribua etiquetas e salve. Um hábito pod
 
 ### Executar e interpretar
 
-A caixa do hábito apresenta a sequência e o progresso de hoje. No período Dia, o total de realizações (ou quantidade de Mirar) é acumulativo e não tem limite de ocorrências predefinido. Em hábitos sem duração, informe a quantidade a acrescentar e pressione Registrar; em hábitos com duração, inicie ou registre cada sessão real. O total não é sobrescrito e o cronômetro não se encerra por atingir uma meta. Para Negativar, registre as evitações; a regra original de não conceder XP por esse tipo permanece. Um dia sem realização não é tratado como atrasado na órbita. Dados → Hábitos e os relatórios apresentam os hábitos Dia separadamente das taxas de metas, com total por hábito e dias com realização. A sequência mostra dias com realização, não uma obrigação de frequência. Nos hábitos livres sem duração, Concluir registra uma realização. Nos temporizados, utilize o cronômetro ou Registrar, informando início e término reais. Nos programados, consulte as sessões do dia e registre cada ocorrência individualmente. Use Dia das sessões ou Dia do registro para lançar um intervalo em dia anterior. O início deve pertencer ao dia selecionado; o término pode ocorrer no dia seguinte.
+A caixa do hábito apresenta a sequência e o progresso de hoje. No período Dia, o total de realizações (ou quantidade de Mirar) é acumulativo e não tem limite de ocorrências predefinido. Em hábitos sem duração, informe a quantidade a acrescentar e pressione Registrar; em hábitos com duração, inicie ou registre cada sessão real. O total não é sobrescrito e o cronômetro não se encerra por atingir uma meta. Para Negativar, registre as evitações; a conclusão elegível recebe 1 XP, sem contabilizar seu tempo como produtivo. Um dia sem realização não é tratado como atrasado na órbita. Dados → Hábitos e os relatórios apresentam os hábitos Dia separadamente das taxas de metas, com total por hábito e dias com realização. A sequência mostra dias com realização, não uma obrigação de frequência. Nos hábitos livres sem duração, Concluir registra uma realização. Nos temporizados, utilize o cronômetro ou Registrar, informando início e término reais. Nos programados, consulte as sessões do dia e registre cada ocorrência individualmente. Use Dia das sessões ou Dia do registro para lançar um intervalo em dia anterior. O início deve pertencer ao dia selecionado; o término pode ocorrer no dia seguinte.
 
 A sequência representa a continuidade nos dias aplicáveis. Congelar hoje permite sinalizar uma exceção na sequência; Descongelar hoje desfaz essa escolha. Congelar não equivale a praticar o hábito. Os dias não selecionados não constituem obrigações diárias.
 
@@ -282,7 +282,7 @@ Na caixa do compromisso, confira Realizado e as ocorrências cumpridas. Selecion
 
 **Exemplo:** uma reunião semanal está marcada para quarta às 10h. Cadastre a repetição semanal e um alerta de dez minutos. Se a reunião começar às 10h05 e terminar às 10h35, registre essas datas e horários; se for cancelada, não confirme uma execução inexistente. Na semana seguinte, registre a nova ocorrência separadamente.
 
-O benefício de Agendar está em reunir planejamento e evidência de execução. O compromisso previsto não gera XP por si só: é necessário que seja cumprido e tenha tempo elegível registrado. Apenas intervalos efetivamente registrados são contabilizados. Quando houver foco ou outro registro sobreposto, o total consolidado evita duplicação.
+O benefício de Agendar está em reunir planejamento e evidência de execução. O compromisso previsto não gera XP por si só: é necessário que seja cumprido: confirme sem duração para receber 1 XP, ou registre o tempo real para receber o XP temporal com mínimo de 1 XP pela conclusão. Apenas intervalos efetivamente registrados são contabilizados. Quando houver foco ou outro registro sobreposto, o total consolidado evita duplicação.
 
 [Voltar ao sumário](#sumário)
 
@@ -292,7 +292,7 @@ O benefício de Agendar está em reunir planejamento e evidência de execução.
 
 Nem sempre é possível iniciar um cronômetro antes de uma atividade. Lançar permite registrar retrospectivamente um esforço com data e horário de início e de término.
 
-Em **Ações → Lançar**, escolha Novo lançamento. Informe o nome, a data e horário de início e de término. O total aparece automaticamente. Se não souber o início, deixe-o vazio: nesse caso, registra-se a ocorrência, sem duração nem XP. Vincular permite associar o registro a uma tarefa, hábito ou compromisso. Se vincular um hábito, aparece apenas o controle adequado: **Hábito realizado?** (Positivar), **Comportamento evitado?** (Negativar), **Quantidade realizada** (Mirar) ou **Sessão realizada** (Programado). Deixe sem informação se não quiser contribuir para a meta; zero é uma quantidade explicitamente registrada. As sessões já concluídas não podem ser marcadas novamente. A contribuição corresponde ao dia local do início (ou do término quando não há início) e é independente da duração e do XP. Utilize Justificar para explicar o contexto e selecione etiquetas antes de salvar.
+Em **Ações → Lançar**, escolha Novo lançamento. Informe o nome, a data e horário de início e de término. O total aparece automaticamente. Se não souber o início, deixe-o vazio: nesse caso, registra-se a ocorrência, sem duração, com 1 XP pela conclusão quando o jogo está ativo. Vincular permite associar o registro a uma tarefa, hábito ou compromisso. Se vincular um hábito, aparece apenas o controle adequado: **Hábito realizado?** (Positivar), **Comportamento evitado?** (Negativar), **Quantidade realizada** (Mirar) ou **Sessão realizada** (Programado). Deixe sem informação se não quiser contribuir para a meta; zero é uma quantidade explicitamente registrada. As sessões já concluídas não podem ser marcadas novamente. A contribuição corresponde ao dia local do início (ou do término quando não há início) e é independente da duração e do XP. Utilize Justificar para explicar o contexto e selecione etiquetas antes de salvar.
 
 A data do lançamento não pode estar no futuro. Na edição de um lançamento existente, a ocorrência original e os intervalos ficam protegidos contra alteração direta. No cartão, use Histórico para consultar os intervalos e Complementar para acrescentar um novo início e término.
 
@@ -314,7 +314,7 @@ Reserve um momento para revisar as ideias. Uma captura pode permanecer como refe
 
 **Exemplo:** durante uma leitura, Elisa lembra que precisa renovar um documento. Captura a ideia sem interromper a concentração. Na revisão posterior, converte-a em tarefa, atribui uma data e uma prioridade. Outra captura, sobre um assunto interessante para estudar, pode permanecer como referência até que exista um objetivo definido.
 
-Capturar não é uma ação temporal elegível para XP. O valor do recurso está na redução de interrupções e na organização de informações ainda indefinidas. Evite transformar toda ideia em obrigação: a triagem existe justamente para decidir o que merece ação.
+Capturar não computa horas para XP temporal. Ao marcar a ideia como Concluída, recebe 1 XP se a gamificação estiver ativa. O valor do recurso está na redução de interrupções e na organização de informações ainda indefinidas. Evite transformar toda ideia em obrigação: a triagem existe justamente para decidir o que merece ação.
 
 [Voltar ao sumário](#sumário)
 
@@ -332,7 +332,7 @@ O aplicativo aceita uma revisão por dia. Para complementar uma revisão já exi
 
 Consulte Meu Dia para contextualizar a reflexão com os registros temporais. As páginas de Dados podem auxiliar na observação de padrões, conforme os registros disponíveis e as preferências de privacidade. Uma coincidência entre humor e duração de trabalho não demonstra causalidade. As escalas são avaliações subjetivas, não instrumentos de diagnóstico clínico.
 
-Avaliar não gera XP temporal. Seu benefício é transformar experiências em aprendizado e orientar decisões futuras. Uma revisão breve e sincera pode ser mais útil que um texto longo escrito apenas para cumprir uma rotina. Preserve a privacidade de informações pessoais, especialmente antes de compartilhar backups ou utilizar serviços externos de inteligência artificial.
+Avaliar não gera XP temporal; cada nova revisão salva concede 1 XP quando a gamificação está ativa. Seu benefício é transformar experiências em aprendizado e orientar decisões futuras. Uma revisão breve e sincera pode ser mais útil que um texto longo escrito apenas para cumprir uma rotina. Preserve a privacidade de informações pessoais, especialmente antes de compartilhar backups ou utilizar serviços externos de inteligência artificial.
 
 [Voltar ao sumário](#sumário)
 
@@ -459,7 +459,7 @@ Abra **Ferramentas → Periodizadora** e clique em **Nova grade**. Dê um nome (
 
 **Grade** é a visualização padrão: ela mostra todos os horários recorrentes, inclusive os dias anteriores ao início da vigência, sem criar compromissos retroativos. Ao salvar, o cartão aparece na página correspondente. **Semana** mostra o calendário datado, respeitando a vigência, as suspensões e as exceções. Nesse modo, navegue pelas semanas e, se uma ocorrência já tiver sido preparada em Agendar, abra a ficha por Ir para. Clique no cabeçalho de um dia para adicionar ou copiar atividades; a suspensão de uma data específica está em Semana. Grades podem ser duplicadas, suspensas, reativadas e impressas. Uma cópia começa suspensa. Grade sinaliza sobreposições do modelo; Semana sinaliza conflitos entre grades ativas.
 
-O aplicativo cria ocorrências de **Agendar** para hoje e os seis dias seguintes, ao salvar a grade e na abertura ou mudança de dia, sem duplicá-las. As ocorrências aparecem em Orbitar e nos lembretes; intervalos não criam ações. A grade não registra presença nem concede XP automaticamente. Use Registrar ou Iniciar/Concluir na ficha de Agendar para contabilizar o tempo real. A exclusão de uma ocorrência em Agendar impede sua recriação naquela data; a edição direta vale apenas para aquela ocorrência. Sessões em andamento e históricos existentes são conservados ao mudar a grade. Dias antigos que nunca foram preparados enquanto o aplicativo estava aberto não são preenchidos retroativamente. Grades e exceções integram o salvamento local e o backup JSON. Em Dados → Ferramentas, com análise pessoal ativa, consulte as ocorrências preparadas, as cumpridas e os tempos programado e realizado sem sobreposição. Não há sincronização em segundo plano quando o PWA está fechado.
+O aplicativo cria ocorrências de **Agendar** para hoje e os seis dias seguintes, ao salvar a grade e na abertura ou mudança de dia, sem duplicá-las. As ocorrências aparecem em Orbitar e nos lembretes; intervalos não criam ações. A grade não registra presença nem concede XP automaticamente. Use Registrar ou Iniciar/Concluir na ficha de Agendar para contabilizar o tempo real, ou Concluir (com cronômetro parado) para confirmar a presença sem duração. A exclusão de uma ocorrência em Agendar impede sua recriação naquela data; a edição direta vale apenas para aquela ocorrência. Sessões em andamento e históricos existentes são conservados ao mudar a grade. Dias antigos que nunca foram preparados enquanto o aplicativo estava aberto não são preenchidos retroativamente. Grades e exceções integram o salvamento local e o backup JSON. Em Dados → Ferramentas, com análise pessoal ativa, consulte as ocorrências preparadas, as cumpridas e os tempos programado e realizado sem sobreposição. Não há sincronização em segundo plano quando o PWA está fechado.
 
 <a id="capitulo-20"></a>
 
@@ -562,6 +562,8 @@ XP significa pontos de experiência. O Orbitar atribui pesos diferentes ao tempo
 | Agendar | 5 |
 
 Os pontos são proporcionais à duração, com saldo apresentado em unidades inteiras. Uma hora de concentração e uma hora de execução de tarefa, sem sobreposição, correspondem a 40 XP. Se ambas ocorrerem simultaneamente durante a mesma hora, a lógica de consolidação considera o maior peso, evitando premiar duas vezes o mesmo intervalo. Uma previsão de duração não equivale a tempo realizado. Agendar depende da confirmação do compromisso; hábitos negativos não recebem XP temporal. Pausas de recuperação também não geram pontos.
+
+Toda conclusão elegível recebe pelo menos 1 XP. Quando o XP temporal já acumulado para a conclusão é inferior a 1, o aplicativo complementa a diferença; sem duração ou crédito temporal, concede 1 XP inteiro. Isso inclui tarefas concluídas sem cronômetro, hábitos sem tempo (inclusive negativos), lançamentos sem duração, compromissos confirmados pelo botão **Concluir** sem duração, ideias marcadas como Concluídas e novas avaliações salvas. Hábitos livres no período Dia recebem a recompensa por registro positivo; hábitos com meta recebem a recompensa ao atingir a meta diária, e hábitos com sessões programadas, por sessão concluída. Reabrir, editar ou repetir a mesma conclusão não gera outro bônus. Orbitar é uma visão consolidada, não uma conclusão independente. Criar ações pendentes, iniciar ou pausar cronômetros e abrir ferramentas não concedem esse bônus. Os pontos de conclusão não acrescentam tempo, não alteram os totais de Dados nem aceleram as fases de 480 horas. Valem para novas conclusões com a gamificação ativa; não há crédito retroativo automático.
 
 A jornada possui doze fases de 480 horas, totalizando 5.760 horas elegíveis. A cada fase concluída, três conquistas são reveladas: um emblema, uma insígnia e uma medalha. O avanço depende das horas acumuladas, não do saldo disponível para compras. O código limita a progressão temporal a esse total; portanto, planeje as aquisições considerando o saldo que suas atividades efetivamente produzem.
 
