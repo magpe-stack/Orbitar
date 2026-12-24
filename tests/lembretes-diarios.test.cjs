@@ -75,3 +75,14 @@ test('separate panel, no scroll or notification-permission dependency; immediate
  assert.match(src,/notificationPrefs:validateNotificationPrefs\(x.notificationPrefs\)/);
  assert.match(src,/if\(typeof refreshDailyReminders==='function'\)refreshDailyReminders\(\)/);
 });
+
+test('title bar reserves a fixed close slot despite the global full-width aside button style',()=>{
+ const header=css.match(/\.daily-reminder-head\{([^}]+)\}/)[1];
+ const close=css.match(/#daily-reminder-close\{([^}]+)\}/)[1];
+ const heading=css.match(/#daily-reminder-heading\{([^}]+)\}/)[1];
+ assert.match(css,/aside button\{[^}]*width:100%/);
+ assert.match(header,/display:grid;grid-template-columns:max-content minmax\(0,1fr\) max-content 32px/);
+ for(const decl of ['width:32px','min-width:32px','max-width:32px','height:32px','padding:0','place-items:center','text-align:center'])assert.ok(close.includes(decl),decl);
+ assert.match(heading,/white-space:nowrap;overflow:hidden;text-overflow:ellipsis/);
+ assert.match(css,/#daily-reminder-count\{[^}]*white-space:nowrap/);
+});

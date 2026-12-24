@@ -748,11 +748,11 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 #daily-reminder-toggle{flex:none;padding:2px 10px;border-radius:5px;font-size:.85rem;color:var(--accent);background:var(--surface)}
 #daily-reminder-toggle[hidden],#daily-reminder-panel[hidden]{display:none!important}
 #daily-reminder-panel{position:fixed;z-index:119;inset-inline-end:16px;bottom:62px;width:min(380px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 20px #0003;padding:0;overflow:hidden}
-.daily-reminder-head{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));padding:8px 10px;border-bottom:1px solid var(--line)}
+.daily-reminder-head{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content 32px;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));padding:8px 10px;border-bottom:1px solid var(--line)}
 .daily-reminder-icon{font-size:1.4rem;color:var(--accent);line-height:1}
-#daily-reminder-heading{flex:1;min-width:0;font-size:1rem}
+#daily-reminder-heading{min-width:0;font-size:1rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #daily-reminder-count{font-size:.8rem;white-space:nowrap}
-#daily-reminder-close{margin:0;padding:2px 8px;font-size:1.25rem;line-height:1.1;min-height:30px}
+#daily-reminder-close{display:grid;place-items:center;box-sizing:border-box;width:32px;min-width:32px;max-width:32px;height:32px;min-height:32px;max-height:32px;justify-self:end;margin:0;padding:0;text-align:center;font-size:1.25rem;line-height:1}
 .daily-reminder-content{padding:10px 12px;min-width:0}
 #daily-reminder-type{font-size:.8rem;margin:0 0 4px;color:var(--ink);opacity:.82}
 #daily-reminder-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:1rem;line-height:1.35}
