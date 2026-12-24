@@ -74,5 +74,14 @@ test('estrutura compacta e componente compartilhado; opção do filtro orbital a
  assert.match(src,/ids=>\{syncTagOptions\(ids\[0\]\|\|''\);refreshTag\(\);tag.dispatchEvent/);
  assert.match(src,/function syncTagOptions\(selected=tag.value\)\{tag.replaceChildren\(\)/);
  assert.match(css,/\.universal-tags\{max-width:[^}]*overflow:hidden/);
- assert.match(css,/\.universal-tags>\.tag-search-row\{align-items:flex-end/);
+ assert.match(css,/\.universal-tags>\.tag-search-row\{width:100%/);
+ assert.match(css,/\.universal-tags>div\.tag-selector-actions\{justify-content:flex-start/);
+});
+
+test('rodapé reúne Confirmar, Cancelar e Adicionar na ordem solicitada, pesquisa sem botões',()=>{
+ const h=harness(),footer=h.selector.children.at(-1),search=h.selector.children.find(n=>n.className==='tag-search-row');
+ assert.equal(footer.className,'tag-selector-actions');
+ assert.deepEqual(footer.children.map(n=>n.textContent),['Confirmar','Cancelar','Adicionar']);
+ assert.equal(find(search,'button'),undefined);
+ assert.equal(h.q.parentElement.parentElement,search);
 });

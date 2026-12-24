@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.57**
+**Magpe Stack · Base funcional v1.19.59**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -110,7 +110,7 @@ A navegação principal reúne oito menus. Iniciar contém Salvar, Abrir e Arqui
 
 Essa divisão permite escolher o ambiente de acordo com a intenção do momento. Para planejar uma tarefa, procure Ações; para consultar a distribuição do tempo, procure Dados; para mudar a aparência, procure Configurações. Não é necessário percorrer todos os menus para começar a trabalhar.
 
-A barra lateral apresenta exclusivamente as oito ações do Orbitar. O gerenciamento de etiquetas fica em Configurações → Etiquetas; os filtros ficam nas próprias páginas. Em qualquer seletor de etiquetas, use **Adicionar** ao lado da pesquisa para criar uma nova etiqueta sem sair da ficha ou do filtro. O texto pesquisado preenche o nome; escolha a cor e salve. A nova etiqueta é selecionada automaticamente, mantendo as demais seleções quando múltiplas são permitidas. Confirme o seletor para aplicar a seleção; cancelar a seleção não apaga a etiqueta global já salva. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura. A abertura de painéis laterais do navegador, como o Copilot, ou a redução da janela em um computador não bloqueiam o Orbitar; o aviso de telas maiores é reservado aos navegadores identificados como celulares.
+A barra lateral apresenta exclusivamente as oito ações do Orbitar. O gerenciamento de etiquetas fica em Configurações → Etiquetas; os filtros ficam nas próprias páginas. Em qualquer seletor de etiquetas, use **Adicionar** no rodapé, após Confirmar e Cancelar para criar uma nova etiqueta sem sair da ficha ou do filtro. O texto pesquisado preenche o nome; escolha a cor e salve. A nova etiqueta é selecionada automaticamente, mantendo as demais seleções quando múltiplas são permitidas. Confirme o seletor para aplicar a seleção; cancelar a seleção não apaga a etiqueta global já salva. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura. A abertura de painéis laterais do navegador, como o Copilot, ou a redução da janela em um computador não bloqueiam o Orbitar; o aviso de telas maiores é reservado aos navegadores identificados como celulares.
 
 O Orbitar oferece oito paletas: Original, Terracora, Pistashe, Jade, Celeste, Safira, Lavanda e Grená. As combinações podem ser utilizadas em modo claro ou escuro. Abra Configurações → Aparência para explorar as opções. O controle rápido de paleta permite avançar para o próximo tema sem precisar retornar à janela de configurações a cada troca.
 
@@ -424,7 +424,7 @@ Em Estudar, escolha a quantidade de cartões, a ordem Sequencial ou Aleatória e
 
 A pesquisa e os filtros Todos, Novos, Pendentes hoje e Revisão futura ajudam a localizar cartões. Indicadores apresenta estatísticas e previsão de revisões dos próximos sete dias. Você pode renomear, duplicar e excluir baralhos, editar cartões e movê-los entre baralhos preservando as revisões. Ao modificar o conteúdo de um cartão, considere que seu histórico de aprendizagem pode ser reiniciado.
 
-Use Fazer, Agendar ou Focar para preparar uma sessão de estudo. Após concluir uma sessão, Lançar estudo abre um formulário com duração aproximada e resumo das avaliações; revise antes de salvar. Evite registrar duas vezes o mesmo esforço. A ferramenta favorece a regularidade e a recuperação ativa, mas não garante memorização: combine revisões com compreensão e aplicação prática.
+Use Fazer, Agendar ou Focar para preparar uma sessão de estudo. Depois de selecionar um baralho, pressione **Habituar**, no rodapé, pesquise um hábito existente e confirme. Cada baralho pode ter seu próprio vínculo, salvo localmente e no backup; o seletor permite substituí-lo ou desvinculá-lo. Focar e Lançar estudo preselecionam o hábito associado, mas a seleção por si só não registra realizações nem concede XP. Após concluir uma sessão, Lançar estudo abre um formulário com horários da sessão e resumo das avaliações; revise o vínculo e os dados antes de salvar. Evite registrar duas vezes o mesmo esforço. A ferramenta favorece a regularidade e a recuperação ativa, mas não garante memorização: combine revisões com compreensão e aplicação prática.
 
 [Voltar ao sumário](#sumário)
 
