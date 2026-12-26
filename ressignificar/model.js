@@ -24,6 +24,7 @@
  function defaultPreferences(){return {showPrivateTitles:false,localAnalytics:false,reminders:false};}
  function empty(){return {version:VERSION,cards:[],preferences:defaultPreferences()};}
  function createCard(now=Date.now()){timestamp(now);return {id:newId(),title:'Nova crença',phrase:'',context:'',emotions:'',consequences:'',conviction:null,createdAt:now,updatedAt:now,archivedAt:null,tagIds:[],origin:Object.fromEntries(ORIGIN_KEYS.map(k=>[k,{state:'unanswered',text:''}])),evidences:[],interpretations:[],experiences:[],sessions:[],reviews:[]};}
+ function createEvidence(now=Date.now()){timestamp(now);return {id:newId(),recordedAt:now,factDate:null,fact:'',place:'',behavior:'',conditions:'',link:null};}
  function createSession(type='reflection',timed=false){return {id:newId(),xpToken:newId(),type:choice(type,['reflection','review']),timed:bool(timed),status:'draft',startedAt:null,activeSince:null,pausedAt:null,completedAt:null,cancelledAt:null,intervals:[]};}
  function session(v,now){
   shape(v,['id','xpToken','type','timed','status','startedAt','activeSince','pausedAt','completedAt','cancelledAt','intervals']);
@@ -84,5 +85,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,createSession,transition,validate,dateOnly});
 });

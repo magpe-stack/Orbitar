@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.79",
-  "estado": "cadastro-privado-integrado",
+  "versaoMarco": "1.19.81",
+  "estado": "evidencias-privadas-integradas",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -45,13 +45,13 @@
       "etapa": 7,
       "versao": "1.19.80",
       "entrega": "Origem",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 8,
       "versao": "1.19.81",
       "entrega": "Testemunha de defesa",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 9,
@@ -480,6 +480,48 @@
       "conviction"
     ],
     "backup": "ressignificarVault",
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco7": {
+    "modulos": [
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "camposOrigem": [
+      "who",
+      "age",
+      "situation",
+      "intent"
+    ],
+    "estados": [
+      "unanswered",
+      "unknown",
+      "answered"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco8": {
+    "modulos": [
+      "ressignificar/model.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "camposEvidencia": [
+      "fact",
+      "factDate",
+      "place",
+      "behavior",
+      "conditions"
+    ],
+    "conceitoCrençaLimitanteExplicitado": true,
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
     "xpLiberado": false,
     "testeBrowserReal": false
   }

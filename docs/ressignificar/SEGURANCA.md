@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco 6/25 · v1.19.79 | Estado: cadastro inicial integrado**
+**Marco 8/25 · v1.19.81 | Estado: cadastro, Origem e Evidências integrados**
 
 ## Implementação entregue
 
@@ -8,6 +8,10 @@
 - [store.js](../../ressignificar/store.js): transações assíncronas serializadas, validação antes da cifra, conteúdo em memória desbloqueada, compare-and-swap, bloqueio com invalidação imediata das operações pendentes, alteração de senha autenticada, importação autenticada com confirmação explícita e persistência de envelopes sem texto claro.
 
 Os módulos agora são carregados pelo aplicativo e utilizados no cadastro inicial. O adaptador verifica baseline, envelope no disco e estado, antes e após a gravação via save(true), com Web Locks quando disponível nas operações privadas e na troca de arquivo. O mecanismo existente de localStorage continua otimista para outras ações; não é uma transação ACID entre abas. O backup inclui o envelope criptografado independentemente da opção de credenciais do Orbit. A restauração autentica a frase-senha do arquivo e valida o domínio antes de trocar os dados; backups sem cofre exigem confirmação explícita da substituição. A área bloqueia ao sair e em conflito de estado. O protótipo segue descartável. Testes de integração executam Web Crypto e armazenamento simulado; não houve auditoria externa ou teste em navegador desktop real. Recomenda-se verificar com fichas fictícias e guardar backups antes de confiar informações sensíveis à versão em desenvolvimento.
+
+A etapa 7 reutiliza o schema interno v1 e o mesmo cofre para as quatro respostas de Origem. Estados unknown e unanswered são gravados com texto vazio; answered exige texto. A resposta anterior só permanece temporariamente na interface enquanto se alterna o seletor, e não é gravada se o usuário salvar outro estado. O conteúdo não aparece no diário, no Orbit nem em análises nesta etapa.
+
+A etapa 8 utiliza o mesmo schema e cofre para registros de evidências: UUID próprio, horário de registro, data do acontecimento opcional, fato, local, comportamento e circunstâncias. Os campos ficam privados; nenhum texto ou registro é projetado para o jogo, Meu Dia ou Orbit nesta etapa.
 
 ## Segredo distinto do PIN
 

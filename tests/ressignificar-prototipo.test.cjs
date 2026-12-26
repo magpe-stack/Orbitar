@@ -39,7 +39,7 @@ test('all six tabs and all field groups are navigable with individual contextual
 });
 test('help opens one panel, does not modify field values or status, and closes on Escape',()=>{
  const h=harness(),phrase=h.$('f-phrase'),value=phrase.value,button=h.n['editor-body'].querySelectorAll('[data-help]').find(x=>x.dataset.help==='phrase');
- h.T.openGuide('phrase',button);assert.equal(h.n['help-panel'].hidden,false);assert.equal(button.getAttribute('aria-expanded'),'true');assert.match(h.n['help-example'].textContent,/disciplina/);
+ h.T.openGuide('phrase',button);assert.equal(h.n['help-panel'].hidden,false);assert.equal(button.getAttribute('aria-expanded'),'true');assert.match(h.n['help-example'].textContent,/aprender inglês/);
  const other=h.n['editor-body'].querySelectorAll('[data-help]').find(x=>x.dataset.help==='title');h.T.openGuide('title',other);assert.equal(button.getAttribute('aria-expanded'),'false');assert.equal(other.getAttribute('aria-expanded'),'true');
  h.doc.events.keydown({key:'Escape',preventDefault(){}});assert.equal(h.n['help-panel'].hidden,true);assert.equal(h.T.current().phrase,value);assert.equal(h.T.current().status,'pending');
 });

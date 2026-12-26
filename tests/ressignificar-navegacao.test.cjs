@@ -29,7 +29,7 @@ test('native presentation renders six keyboard navigable tabs with examples and 
  tabs[5].listeners.keydown({key:'ArrowRight',preventDefault(){}});assert.ok(tabs[0].focused);assert.equal(tabs[0].attrs['aria-pressed'],'true');
  assert.equal(find(section,n=>['input','textarea','select','form'].includes(n.tagName)).length,0);
  assert.equal(find(section,n=>n.tagName==='a').find(n=>n.textContent==='Protótipo').href,'docs/ressignificar/prototipo.html');
- assert.match(find(section,n=>n.className==='rs-notice')[0].children[1].textContent,/cadastro real da crença está na área Fichas privadas/);
+ assert.match(find(section,n=>n.className==='rs-notice')[0].children[1].textContent,/abas reais Crença, Origem e Evidências estão em Fichas privadas/);
 });
 test('page resources are loaded and cached; vault, storage and game are not accessed',()=>{
  assert.match(html,/href="ressignificar\/ui.css"/);assert.match(html,/src="ressignificar\/ui.js"/);

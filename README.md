@@ -1,12 +1,24 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.79**
+**Magpe Stack · Base funcional v1.19.81**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
 Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
 
-**Projeto em desenvolvimento:** [arquitetura técnica da ação Ressignificar](docs/ressignificar/ARQUITETURA.md). [Abrir o protótipo interativo (dados fictícios)](https://magpe-stack.github.io/Orbitar/docs/ressignificar/prototipo.html). Ressignificar está disponível em Ações com cadastro privado de crenças, auxílio contextual e percurso demonstrativo das seis etapas. Crie uma frase-senha exclusiva para proteger as fichas; o backup geral inclui o cofre criptografado. Origem, demais exercícios, Dados e XP serão liberados nas etapas seguintes.
+**Projeto em desenvolvimento:** [arquitetura técnica da ação Ressignificar](docs/ressignificar/ARQUITETURA.md). [Abrir o protótipo interativo (dados fictícios)](https://magpe-stack.github.io/Orbitar/docs/ressignificar/prototipo.html). Ressignificar está disponível em Ações com cadastro privado de crenças, auxílio contextual e percurso demonstrativo das seis etapas. Crie uma frase-senha exclusiva para proteger as fichas; o backup geral inclui o cofre criptografado. Após salvar a crença, abra a aba Origem para registrar quatro respostas opcionais, indicando “Não sei” ou deixando em branco quando necessário. As respostas são protegidas pelo mesmo cofre. Na aba Evidências, registre acontecimentos reais que contrariem, ao menos em parte, a crença limitante. Os demais exercícios, Dados e XP serão liberados nas próximas etapas.
+
+### Que tipo de crença registrar?
+
+Ressignificar **não é um cadastro de frases quaisquer**. É um recurso de reflexão sobre crenças limitantes: ideias e interpretações sobre si, suas capacidades ou possibilidades que podem ter se desenvolvido ao longo da vida e estar dificultando escolhas, comportamentos ou a conquista de objetivos. A frase escrita é a expressão dessa crença, não um diagnóstico nem uma certeza.
+
+| Crença limitante a investigar | Possível impacto na vida ou nos objetivos |
+|---|---|
+| “Não consigo aprender inglês.” | Evitar aulas ou abandonar a prática. |
+| “Eu nunca termino o que começo.” | Desistir de projetos antes de tentar concluí-los. |
+| “Não sou capaz de organizar minhas finanças.” | Adiar a organização das próprias contas. |
+
+Uma tarefa como “comprar pão”, uma citação motivacional ou uma observação ocasional como “estou cansado hoje” não são, por si mesmas, crenças limitantes. Registre a crença que você percebe como possível obstáculo e o que ela pode estar dificultando. Reconheça que condições externas e outras circunstâncias também afetam os resultados: não atribua todos os obstáculos à crença, nem se culpe por violências sofridas. O objetivo é investigar fatos e contextos sem exigir pensamento positivo vazio.
 
 ## Sumário
 

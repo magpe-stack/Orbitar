@@ -58,3 +58,25 @@
 .rs-records .rs-panel{gap:8px}
 .rs-records .rs-step-body{gap:8px}
 @media(max-width:720px){.rs-records .rs-edit-grid{grid-template-columns:1fr}}
+/* Origem: quatro perguntas independentes, duas colunas no desktop. */
+.rs-records .rs-private-tabs{padding:0 0 5px;border-bottom:1px solid var(--line)}
+.rs-records .rs-origin-intro{display:grid;gap:6px;font-size:.91rem;line-height:1.35}
+.rs-records .rs-origin-reference{display:flex;align-items:flex-start;gap:7px}
+.rs-records .rs-origin-phrase{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:5px 9px;background:var(--bg)}
+.rs-records .rs-origin-phrase summary{cursor:pointer;font-weight:600}
+.rs-records .rs-origin-phrase p{margin-top:6px;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+.rs-records .rs-origin-grid{gap:8px;align-items:stretch}
+.rs-records .rs-origin-question{display:grid;grid-template-rows:auto auto 1fr;align-content:start;gap:5px;padding:8px;border:1px solid var(--line);border-radius:7px;min-width:0}
+.rs-records .rs-origin-question .rs-field-head{min-height:28px;align-items:center}
+.rs-records .rs-origin-question label{font-weight:600}
+.rs-records .rs-origin-state{display:flex;gap:5px;align-items:center;min-width:0}
+.rs-records .rs-origin-state select{flex:1;min-width:0;padding:5px 8px}
+.rs-records .rs-origin-question textarea{height:55px;min-height:55px}
+.rs-records .rs-origin-question textarea:disabled{opacity:.65;background:var(--bg)}
+@media(max-height:760px){.rs-records .rs-origin-question{padding:6px;gap:4px}.rs-records .rs-origin-question textarea{height:45px;min-height:45px}}
+/* Contexto da crença limitante e registro individual de evidências. */
+.rs-records .rs-belief-purpose{font-size:.92rem;line-height:1.4;border-left:3px solid var(--accent);padding:6px 10px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));border-radius:4px}
+.rs-records .rs-evidence-grid{align-items:start}
+.rs-records .rs-evidence-grid .rs-edit-field:first-child{grid-column:1/-1}
+.rs-records .rs-evidence-grid .rs-edit-field:first-child textarea{height:55px;min-height:55px}
+@media(max-height:760px){.rs-records .rs-belief-purpose{padding:5px 8px}.rs-records .rs-evidence-grid .rs-edit-field:first-child textarea{height:45px;min-height:45px}}
