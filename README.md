@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.71**
+**Magpe Stack · Base funcional v1.19.72**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -99,7 +99,7 @@ Para experimentar o aplicativo, abra Ações → Fazer e escolha Nova tarefa. Ca
 
 Em seguida, explore Configurações → Aparência e escolha uma combinação confortável de cores e luminosidade. Crie uma etiqueta de teste para organizar a tarefa. Consulte Dados → Meu Dia depois de realizar uma atividade, observando a diferença entre um registro criado e uma duração efetivamente contabilizada.
 
-Os dados locais dependem do ambiente de armazenamento utilizado. Limpar os dados do navegador ou trocar de dispositivo pode impedir o acesso aos registros anteriores. Utilize Iniciar → Salvar para produzir uma cópia de segurança e Iniciar → Abrir para restaurar um arquivo compatível. Guarde o arquivo em local protegido e não o compartilhe indiscriminadamente. Antes de atualizar ou restaurar dados importantes, preserve uma cópia independente.
+Os dados locais dependem do ambiente de armazenamento utilizado. Limpar os dados do navegador ou trocar de dispositivo pode impedir o acesso aos registros anteriores. Utilize o botão Salvar na barra principal para produzir uma cópia de segurança e Iniciar → Abrir para restaurar um arquivo compatível. Guarde o arquivo em local protegido e não o compartilhe indiscriminadamente. Antes de atualizar ou restaurar dados importantes, preserve uma cópia independente.
 
 [Voltar ao sumário](#sumário)
 
@@ -681,7 +681,7 @@ Na seção Preferências, você pode alterar o Nome, os Movimentos, as Expressõ
 
 O controle **Contexto** oferece Desativado, Manual e Sessão. Comece com o contexto desativado e autorize o compartilhamento somente quando precisar de uma análise contextual. Uma pergunta enviada a um provedor remoto sai do navegador; não confunda armazenamento local do Orbitar com processamento exclusivamente local de uma conversa.
 
-As credenciais são protegidas por um cofre criptografado AES-256-GCM com senha mestra. Os backups incluem o cofre criptografado, não uma lista de chaves em texto aberto. Utilize uma chave dedicada, com limites quando disponíveis. O botão **Esquecer** remove a chave do aplicativo; para invalidá-la no serviço, revogue-a também na plataforma do provedor. Não cole senhas ou documentos confidenciais em conversas.
+As credenciais são protegidas por um cofre criptografado AES-256-GCM com senha mestra. Os backups incluem o cofre criptografado por padrão, não uma lista de chaves em texto aberto. A inclusão pode ser desativada em Configurações > Privacidade. Utilize uma chave dedicada, com limites quando disponíveis. O botão **Esquecer** remove a chave do aplicativo; para invalidá-la no serviço, revogue-a também na plataforma do provedor. Não cole senhas ou documentos confidenciais em conversas.
 
 ### 23.4. Um parceiro de reflexão
 
@@ -721,9 +721,9 @@ Abra **Sistema > NetReviews** para acompanhar a qualidade da conexão por meio d
 
 ### 25.1. Salvar e recuperar o trabalho
 
-Os registros são mantidos no navegador. Ao confirmar uma ficha em **Salvar**, **Registrar** ou **Concluir**, a gravação local é realizada antes da atualização visual. As fichas e os Dados exibem o resultado atualizado, inclusive quando um ciclo de foco termina em segundo plano. A data selecionada e a paginação das sessões são preservadas durante a atualização; se um formulário estiver em edição, a atualização de segundo plano aguarda sua conclusão. Quando uma etiqueta deixaria uma ficha recém-salva invisível, o filtro daquela página é retirado com aviso. Em janelas simultâneas, alterações de registros compatíveis podem ser sincronizadas sem recarregar; alterações divergentes continuam protegidas contra sobrescrita. Para conservar uma cópia independente, utilize **Iniciar > Salvar**. Em **Configurações > Armazenamento**, escolha Pasta, quando disponível, ou Downloads. Autorize a pasta desejada e confira a mensagem de salvamento. O arquivo recebe um nome como `Orbitar-2026-12-14.json`. Na modalidade Pasta, o salvamento diário utiliza o mesmo nome; em Downloads, o navegador pode criar cópias numeradas.
+Os registros são mantidos no navegador. Ao confirmar uma ficha em **Salvar**, **Registrar** ou **Concluir**, a gravação local é realizada antes da atualização visual. As fichas e os Dados exibem o resultado atualizado, inclusive quando um ciclo de foco termina em segundo plano. A data selecionada e a paginação das sessões são preservadas durante a atualização; se um formulário estiver em edição, a atualização de segundo plano aguarda sua conclusão. Quando uma etiqueta deixaria uma ficha recém-salva invisível, o filtro daquela página é retirado com aviso. Em janelas simultâneas, alterações de registros compatíveis podem ser sincronizadas sem recarregar; alterações divergentes continuam protegidas contra sobrescrita. Para conservar uma cópia independente, utilize **Salvar** na barra principal (ou Iniciar > Salvar). Em **Configurações > Armazenamento**, escolha Pasta, quando disponível, ou Downloads. Autorize a pasta desejada na primeira utilização ou quando o navegador solicitar nova permissão. Depois, basta clicar em Salvar e conferir a mensagem de salvamento. Se a confirmação de exportação estiver ativada em Privacidade, ela continuará sendo solicitada. O arquivo recebe um nome como `Orbitar-2026-12-14.json`. Na modalidade Pasta, o salvamento diário utiliza o mesmo nome; em Downloads, o navegador pode criar cópias numeradas.
 
-O JSON reúne registros, etiquetas, preferências e conteúdos portáveis das ferramentas. Se houver cofre de credenciais, o aplicativo oferece a escolha de incluí-lo criptografado ou exportar sem credenciais. O restante do JSON não é criptografado. Mantenha cópias em local protegido, especialmente antes de trocar de computador, limpar dados do navegador ou restaurar outro arquivo.
+O JSON reúne registros, etiquetas, preferências e conteúdos portáveis das ferramentas. Por padrão, o backup inclui o cofre criptografado de credenciais, quando existente. Em Configurações > Privacidade, desative Incluir cofre criptografado no backup para exportar sem credenciais. Essa escolha permanece salva. O restante do JSON não é criptografado. Mantenha cópias em local protegido, especialmente antes de trocar de computador, limpar dados do navegador ou restaurar outro arquivo.
 
 Para recuperar uma cópia, selecione **Iniciar > Abrir**, escolha o JSON e leia a confirmação. A abertura substitui os dados locais, em vez de mesclar dois históricos. Salve o estado atual antes de confirmar. A versão documentada aceita arquivos JSON de até 20 MB e valida seu conteúdo. Permissões do navegador e da pasta precisam ser concedidas novamente quando necessário.
 
@@ -768,7 +768,7 @@ Ao fim da semana, ela consulta Meu Dia e Ritmos com a etiqueta correspondente. S
 
 Reserve um momento semanal para comparar períodos equivalentes, verificar tarefas pendentes e examinar hábitos. Diferencie ausência de registro de ausência de atividade. Use Dimensões para refletir sobre áreas da vida que merecem atenção. Se desejar, peça ao Orbit sugestões, respeitando as permissões de contexto e revisando suas respostas. A gamificação pode celebrar a continuidade, mas não deve incentivar registros artificiais nem substituir descanso.
 
-Ao encerrar a revisão, escolha uma mudança pequena e observável para a próxima semana. Salve uma cópia dos dados em Iniciar → Salvar e mantenha backups separados. O propósito do Orbitar é favorecer autonomia: medir o que importa, aprender com a experiência e ajustar o percurso sem confundir produtividade com valor pessoal.
+Ao encerrar a revisão, escolha uma mudança pequena e observável para a próxima semana. Salve uma cópia dos dados pelo botão Salvar na barra principal e mantenha backups separados. O propósito do Orbitar é favorecer autonomia: medir o que importa, aprender com a experiência e ajustar o percurso sem confundir produtividade com valor pessoal.
 
 <img src="docs/images/diagramas/ciclo-diario.svg" alt="Ciclo diário integrado" width="720">
 
