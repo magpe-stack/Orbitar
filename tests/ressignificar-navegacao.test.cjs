@@ -25,11 +25,11 @@ test('native presentation renders six keyboard navigable tabs with examples and 
  const workspace=new Node('main'),section=ctx.OrbitarRessignificarUI.render(workspace);
  const tabs=find(section,n=>n.className==='rs-step-button');assert.equal(tabs.length,6);assert.deepEqual(tabs.map(n=>n.textContent),['Crença','Origem','Evidências','Reinterpretação','Experiências','Evolução']);
  const panel=find(section,n=>n.className==='rs-panel')[0];
- for(let i=0;i<6;i++){tabs[i].listeners.click();assert.equal(tabs[i].attrs['aria-pressed'],'true');assert.equal(tabs.filter(b=>b.attrs['aria-pressed']==='true').length,1);assert.equal(panel.attrs['aria-labelledby'],tabs[i].id);assert.equal(find(panel,n=>n.className==='rs-field').length,4);assert.equal(find(panel,n=>n.className==='rs-help-toggle').length,4);assert.equal(find(panel,n=>n.className==='rs-context-guide').length,1);assert.equal(find(panel,n=>n.textContent==='Exemplo fictício').length,1)}
+ for(let i=0;i<6;i++){tabs[i].listeners.click();assert.equal(tabs[i].attrs['aria-pressed'],'true');assert.equal(tabs.filter(b=>b.attrs['aria-pressed']==='true').length,1);assert.equal(panel.attrs['aria-labelledby'],tabs[i].id);assert.equal(find(panel,n=>n.className==='rs-field').length,4);assert.equal(find(panel,n=>n.className==='rs-help-toggle').length,5);assert.equal(find(panel,n=>n.className==='rs-context-guide').length,1);assert.equal(find(panel,n=>n.className==='rs-example').length,0);assert.equal(find(panel,n=>n.className==='rs-lead').length,0)}
  tabs[5].listeners.keydown({key:'ArrowRight',preventDefault(){}});assert.ok(tabs[0].focused);assert.equal(tabs[0].attrs['aria-pressed'],'true');
  assert.equal(find(section,n=>['input','textarea','select','form'].includes(n.tagName)).length,0);
  assert.equal(find(section,n=>n.tagName==='a').find(n=>n.textContent==='Protótipo').href,'docs/ressignificar/prototipo.html');
- assert.match(find(section,n=>n.className==='rs-notice')[0].children[1].textContent,/abas reais Crença, Origem e Evidências estão em Fichas privadas/);
+ assert.equal(find(section,n=>n.className==='rs-notice').length,0);const guide=find(section,n=>n.className==='rs-context-guide')[0];assert.equal(guide.hidden,true);const intro=find(section,n=>n.attrs['data-rs-help']==='preview')[0];intro.listeners.click();assert.equal(guide.hidden,false);assert.match(guide.children[1].children[0].children[1].textContent,/abas reais Crença, Origem e Evidências estão em Fichas privadas/);
 });
 test('page resources are loaded and cached; vault, storage and game are not accessed',()=>{
  assert.match(html,/href="ressignificar\/ui.css"/);assert.match(html,/src="ressignificar\/ui.js"/);

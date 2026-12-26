@@ -119,7 +119,7 @@ test('limiting belief guidance and defense evidence save privately, reject futur
  const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
  const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
- button('Nova').click();assert.match(root.textContent,/Não é um espaço para frases soltas, citações ou tarefas/);assert.match(root.textContent,/Crença limitante original/);assert.match(root.textContent,/Possíveis impactos na vida e nos objetivos/);
+ button('Nova').click();assert.doesNotMatch(root.textContent,/Não é um espaço para frases soltas, citações ou tarefas/);const beliefGuide=find(root,n=>n.attrs['data-rs-help']==='crença')[0];beliefGuide.click();assert.match(root.textContent,/Não é um espaço para frases soltas, citações ou tarefas/);beliefGuide.click();assert.match(root.textContent,/Crença limitante original/);assert.match(root.textContent,/Possíveis impactos na vida e nos objetivos/);
  assert.equal(button('Evidências').disabled,true);
  const before=f.bridge.snapshot().cards[0];button('Voltar').click();find(root,n=>n.id==='rs-card-'+before.id)[0].click();button('Evidências').click();
  const set=(key,value)=>{input(key).value=value;input(key).listeners.input();};
@@ -199,4 +199,107 @@ test('new workspace navigation keeps Fichas, Biblioteca and Percurso separate, w
  button('Bloquear').click();assert.doesNotMatch(root.textContent,/Crença de teste|Texto privado/);assert.equal(button('Biblioteca'),undefined);
  button('Percurso').click();assert.match(root.textContent,/Percurso de apresentação/);button('Voltar').click();assert.ok(get('rs-input-passphrase'));
  get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);assert.equal(cards().length,4);assert.equal(button('Fichas').attrs['aria-current'],'page');handle.dispose();
+});
+
+test('Fichas management searches private content accent-insensitively, filters active and archived, sorts, and mutates only explicitly selected cards',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);
+ await f.bridge.update(d=>{
+  for(const [i,title,phrase,context,archived] of [[0,'Zelo','Quero examinar uma crença','Rotina de inglês',false],[1,'Álgebra','Não consigo matemática','Prova de cálculo',false],[2,'Disciplina','Nunca termino o que começo','Projetos pessoais',true],[3,'Bicicleta','Não consigo aprender','Exercício',false],[4,'Curso','Não consigo fazer um relatório','Cálculo e inglês',false]]){
+   const c=M.createCard(Date.now()-2000+i);c.title=title;c.phrase=phrase;c.context=context;c.consequences='Possível impacto '+i;
+   if(archived)c.archivedAt=c.updatedAt;d.cards.push(c);
+  }
+ });
+ let consent=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge),ids=f.bridge.snapshot().cards.map(c=>c.id);
+ const get=id=>find(root,n=>n.id===id)[0],button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],cards=()=>find(root,n=>n.className==='rs-card-open');
+ const search=()=>get('rs-input-cardSearch'),status=()=>get('rs-card-status'),sort=()=>get('rs-card-sort');
+ const setSearch=value=>{const el=search();el.value=value;el.listeners.input();},set=(input,value)=>{const el=input();el.value=value;el.listeners.change();};
+ assert.equal(cards().length,4);assert.match(root.textContent,/5 de 5 ficha/);
+ setSearch('CALCULO ingles');assert.deepEqual(cards().map(c=>c.textContent),['Curso']);assert.equal(handle.isDirty(),false);
+ const raw=f.raw;setSearch('disciplina');assert.equal(cards().length,1);set(status,'active');assert.equal(cards().length,0);set(status,'archived');assert.equal(cards().length,1);assert.equal(f.raw,raw);
+ button('Reativar').click();await settle(handle);assert.equal(cards().length,0);assert.equal(f.bridge.snapshot().cards[2].archivedAt,null);
+ button('Limpar').click();assert.equal(search().value,'');assert.equal(status().value,'all');assert.equal(sort().value,'newest');set(sort,'alphabetical');assert.deepEqual(cards().map(c=>c.textContent),['Álgebra','Bicicleta','Curso','Disciplina']);
+ setSearch('Zelo');assert.equal(cards().length,1);button('Arquivar').click();await settle(handle);assert.notEqual(f.bridge.snapshot().cards[0].archivedAt,null);
+ button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,5);
+ consent=true;f.setFail(true);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,5);assert.match(root.textContent,/Não foi possível/);
+ f.setFail(false);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,4);assert.equal(f.bridge.snapshot().cards.some(c=>c.id===ids[0]),false);
+ setSearch('cálculo');set(status,'active');set(sort,'oldest');assert.equal(cards().length,2);
+ cards()[0].click();assert.ok(get('rs-input-title'));assert.equal(search(),undefined);button('Voltar').click();assert.equal(search().value,'cálculo');assert.equal(status().value,'active');assert.equal(sort().value,'oldest');
+ button('Bloquear').click();assert.equal(search(),undefined);assert.doesNotMatch(root.textContent,/Cálculo e inglês|Disciplina|Álgebra/);
+ get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);assert.equal(search().value,'');assert.equal(status().value,'all');assert.equal(sort().value,'newest');assert.equal(cards().length,4);assert.doesNotMatch(f.raw,/Cálculo e inglês|Não consigo matemática/);
+ handle.dispose();
+});
+
+test('floating help never changes a private draft and is explicitly closed before workspace lock or disposal',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);
+ const ctx=vm.createContext({document:{createElement:t=>{const n=new Node(t);if(t==='dialog'){n.showModal=()=>{n.open=true};n.close=()=>{n.open=false;n.listeners.close?.()}}return n;}},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
+ button('Nova').click();input('phrase').value='Rascunho privado de teste';input('phrase').listeners.input();const raw=f.raw;
+ const toggle=find(root,n=>n.attrs['data-rs-help']==='phrase')[0],dialog=find(root,n=>n.className==='rs-context-guide')[0];toggle.click();assert.equal(dialog.open,true);assert.equal(handle.isDirty(),true);
+ button('×').click();assert.equal(dialog.open,false);assert.equal(input('phrase').value,'Rascunho privado de teste');assert.equal(f.raw,raw);assert.equal(handle.isDirty(),true);
+ toggle.click();assert.equal(dialog.open,true);handle.lock({force:true});assert.equal(dialog.open,false);assert.equal(dialog.hidden,true);assert.equal(toggle.attrs['aria-expanded'],'false');assert.doesNotMatch(root.textContent,/Rascunho privado/);assert.equal(f.raw,raw);
+ handle.dispose();
+});
+
+test('adaptive pages retain the original input nodes, reveal invalid fields and restore capacity on resize',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);
+ await f.bridge.update(d=>{for(let i=0;i<7;i++){const c=M.createCard();c.title='Ficha '+i;c.phrase='Crença fictícia '+i;d.cards.push(c);}});
+ let resize,detached=false,host,doc;
+ class LayoutNode extends Node{
+  constructor(t){super(t);this.style={};}
+  contains(n){return n===this||this.children.some(c=>c.contains(n));}
+  focus(){super.focus();doc.activeElement=this;}
+  get clientWidth(){return 840;}
+  get clientHeight(){return this===host?host.height:0;}
+  getBoundingClientRect(){
+   if(this.hidden)return {top:0,height:0};
+   if(this===host)return {top:0,height:host.height};
+   if(this.className==='rs-intro rs-records'){
+    const editor=find(this,n=>n.className?.includes('rs-edit-grid'))[0];
+    const list=find(this,n=>n.className==='rs-card-list'||n.className==='rs-library-list')[0];
+    return {top:35,height:editor?250+editor.getBoundingClientRect().height:170+(list?.getBoundingClientRect().height||0)};
+   }
+   if(this.className?.includes('rs-edit-grid'))return {top:0,height:Math.ceil(this.children.filter(c=>!c.hidden).length/2)*80};
+   if(this.className==='rs-card-list'||this.className==='rs-library-list')return {top:0,height:this.children.length*55};
+   return {top:0,height:this.className==='rs-card-list-row'||this.className==='rs-library-entry'?55:80};
+  }
+ }
+ doc={createElement:t=>new LayoutNode(t),activeElement:null};
+ const ctx=vm.createContext({document:doc,confirm:()=>true,OrbitarRessignificarModel:M,Date,getComputedStyle:()=>({paddingBottom:'0',rowGap:'6'}),ResizeObserver:class{constructor(fn){resize=fn}observe(){}disconnect(){detached=true}}});
+ for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ host=new LayoutNode('main');host.height=350;const handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge);
+ const rows=()=>find(host,n=>n.className==='rs-card-list-row');
+ const button=label=>find(host,n=>n.tagName==='button'&&n.textContent===label)[0];
+ const input=key=>find(host,n=>n.id==='rs-input-'+key)[0];
+ assert.equal(rows().length,2);button('Próximo').click();assert.equal(rows().length,2);
+ host.height=850;resize();assert.equal(rows().length,4);
+ button('Nova').click();const title=input('title'),phrase=input('phrase'),effect=input('effect');
+ host.height=405;resize();assert.equal(title.parent.hidden,false);assert.equal(phrase.parent.hidden,true);
+ title.value='Nova ficha';title.listeners.input();button('Próximo').click();assert.equal(phrase.parent.hidden,false);
+ phrase.value='Crença fictícia completa';phrase.listeners.input();button('Próximo').click();assert.equal(effect.parent.hidden,false);
+ effect.value='Impacto fictício';effect.listeners.input();
+ assert.equal(handle.isDirty(),true);host.height=850;resize();
+ assert.equal(input('title'),title);assert.equal(input('phrase'),phrase);assert.equal(input('effect'),effect);
+ assert.equal(title.parent.hidden,false);assert.equal(effect.parent.hidden,false);assert.equal(effect.value,'Impacto fictício');
+ host.height=405;resize();phrase.value='';phrase.listeners.input();button('Salvar').click();assert.equal(phrase.parent.hidden,false);assert.equal(handle.isDirty(),true);
+ phrase.value='Crença fictícia completa';phrase.listeners.input();button('Salvar').click();await settle(handle);
+ assert.equal(f.bridge.snapshot().cards.length,8);const card=f.bridge.snapshot().cards.find(c=>c.title==='Nova ficha');assert.equal(card.consequences,'Impacto fictício');assert.doesNotMatch(f.raw,/Impacto fictício/);
+ handle.dispose();assert.equal(detached,true);
+});
+
+test('original belief reader is separate and clears its private content when closed or locked',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(d=>{const c=M.createCard();c.title='Teste';c.phrase='0123456789'.repeat(90);d.cards.push(c);});
+ const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0];
+ find(root,n=>n.className==='rs-card-open')[0].click();button('Origem').click();
+ const reader=find(root,n=>n.className==='rs-context-guide rs-private-reference')[0];
+ const content=find(reader,n=>n.className==='rs-reference-text')[0];
+ assert.equal(reader.hidden,true);assert.equal(content.textContent,'');
+ button('Consultar crença limitante original').click();assert.equal(reader.hidden,false);assert.equal(content.textContent.length,300);
+ const next=find(reader,n=>n.tagName==='button'&&n.textContent==='Próximo')[0];next.click();assert.match(reader.textContent,/2 \/ 3/);
+ find(reader,n=>n.attrs['aria-label']==='Fechar crença original')[0].click();assert.equal(reader.hidden,true);assert.equal(content.textContent,'');
+ button('Consultar crença limitante original').click();handle.lock({force:true});assert.equal(find(root,n=>n.className==='rs-reference-text').length,0);
+ assert.doesNotMatch(root.textContent,/01234567890123456789/);
 });

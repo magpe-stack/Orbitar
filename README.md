@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.83**
+**Magpe Stack · Base funcional v1.19.86**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -14,7 +14,11 @@ Desbloqueie o cofre para entrar em **Fichas**, uma lista paginada das crenças l
 
 O menu interno mantém **Fichas**, **Biblioteca** e **Percurso** disponíveis, com **Bloquear** para fechar a área privada. A Biblioteca conserva sua pesquisa de evidências. O Percurso apresenta as seis etapas fictícias, também consultáveis com o cofre bloqueado. O seletor permanente de fichas foi removido do editor.
 
-Esta é a primeira de cinco revisões de interface: pesquisa e gerenciamento das fichas, janelas flutuantes de orientação, compactação e revisão final serão entregues nas próximas versões, antes da Reinterpretação. Os dados, o formato do cofre e a integração futura com XP permanecem inalterados.
+**Pesquisar e gerenciar:** em Fichas, digite palavras do título, da crença original, do contexto ou dos possíveis impactos. A busca aceita termos sem acentos e não distingue maiúsculas. Use Exibir para mostrar todas, ativas ou arquivadas, e Ordenar por atualização recente, antiga ou em ordem alfabética. Limpar restaura os filtros iniciais. A lista exibe até quatro fichas por página, conforme a área disponível. Você pode arquivar, reativar e excluir diretamente na lista; excluir exige confirmação e remove a ficha e seu histórico do cofre atual, sem apagar backups anteriores. A consulta fica somente em memória e os filtros são reiniciados ao bloquear o cofre.
+
+Os tutoriais, textos introdutórios e exemplos fictícios da interface do aplicativo ficam recolhidos por padrão: clique no botão **?** junto ao campo, aba ou comando para revelar a explicação. Isso vale também para a apresentação do Percurso. As mensagens operacionais e os avisos essenciais continuam visíveis quando necessários. A orientação abre em uma janela flutuante centralizada, com as cores do tema ativo, sem expandir o formulário nem reorganizar a página. Em telas ou janelas reduzidas, as partes Entenda, Como usar e Exemplo podem ser alternadas, sem barra de rolagem dentro da orientação. Feche pelo X ou pela tecla Esc; o foco volta ao botão de origem e o rascunho permanece como estava. Apenas uma orientação fica aberta por vez, e o bloqueio do cofre encerra a janela. O protótipo demonstrativo também utiliza diálogos flutuantes.
+
+Esta é a quarta de cinco revisões de interface. A altura útil disponível determina quantos campos, fichas ou evidências cabem por página. Nos editores, Anterior e Próximo alternam campos sem descartar o rascunho; Salvar grava a etapa completa. A crença original pode ser consultada em uma janela própria com X, Esc e páginas de leitura. A revisão final será entregue antes da Reinterpretação. O formato do cofre e a integração futura com XP permanecem inalterados.
 
 ### Que tipo de crença registrar?
 

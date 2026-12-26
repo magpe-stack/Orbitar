@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 9/25 · revisão visual 1/5 · v1.19.83 | Estado: navegação reorganizada**
+**Marco funcional 9/25 · revisão visual 4/5 · v1.19.86 | Estado: compactação adaptativa**
 
 ## Implementação entregue
 
@@ -46,3 +46,9 @@ Os testes executam Web Crypto de verdade no Node, não um cifrador simulado. Ver
 A etapa 9 consulta o domínio desbloqueado sem novos índices persistentes. Filtros e consultas são descartados ao bloquear ou sair da área. A reutilização é uma mutação atômica no envelope existente e cria um registro independente, não copia vínculos e não altera a origem. A exclusão confirmada remove apenas o registro selecionado do envelope atual; backups anteriores e cópias voluntárias não são apagados.
 
 A revisão visual 1 altera exclusivamente o roteamento interno: o cofre desbloqueado abre a lista de fichas; editor, Biblioteca e Percurso são vistas distintas. Navegações descartam rascunhos somente após confirmação, e Bloquear/sair invalida o acesso, remove a interface privada e reinicia a paginação. Nenhuma nova persistência, projeção externa ou crédito de XP foi acrescentado.
+
+Na revisão visual 2, pesquisas e filtros de fichas permanecem apenas em memória autenticada e são apagados ao bloquear ou sair. O gerenciamento usa as operações criptográficas anteriores: arquivamento reversível e exclusão confirmada por UUID, sem apagar cópias em arquivos de backup anteriores. A orientação do cofre fica recolhida, mas o aviso breve de inexistência de recuperação da frase-senha permanece visível na criação.
+
+Na revisão visual 3, as orientações usam diálogos com conteúdo educativo estático e independente dos valores da ficha. A abertura, a paginação e o fechamento não alteram os rascunhos nem os envelopes privados. A navegação, bloqueio, descarte e encerramento do diálogo de importação liberam a orientação antes de remover a vista; Escape fecha a orientação sem cancelar o formulário de importação subjacente.
+
+Na revisão visual 4, a paginação de campos muda apenas a visibilidade em memória. A consulta da crença original não é encaminhada ao catálogo de ajuda, nem a Dados, Orbit ou logs. A leitura é eliminada da interface ao bloquear o cofre.

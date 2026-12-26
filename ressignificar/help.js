@@ -11,14 +11,16 @@ const H={
  new:entry('Nova ficha','O ponto de partida é identificar uma crença limitante que pode estar dificultando escolhas ou objetivos.','Crie uma ficha para investigar uma crença limitante que você percebe como possível obstáculo.','“Não consigo manter uma rotina”.'),
  search:entry('Pesquisar','Investigações podem ser retomadas sem perder as demais.','Pesquise pelo título de uma ficha desbloqueada.','Digite “disciplina”.'),
  record:entry('Selecionar ficha','Uma crença pode reunir diferentes contextos e evidências.','Na lista de Fichas, clique no título para abrir o editor. Voltar retorna à lista sem concluir a crença.','Abra a ficha “Não consigo manter a disciplina”.'),
+ prevFields:entry('Anterior','Os campos são divididos para caber na janela.','Volte aos campos anteriores sem perder o rascunho.','Revise o título após escrever o contexto.'),
+ nextFields:entry('Próximo','A próxima página faz parte da mesma ficha.','Avance para os campos seguintes; salve a ficha inteira ao terminar.','Depois de registrar a crença, descreva seus impactos.'),
  prevList:entry('Anterior','A paginação evita listas muito longas.','Volte à página anterior da lista.','Da página 2, volte à página 1.'),
  nextList:entry('Próximo','A paginação mantém a lista compacta.','Avance para outras fichas, quando disponíveis.','Da página 1, avance à página 2.'),
- crença:entry('Crença limitante','Crenças limitantes são ideias ou interpretações sobre si e suas possibilidades, que podem ter se desenvolvido ao longo da vida e dificultar escolhas, ações ou objetivos. Não são necessariamente fatos nem a única causa das dificuldades.','Registre uma crença que você percebe como possível obstáculo, tal como costuma pensá-la. Não cadastre frases soltas, citações ou tarefas.','“Eu nunca termino o que começo” pode desencorajar o início de projetos; “comprar pão” é uma tarefa, não uma crença limitante.',true),
- origem:entry('Origem','Uma frase sobre si pode ter surgido em uma relação e contexto específicos. Não é preciso reconstruir lembranças.','Responda o que souber; deixe vazio ou escreva “Não sei”.','“Talvez tenha ouvido isso na escola”.',true),
- evidências:entry('Evidências','Experiências concretas podem ajudar a examinar interpretações, sem inventar ou selecionar somente fatos favoráveis.','Registre situações reais, recentes quando possível, e seus contextos.','Terminei uma tarefa mesmo com dificuldade.',true),
- reinterpretação:entry('Reinterpretação','Uma descrição contextualizada evita reduzir uma pessoa a um episódio.','Preserve os fatos e formule uma descrição específica, neutra ou realista.','“Adiei aquele trabalho durante uma semana difícil”.',true),
- experiências:entry('Experiências','Uma experiência voluntária pode informar a reflexão; seu resultado não mede seu valor.','Registre uma atividade simples que queira observar.','Organizar um documento, se desejar.'),
- evolução:entry('Evolução','Uma crença pode ser revisitada; a percepção não precisa mudar de forma linear.','Registre uma nova revisão ou consulte as anteriores.','“Hoje observei outras circunstâncias em que consegui agir”.'),
+ crença:entry('Crença limitante','Crenças limitantes são ideias ou interpretações sobre si e suas possibilidades, que podem ter se desenvolvido ao longo da vida e dificultar escolhas, ações ou objetivos. Não são necessariamente fatos nem a única causa das dificuldades.','Registre uma crença que você percebe como possível obstáculo, tal como costuma pensá-la. Não é um espaço para frases soltas, citações ou tarefas.','“Eu nunca termino nada.” Essa frase costuma aparecer quando abandono um projeto. Posso investigar o contexto sem me definir por ele. “Comprar pão” é uma tarefa, não uma crença limitante.',true),
+ origem:entry('Origem','Uma frase sobre si pode ter surgido em uma relação e contexto específicos. Não é preciso reconstruir lembranças.','Responda o que souber; deixe vazio ou escreva “Não sei”.','“Lembro de ouvir essa frase na escola. Não sei exatamente a idade. Talvez fosse uma reação a uma tarefa que não entreguei.”',true),
+ evidências:entry('Evidências','Experiências concretas podem ajudar a examinar interpretações, sem inventar ou selecionar somente fatos favoráveis.','Registre situações reais, recentes quando possível, e seus contextos.','Na semana passada, terminei um relatório em duas etapas, com uma lista curta de prioridades e tempo reservado.',true),
+ reinterpretação:entry('Reinterpretação','Uma descrição contextualizada evita reduzir uma pessoa a um episódio.','Preserve os fatos e formule uma descrição específica, neutra ou realista.','Em vez de “eu nunca termino nada”, escreva: “Adiei aquele projeto durante um período de sobrecarga. Em outras situações, consegui concluir tarefas.”',true),
+ experiências:entry('Experiências','Uma experiência voluntária pode informar a reflexão; seu resultado não mede seu valor.','Registre uma atividade simples que queira observar.','Dividir uma tarefa em duas partes, experimentar a primeira e registrar o que facilitou ou dificultou sua execução.'),
+ evolução:entry('Evolução','Uma crença pode ser revisitada; a percepção não precisa mudar de forma linear.','Registre uma nova revisão ou consulte as anteriores.','Hoje a frase ainda aparece em situações difíceis, mas consigo reconhecer que o padrão não é igual em todas elas.'),
  title:entry('Título','Um título curto ajuda a reencontrar a investigação.','Escolha um nome que descreva a ficha; ele não é um diagnóstico.','Disciplina em projetos pessoais.'),
  phrase:entry('Crença limitante original','A frase expressa uma crença limitante que você pode ter desenvolvido ao longo da vida, sobre suas capacidades, identidade ou possibilidades. Ela pode interferir em objetivos, mas não define quem você é.','Escreva a crença na forma em que aparece no seu pensamento, sem tentar mudá-la de imediato. Escolha uma crença que talvez esteja limitando sua vida ou seus objetivos, não uma frase qualquer.','“Não consigo aprender inglês” pode levar alguém a evitar estudar. Não é uma conclusão sobre a capacidade real dessa pessoa.',true),
  conviction:entry('Grau de convicção','O percentual é apenas uma percepção autodeclarada, não uma escala clínica.','Se fizer sentido, informe quanto acredita na frase agora. Pode desativar a medida.','60% representa uma crença parcial, sem julgamento.'),
@@ -72,29 +74,33 @@ const H={
  tag:entry('Etiquetas','Etiquetas ajudam a organizar, mas não são classificações psicológicas.','Quando disponível, escolha somente etiquetas adequadas à privacidade da ficha.','Usar uma categoria genérica como “Reflexões”.'),
  lock:entry('Bloquear','O bloqueio restringe o acesso ao conteúdo privado durante a sessão.','Bloqueie ao terminar ou antes de compartilhar a tela.','Bloquear a área antes de se afastar do computador.'),
  unlock:entry('Desbloquear','O conteúdo privado requer uma frase-senha própria, distinta do PIN geral.','Use sua frase-senha de Ressignificar; não a compartilhe.','Desbloquear a área para consultar uma ficha.'),
- passphrase:entry('Frase-senha','A proteção depende de um segredo forte e separado. Perder esse segredo pode tornar os arquivos inacessíveis.','Escolha uma frase-senha forte e mantenha-a em local seguro.','Usar palavras aleatórias geradas de forma segura, sem copiar um exemplo público.'),
+ passphrase:entry('Frase-senha','A proteção depende de um segredo forte e separado. Perder esse segredo pode tornar os arquivos inacessíveis.','Crie ou desbloqueie o cofre com uma frase-senha exclusiva de pelo menos 16 caracteres, não apenas números. Guarde-a em segurança: sem ela o conteúdo não pode ser recuperado.','Usar palavras aleatórias geradas de forma segura, sem copiar um exemplo público.'),
  reviewTime:entry('Horário da revisão','O horário deve refletir o instante real do registro ou uma revisão futura escolhida.','Informe o horário quando for necessário e conhecido.','Agendar uma revisão voluntária para sábado às 10h.'),
  timed:entry('Cronômetro','O tempo é facultativo e não estabelece a qualidade da reflexão.','Quando disponível, use o cronômetro somente se quiser medir o intervalo real.','Registrar uma reflexão sem cronômetro e sem inventar duração.'),
  filter:entry('Filtros','Filtros organizam a visualização e não alteram os registros.','Quando disponível, escolha uma condição para localizar as fichas que procura.','Mostrar apenas fichas ativas.'),
  changePassphrase:entry('Alterar frase-senha','Atualizar o segredo protege os futuros registros; backups antigos continuam com a frase-senha usada ao exportá-los.','Quando disponível, confirme a frase-senha atual e escolha uma nova.','Alterar o segredo depois de suspeitar que foi exposto.'),
- preview:entry('Percurso','Os seis exercícios podem ser conhecidos sem modificar as fichas.','Abra o percurso para consultar as etapas, orientações e exemplos fictícios.','Consulte Origem antes de decidir se deseja registrar uma investigação.'),
+ preview:entry('Percurso','Conheça as seis etapas por meio de exemplos fictícios. As abas reais Crença, Origem e Evidências estão em Fichas privadas; a Biblioteca consulta as evidências. As demais etapas e o XP ainda não foram liberados.','Escolha uma etapa e use o botão ? junto ao título ou aos campos para revelar teoria, instruções e exemplos. É uma ferramenta de reflexão pessoal, não substitui acompanhamento profissional.','Consulte Origem antes de decidir se deseja registrar uma investigação.'),
  back:entry('Voltar','Retornar à lista não conclui nem altera o conteúdo da investigação.','Volte às fichas; salve primeiro se tiver feito mudanças que deseja preservar.','Inspecionar o percurso e retornar à área de cadastro.'),
  passphraseRepeat:entry('Repetir frase-senha','A repetição ajuda a detectar erros de digitação antes da criação do cofre.','Digite a mesma frase-senha exclusiva no segundo campo.','Confira se os dois campos coincidem antes de criar.'),
  createVault:entry('Criar cofre','O armazenamento privado utiliza uma frase-senha própria e não depende do PIN geral.','Crie o cofre vazio e desbloqueie-o para começar; mantenha sua frase-senha guardada.','Criar um cofre antes de escrever a primeira crença.'),
  restoreArchive:entry('Reativar','Arquivar e reativar são escolhas de organização, não avaliações sobre a crença.','Reative uma ficha arquivada para retomá-la.','Retomar uma investigação que estava guardada.'),
- originTab:entry('Origem','A investigação da origem situa a frase em uma relação, circunstância e momento possíveis, sem afirmar que uma lembrança é exata.','Salve primeiro a crença original. Depois abra Origem e responda as quatro perguntas apenas quando fizer sentido.','“Lembro de um comentário na escola, mas não sei quem disse primeiro”.',true),
+ originTab:entry('Origem','A investigação da origem situa a frase em uma relação, circunstância e momento possíveis, sem afirmar que uma lembrança é exata.','Salve primeiro a crença original; responda às quatro perguntas sem buscar culpados ou forçar lembranças. Pode deixá-las em branco ou selecionar Não sei.','“Lembro de um comentário na escola, mas não sei quem disse primeiro”.',true),
  originState:entry('Estado da resposta','Não lembrar é diferente de não ter respondido. Uma investigação não exige certeza nem preenchimento completo.','Escolha Sem resposta para deixar em branco, Não sei para registrar incerteza ou Responder para escrever o que lembra.','Marque Não sei quando não conhecer sua idade naquele momento; não invente uma idade.',true),
  saveOrigin:entry('Salvar origem','Salvar uma resposta preserva a investigação e suas incertezas; não confirma uma lembrança como fato nem conclui a crença.','Confira as quatro respostas e grave a ficha. Respostas em branco e Não sei são válidas.','Registre uma situação lembrada e deixe a intenção da outra pessoa como Não sei.'),
+ cardSearch:entry('Pesquisar fichas','Uma crença limitante pode ser retomada sem consultar todas as investigações. A busca é local e não classifica a pessoa.','Digite palavras do título, da crença original, do contexto ou dos possíveis impactos. Acentos e maiúsculas não alteram a busca.','Digite “projetos disciplina” para encontrar fichas com esses termos.'),
+ cardStatus:entry('Exibir fichas','Arquivar ajuda a organizar as investigações, mas não significa que uma crença foi superada.','Escolha Todas, Ativas ou Arquivadas. A seleção não modifica os registros.','Escolha Arquivadas para localizar uma investigação que deseja retomar.'),
+ cardSort:entry('Ordenar fichas','A ordem de exibição não indica importância, verdade ou intensidade da crença limitante.','Ordene por atualização mais recente, mais antiga ou pelo título em ordem alfabética.','Use a ordem alfabética para localizar rapidamente uma ficha.'),
+ clearCardFilters:entry('Limpar filtros','A pesquisa e os filtros apenas alteram a lista visível; não modificam nem excluem crenças.','Clique em Limpar para voltar à busca vazia, todas as fichas e ordem de atualização recente.','Após pesquisar “inglês”, limpe os filtros para consultar toda a lista.'),
  library:entry('Biblioteca de evidências','Uma crença limitante pode ser investigada à luz de diferentes acontecimentos reais, e um mesmo fato pode ser pertinente a mais de uma crença.','Consulte os registros privados de todas as fichas sem precisar criar uma nova crença.','Encontre uma tarefa concluída que ajude a questionar a ideia de que nunca termina nada.'),
  librarySearch:entry('Pesquisar evidências','Buscar contextos concretos ajuda a reencontrar fatos sem depender de lembranças seletivas.','Digite palavras do acontecimento, local, circunstâncias ou da crença, com ou sem acentos.','Busque “relatório concluído”.'),
  libraryScope:entry('Filtrar por ficha','A investigação de cada crença tem um contexto próprio; separar os registros evita conclusões genéricas.','Escolha uma ficha específica, inclusive arquivada, ou mantenha Todas as crenças.','Consulte apenas as evidências de “Nunca termino nada”.'),
  librarySort:entry('Ordenação','A ordem do registro não demonstra força ou valor de uma evidência. A data do acontecimento pode ser diferente da data do registro.','Escolha registros mais recentes ou mais antigos, sem alterar os fatos.','Retorne à primeira evidência que registrou.'),
  libraryTarget:entry('Copiar para outra ficha','Um fato pode ajudar a questionar duas crenças diferentes, desde que seja pertinente a ambas.','Selecione uma ficha ativa distinta da origem e confirme a reutilização.','Uma apresentação concluída pode ser pertinente a “Não termino nada” e “Não consigo apresentar ideias”.'),
  libraryOpen:entry('Abrir evidência','Os detalhes contextualizam o acontecimento e evitam transformar um episódio em rótulo absoluto.','Abra o registro na ficha de origem para consultar os campos ou editar.','Leia as circunstâncias em que uma tarefa foi concluída.'),
- libraryCopy:entry('Reutilizar evidência','Uma evidência real não precisa ser recontada como se fosse um acontecimento novo, mas pode contribuir para outra investigação.','Escolha outro destino e confirme. A cópia ganha identificação e horário próprios; a data do fato é preservada.','Copie um acontecimento ocorrido em dezembro para outra crença relevante.'),
+ libraryCopy:entry('Reutilizar evidência','Uma evidência real não precisa ser recontada como se fosse um acontecimento novo, mas pode contribuir para outra investigação.','Escolha outro destino e confirme. A cópia ganha identificação e horário próprios; preserva a data do fato e não gera XP nesta etapa.','Copie um acontecimento ocorrido em dezembro para outra crença relevante.'),
  deleteEvidence:entry('Excluir evidência','A exclusão organiza o registro privado; não muda o que aconteceu nem torna a crença mais verdadeira.','Confirme somente se quiser retirar o registro da ficha. Cópias em outras fichas e backups anteriores permanecem.','Exclua um registro duplicado, mantendo o outro se desejar.'),
- evidenceTab:entry('Evidências','Reunir acontecimentos reais que contrariem parcialmente uma crença limitante permite considerar mais informações, sem negar dificuldades.','Selecione uma crença já salva e registre uma situação concreta, sem inventar lembranças.','Para “não termino nada”, descreva uma tarefa que realmente concluiu.',true),
- saveEvidence:entry('Salvar evidência','Guardar um fato contextualizado permite voltar a ele posteriormente; não prova que uma crença seja falsa e não exige que a convicção diminua.','Confira o acontecimento e seus detalhes. Se não souber a data exata, deixe-a vazia.','Salvar uma tarefa concluída na última semana e o que ajudou, mesmo sem a data exata.'),
+ evidenceTab:entry('Evidências','Reunir acontecimentos reais que contrariem parcialmente uma crença limitante permite considerar mais informações, sem negar dificuldades.','Salve a crença original primeiro. Registre um acontecimento real que a contrarie, ao menos parcialmente, sem inventar nem exagerar lembranças.','Para “não termino nada”, descreva uma tarefa que realmente concluiu.',true),
+ saveEvidence:entry('Salvar evidência','Guardar um fato contextualizado permite voltar a ele posteriormente; não prova que uma crença seja falsa e não exige que a convicção diminua.','Confira o acontecimento e seus detalhes. A data do registro é automática; se não souber a data do fato, deixe-a vazia.','Salvar uma tarefa concluída na última semana e o que ajudou, mesmo sem a data exata.'),
 };
 
 const ranges=Object.freeze({
@@ -105,37 +111,69 @@ const ranges=Object.freeze({
 for(const [key,value] of Object.entries(H)){value.reference=value.source?'Vídeo indicado · '+(ranges[key]||'14:29–20:47')+' (conforme resumo fornecido)':null;Object.freeze(value);}
 Object.freeze(H);
 function get(key){if(!Object.prototype.hasOwnProperty.call(H,key))throw new Error('Orientação não catalogada: '+key);return H[key];}
-let serial=0;
+let serial=0,currentWindow=null;
 function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n;}
 function createGuide(scope,host){
  const id='rs-help-'+(++serial),titleId=id+'-title';
- const guide=node('section',null,host,'rs-context-guide');guide.id=id;guide.setAttribute('role','region');guide.setAttribute('aria-labelledby',titleId);guide.hidden=true;
+ // Native top layer keeps the help independent of the workspace's scroll and stacking contexts.
+ const guide=node('dialog',null,host,'rs-context-guide');guide.id=id;guide.setAttribute('role','dialog');guide.setAttribute('aria-modal','true');guide.setAttribute('aria-labelledby',titleId);guide.hidden=true;
  const header=node('div',null,guide,'rs-help-head'),title=node('strong','Orientação',header);title.id=titleId;
- const closeButton=node('button','×',header,'rs-help-close');closeButton.type='button';closeButton.setAttribute('aria-label','Fechar orientação');closeButton.title='Fechar orientação';
+ const closeButton=node('button','×',header,'rs-help-close');closeButton.type='button';closeButton.autofocus=true;closeButton.setAttribute('aria-label','Fechar orientação');closeButton.title='Fechar orientação';
  const content=node('div',null,guide,'rs-help-body');content.setAttribute('aria-live','polite');
- let active=null,defaultContent=null;
+ const pager=node('div',null,guide,'rs-help-pages');pager.setAttribute('role','group');pager.setAttribute('aria-label','Partes da orientação');
+ let active=null,defaultContent=null,parts=[],page=0,disposed=false;
+ const labels=['Entenda','Como usar','Exemplo fictício'];
+ const pages=labels.map((label,i)=>{
+  const b=node('button',i===2?'Exemplo':label,pager,'rs-help-page');b.type='button';b.setAttribute('aria-controls',id+'-part-'+i);b.setAttribute('aria-label',label);b.addEventListener('click',()=>showPart(i));return b;
+ });
+ function showPart(index){
+  page=Math.min(labels.length-1,Math.max(0,index));parts.forEach((part,i)=>part.setAttribute('data-active',String(i===page)));pages.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===page));b.classList.toggle('active',i===page);});
+ }
  function release(){if(active){active.setAttribute('aria-expanded','false');active.textContent='?';active.classList.remove('rs-help-active');active=null;}}
  function close(returnFocus=false){
-  const previous=active;release();guide.hidden=true;if(defaultContent)defaultContent.hidden=false;
-  if(returnFocus&&previous)previous.focus();
+  const previous=active;release();if(currentWindow===controller)currentWindow=null;
+  if(guide.open&&typeof guide.close==='function')guide.close();
+  else guide.removeAttribute?.('open');
+  guide.hidden=true;
+  if(defaultContent)defaultContent.hidden=false;
+  if(returnFocus&&previous&&previous.isConnected!==false)previous.focus({preventScroll:true});
  }
- function section(label,text,parent){const part=node('div',null,parent,'rs-help-part');node('strong',label,part);node('p',text,part);return part;}
+ function section(label,text,parent,index){
+  const part=node('section',null,parent,'rs-help-part');part.id=id+'-part-'+index;
+  node('strong',label,part);node('p',text,part);return part;
+ }
  function open(key,trigger){
-  if(active===trigger){close();return;}
-  const h=get(key);release();active=trigger;active.setAttribute('aria-expanded','true');active.textContent='−';active.classList.add('rs-help-active');
-  title.textContent='Orientação · '+h.label;if(defaultContent)defaultContent.hidden=true;guide.hidden=false;content.replaceChildren();
-  section('Entenda',h.theory,content);section('Como usar',h.how,content);section('Exemplo fictício',h.example,content);
-  if(h.reference)node('p',h.reference,content,'rs-help-reference');
+  if(disposed)return;
+  if(active===trigger){close(true);return;}
+  const h=get(key);
+  if(currentWindow&&currentWindow!==controller)currentWindow.close();
+  release();active=trigger;currentWindow=controller;active.setAttribute('aria-expanded','true');active.textContent='−';active.classList.add('rs-help-active');
+  title.textContent='Orientação · '+h.label;if(defaultContent)defaultContent.hidden=true;content.replaceChildren();
+  parts=[section(labels[0],h.theory,content,0),section(labels[1],h.how,content,1),section(labels[2],h.example,content,2)];
+  if(h.reference)node('p',h.reference,content,'rs-help-reference');showPart(0);
+  guide.hidden=false;
+  if(!guide.open){
+   if(typeof guide.showModal==='function'){
+    try{guide.showModal();}catch{guide.setAttribute('open','');}
+   }else guide.setAttribute('open','');
+  }
+  closeButton.focus({preventScroll:true});
  }
  function attach(parent,key,label){
   const h=get(key),b=node('button','?',parent,'rs-help-toggle');b.type='button';
   b.setAttribute('data-rs-help',key);b.setAttribute('aria-label','Orientação: '+(label||h.label));b.title='Orientação: '+(label||h.label);
-  b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',id);b.addEventListener('click',()=>open(key,b));return b;
+  b.setAttribute('aria-expanded','false');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls',id);b.addEventListener('click',()=>open(key,b));return b;
  }
  function setDefault(el){close();defaultContent=el;if(el)el.hidden=false;}
+ function onEscape(ev){if(ev.key==='Escape'&&active){ev.preventDefault();ev.stopPropagation();close(true);}}
  closeButton.addEventListener('click',()=>close(true));
- scope.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&active){ev.preventDefault();ev.stopPropagation();close(true);}});
- return Object.freeze({attach,close,setDefault,element:guide,get active(){return active;}});
+ // Escape is intercepted even when the dialog is nested in the backup password dialog.
+ guide.addEventListener('cancel',ev=>{ev.preventDefault();ev.stopPropagation();close(true);});
+ guide.addEventListener('close',()=>{if(!guide.open&&active)close(true);});
+ scope.addEventListener('keydown',onEscape);
+ function destroy(){if(disposed)return;disposed=true;close();scope.removeEventListener?.('keydown',onEscape);}
+ const controller=Object.freeze({attach,close,setDefault,destroy,element:guide,get active(){return active;}});
+ return controller;
 }
 const api=Object.freeze({catalog:H,get,createGuide});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.OrbitarRessignificarHelp=api;

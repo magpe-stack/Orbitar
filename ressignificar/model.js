@@ -26,6 +26,19 @@
  function createCard(now=Date.now()){timestamp(now);return {id:newId(),title:'Nova crença',phrase:'',context:'',emotions:'',consequences:'',conviction:null,createdAt:now,updatedAt:now,archivedAt:null,tagIds:[],origin:Object.fromEntries(ORIGIN_KEYS.map(k=>[k,{state:'unanswered',text:''}])),evidences:[],interpretations:[],experiences:[],sessions:[],reviews:[]};}
  function createEvidence(now=Date.now()){timestamp(now);return {id:newId(),recordedAt:now,factDate:null,fact:'',place:'',behavior:'',conditions:'',link:null};}
  // The library is a projection of the authenticated domain, never a second store.
+ function listCards(domain,{query='',status='all',sort='newest'}={}){
+  const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const words=normalize(query).trim().split(/\s+/).filter(Boolean);
+  const cards=domain.cards.filter(c=>{
+   if(status==='active'&&c.archivedAt!==null||status==='archived'&&c.archivedAt===null)return false;
+   const searchable=normalize([c.title,c.phrase,c.context,c.consequences].join(' '));
+   return words.every(w=>searchable.includes(w));
+  });
+  return cards.sort((a,b)=>{
+   if(sort==='alphabetical')return a.title.localeCompare(b.title,'pt-BR',{sensitivity:'base'})||a.id.localeCompare(b.id);
+   return (sort==='oldest'?1:-1)*(a.updatedAt-b.updatedAt)||a.id.localeCompare(b.id);
+  });
+ }
  function listEvidence(domain,{query='',cardId='',sort='newest'}={}){
   const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const words=normalize(query).trim().split(/\s+/).filter(Boolean);
@@ -115,5 +128,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listEvidence,copyEvidence,removeEvidence,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listCards,listEvidence,copyEvidence,removeEvidence,createSession,transition,validate,dateOnly});
 });

@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.83",
-  "estado": "navegacao-privada-reorganizada",
+  "versaoMarco": "1.19.86",
+  "estado": "compactacao-adaptativa",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -559,19 +559,19 @@
         "etapa": 2,
         "versao": "1.19.84",
         "entrega": "Pesquisa e gerenciamento de fichas",
-        "estado": "planejado"
+        "estado": "concluido"
       },
       {
         "etapa": 3,
         "versao": "1.19.85",
         "entrega": "Orientações flutuantes",
-        "estado": "planejado"
+        "estado": "concluido"
       },
       {
         "etapa": 4,
         "versao": "1.19.86",
         "entrega": "Compactação sem rolagem",
-        "estado": "planejado"
+        "estado": "concluido"
       },
       {
         "etapa": 5,
@@ -582,6 +582,43 @@
     ],
     "dadosReaisLiberados": true,
     "xpLiberado": false,
-    "testeBrowserReal": false
+    "testeBrowserReal": false,
+    "implementacao2": {
+      "funcionalidades": [
+        "pesquisa local por título, crença, contexto e possíveis impactos",
+        "filtro por arquivamento",
+        "ordenação e limpeza",
+        "gerenciamento por ficha",
+        "tutoriais nativos recolhidos, inclusive exemplos do Percurso"
+      ],
+      "schemaInterno": 1,
+      "xpLiberado": false,
+      "testeBrowserReal": false
+    },
+    "implementacao3": {
+      "funcionalidades": [
+        "dialog nativo na camada superior",
+        "fechamento X e Escape com devolução de foco",
+        "uma orientação por vez",
+        "partes alternadas em viewport reduzido",
+        "limpeza no bloqueio e descarte",
+        "protótipo com janela flutuante"
+      ],
+      "schemaInterno": 1,
+      "xpLiberado": false,
+      "testeBrowserReal": false
+    },
+    "implementacao4": {
+      "funcionalidades": [
+        "medição do espaço útil",
+        "paginação adaptativa das listas e editores",
+        "preservação dos rascunhos",
+        "revelação de campos inválidos",
+        "consulta privada paginada da crença original"
+      ],
+      "schemaInterno": 1,
+      "xpLiberado": false,
+      "testeBrowserReal": false
+    }
   }
 }
