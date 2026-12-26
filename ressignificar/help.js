@@ -5,12 +5,12 @@ const entry=(label,theory,how,example,source=false)=>({label,theory,how,example,
 const H={
  theme:entry('Tema','A interface deve acompanhar as preferências visuais do usuário.','Altere a paleta; nenhum registro é afetado.','Jade utiliza os tons verdes do Orbitar.'),
  dark:entry('Aparência','O modo claro ou escuro é uma preferência visual, não uma categoria de reflexão.','Clique para alternar o modo.','Use o modo escuro se preferir uma superfície mais escura.'),
- fichas:entry('Fichas','Cada crença é uma investigação independente, que pode ser retomada.','Clique no título da ficha na lista lateral ou em Nova para cadastrar outra crença.','Escolha “Não concluo nada” na lista de crenças.'),
+ fichas:entry('Fichas','Cada crença é uma investigação independente, que pode ser retomada.','Na Biblioteca, escolha Crenças e clique no título; Nova abre uma ficha vazia.','Escolha “Não concluo nada” na lista de crenças.'),
  meudia:entry('Meu Dia','O diário descreve atividades reais com horário, sem supor duração.','Consulte a demonstração cronológica com títulos genéricos.','09:12 · Ressignificar · Revisão.'),
  dados:entry('Ressignificações','A visão de dados organiza registros e não avalia saúde mental.','Consulte as contagens e o histórico ilustrativos.','3 fichas, 2 sessões registradas.'),
  new:entry('Nova ficha','O ponto de partida é identificar uma crença limitante que pode estar dificultando escolhas ou objetivos.','Crie uma ficha para investigar uma crença limitante que você percebe como possível obstáculo.','“Não consigo manter uma rotina”.'),
  search:entry('Pesquisar','Investigações podem ser retomadas sem perder as demais.','Pesquise pelo título de uma ficha desbloqueada.','Digite “disciplina”.'),
- record:entry('Selecionar ficha','Uma crença pode reunir diferentes contextos e evidências.','Na lista lateral de Fichas, clique no título para editar à direita. Em janela estreita, Voltar retorna à lista.','Abra a ficha “Não consigo manter a disciplina”.'),
+ record:entry('Selecionar ficha','Uma crença pode reunir diferentes contextos e evidências.','Na Biblioteca, escolha Crenças e clique no título para abrir a ficha em toda a área. Voltar retorna à Biblioteca.','Abra a ficha “Não consigo manter a disciplina”.'),
  prevFields:entry('Anterior','Os exercícios são organizados em grupos de campos.','Volte aos campos anteriores sem perder o rascunho.','Revise o título após escrever o contexto.'),
  nextFields:entry('Próximo','O próximo grupo faz parte da mesma etapa.','Avance para os campos seguintes; salve a ficha inteira ao terminar.','Depois de registrar a crença, descreva seus impactos.'),
  prevList:entry('Anterior','A paginação evita listas muito longas.','Volte à página anterior da lista.','Da página 2, volte à página 1.'),
@@ -91,7 +91,7 @@ const H={
  timed:entry('Cronômetro','O tempo é facultativo e não estabelece a qualidade da reflexão.','Quando disponível, use o cronômetro somente se quiser medir o intervalo real.','Registrar uma reflexão sem cronômetro e sem inventar duração.'),
  filter:entry('Filtros','Filtros organizam a visualização e não alteram os registros.','Quando disponível, escolha uma condição para localizar as fichas que procura.','Mostrar apenas fichas ativas.'),
  changePassphrase:entry('Alterar frase-senha','Atualizar o segredo protege os futuros registros; backups antigos continuam com a frase-senha usada ao exportá-los.','Quando disponível, confirme a frase-senha atual e escolha uma nova.','Alterar o segredo depois de suspeitar que foi exposto.'),
- preview:entry('Percurso','Conheça as seis etapas por meio de exemplos fictícios. As seis abas reais Crença, Origem, Evidências, Reinterpretação, Experiências e Evolução estão em Fichas privadas; a Biblioteca consulta as evidências. A integração com Dados, lembretes e XP ainda não foi liberada.','Escolha uma etapa e use o botão ? junto ao título ou aos campos para revelar teoria, instruções e exemplos. É uma ferramenta de reflexão pessoal, não substitui acompanhamento profissional.','Consulte Origem antes de decidir se deseja registrar uma investigação.'),
+ preview:entry('Percurso','Conheça as seis etapas por meio de exemplos fictícios. As seis abas reais Crença, Origem, Evidências, Reinterpretação, Experiências e Evolução estão nas fichas privadas que você abre pela Biblioteca ou pelo botão Nova. A integração com Dados, lembretes e XP ainda não foi liberada.','Escolha uma etapa e use o botão ? junto ao título ou aos campos para revelar teoria, instruções e exemplos. É uma ferramenta de reflexão pessoal, não substitui acompanhamento profissional.','Consulte Origem antes de decidir se deseja registrar uma investigação.'),
  back:entry('Voltar','Retornar à lista não conclui nem altera o conteúdo da investigação.','Volte às fichas; salve primeiro se tiver feito mudanças que deseja preservar.','Inspecionar o percurso e retornar à área de cadastro.'),
  passphraseRepeat:entry('Repetir frase-senha','A repetição ajuda a detectar erros de digitação antes da criação do cofre.','Digite a mesma frase-senha exclusiva no segundo campo.','Confira se os dois campos coincidem antes de criar.'),
  createVault:entry('Criar cofre','O armazenamento privado utiliza uma frase-senha própria e não depende do PIN geral.','Crie o cofre vazio e desbloqueie-o para começar; mantenha sua frase-senha guardada.','Criar um cofre antes de escrever a primeira crença.'),
@@ -103,7 +103,9 @@ const H={
  cardStatus:entry('Exibir fichas','Arquivar ajuda a organizar as investigações, mas não significa que uma crença foi superada.','Escolha Todas, Ativas ou Arquivadas. A seleção não modifica os registros.','Escolha Arquivadas para localizar uma investigação que deseja retomar.'),
  cardSort:entry('Ordenar fichas','A ordem de exibição não indica importância, verdade ou intensidade da crença limitante.','Ordene por atualização mais recente, mais antiga ou pelo título em ordem alfabética.','Use a ordem alfabética para localizar rapidamente uma ficha.'),
  clearCardFilters:entry('Limpar filtros','A pesquisa e os filtros apenas alteram a lista visível; não modificam nem excluem crenças.','Clique em Limpar para voltar à busca vazia, todas as fichas e ordem de atualização recente.','Após pesquisar “inglês”, limpe os filtros para consultar toda a lista.'),
- library:entry('Biblioteca de evidências','Uma crença limitante pode ser investigada à luz de diferentes acontecimentos reais, e um mesmo fato pode ser pertinente a mais de uma crença.','Consulte os registros privados de todas as fichas sem precisar criar uma nova crença.','Encontre uma tarefa concluída que ajude a questionar a ideia de que nunca termina nada.'),
+ library:entry('Biblioteca','Cada investigação pode reunir crenças e acontecimentos que ajudam a contextualizá-las.','Abra Crenças para pesquisar as fichas privadas ou Evidências para consultar os fatos de todas as fichas. A Biblioteca é a página inicial após desbloquear.','Pesquise uma crença sobre disciplina ou uma evidência de uma tarefa concluída.'),
+ libraryCards:entry('Crenças','A busca reúne as investigações particulares já registradas, sem avaliar o usuário.','Pesquise títulos e contextos ou abra os filtros; clique no resultado para abrir a ficha completa.','Encontre uma crença sobre organização pessoal.'),
+ libraryEvidence:entry('Evidências','Um mesmo acontecimento real pode ajudar a examinar mais de uma crença.','Consulte, abra, reutilize ou exclua evidências de todas as fichas; a busca pode considerar o título da crença e os detalhes do fato.','Localize um relatório concluído que possa ajudar a investigar uma crença limitante.'),
  librarySearch:entry('Pesquisar evidências','Buscar contextos concretos ajuda a reencontrar fatos sem depender de lembranças seletivas.','Digite palavras do acontecimento, local, circunstâncias ou da crença, com ou sem acentos.','Busque “relatório concluído”.'),
  libraryScope:entry('Filtrar por ficha','A investigação de cada crença tem um contexto próprio; separar os registros evita conclusões genéricas.','Escolha uma ficha específica, inclusive arquivada, ou mantenha Todas as crenças.','Consulte apenas as evidências de “Nunca termino nada”.'),
  librarySort:entry('Ordenação','A ordem do registro não demonstra força ou valor de uma evidência. A data do acontecimento pode ser diferente da data do registro.','Escolha registros mais recentes ou mais antigos, sem alterar os fatos.','Retorne à primeira evidência que registrou.'),
@@ -137,7 +139,7 @@ function createGuide(scope,host){
  const closeButton=node('button','×',header,'rs-help-close');closeButton.type='button';closeButton.autofocus=true;closeButton.setAttribute('aria-label','Fechar orientação');closeButton.title='Fechar orientação';
  const content=node('div',null,guide,'rs-help-body');content.setAttribute('aria-live','polite');
  const pager=node('div',null,guide,'rs-help-pages');pager.setAttribute('role','group');pager.setAttribute('aria-label','Partes da orientação');
- let active=null,defaultContent=null,parts=[],page=0,disposed=false;
+ let active=null,activeToggle=false,defaultContent=null,parts=[],page=0,disposed=false;
  const labels=['Entenda','Como usar','Exemplo fictício'];
  const pages=labels.map((label,i)=>{
   const b=node('button',i===2?'Exemplo':label,pager,'rs-help-page');b.type='button';b.setAttribute('aria-controls',id+'-part-'+i);b.setAttribute('aria-label',label);b.addEventListener('click',()=>showPart(i));return b;
@@ -145,7 +147,7 @@ function createGuide(scope,host){
  function showPart(index){
   page=Math.min(labels.length-1,Math.max(0,index));parts.forEach((part,i)=>part.setAttribute('data-active',String(i===page)));pages.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===page));b.classList.toggle('active',i===page);});
  }
- function release(){if(active){active.setAttribute('aria-expanded','false');active.textContent='?';active.classList.remove('rs-help-active');active=null;}}
+ function release(){if(active){active.setAttribute('aria-expanded','false');if(activeToggle){active.textContent='?';active.classList.remove('rs-help-active');}active=null;activeToggle=false;}}
  function close(returnFocus=false){
   const previous=active;release();if(currentWindow===controller)currentWindow=null;
   if(guide.open&&typeof guide.close==='function')guide.close();
@@ -158,16 +160,16 @@ function createGuide(scope,host){
   const part=node('section',null,parent,'rs-help-part');part.id=id+'-part-'+index;
   node('strong',label,part);node('p',text,part);return part;
  }
- function open(key,trigger){
+ function open(key,trigger,toggle=true){
   if(disposed)return;
   if(active===trigger){close(true);return;}
   const h=get(key);
   if(currentWindow&&currentWindow!==controller)currentWindow.close();
-  release();active=trigger;currentWindow=controller;active.setAttribute('aria-expanded','true');active.textContent='−';active.classList.add('rs-help-active');
+  release();active=trigger;activeToggle=toggle;currentWindow=controller;active.setAttribute('aria-expanded','true');if(toggle){active.textContent='−';active.classList.add('rs-help-active');}
   title.textContent='Orientação · '+h.label;if(defaultContent)defaultContent.hidden=true;content.replaceChildren();
   parts=[section(labels[0],h.theory,content,0),section(labels[1],h.how,content,1),section(labels[2],h.example,content,2)];
   if(h.reference)node('p',h.reference,content,'rs-help-reference');
-  if(key==='source')node('p','<https://www.youtube.com/watch?v=b4XEHUTnI4w>',content,'rs-help-reference rs-help-source-address');showPart(0);
+  if(key==='source')node('p','<https://www.youtube.com/watch?v=b4XEHUTnI4w>',parts[1],'rs-help-source-address');showPart(0);
   guide.hidden=false;
   if(!guide.open){
    if(typeof guide.showModal==='function'){

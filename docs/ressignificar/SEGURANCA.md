@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 12/25 · revisão visual 5/5 · v1.19.90 | Estado: revisões privadas**
+**Marco funcional 12/25 · refinamento de navegação · v1.19.91 | Estado: biblioteca unificada**
 
 ## Implementação entregue
 
@@ -16,6 +16,8 @@ A etapa 8 utiliza o mesmo schema e cofre para registros de evidências: UUID pr�
 A etapa 11 permite editar e excluir experiências voluntárias armazenadas no cofre, com descrição, referência opcional ao ID da ação existente, data de revisão facultativa e observação. A data de gravação é automática; não representa o momento real do acontecimento. O vínculo é unidirecional e não concede XP, não altera a ação relacionada nem envia texto ao Orbit. A extensão opcional `experiences[].reviewDate` preserva leitura de backups anteriores; backups novos com esse campo exigem a versão atual.
 
 A etapa 12 registra uma revisão e uma sessão de revisão concluída sem duração, atomicamente, no mesmo cofre. A data/hora da gravação é real; cada sessão tem identificador e token de XP próprios, ainda sem crédito no jogo. Corrigir a revisão conserva identidade, token e instante; excluir remove ambos os registros na mesma transação. Convicção anterior/atual é opcional e não modifica a convicção da ficha original. A data de próxima revisão é opcional, sem lembretes nesta etapa. Nenhuma alteração no formato de backup ou transmissão de conteúdos privados.
+
+Na v1.19.91 a Biblioteca passou a ser a entrada da área desbloqueada, com Crenças e Evidências consultadas no mesmo espaço. Nova abre diretamente o editor; o retorno conserva apenas em memória a busca e os filtros, apagados ao bloquear. A mudança não altera o domínio nem o envelope criptografado.
 
 ## Segredo distinto do PIN
 

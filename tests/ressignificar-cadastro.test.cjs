@@ -104,10 +104,10 @@ test('Origem drafts are isolated per card, confirmation preserves edits on cance
  const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(d=>{add(d);const c=M.createCard();c.title='Outra crença fictícia';c.phrase='Outro exemplo';d.cards.push(c);});
  let answer=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>answer,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge),ids=f.bridge.snapshot().cards.map(c=>c.id);
- const button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0],choose=id=>{if(input('phrase')||input('who'))button('Fichas').click();const entry=find(root,n=>n.id==='rs-card-'+id)[0];if(entry)entry.click();};
+ const button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0],choose=id=>{if(input('phrase')||input('who'))button('Biblioteca').click();const entry=find(root,n=>n.id==='rs-card-'+id)[0];if(entry)entry.click();};
  choose(ids[0]);button('Origem').click();input('who').value='Resposta não salva';input('who').listeners.input();
  button('Crença').click();assert.equal(input('who').value,'Resposta não salva');assert.equal(handle.isDirty(),true);
- choose(ids[1]);assert.equal(find(root,n=>n.id==='rs-card-'+ids[1])[0].attrs['aria-pressed'],'false');assert.equal(input('who').value,'Resposta não salva');
+ choose(ids[1]);assert.equal(find(root,n=>n.id==='rs-card-'+ids[1]).length,0);assert.equal(input('who').value,'Resposta não salva');
  const old=f.raw;f.setFail(true);button('Salvar').click();await settle(handle);assert.equal(f.raw,old);assert.equal(f.bridge.snapshot().cards[0].origin.who.state,'unanswered');assert.equal(input('who').value,'Resposta não salva');assert.equal(handle.isDirty(),true);
  f.setFail(false);answer=true;choose(ids[1]);button('Origem').click();assert.equal(input('who').value,'');assert.equal(handle.isDirty(),false);
  const state=find(root,n=>n.id==='rs-origin-state-intent')[0];state.value='answered';state.listeners.change();button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[1].origin.intent.state,'unanswered');assert.equal(handle.isDirty(),false);
@@ -148,7 +148,7 @@ test('evidence library is local, paginated, searchable, can open origins and cop
  let consent=true;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge),ids=f.bridge.snapshot().cards.map(c=>c.id);
  const buttons=label=>find(root,n=>n.tagName==='button'&&n.textContent===label),button=label=>buttons(label)[0],get=id=>find(root,n=>n.id===id)[0],entries=()=>find(root,n=>n.className==='rs-library-entry');
- button('Biblioteca').click();assert.equal(entries().length,3);assert.match(root.textContent,/6 evidência\(s\) encontrada\(s\)/);assert.match(entries()[0].textContent,/Ficha arquivada/);
+ button('Evidências').click();assert.equal(entries().length,3);assert.match(root.textContent,/6 evidência\(s\) encontrada\(s\)/);assert.match(entries()[0].textContent,/Ficha arquivada/);
  button('Próximo').click();assert.equal(entries().length,3);assert.match(root.textContent,/2 \/ 2/);assert.equal(button('Próximo').disabled,true);
  let search=get('rs-input-librarySearch');search.value='RELATORIO teste';search.listeners.input();assert.match(root.textContent,/4 evidência\(s\)/);assert.equal(entries().length,3);assert.match(root.textContent,/1 \/ 2/);
  let scope=get('rs-library-scope');scope.value=ids[2];scope.listeners.change();assert.equal(entries().length,0);assert.match(root.textContent,/Nenhuma evidência corresponde/);
@@ -164,7 +164,7 @@ test('evidence library is local, paginated, searchable, can open origins and cop
  f.setFail(false);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].evidences.length,3);assert.equal(f.bridge.snapshot().cards[1].evidences.length,2);assert.equal(f.bridge.snapshot().cards[1].evidences[1].fact,original.fact);
  assert.equal(f.state.records.length,1);assert.doesNotMatch(f.raw,/Relatório de teste|Lugar privado|Projetos pessoais/);
  button('Bloquear').click();assert.doesNotMatch(root.textContent,/Relatório|Estudo de inglês|Lugar privado/);assert.equal(get('rs-input-librarySearch'),undefined);
- get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);button('Biblioteca').click();assert.equal(get('rs-input-librarySearch').value,'');assert.equal(get('rs-library-scope').value,'');assert.equal(get('rs-library-target').value,'');assert.match(root.textContent,/6 evidência\(s\)/);
+ get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);button('Evidências').click();assert.equal(get('rs-input-librarySearch').value,'');assert.equal(get('rs-library-scope').value,'');assert.equal(get('rs-library-target').value,'');assert.match(root.textContent,/6 evidência\(s\)/);
  handle.dispose();const restored=await V.open(f.state.ressignificarVault,pass);assert.equal(restored.domain.cards[1].evidences[1].id,copied.id);V.close(restored.token);
 });
 
@@ -180,28 +180,30 @@ test('pure evidence library copy preserves source and rejects duplicate, archive
  M.removeEvidence(domain,a.id,e.id,now);assert.equal(a.evidences.length,0);assert.equal(b.evidences.length,1);assert.doesNotThrow(()=>M.validate(domain));
 });
 
-test('new workspace navigation keeps Fichas, Biblioteca and Percurso separate, with paginated cards, guarded drafts and safe return',async()=>{
+test('Biblioteca is the initial and return view, Nova opens a blank full-width editor, preserving guarded drafts and independent library searches',async()=>{
  const f=fixture();await f.bridge.initialize(pass);
  await f.bridge.update(d=>{for(let i=0;i<7;i++){const c=M.createCard(Date.now()-1000+i);c.title='Crença de teste '+i;c.phrase='Texto privado '+i;if(i===0)c.archivedAt=c.updatedAt;d.cards.push(c);}});
  let consent=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
  const button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],get=id=>find(root,n=>n.id===id)[0],cards=()=>find(root,n=>n.className==='rs-card-open');
- assert.equal(button('Fichas').attrs['aria-current'],'page');assert.equal(cards().length,4);assert.equal(get('rs-card-select'),undefined);assert.equal(get('rs-input-title'),undefined);
- button('Próximo').click();assert.equal(cards().length,3);assert.equal(button('Próximo').disabled,true);assert.match(root.textContent,/Arquivada/);
- cards()[0].click();assert.equal(get('rs-input-title').value,'Crença de teste 2');assert.equal(cards().length,3);assert.equal(cards()[0].attrs['aria-pressed'],'true');assert.equal(button('Fichas').attrs['aria-current'],'page');
+ assert.equal(button('Fichas'),undefined);assert.equal(button('Biblioteca').attrs['aria-current'],'page');assert.equal(button('Crenças').attrs['aria-pressed'],'true');assert.equal(cards().length,6);assert.equal(get('rs-input-title'),undefined);
+ button('Próximo').click();assert.equal(cards().length,1);assert.equal(button('Próximo').disabled,true);assert.match(root.textContent,/Arquivada/);
+ cards()[0].click();assert.equal(get('rs-input-title').value,'Crença de teste 0');assert.equal(cards().length,0);assert.equal(find(root,n=>n.className==='rs-side-panel').length,0);
  get('rs-input-title').value='Alteração não gravada';get('rs-input-title').listeners.input();button('Biblioteca').click();assert.equal(get('rs-input-title').value,'Alteração não gravada');assert.equal(handle.isDirty(),true);
- button('Voltar').click();assert.equal(get('rs-input-title').value,'Alteração não gravada');
- consent=true;button('Voltar').click();assert.equal(cards().length,3);assert.equal(handle.isDirty(),false);assert.equal(f.bridge.snapshot().cards[2].title,'Crença de teste 2');
- button('Biblioteca').click();assert.equal(button('Biblioteca').attrs['aria-current'],'page');assert.equal(cards().length,0);assert.ok(get('rs-input-librarySearch'));
+ button('Nova').click();assert.equal(get('rs-input-title').value,'Alteração não gravada');button('Voltar').click();assert.equal(get('rs-input-title').value,'Alteração não gravada');
+ consent=true;button('Voltar').click();assert.equal(cards().length,1);assert.equal(handle.isDirty(),false);assert.equal(f.bridge.snapshot().cards[0].title,'Crença de teste 0');
+ get('rs-input-cardSearch').value='teste 4';get('rs-input-cardSearch').listeners.input();assert.equal(cards().length,1);
+ button('Evidências').click();assert.equal(cards().length,0);assert.ok(get('rs-input-librarySearch'));get('rs-input-librarySearch').value='fato';get('rs-input-librarySearch').listeners.input();
+ button('Crenças').click();assert.equal(get('rs-input-cardSearch').value,'teste 4');assert.equal(cards().length,1);button('Evidências').click();assert.equal(get('rs-input-librarySearch').value,'fato');
  button('Percurso').click();assert.equal(button('Percurso').attrs['aria-current'],'page');assert.equal(get('rs-input-librarySearch'),undefined);assert.match(root.textContent,/Percurso de apresentação/);assert.equal(find(root,n=>n.className==='rs-context-guide').length,1);
- button('Fichas').click();assert.equal(cards().length,3);button('Nova').click();assert.equal(get('rs-input-title').value,'');
- button('Cancelar').click();assert.equal(cards().length,3);
+ button('Biblioteca').click();assert.equal(get('rs-input-librarySearch').value,'fato');button('Nova').click();assert.equal(get('rs-input-title').value,'');assert.equal(button('Nova').attrs['aria-current'],'page');assert.equal(find(root,n=>n.className==='rs-card-open').length,0);
+ button('Cancelar').click();assert.equal(get('rs-input-librarySearch').value,'fato');
  button('Bloquear').click();assert.doesNotMatch(root.textContent,/Crença de teste|Texto privado/);assert.equal(button('Biblioteca'),undefined);
  button('Percurso').click();assert.match(root.textContent,/Percurso de apresentação/);button('Voltar').click();assert.ok(get('rs-input-passphrase'));
- get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);assert.equal(cards().length,4);assert.equal(button('Fichas').attrs['aria-current'],'page');handle.dispose();
+ get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);assert.equal(cards().length,6);assert.equal(button('Biblioteca').attrs['aria-current'],'page');assert.equal(button('Crenças').attrs['aria-pressed'],'true');assert.equal(get('rs-input-cardSearch').value,'');handle.dispose();
 });
 
-test('Fichas management searches private content accent-insensitively, filters active and archived, sorts, and mutates only explicitly selected cards',async()=>{
+test('Library belief management searches private content accent-insensitively, filters active and archived, sorts, and mutates only explicitly selected cards',async()=>{
  const f=fixture();await f.bridge.initialize(pass);
  await f.bridge.update(d=>{
   for(const [i,title,phrase,context,archived] of [[0,'Zelo','Quero examinar uma crença','Rotina de inglês',false],[1,'Álgebra','Não consigo matemática','Prova de cálculo',false],[2,'Disciplina','Nunca termino o que começo','Projetos pessoais',true],[3,'Bicicleta','Não consigo aprender','Exercício',false],[4,'Curso','Não consigo fazer um relatório','Cálculo e inglês',false]]){
@@ -214,17 +216,17 @@ test('Fichas management searches private content accent-insensitively, filters a
  const get=id=>find(root,n=>n.id===id)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],cards=()=>find(root,n=>n.className==='rs-card-open');
  const search=()=>get('rs-input-cardSearch'),status=()=>get('rs-card-status'),sort=()=>get('rs-card-sort');
  const setSearch=value=>{const el=search();el.value=value;el.listeners.input();},set=(input,value)=>{const el=input();el.value=value;el.listeners.change();};
- assert.equal(cards().length,4);assert.match(find(root,n=>n.attrs['aria-label']?.includes('5 de 5 ficha'))[0].attrs['aria-label'],/5 de 5 ficha/);
+ assert.equal(cards().length,5);assert.match(find(root,n=>n.attrs['aria-label']?.includes('5 de 5 crença'))[0].attrs['aria-label'],/5 de 5 crença/);
  setSearch('CALCULO ingles');assert.deepEqual(cards().map(c=>find(c,n=>n.className==='rs-card-title')[0].textContent),['Curso']);assert.equal(handle.isDirty(),false);
  const raw=f.raw;setSearch('disciplina');assert.equal(cards().length,1);button('Filtros').click();set(status,'active');assert.equal(cards().length,0);set(status,'archived');assert.equal(cards().length,1);assert.equal(f.raw,raw);
  button('Fechar filtros').click();cards()[0].click();button('Reativar').click();await settle(handle);assert.equal(cards().length,0);assert.equal(f.bridge.snapshot().cards[2].archivedAt,null);
- button('Filtros').click();button('Limpar').click();assert.equal(search().value,'');assert.equal(status().value,'all');assert.equal(sort().value,'newest');set(sort,'alphabetical');assert.deepEqual(cards().map(c=>find(c,n=>n.className==='rs-card-title')[0].textContent),['Álgebra','Bicicleta','Curso','Disciplina']);button('Fechar filtros').click();
+ button('Voltar').click();button('Filtros').click();button('Limpar').click();assert.equal(search().value,'');assert.equal(status().value,'all');assert.equal(sort().value,'newest');set(sort,'alphabetical');assert.deepEqual(cards().map(c=>find(c,n=>n.className==='rs-card-title')[0].textContent),['Álgebra','Bicicleta','Curso','Disciplina','Zelo']);button('Fechar filtros').click();
  setSearch('Zelo');assert.equal(cards().length,1);cards()[0].click();button('Arquivar').click();await settle(handle);assert.notEqual(f.bridge.snapshot().cards[0].archivedAt,null);
  button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,5);
  consent=true;f.setFail(true);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,5);assert.match(root.textContent,/Não foi possível/);
  f.setFail(false);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,4);assert.equal(f.bridge.snapshot().cards.some(c=>c.id===ids[0]),false);
  setSearch('cálculo');set(status,'active');set(sort,'oldest');assert.equal(cards().length,2);
- cards()[0].click();assert.ok(get('rs-input-title'));assert.ok(search());button('Voltar').click();assert.equal(search().value,'cálculo');assert.equal(status().value,'active');assert.equal(sort().value,'oldest');
+ cards()[0].click();assert.ok(get('rs-input-title'));assert.equal(search(),undefined);button('Voltar').click();assert.equal(search().value,'cálculo');assert.equal(status().value,'active');assert.equal(sort().value,'oldest');
  button('Bloquear').click();assert.equal(search(),undefined);assert.doesNotMatch(root.textContent,/Cálculo e inglês|Disciplina|Álgebra/);
  get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);assert.equal(search().value,'');assert.equal(status().value,'all');assert.equal(sort().value,'newest');assert.equal(cards().length,4);assert.doesNotMatch(f.raw,/Cálculo e inglês|Não consigo matemática/);
  handle.dispose();
@@ -260,7 +262,7 @@ test('adaptive pages retain the original input nodes, reveal invalid fields and 
     const list=find(this,n=>n.className==='rs-card-list'||n.className==='rs-library-list')[0];
     return {top:35,height:editor?250+editor.getBoundingClientRect().height:170+(list?.getBoundingClientRect().height||0)};
    }
-   if(this.className==='rs-side-panel'){const list=find(this,n=>n.className==='rs-card-list')[0];return {top:35,height:170+(list?.getBoundingClientRect().height||0)};}
+   if(this.className==='rs-library-content'){const list=find(this,n=>n.className==='rs-card-list')[0];return {top:35,height:170+(list?.getBoundingClientRect().height||0)};}
    if(this.className==='rs-editor-panel'){const grid=find(this,n=>n.className?.includes('rs-edit-grid'))[0];return {top:35,height:250+(grid?.getBoundingClientRect().height||0)};}
    if(this.className?.includes('rs-edit-grid')){let rows=0,half=false;for(const field of this.children.filter(c=>!c.hidden)){if(field.classes.has('rs-wide')){if(half){rows++;half=false;}rows++;}else if(half){rows++;half=false;}else half=true;}return {top:0,height:(rows+Number(half))*80};}
    if(this.className==='rs-card-list'||this.className==='rs-library-list')return {top:0,height:this.children.length*55};
@@ -276,7 +278,7 @@ test('adaptive pages retain the original input nodes, reveal invalid fields and 
  const input=key=>find(host,n=>n.id==='rs-input-'+key)[0];
  const stepNext=()=>find(find(host,n=>n.className==='rs-editor-pager rs-library-pager')[0],n=>n.attrs['aria-label']==='Próximo')[0];
  assert.equal(rows().length,2);button('Próximo').click();assert.equal(rows().length,2);
- host.height=850;resize();assert.equal(rows().length,4);
+ host.height=850;resize();assert.equal(rows().length,6);
  button('Nova').click();const title=input('title'),phrase=input('phrase'),effect=input('effect');
  host.height=405;resize();assert.equal(title.parent.hidden,false);assert.equal(phrase.parent.hidden,true);
  title.value='Nova ficha';title.listeners.input();stepNext().click();assert.equal(phrase.parent.hidden,false);
@@ -307,13 +309,13 @@ test('original belief reader is separate and clears its private content when clo
  assert.doesNotMatch(root.textContent,/01234567890123456789/);
 });
 
-test('prototype-inspired real editor keeps list and selection alongside fixed semantic groups, future tabs disabled and optional conviction',async()=>{
+test('full-width editor preserves fixed semantic groups, tabs and optional conviction',async()=>{
  const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(d=>{add(d);});
  const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const host=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge,{formatDay:()=> '23/12/2026'});
  const get=id=>find(host,n=>n.id===id)[0],byClass=c=>find(host,n=>n.className===c)[0],button=label=>find(host,n=>n.tagName==='button'&&n.textContent===label)[0];
  byClass('rs-card-open').click();
- assert.ok(byClass('rs-side-panel'));assert.ok(byClass('rs-editor-panel'));assert.equal(byClass('rs-card-open').attrs['aria-pressed'],'true');
+ assert.equal(byClass('rs-side-panel'),undefined);assert.ok(byClass('rs-editor-panel'));assert.equal(byClass('rs-card-open'),undefined);
  assert.match(byClass('rs-editor-name').textContent,/23\/12\/2026/);
  assert.match(byClass('rs-section-bar').textContent,/Identificar a crença limitante/);
  assert.equal(get('rs-input-title').parent.hidden,false);assert.equal(get('rs-input-context').parent.hidden,true);

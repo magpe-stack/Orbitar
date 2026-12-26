@@ -48,9 +48,8 @@
    });
   }
   const footer=node('div',null,section,'rs-footer');
-  const sourcePair=node('div',null,footer,'rs-control-pair');
-  const source=node('button','Fonte',sourcePair);source.type='button';source.title='Consultar o vídeo de referência';source.setAttribute('aria-haspopup','dialog');
-  const sourceHelp=guide.attach(sourcePair,'source');source.addEventListener('click',()=>guide.show('source',sourceHelp));
+  const source=node('button','Fonte',footer);source.type='button';source.title='Consultar o vídeo de referência';source.setAttribute('aria-haspopup','dialog');source.setAttribute('aria-expanded','false');source.setAttribute('aria-controls',guide.element.id);
+  source.addEventListener('click',()=>guide.show('source',source,false));
   activate(0);
   return section;
  }

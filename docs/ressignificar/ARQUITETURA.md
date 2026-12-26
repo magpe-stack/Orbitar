@@ -151,3 +151,6 @@ Os 25 marcos estão em integracoes.json e seguem a sequência aprovada. Cada ver
 
 
 **Marco funcional 12/25 (v1.19.90):** libera Evolução após salvar a crença. Revisão e sessão concluída sem duração são persistidas em par único com instante real e token opaco, dentro do schema v1 existente. Histórico compacto por data/hora e convicção atual opcional, reflexão contextual obrigatória, convicções anterior/atual facultativas, data/hora futura escolhida pelo usuário, correção preserva ID, token e horário, exclusão remove o par atomicamente. Não há XP, duração inventada, projeção de Dados nem lembretes nesta etapa.
+
+
+**Refinamento visual após o marco 12 (v1.19.91):** Biblioteca unificada como página inicial desbloqueada, com consulta de Crenças e Evidências e filtros independentes; Nova substitui o comando Fichas e abre diretamente a ficha sem coluna lateral; Voltar preserva consulta e protege rascunho. Fonte abre a orientação diretamente, sem botão ? redundante; endereço literal em Como usar. Nenhuma alteração no domínio, backup ou XP. Marcos 13–25 têm suas versões deslocadas em uma unidade para preservar a ordem.

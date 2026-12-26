@@ -234,7 +234,7 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 .rs-records .rs-editor-name .rs-note{font-size:.85rem;margin-top:3px}
 .rs-records .rs-editor-status{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:.84rem;opacity:.8}
 .rs-records .rs-editor-status .rs-card-dot{margin-top:0}
-.rs-records .rs-editor-back{display:none}
+.rs-records .rs-editor-back{display:flex}
 .rs-records .rs-editor-panel .rs-private-tabs{padding:3px 16px 10px;gap:5px 8px}
 .rs-records .rs-editor-panel .rs-private-tabs button:not(.rs-help-toggle){padding:6px 10px;white-space:nowrap;font-size:.9rem}
 .rs-records .rs-editor-panel .rs-private-tabs .rs-help-toggle{width:23px;height:23px;min-width:23px;min-height:23px;font-size:.8rem}
@@ -311,4 +311,19 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 @container rseditor (max-width:565px){.rs-records .rs-reinterpret-original{margin-inline:10px}}
 @media(max-height:780px){.rs-records .rs-editor-panel .rs-interpret-grid textarea{height:60px;min-height:60px}}
 
-.rs-help-source-address{user-select:text;overflow-wrap:anywhere;word-break:normal;cursor:text;opacity:1}
+.rs-help-source-address{user-select:text;overflow-wrap:anywhere;word-break:normal;cursor:text;font-size:.9rem;margin-top:3px;opacity:1}
+
+/* Biblioteca unificada: um único painel, sem a antiga coluna Fichas. */
+.rs-records .rs-library-home{display:grid;gap:10px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.rs-records .rs-library-tabs{gap:8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.rs-records .rs-library-content{display:grid;min-width:0;gap:7px}
+.rs-records .rs-library-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px}
+.rs-records .rs-library-search-row .rs-list-tools{padding-bottom:1px}
+.rs-records .rs-library-search-row .rs-list-tools button:not(.rs-help-toggle){min-height:36px;padding:6px 12px;font-size:.9rem}
+.rs-records .rs-library-home .rs-card-list-row .rs-card-open{display:flex;align-items:center;gap:9px;min-height:34px}
+.rs-records .rs-library-home .rs-card-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.98rem}
+.rs-records .rs-library-home .rs-card-sub{margin-top:2px}
+.rs-records .rs-library-home .rs-card-dot{margin-top:0}
+.rs-records .rs-library-home .rs-library-pager{gap:5px}
+@container rsworkspace (max-width:520px){.rs-records .rs-library-home{padding:10px}.rs-records .rs-library-search-row{grid-template-columns:minmax(0,1fr)}.rs-records .rs-library-search-row .rs-list-tools{justify-content:flex-start}}
+@media(max-height:780px){.rs-records .rs-library-home{padding-block:9px;gap:7px}.rs-records .rs-library-content{gap:5px}}

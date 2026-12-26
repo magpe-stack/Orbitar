@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.90",
-  "estado": "revisoes-privadas",
+  "versaoMarco": "1.19.91",
+  "estado": "biblioteca-unificada",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -79,79 +79,79 @@
     },
     {
       "etapa": 13,
-      "versao": "1.19.91",
+      "versao": "1.19.92",
       "entrega": "Fazer, Habituar, Focar",
       "estado": "planejado"
     },
     {
       "etapa": 14,
-      "versao": "1.19.92",
+      "versao": "1.19.93",
       "entrega": "Agendar, Lançar, Capturar, Avaliar",
       "estado": "planejado"
     },
     {
       "etapa": 15,
-      "versao": "1.19.93",
+      "versao": "1.19.94",
       "entrega": "Ferramentas",
       "estado": "planejado"
     },
     {
       "etapa": 16,
-      "versao": "1.19.94",
+      "versao": "1.19.95",
       "entrega": "Orbitar, semáforos, Gravidade Zero",
       "estado": "planejado"
     },
     {
       "etapa": 17,
-      "versao": "1.19.95",
+      "versao": "1.19.96",
       "entrega": "Lembretes, etiquetas e configurações",
       "estado": "planejado"
     },
     {
       "etapa": 18,
-      "versao": "1.19.96",
+      "versao": "1.19.97",
       "entrega": "Dados: Meu Dia",
       "estado": "planejado"
     },
     {
       "etapa": 19,
-      "versao": "1.19.97",
+      "versao": "1.19.98",
       "entrega": "Dados: Ressignificações",
       "estado": "planejado"
     },
     {
       "etapa": 20,
-      "versao": "1.19.98",
+      "versao": "1.19.99",
       "entrega": "Estatística e indicadores",
       "estado": "planejado"
     },
     {
       "etapa": 21,
-      "versao": "1.19.99",
+      "versao": "1.20.0",
       "entrega": "Demais Dados",
       "estado": "planejado"
     },
     {
       "etapa": 22,
-      "versao": "1.20.0",
+      "versao": "1.20.1",
       "entrega": "XP e Gamificação",
       "estado": "planejado"
     },
     {
       "etapa": 23,
-      "versao": "1.20.1",
+      "versao": "1.20.2",
       "entrega": "Orbit",
       "estado": "planejado"
     },
     {
       "etapa": 24,
-      "versao": "1.20.2",
+      "versao": "1.20.3",
       "entrega": "Backup, restauração, offline e segurança",
       "estado": "planejado"
     },
     {
       "etapa": 25,
-      "versao": "1.20.3",
+      "versao": "1.20.4",
       "entrega": "Refinamento, manual, FAQ e lançamento",
       "estado": "planejado"
     }
@@ -690,6 +690,20 @@
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "refinamentoBiblioteca": {
+    "aposMarco": 12,
+    "versao": "1.19.91",
+    "estado": "concluido",
+    "funcionalidades": [
+      "Biblioteca como entrada padrão",
+      "modos Crenças e Evidências com buscas independentes",
+      "Nova diretamente no editor sem coluna lateral",
+      "Fonte como botão único e endereço no final de Como usar"
+    ],
+    "schemaInterno": 1,
     "xpLiberado": false,
     "testeBrowserReal": false
   }
