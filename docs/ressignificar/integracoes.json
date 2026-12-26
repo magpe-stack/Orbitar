@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.81",
-  "estado": "evidencias-privadas-integradas",
+  "versaoMarco": "1.19.83",
+  "estado": "navegacao-privada-reorganizada",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -57,101 +57,101 @@
       "etapa": 9,
       "versao": "1.19.82",
       "entrega": "Biblioteca de evidências",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 10,
-      "versao": "1.19.83",
+      "versao": "1.19.88",
       "entrega": "Reinterpretação",
       "estado": "planejado"
     },
     {
       "etapa": 11,
-      "versao": "1.19.84",
+      "versao": "1.19.89",
       "entrega": "Experiências",
       "estado": "planejado"
     },
     {
       "etapa": 12,
-      "versao": "1.19.85",
+      "versao": "1.19.90",
       "entrega": "Histórico e revisões",
       "estado": "planejado"
     },
     {
       "etapa": 13,
-      "versao": "1.19.86",
+      "versao": "1.19.91",
       "entrega": "Fazer, Habituar, Focar",
       "estado": "planejado"
     },
     {
       "etapa": 14,
-      "versao": "1.19.87",
+      "versao": "1.19.92",
       "entrega": "Agendar, Lançar, Capturar, Avaliar",
       "estado": "planejado"
     },
     {
       "etapa": 15,
-      "versao": "1.19.88",
+      "versao": "1.19.93",
       "entrega": "Ferramentas",
       "estado": "planejado"
     },
     {
       "etapa": 16,
-      "versao": "1.19.89",
+      "versao": "1.19.94",
       "entrega": "Orbitar, semáforos, Gravidade Zero",
       "estado": "planejado"
     },
     {
       "etapa": 17,
-      "versao": "1.19.90",
+      "versao": "1.19.95",
       "entrega": "Lembretes, etiquetas e configurações",
       "estado": "planejado"
     },
     {
       "etapa": 18,
-      "versao": "1.19.91",
+      "versao": "1.19.96",
       "entrega": "Dados: Meu Dia",
       "estado": "planejado"
     },
     {
       "etapa": 19,
-      "versao": "1.19.92",
+      "versao": "1.19.97",
       "entrega": "Dados: Ressignificações",
       "estado": "planejado"
     },
     {
       "etapa": 20,
-      "versao": "1.19.93",
+      "versao": "1.19.98",
       "entrega": "Estatística e indicadores",
       "estado": "planejado"
     },
     {
       "etapa": 21,
-      "versao": "1.19.94",
+      "versao": "1.19.99",
       "entrega": "Demais Dados",
       "estado": "planejado"
     },
     {
       "etapa": 22,
-      "versao": "1.19.95",
+      "versao": "1.20.0",
       "entrega": "XP e Gamificação",
       "estado": "planejado"
     },
     {
       "etapa": 23,
-      "versao": "1.19.96",
+      "versao": "1.20.1",
       "entrega": "Orbit",
       "estado": "planejado"
     },
     {
       "etapa": 24,
-      "versao": "1.19.97",
+      "versao": "1.20.2",
       "entrega": "Backup, restauração, offline e segurança",
       "estado": "planejado"
     },
     {
       "etapa": 25,
-      "versao": "1.20.0",
+      "versao": "1.20.3",
       "entrega": "Refinamento, manual, FAQ e lançamento",
       "estado": "planejado"
     }
@@ -521,6 +521,65 @@
     ],
     "conceitoCrençaLimitanteExplicitado": true,
     "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco9": {
+    "modulos": [
+      "ressignificar/model.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "busca em memória",
+      "filtro por ficha",
+      "ordenação por registro",
+      "paginação",
+      "abrir origem",
+      "cópia independente confirmada",
+      "exclusão confirmada"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "revisaoVisual": {
+    "aposMarco": 9,
+    "marcos": [
+      {
+        "etapa": 1,
+        "versao": "1.19.83",
+        "entrega": "Navegação própria e editor independente",
+        "estado": "concluido"
+      },
+      {
+        "etapa": 2,
+        "versao": "1.19.84",
+        "entrega": "Pesquisa e gerenciamento de fichas",
+        "estado": "planejado"
+      },
+      {
+        "etapa": 3,
+        "versao": "1.19.85",
+        "entrega": "Orientações flutuantes",
+        "estado": "planejado"
+      },
+      {
+        "etapa": 4,
+        "versao": "1.19.86",
+        "entrega": "Compactação sem rolagem",
+        "estado": "planejado"
+      },
+      {
+        "etapa": 5,
+        "versao": "1.19.87",
+        "entrega": "Revisão de usabilidade, acessibilidade e persistência",
+        "estado": "planejado"
+      }
+    ],
     "dadosReaisLiberados": true,
     "xpLiberado": false,
     "testeBrowserReal": false

@@ -14,11 +14,11 @@
   if(className)n.className=className;
   if(container)container.appendChild(n);return n;
  }
- function render(container){
+ function render(container,{sharedGuide=null}={}){
   const section=node('section',null,container,'rs-intro');section.setAttribute('aria-label','Apresentação de Ressignificar');
   const notice=node('div',null,section,'rs-notice');
   node('strong','Percurso de apresentação',notice);
-  node('p','Conheça as seis etapas por meio de exemplos fictícios. As abas reais Crença, Origem e Evidências estão em Fichas privadas; as demais etapas e o XP ainda não foram liberados.',notice);
+  node('p','Conheça as seis etapas por meio de exemplos fictícios. As abas reais Crença, Origem e Evidências estão em Fichas privadas; a Biblioteca permite consultar evidências de todas as fichas; as demais etapas e o XP ainda não foram liberados.',notice);
   if(!root.OrbitarRessignificarHelp){
    node('p','As orientações estão indisponíveis. Verifique as atualizações do Orbitar.',section);return section;
   }
@@ -26,7 +26,7 @@
   const panel=node('div',null,section,'rs-panel');panel.id='rs-step-panel';panel.setAttribute('role','region');
   const body=node('div',null,panel,'rs-step-body');
   const example=node('div',null,panel,'rs-example');node('strong','Exemplo fictício',example);const exampleText=node('p','',example);
-  const guide=root.OrbitarRessignificarHelp.createGuide(section,panel);guide.setDefault(example);
+  const guide=sharedGuide||root.OrbitarRessignificarHelp.createGuide(section,panel);guide.setDefault(example);
   const buttons=steps.map((step,i)=>{
    const pair=node('div',null,nav,'rs-control-pair');
    const b=node('button',step.label,pair,'rs-step-button');b.type='button';b.id='rs-tab-'+i;b.setAttribute('aria-controls',panel.id);

@@ -1,12 +1,20 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.81**
+**Magpe Stack · Base funcional v1.19.83**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
 Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
 
-**Projeto em desenvolvimento:** [arquitetura técnica da ação Ressignificar](docs/ressignificar/ARQUITETURA.md). [Abrir o protótipo interativo (dados fictícios)](https://magpe-stack.github.io/Orbitar/docs/ressignificar/prototipo.html). Ressignificar está disponível em Ações com cadastro privado de crenças, auxílio contextual e percurso demonstrativo das seis etapas. Crie uma frase-senha exclusiva para proteger as fichas; o backup geral inclui o cofre criptografado. Após salvar a crença, abra a aba Origem para registrar quatro respostas opcionais, indicando “Não sei” ou deixando em branco quando necessário. As respostas são protegidas pelo mesmo cofre. Na aba Evidências, registre acontecimentos reais que contrariem, ao menos em parte, a crença limitante. Os demais exercícios, Dados e XP serão liberados nas próximas etapas.
+**Projeto em desenvolvimento:** [arquitetura técnica da ação Ressignificar](docs/ressignificar/ARQUITETURA.md). [Abrir o protótipo interativo (dados fictícios)](https://magpe-stack.github.io/Orbitar/docs/ressignificar/prototipo.html). Ressignificar está disponível em Ações com cadastro privado de crenças, auxílio contextual e percurso demonstrativo das seis etapas. Crie uma frase-senha exclusiva para proteger as fichas; o backup geral inclui o cofre criptografado. Após salvar a crença, abra a aba Origem para registrar quatro respostas opcionais, indicando “Não sei” ou deixando em branco quando necessário. As respostas são protegidas pelo mesmo cofre. Na aba Evidências, registre acontecimentos reais que contrariem, ao menos em parte, a crença limitante. A Biblioteca reúne essas evidências, permite pesquisar, consultar, copiar para outra crença e excluir registros. Os demais exercícios, Dados e XP serão liberados nas próximas etapas.
+
+### Navegação de Ressignificar
+
+Desbloqueie o cofre para entrar em **Fichas**, uma lista paginada das crenças limitantes registradas. Clique no título da ficha para editá-la ou em **Nova** para cadastrar outra. O editor é independente da lista e mantém as abas Crença, Origem e Evidências. **Voltar** ou **Fichas** retorna à lista; se houver alterações não salvas, o Orbitar pede confirmação antes de descartá-las.
+
+O menu interno mantém **Fichas**, **Biblioteca** e **Percurso** disponíveis, com **Bloquear** para fechar a área privada. A Biblioteca conserva sua pesquisa de evidências. O Percurso apresenta as seis etapas fictícias, também consultáveis com o cofre bloqueado. O seletor permanente de fichas foi removido do editor.
+
+Esta é a primeira de cinco revisões de interface: pesquisa e gerenciamento das fichas, janelas flutuantes de orientação, compactação e revisão final serão entregues nas próximas versões, antes da Reinterpretação. Os dados, o formato do cofre e a integração futura com XP permanecem inalterados.
 
 ### Que tipo de crença registrar?
 
@@ -19,6 +27,20 @@ Ressignificar **não é um cadastro de frases quaisquer**. É um recurso de refl
 | “Não sou capaz de organizar minhas finanças.” | Adiar a organização das próprias contas. |
 
 Uma tarefa como “comprar pão”, uma citação motivacional ou uma observação ocasional como “estou cansado hoje” não são, por si mesmas, crenças limitantes. Registre a crença que você percebe como possível obstáculo e o que ela pode estar dificultando. Reconheça que condições externas e outras circunstâncias também afetam os resultados: não atribua todos os obstáculos à crença, nem se culpe por violências sofridas. O objetivo é investigar fatos e contextos sem exigir pensamento positivo vazio.
+
+### Biblioteca de evidências
+
+Em **Ações > Ressignificar**, desbloqueie o cofre e clique em **Biblioteca**. A página reúne os fatos registrados em todas as crenças limitantes, inclusive as arquivadas.
+
+- **Pesquisar:** encontre palavras de uma crença, acontecimento, local, comportamento ou circunstância; acentos não são necessários.
+- **Ficha e Ordenar:** restrinja os resultados a uma crença ou consulte os registros mais recentes ou antigos.
+- **Abrir:** visite o acontecimento na ficha de origem, onde poderá consultar ou editar todos os campos.
+- **Copiar para e Reutilizar:** escolha outra ficha ativa e confirme que o mesmo fato é pertinente a essa investigação. A cópia recebe identificador e horário de registro próprios, preservando a data do acontecimento, quando conhecida. Ela não altera a origem, não transfere vínculos externos e evita duplicatas idênticas na mesma ficha.
+- **Excluir:** remova somente o registro selecionado, após confirmação. Cópias independentes e arquivos de backup antigos permanecem.
+
+Por exemplo, concluir uma apresentação pode ser um fato relevante tanto para “Nunca termino o que começo” quanto para “Não consigo apresentar minhas ideias”. Isso não prova que as crenças sejam falsas, nem exige mudar sua convicção; permite retomar os acontecimentos e avaliar cada contexto.
+
+A biblioteca utiliza o mesmo cofre criptografado das fichas, sem replicar dados em armazenamento público, análises ou Orbit. A busca e os filtros ficam somente na memória. Criar, reutilizar, editar e excluir evidências não gera XP nesta etapa.
 
 ## Sumário
 

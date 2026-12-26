@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco 8/25 · v1.19.81 | Estado: cadastro, Origem e Evidências integrados**
+**Marco funcional 9/25 · revisão visual 1/5 · v1.19.83 | Estado: navegação reorganizada**
 
 ## Implementação entregue
 
@@ -42,3 +42,7 @@ Os testes executam Web Crypto de verdade no Node, não um cifrador simulado. Ver
 2. Conectar login independente, CAS com o estado global, backup e troca atômica de arquivo; manter um botão Salvar de um clique para o backup geral.
 3. Desbloquear conteúdo apenas em memória, proteger os pontos de projeção, revalidar integração com tags, janelas, histórico, notificações e IA. Nenhuma transmissão automática.
 4. Validar em desktop real, inclusive fechamento, bloqueio, recarga, quota, login, offline e restauração. O marco 24 conclui os testes integrados de backup e PWA, e o marco 25 a revisão final. A edição real só pode ser liberada quando os gates essenciais estiverem satisfeitos.
+
+A etapa 9 consulta o domínio desbloqueado sem novos índices persistentes. Filtros e consultas são descartados ao bloquear ou sair da área. A reutilização é uma mutação atômica no envelope existente e cria um registro independente, não copia vínculos e não altera a origem. A exclusão confirmada remove apenas o registro selecionado do envelope atual; backups anteriores e cópias voluntárias não são apagados.
+
+A revisão visual 1 altera exclusivamente o roteamento interno: o cofre desbloqueado abre a lista de fichas; editor, Biblioteca e Percurso são vistas distintas. Navegações descartam rascunhos somente após confirmação, e Bloquear/sair invalida o acesso, remove a interface privada e reinicia a paginação. Nenhuma nova persistência, projeção externa ou crédito de XP foi acrescentado.

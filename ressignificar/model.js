@@ -25,6 +25,36 @@
  function empty(){return {version:VERSION,cards:[],preferences:defaultPreferences()};}
  function createCard(now=Date.now()){timestamp(now);return {id:newId(),title:'Nova crença',phrase:'',context:'',emotions:'',consequences:'',conviction:null,createdAt:now,updatedAt:now,archivedAt:null,tagIds:[],origin:Object.fromEntries(ORIGIN_KEYS.map(k=>[k,{state:'unanswered',text:''}])),evidences:[],interpretations:[],experiences:[],sessions:[],reviews:[]};}
  function createEvidence(now=Date.now()){timestamp(now);return {id:newId(),recordedAt:now,factDate:null,fact:'',place:'',behavior:'',conditions:'',link:null};}
+ // The library is a projection of the authenticated domain, never a second store.
+ function listEvidence(domain,{query='',cardId='',sort='newest'}={}){
+  const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const words=normalize(query).trim().split(/\s+/).filter(Boolean);
+  const found=[];
+  for(const c of domain.cards){
+   if(cardId&&c.id!==cardId)continue;
+   for(const e of c.evidences){
+    const searchable=normalize([c.title,c.phrase,e.fact,e.factDate,e.place,e.behavior,e.conditions].join(' '));
+    if(words.every(w=>searchable.includes(w)))found.push({cardId:c.id,title:c.title,archived:c.archivedAt!==null,evidence:e});
+   }
+  }
+  const order=sort==='oldest'?1:-1;
+  return found.sort((a,b)=>order*(a.evidence.recordedAt-b.evidence.recordedAt)||a.evidence.id.localeCompare(b.evidence.id));
+ }
+ function copyEvidence(domain,sourceId,evidenceId,targetId,now=Date.now()){
+  timestamp(now);const source=domain.cards.find(c=>c.id===sourceId),target=domain.cards.find(c=>c.id===targetId);
+  const e=source?.evidences.find(x=>x.id===evidenceId);
+  if(!e||!target||source===target||target.archivedAt!==null)throw Error('Selecione outra ficha ativa como destino.');
+  const fields=['fact','factDate','place','behavior','conditions'];
+  if(target.evidences.some(x=>fields.every(k=>x[k]===e[k])))throw Error('Esta evidência já existe na ficha de destino.');
+  const copy=createEvidence(now);for(const key of fields)copy[key]=e[key];
+  // A copy has its own ID and timestamp; any external action link is not duplicated.
+  target.evidences.push(copy);target.updatedAt=now;return copy.id;
+ }
+ function removeEvidence(domain,cardId,evidenceId,now=Date.now()){
+  timestamp(now);const card=domain.cards.find(c=>c.id===cardId);
+  if(!card||!card.evidences.some(e=>e.id===evidenceId))throw Error('Evidência indisponível.');
+  card.evidences=card.evidences.filter(e=>e.id!==evidenceId);card.updatedAt=now;
+ }
  function createSession(type='reflection',timed=false){return {id:newId(),xpToken:newId(),type:choice(type,['reflection','review']),timed:bool(timed),status:'draft',startedAt:null,activeSince:null,pausedAt:null,completedAt:null,cancelledAt:null,intervals:[]};}
  function session(v,now){
   shape(v,['id','xpToken','type','timed','status','startedAt','activeSince','pausedAt','completedAt','cancelledAt','intervals']);
@@ -85,5 +115,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listEvidence,copyEvidence,removeEvidence,createSession,transition,validate,dateOnly});
 });

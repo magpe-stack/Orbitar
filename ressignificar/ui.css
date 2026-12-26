@@ -80,3 +80,37 @@
 .rs-records .rs-evidence-grid .rs-edit-field:first-child{grid-column:1/-1}
 .rs-records .rs-evidence-grid .rs-edit-field:first-child textarea{height:55px;min-height:55px}
 @media(max-height:760px){.rs-records .rs-belief-purpose{padding:5px 8px}.rs-records .rs-evidence-grid .rs-edit-field:first-child textarea{height:45px;min-height:45px}}
+
+/* Biblioteca privada: três resultados por página, sem rolagem interna. */
+.rs-records .rs-library-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rs-records .rs-library-heading h4{font-size:1.1rem;margin:0}
+.rs-records .rs-library-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+.rs-records .rs-library-list{display:grid;gap:6px;min-width:0}
+.rs-records .rs-library-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:7px;background:var(--surface);min-width:0}
+.rs-records .rs-library-description{min-width:0;display:grid;gap:2px}
+.rs-records .rs-library-title,.rs-records .rs-library-fact{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;margin:0}
+.rs-records .rs-library-title{font-size:.78rem;color:var(--accent)}
+.rs-records .rs-library-fact{font-size:.94rem;font-weight:600}
+.rs-records .rs-library-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-end}
+.rs-records .rs-library-actions button:not(.rs-help-toggle){padding:5px 8px;font-size:.88rem;white-space:nowrap}
+.rs-records .rs-library-pager{display:flex;justify-content:space-between;align-items:center;gap:6px}
+@media(max-width:850px){.rs-records .rs-library-entry{grid-template-columns:minmax(0,1fr)}.rs-records .rs-library-actions{justify-content:flex-start}}
+@media(max-width:620px){.rs-records .rs-library-filters{grid-template-columns:1fr}}
+
+/* Navegação própria de Ressignificar, correspondente às páginas da Gamificação. */
+.rs-records .rs-workspace{gap:10px}
+.rs-records .rs-workspace-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.rs-records .rs-workspace-tabs{gap:7px}
+.rs-records .rs-workspace-tabs button:not(.rs-help-toggle){white-space:nowrap}
+.rs-records .rs-workspace-lock{margin-left:auto}
+.rs-records .rs-list-heading,.rs-records .rs-editor-heading{display:flex;align-items:center;gap:9px;min-width:0}
+.rs-records .rs-list-heading h3,.rs-records .rs-editor-heading h3{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-records .rs-card-list{display:grid;gap:6px}
+.rs-records .rs-card-list-row{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--surface);min-width:0}
+.rs-records .rs-card-list-row:hover{border-color:var(--accent)}
+.rs-records .rs-card-list-row .rs-card-open{flex:1;min-width:0;max-width:100%;text-align:left;font-weight:600;border:none;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;padding:10px 24px 10px 6px}
+.rs-records .rs-card-list-row .rs-card-open::after{content:'›';position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:1.25em;color:var(--accent)}
+.rs-records .rs-card-archived{font-size:.8rem;color:var(--accent);border:1px solid var(--line);border-radius:5px;padding:3px 6px;white-space:nowrap}
+.rs-records .rs-empty-list{padding:12px;border:1px solid var(--line);border-radius:7px;color:var(--ink)}
+.rs-records .rs-workspace .rs-intro{max-width:none}
+@media(max-height:820px){.rs-records .rs-workspace-nav{padding-bottom:5px}.rs-records .rs-workspace{gap:7px}.rs-records .rs-card-list-row .rs-card-open{padding-top:6px;padding-bottom:6px}}

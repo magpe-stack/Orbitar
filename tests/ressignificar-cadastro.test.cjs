@@ -59,12 +59,12 @@ test('native editor creates, edits, archives, reactivates and deletes via real e
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
  const input=key=>find(root,n=>n.id==='rs-input-'+key)[0],button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0];
  input('passphrase').value=pass;input('passphraseRepeat').value=pass;button('Criar cofre').click();await settle(handle);
- assert.ok(f.bridge.isUnlocked());assert.ok(input('phrase'));input('title').value='Ficha fictícia';input('phrase').value='Crença confidencial';input('context').value='Contexto fictício';input('conviction').value='0';input('phrase').listeners.input();assert.equal(handle.isDirty(),true);
+ assert.ok(f.bridge.isUnlocked());assert.equal(input('phrase'),undefined);button('Nova').click();assert.ok(input('phrase'));input('title').value='Ficha fictícia';input('phrase').value='Crença confidencial';input('context').value='Contexto fictício';input('conviction').value='0';input('phrase').listeners.input();assert.equal(handle.isDirty(),true);
  button('Salvar').click();await settle(handle);assert.equal(handle.isDirty(),false);assert.equal(f.bridge.snapshot().cards.length,1);assert.equal(f.bridge.snapshot().cards[0].conviction,0);assert.doesNotMatch(f.raw,/Crença confidencial|Ficha fictícia/);
  input('conviction').value='';input('conviction').listeners.input();button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].conviction,null);
  button('Arquivar').click();await settle(handle);assert.notEqual(f.bridge.snapshot().cards[0].archivedAt,null);button('Reativar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].archivedAt,null);
  button('Bloquear').click();assert.equal(f.bridge.isUnlocked(),false);assert.equal(input('phrase'),undefined);assert.doesNotMatch(root.textContent,/Ficha fictícia|Crença confidencial/);
- input('passphrase').value=pass;button('Desbloquear').click();await settle(handle);const select=find(root,n=>n.id==='rs-card-select')[0];select.value=f.bridge.snapshot().cards[0].id;select.listeners.change();assert.equal(input('phrase').value,'Crença confidencial');
+ input('passphrase').value=pass;button('Desbloquear').click();await settle(handle);find(root,n=>n.id==='rs-card-'+f.bridge.snapshot().cards[0].id)[0].click();assert.equal(input('phrase').value,'Crença confidencial');
  button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,0);handle.dispose();assert.equal(f.bridge.isUnlocked(),false);
 });
 
@@ -74,7 +74,7 @@ test('Origem is available only for a saved belief; four independent responses an
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
  const input=key=>find(root,n=>n.id==='rs-input-'+key)[0],state=key=>find(root,n=>n.id==='rs-origin-state-'+key)[0],button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0];
  const change=(key,v)=>{const el=state(key);el.value=v;el.listeners.change();},type=(key,v)=>{const el=input(key);el.value=v;el.listeners.input();};
- assert.equal(button('Origem').disabled,true);button('Origem').click();assert.equal(input('who'),undefined);
+ button('Nova').click();assert.equal(button('Origem').disabled,true);button('Origem').click();assert.equal(input('who'),undefined);
  type('title','Crença de teste');type('phrase','Ideia original fictícia');button('Salvar').click();await settle(handle);
  assert.equal(button('Origem').disabled,false);button('Origem').click();assert.equal(button('Origem').attrs['aria-pressed'],'true');
  assert.equal(find(root,n=>n.className==='rs-origin-question').length,4);
@@ -96,7 +96,7 @@ test('Origem is available only for a saved belief; four independent responses an
  const envelope=f.state.ressignificarVault;const reopened=await V.open(envelope,pass);assert.deepEqual(reopened.domain.cards[0].origin,saved.origin);V.close(reopened.token);
  button('Bloquear').click();assert.equal(f.bridge.isUnlocked(),false);assert.equal(input('who'),undefined);assert.doesNotMatch(root.textContent,/professor de teste|Situação de exemplo/);
  input('passphrase').value=pass;button('Desbloquear').click();await settle(handle);
- const select=find(root,n=>n.id==='rs-card-select')[0];select.value=saved.id;select.listeners.change();button('Origem').click();assert.equal(input('who').value,saved.origin.who.text);assert.equal(input('age').disabled,true);
+ find(root,n=>n.id==='rs-card-'+saved.id)[0].click();button('Origem').click();assert.equal(input('who').value,saved.origin.who.text);assert.equal(input('age').disabled,true);
  handle.dispose();
 });
 
@@ -104,12 +104,12 @@ test('Origem drafts are isolated per card, confirmation preserves edits on cance
  const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(d=>{add(d);const c=M.createCard();c.title='Outra crença fictícia';c.phrase='Outro exemplo';d.cards.push(c);});
  let answer=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>answer,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge),ids=f.bridge.snapshot().cards.map(c=>c.id);
- const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0],choose=id=>{const select=find(root,n=>n.id==='rs-card-select')[0];select.value=id;select.listeners.change();};
+ const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0],choose=id=>{if(input('phrase')||input('who'))button('Fichas').click();const entry=find(root,n=>n.id==='rs-card-'+id)[0];if(entry)entry.click();};
  choose(ids[0]);button('Origem').click();input('who').value='Resposta não salva';input('who').listeners.input();
  button('Crença').click();assert.equal(input('who').value,'Resposta não salva');assert.equal(handle.isDirty(),true);
- choose(ids[1]);assert.equal(find(root,n=>n.id==='rs-card-select')[0].value,ids[0]);assert.equal(input('who').value,'Resposta não salva');
+ choose(ids[1]);assert.equal(find(root,n=>n.id==='rs-card-'+ids[1])[0],undefined);assert.equal(input('who').value,'Resposta não salva');
  const old=f.raw;f.setFail(true);button('Salvar').click();await settle(handle);assert.equal(f.raw,old);assert.equal(f.bridge.snapshot().cards[0].origin.who.state,'unanswered');assert.equal(input('who').value,'Resposta não salva');assert.equal(handle.isDirty(),true);
- f.setFail(false);answer=true;choose(ids[1]);assert.equal(input('who').value,'');assert.equal(handle.isDirty(),false);
+ f.setFail(false);answer=true;choose(ids[1]);button('Origem').click();assert.equal(input('who').value,'');assert.equal(handle.isDirty(),false);
  const state=find(root,n=>n.id==='rs-origin-state-intent')[0];state.value='answered';state.listeners.change();button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[1].origin.intent.state,'unanswered');assert.equal(handle.isDirty(),false);
  assert.equal(f.bridge.snapshot().cards[0].origin.who.text,'');handle.dispose();
 });
@@ -119,9 +119,9 @@ test('limiting belief guidance and defense evidence save privately, reject futur
  const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
  const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
- assert.match(root.textContent,/Não é um espaço para frases soltas, citações ou tarefas/);assert.match(root.textContent,/Crença limitante original/);assert.match(root.textContent,/Possíveis impactos na vida e nos objetivos/);
+ button('Nova').click();assert.match(root.textContent,/Não é um espaço para frases soltas, citações ou tarefas/);assert.match(root.textContent,/Crença limitante original/);assert.match(root.textContent,/Possíveis impactos na vida e nos objetivos/);
  assert.equal(button('Evidências').disabled,true);
- const before=f.bridge.snapshot().cards[0],sel=find(root,n=>n.id==='rs-card-select')[0];sel.value=before.id;sel.listeners.change();button('Evidências').click();
+ const before=f.bridge.snapshot().cards[0];button('Voltar').click();find(root,n=>n.id==='rs-card-'+before.id)[0].click();button('Evidências').click();
  const set=(key,value)=>{input(key).value=value;input(key).listeners.input();};
  set('fact','Concluí uma tarefa fictícia');set('factDate','9999-01-01');button('Salvar').click();await settle(handle);
  assert.equal(f.bridge.snapshot().cards[0].evidences.length,0);assert.match(root.textContent,/data válida/);
@@ -134,4 +134,69 @@ test('limiting belief guidance and defense evidence save privately, reject futur
  const after=f.bridge.snapshot().cards[0];assert.equal(after.evidences.length,2);assert.equal(after.evidences[0].recordedAt,first.recordedAt);assert.equal(after.evidences[0].id,first.id);assert.deepEqual(after.origin,before.origin);assert.equal(after.phrase,before.phrase);assert.deepEqual(after.sessions,before.sessions);
  assert.equal(f.state.records.length,1);assert.doesNotMatch(f.raw,/Lugar privado de teste|revisei a tarefa|Outro acontecimento/);
  handle.dispose();const restored=await V.open(f.state.ressignificarVault,pass);assert.equal(restored.domain.cards[0].evidences[0].fact,'Concluí e revisei a tarefa fictícia');V.close(restored.token);
+});
+
+test('evidence library is local, paginated, searchable, can open origins and copy or delete with confirmation',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);
+ await f.bridge.update(d=>{
+  for(let j=0;j<3;j++){
+   const c=M.createCard(Date.now()-10000);c.title=['Estudo de inglês','Projetos pessoais','Ficha arquivada'][j];c.phrase='Crença fictícia '+j;
+   for(let i=0;i<(j===0?4:1);i++){const e=M.createEvidence(Date.now()-5000+i+j*10);e.fact=j===0?'Relatório de teste '+i:'Outra evidência '+j;e.factDate='2000-01-01';e.place='Lugar privado';e.behavior='Ação de teste';e.conditions='Contexto privado';c.evidences.push(e);}
+   c.updatedAt=Date.now();if(j===2)c.archivedAt=c.updatedAt;d.cards.push(c);
+  }
+ });
+ let consent=true;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge),ids=f.bridge.snapshot().cards.map(c=>c.id);
+ const buttons=label=>find(root,n=>n.tagName==='button'&&n.textContent===label),button=label=>buttons(label)[0],get=id=>find(root,n=>n.id===id)[0],entries=()=>find(root,n=>n.className==='rs-library-entry');
+ button('Biblioteca').click();assert.equal(entries().length,3);assert.match(root.textContent,/6 evidência\(s\) encontrada\(s\)/);assert.match(entries()[0].textContent,/Ficha arquivada/);
+ button('Próximo').click();assert.equal(entries().length,3);assert.match(root.textContent,/2 \/ 2/);assert.equal(button('Próximo').disabled,true);
+ let search=get('rs-input-librarySearch');search.value='RELATORIO teste';search.listeners.input();assert.match(root.textContent,/4 evidência\(s\)/);assert.equal(entries().length,3);assert.match(root.textContent,/1 \/ 2/);
+ let scope=get('rs-library-scope');scope.value=ids[2];scope.listeners.change();assert.equal(entries().length,0);assert.match(root.textContent,/Nenhuma evidência corresponde/);
+ scope.value=ids[0];scope.listeners.change();let sort=get('rs-library-sort');sort.value='oldest';sort.listeners.change();assert.match(entries()[0].textContent,/Relatório de teste 0/);
+ button('Abrir').click();assert.equal(get('rs-input-fact').value,'Relatório de teste 0');
+ button('Biblioteca').click();let target=get('rs-library-target');assert.ok(!target.children.some(n=>n.value===ids[2]));target.value=ids[1];target.listeners.change();
+ consent=false;button('Reutilizar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[1].evidences.length,1);
+ consent=true;const original=f.bridge.snapshot().cards[0].evidences[0];button('Reutilizar').click();await settle(handle);
+ const copied=f.bridge.snapshot().cards[1].evidences[1];assert.notEqual(copied.id,original.id);assert.equal(copied.fact,original.fact);assert.equal(copied.factDate,original.factDate);assert.equal(copied.link,null);
+ button('Reutilizar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[1].evidences.length,2);assert.match(root.textContent,/já existe/);
+ consent=false;button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].evidences.length,4);
+ consent=true;f.setFail(true);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].evidences.length,4);
+ f.setFail(false);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].evidences.length,3);assert.equal(f.bridge.snapshot().cards[1].evidences.length,2);assert.equal(f.bridge.snapshot().cards[1].evidences[1].fact,original.fact);
+ assert.equal(f.state.records.length,1);assert.doesNotMatch(f.raw,/Relatório de teste|Lugar privado|Projetos pessoais/);
+ button('Bloquear').click();assert.doesNotMatch(root.textContent,/Relatório|Estudo de inglês|Lugar privado/);assert.equal(get('rs-input-librarySearch'),undefined);
+ get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);button('Biblioteca').click();assert.equal(get('rs-input-librarySearch').value,'');assert.equal(get('rs-library-scope').value,'');assert.equal(get('rs-library-target').value,'');assert.match(root.textContent,/6 evidência\(s\)/);
+ handle.dispose();const restored=await V.open(f.state.ressignificarVault,pass);assert.equal(restored.domain.cards[1].evidences[1].id,copied.id);V.close(restored.token);
+});
+
+test('pure evidence library copy preserves source and rejects duplicate, archived or same destination; deletion leaves copies untouched',()=>{
+ const domain=M.empty(),now=Date.now()-100;
+ for(let i=0;i<3;i++){const c=M.createCard(now);c.title='Ficha '+i;c.phrase='Exemplo '+i;domain.cards.push(c);}
+ const [a,b,c]=domain.cards;c.archivedAt=now;
+ const e=M.createEvidence(now);e.fact='Café e relatório';e.link={page:'Fazer',recordId:'demo',occurrenceId:null};a.evidences.push(e);
+ assert.equal(M.listEvidence(domain,{query:'cafe RELATORIO'}).length,1);
+ assert.throws(()=>M.copyEvidence(domain,a.id,e.id,c.id,now),/ativa/);assert.throws(()=>M.copyEvidence(domain,a.id,e.id,a.id,now),/ativa/);
+ const id=M.copyEvidence(domain,a.id,e.id,b.id,now);assert.equal(b.evidences[0].id,id);assert.equal(b.evidences[0].link,null);assert.equal(a.evidences[0].link.recordId,'demo');
+ assert.throws(()=>M.copyEvidence(domain,a.id,e.id,b.id,now),/já existe/);
+ M.removeEvidence(domain,a.id,e.id,now);assert.equal(a.evidences.length,0);assert.equal(b.evidences.length,1);assert.doesNotThrow(()=>M.validate(domain));
+});
+
+test('new workspace navigation keeps Fichas, Biblioteca and Percurso separate, with paginated cards, guarded drafts and safe return',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);
+ await f.bridge.update(d=>{for(let i=0;i<7;i++){const c=M.createCard(Date.now()-1000+i);c.title='Crença de teste '+i;c.phrase='Texto privado '+i;if(i===0)c.archivedAt=c.updatedAt;d.cards.push(c);}});
+ let consent=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],get=id=>find(root,n=>n.id===id)[0],cards=()=>find(root,n=>n.className==='rs-card-open');
+ assert.equal(button('Fichas').attrs['aria-current'],'page');assert.equal(cards().length,4);assert.equal(get('rs-card-select'),undefined);assert.equal(get('rs-input-title'),undefined);
+ button('Próximo').click();assert.equal(cards().length,3);assert.equal(button('Próximo').disabled,true);assert.match(root.textContent,/Arquivada/);
+ cards()[0].click();assert.equal(get('rs-input-title').value,'Crença de teste 2');assert.equal(cards().length,0);assert.equal(button('Fichas').attrs['aria-current'],'page');
+ get('rs-input-title').value='Alteração não gravada';get('rs-input-title').listeners.input();button('Biblioteca').click();assert.equal(get('rs-input-title').value,'Alteração não gravada');assert.equal(handle.isDirty(),true);
+ button('Voltar').click();assert.equal(get('rs-input-title').value,'Alteração não gravada');
+ consent=true;button('Voltar').click();assert.equal(cards().length,3);assert.equal(handle.isDirty(),false);assert.equal(f.bridge.snapshot().cards[2].title,'Crença de teste 2');
+ button('Biblioteca').click();assert.equal(button('Biblioteca').attrs['aria-current'],'page');assert.equal(cards().length,0);assert.ok(get('rs-input-librarySearch'));
+ button('Percurso').click();assert.equal(button('Percurso').attrs['aria-current'],'page');assert.equal(get('rs-input-librarySearch'),undefined);assert.match(root.textContent,/Percurso de apresentação/);assert.equal(find(root,n=>n.className==='rs-context-guide').length,1);
+ button('Fichas').click();assert.equal(cards().length,3);button('Nova').click();assert.equal(get('rs-input-title').value,'');
+ button('Cancelar').click();assert.equal(cards().length,3);
+ button('Bloquear').click();assert.doesNotMatch(root.textContent,/Crença de teste|Texto privado/);assert.equal(button('Biblioteca'),undefined);
+ button('Percurso').click();assert.match(root.textContent,/Percurso de apresentação/);button('Voltar').click();assert.ok(get('rs-input-passphrase'));
+ get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);assert.equal(cards().length,4);assert.equal(button('Fichas').attrs['aria-current'],'page');handle.dispose();
 });
