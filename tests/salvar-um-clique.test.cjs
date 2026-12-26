@@ -39,8 +39,8 @@ test('permission denial and write error restore button and avoid success message
  const h2=make({fail:true});await h2.click();assert.equal(h2.button.disabled,false);assert.match(h2.status.textContent,/Não foi possível salvar/);
 });
 test('quick action uses existing header, shortcut and import flow remain independent',()=>{
- assert.match(html,/<div class="header-tools"><button id="quick-save" type="button"[^>]*>Salvar<\/button>/);
- assert.match(css,/\.header-tools #quick-save\{[^}]*white-space:nowrap/);
+ assert.match(html,/<div class="header-tools"><button id="quick-save" type="button"[^>]*aria-label="Salvar"><svg[^>]*>[\s\S]*?<\/svg><\/button>/);
+ assert.match(css,/\.header-tools button\{[^}]*width:40px;height:40px;[^}]*border-radius:50%/);assert.doesNotMatch(css,/\.header-tools #quick-save\{/);
  assert.match(src,/includeVaultInBackup','Incluir cofre criptografado no backup'/);
  assert.match(src,/async function importBackup\(\)/);
  assert.match(src,/privacyPrefs:validatePrivacyPrefs\(x\.privacyPrefs\)/);
