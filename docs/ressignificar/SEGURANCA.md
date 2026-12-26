@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 10/25 · revisão visual 5/5 · v1.19.88 | Estado: reinterpretação privada**
+**Marco funcional 11/25 · revisão visual 5/5 · v1.19.89 | Estado: experiências privadas**
 
 ## Implementação entregue
 
@@ -12,6 +12,8 @@ Os módulos agora são carregados pelo aplicativo e utilizados no cadastro inici
 A etapa 7 reutiliza o schema interno v1 e o mesmo cofre para as quatro respostas de Origem. Estados unknown e unanswered são gravados com texto vazio; answered exige texto. A resposta anterior só permanece temporariamente na interface enquanto se alterna o seletor, e não é gravada se o usuário salvar outro estado. O conteúdo não aparece no diário, no Orbit nem em análises nesta etapa.
 
 A etapa 8 utiliza o mesmo schema e cofre para registros de evidências: UUID próprio, horário de registro, data do acontecimento opcional, fato, local, comportamento e circunstâncias. Os campos ficam privados; nenhum texto ou registro é projetado para o jogo, Meu Dia ou Orbit nesta etapa.
+
+A etapa 11 permite editar e excluir experiências voluntárias armazenadas no cofre, com descrição, referência opcional ao ID da ação existente, data de revisão facultativa e observação. A data de gravação é automática; não representa o momento real do acontecimento. O vínculo é unidirecional e não concede XP, não altera a ação relacionada nem envia texto ao Orbit. A extensão opcional `experiences[].reviewDate` preserva leitura de backups anteriores; backups novos com esse campo exigem a versão atual.
 
 ## Segredo distinto do PIN
 

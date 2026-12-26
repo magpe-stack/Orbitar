@@ -48,10 +48,9 @@
    });
   }
   const footer=node('div',null,section,'rs-footer');
-  const protoPair=node('div',null,footer,'rs-control-pair');
-  const link=node('a','Protótipo',protoPair,'rs-link');link.href='docs/ressignificar/prototipo.html';link.target='_blank';link.rel='noopener noreferrer';link.title='Abrir protótipo com dados fictícios em outra aba';guide.attach(protoPair,'prototype');
   const sourcePair=node('div',null,footer,'rs-control-pair');
-  const source=node('a','Fonte',sourcePair,'rs-link');source.href='https://www.youtube.com/watch?v=b4XEHUTnI4w';source.target='_blank';source.rel='noopener noreferrer';source.title='Abrir vídeo que inspirou o método';guide.attach(sourcePair,'source');
+  const source=node('button','Fonte',sourcePair);source.type='button';source.title='Consultar o vídeo de referência';source.setAttribute('aria-haspopup','dialog');
+  const sourceHelp=guide.attach(sourcePair,'source');source.addEventListener('click',()=>guide.show('source',sourceHelp));
   activate(0);
   return section;
  }

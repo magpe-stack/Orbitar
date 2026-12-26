@@ -310,3 +310,5 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 .rs-records .rs-interpret-history .rs-reference-pages{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:0 16px 12px}
 @container rseditor (max-width:565px){.rs-records .rs-reinterpret-original{margin-inline:10px}}
 @media(max-height:780px){.rs-records .rs-editor-panel .rs-interpret-grid textarea{height:60px;min-height:60px}}
+
+.rs-help-source-address{user-select:text;overflow-wrap:anywhere;word-break:normal;cursor:text;opacity:1}

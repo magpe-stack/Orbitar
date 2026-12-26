@@ -47,7 +47,7 @@ const H={
  revised:entry('Descrição contextualizada','Trocar definição absoluta por episódio situado preserva os fatos sem reduzir a identidade a eles.','Escreva o que aconteceu, em que época e circunstâncias.','“Interrompi um projeto durante um período de dificuldades, mas concluí outras tarefas”.',true),
  note:entry('Observações','A investigação pode permanecer aberta e incerta.','Anote nuances, dúvidas ou informações que não cabem na frase.','Quero examinar outras situações antes de concluir.'),
  experiment:entry('Experiência proposta','Uma experiência pode oferecer novas observações sem exigir um resultado específico.','Escolha uma pequena atividade voluntária.','Ler uma página de um livro.'),
- related:entry('Ação relacionada','Uma ligação com outra ação contextualiza a experiência.','Escolha um tipo de ação apenas se desejar.','Relacionar com Fazer, sem concluir automaticamente.'),
+ related:entry('Ação relacionada','Uma ligação com outra ação contextualiza a experiência.','Escolha uma ação existente, se desejar. O vínculo é privado e não altera a ação, seu estado ou seu XP.','Relacionar uma tarefa de Fazer chamada “Ler um capítulo”, sem concluí-la automaticamente.'),
  planned:entry('Data de revisão','Agendar é uma escolha, não uma obrigação de mudar.','Defina uma data facultativa para retomar a experiência.','Revisar no próximo sábado.'),
  result:entry('Observação da experiência','Resultados variados ajudam a compreender circunstâncias; não são notas pessoais.','Descreva o que ocorreu, inclusive dificuldades ou interrupções.','Li uma página em um ambiente tranquilo.'),
  review:entry('Nova revisão','A interpretação pode variar ao longo do tempo.','Escreva o que observou nesta revisão.','Percebi que atividades menores foram mais fáceis de iniciar.'),
@@ -70,7 +70,7 @@ const H={
  newFacts:entry('Novas evidências','Uma revisão pode incorporar fatos que não estavam disponíveis antes.','Considere acontecimentos recentes sem apagar os registros anteriores.','Concluí uma atividade em etapas desde a última revisão.'),
  contextualReflection:entry('Reflexão contextual','A evolução da investigação não precisa ser linear. O percentual de convicção é facultativo.','Descreva o que mudou, o que permanece e as dúvidas; não há resposta ideal.','A frase ainda aparece quando estou sob pressão, mas reconheço exceções.'),
  prototype:entry('Protótipo','A demonstração permite explorar a futura experiência sem usar informações pessoais.','Abra em outra aba, experimente as fichas fictícias e não insira dados reais.','Explore a ficha de exemplo “Eu nunca termino nada”.'),
- source:entry('Fonte','O percurso foi inspirado nos três exercícios do vídeo indicado pelo idealizador; experiências, evolução e integrações são propostas do Orbitar.','Abra o vídeo para conhecer a explicação original.','O trecho de 16:01 a 17:24 apresenta a busca de uma situação concreta contrária à frase.'),
+ source:entry('Fonte','Em 22 minutos vou destruir a imagem que você tem de si mesmo. O percurso foi inspirado nos três exercícios apresentados no vídeo; experiências, evolução e integrações são propostas do Orbitar.','Selecione e copie o endereço abaixo; cole-o no YouTube para consultar o vídeo.','O trecho de 16:01 a 17:24 apresenta a busca de uma situação concreta contrária à crença limitante.'),
  edit:entry('Editar','Investigações podem ser complementadas sem apagar o histórico que já foi confirmado.','Altere o campo necessário e confirme a gravação.','Corrigir uma data aproximada que agora é conhecida.'),
  archive:entry('Arquivar','Arquivar uma investigação permite retirá-la da lista ativa sem confundir isso com superar uma crença.','Arquive fichas que não pretende revisar agora.','Arquivar uma ficha depois de uma revisão, preservando o histórico.'),
  delete:entry('Excluir','A exclusão é uma operação sobre o registro, não sobre a história pessoal.','Revise a confirmação antes de excluir definitivamente a ficha.','Excluir uma ficha de teste que não deseja manter.'),
@@ -84,7 +84,7 @@ const H={
  timed:entry('Cronômetro','O tempo é facultativo e não estabelece a qualidade da reflexão.','Quando disponível, use o cronômetro somente se quiser medir o intervalo real.','Registrar uma reflexão sem cronômetro e sem inventar duração.'),
  filter:entry('Filtros','Filtros organizam a visualização e não alteram os registros.','Quando disponível, escolha uma condição para localizar as fichas que procura.','Mostrar apenas fichas ativas.'),
  changePassphrase:entry('Alterar frase-senha','Atualizar o segredo protege os futuros registros; backups antigos continuam com a frase-senha usada ao exportá-los.','Quando disponível, confirme a frase-senha atual e escolha uma nova.','Alterar o segredo depois de suspeitar que foi exposto.'),
- preview:entry('Percurso','Conheça as seis etapas por meio de exemplos fictícios. As abas reais Crença, Origem, Evidências e Reinterpretação estão em Fichas privadas; a Biblioteca consulta as evidências. As demais etapas e o XP ainda não foram liberados.','Escolha uma etapa e use o botão ? junto ao título ou aos campos para revelar teoria, instruções e exemplos. É uma ferramenta de reflexão pessoal, não substitui acompanhamento profissional.','Consulte Origem antes de decidir se deseja registrar uma investigação.'),
+ preview:entry('Percurso','Conheça as seis etapas por meio de exemplos fictícios. As abas reais Crença, Origem, Evidências, Reinterpretação e Experiências estão em Fichas privadas; a Biblioteca consulta as evidências. Evolução e XP ainda não foram liberados.','Escolha uma etapa e use o botão ? junto ao título ou aos campos para revelar teoria, instruções e exemplos. É uma ferramenta de reflexão pessoal, não substitui acompanhamento profissional.','Consulte Origem antes de decidir se deseja registrar uma investigação.'),
  back:entry('Voltar','Retornar à lista não conclui nem altera o conteúdo da investigação.','Volte às fichas; salve primeiro se tiver feito mudanças que deseja preservar.','Inspecionar o percurso e retornar à área de cadastro.'),
  passphraseRepeat:entry('Repetir frase-senha','A repetição ajuda a detectar erros de digitação antes da criação do cofre.','Digite a mesma frase-senha exclusiva no segundo campo.','Confira se os dois campos coincidem antes de criar.'),
  createVault:entry('Criar cofre','O armazenamento privado utiliza uma frase-senha própria e não depende do PIN geral.','Crie o cofre vazio e desbloqueie-o para começar; mantenha sua frase-senha guardada.','Criar um cofre antes de escrever a primeira crença.'),
@@ -103,6 +103,10 @@ const H={
  libraryTarget:entry('Copiar para outra ficha','Um fato pode ajudar a questionar duas crenças diferentes, desde que seja pertinente a ambas.','Selecione uma ficha ativa distinta da origem e confirme a reutilização.','Uma apresentação concluída pode ser pertinente a “Não termino nada” e “Não consigo apresentar ideias”.'),
  libraryOpen:entry('Abrir evidência','Os detalhes contextualizam o acontecimento e evitam transformar um episódio em rótulo absoluto.','Abra o registro na ficha de origem para consultar os campos ou editar.','Leia as circunstâncias em que uma tarefa foi concluída.'),
  libraryCopy:entry('Reutilizar evidência','Uma evidência real não precisa ser recontada como se fosse um acontecimento novo, mas pode contribuir para outra investigação.','Escolha outro destino e confirme. A cópia ganha identificação e horário próprios; preserva a data do fato e não gera XP nesta etapa.','Copie um acontecimento ocorrido em dezembro para outra crença relevante.'),
+ experienceSelect:entry('Selecionar experiência','Uma ficha pode conter observações de diversas experiências voluntárias.','Escolha uma experiência salva para consultar ou editar; Nova experiência abre um novo registro.','Retome a experiência de ler uma página.'),
+ saveExperience:entry('Salvar experiência','Registrar o plano ou a observação não exige uma mudança de convicção nem um resultado positivo.','Grave a atividade proposta e os detalhes que desejar. Não conclui ações relacionadas nem concede XP.','Salve uma experiência para observar o que facilita começar uma tarefa.'),
+ addExperience:entry('Adicionar experiência','Cada tentativa pode produzir informações diferentes sem substituir as anteriores.','Abra uma experiência nova; salve primeiro as alterações que deseja manter.','Registre uma atividade diferente da experiência anterior.'),
+ deleteExperience:entry('Excluir experiência','Excluir um registro privado não altera o acontecimento nem a ação relacionada.','Confirme se deseja retirar somente esta experiência. Backups anteriores não são alterados.','Remova uma experiência duplicada.'),
  deleteEvidence:entry('Excluir evidência','A exclusão organiza o registro privado; não muda o que aconteceu nem torna a crença mais verdadeira.','Confirme somente se quiser retirar o registro da ficha. Cópias em outras fichas e backups anteriores permanecem.','Exclua um registro duplicado, mantendo o outro se desejar.'),
  evidenceTab:entry('Evidências','Reunir acontecimentos reais que contrariem parcialmente uma crença limitante permite considerar mais informações, sem negar dificuldades.','Salve a crença original primeiro. Registre um acontecimento real que a contrarie, ao menos parcialmente, sem inventar nem exagerar lembranças.','Para “não termino nada”, descreva uma tarefa que realmente concluiu.',true),
  saveEvidence:entry('Salvar evidência','Guardar um fato contextualizado permite voltar a ele posteriormente; não prova que uma crença seja falsa e não exige que a convicção diminua.','Confira o acontecimento e seus detalhes. A data do registro é automática; se não souber a data do fato, deixe-a vazia.','Salvar uma tarefa concluída na última semana e o que ajudou, mesmo sem a data exata.'),
@@ -155,7 +159,8 @@ function createGuide(scope,host){
   release();active=trigger;currentWindow=controller;active.setAttribute('aria-expanded','true');active.textContent='−';active.classList.add('rs-help-active');
   title.textContent='Orientação · '+h.label;if(defaultContent)defaultContent.hidden=true;content.replaceChildren();
   parts=[section(labels[0],h.theory,content,0),section(labels[1],h.how,content,1),section(labels[2],h.example,content,2)];
-  if(h.reference)node('p',h.reference,content,'rs-help-reference');showPart(0);
+  if(h.reference)node('p',h.reference,content,'rs-help-reference');
+  if(key==='source')node('p','<https://www.youtube.com/watch?v=b4XEHUTnI4w>',content,'rs-help-reference rs-help-source-address');showPart(0);
   guide.hidden=false;
   if(!guide.open){
    if(typeof guide.showModal==='function'){
@@ -177,7 +182,7 @@ function createGuide(scope,host){
  guide.addEventListener('close',()=>{if(!guide.open&&active)close(true);});
  scope.addEventListener('keydown',onEscape);
  function destroy(){if(disposed)return;disposed=true;close();scope.removeEventListener?.('keydown',onEscape);}
- const controller=Object.freeze({attach,close,setDefault,destroy,element:guide,get active(){return active;}});
+ const controller=Object.freeze({attach,show:open,close,setDefault,destroy,element:guide,get active(){return active;}});
  return controller;
 }
 const api=Object.freeze({catalog:H,get,createGuide});

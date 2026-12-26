@@ -1,18 +1,18 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.88**
+**Magpe Stack · Base funcional v1.19.89**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
 Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
 
-**Projeto em desenvolvimento:** [arquitetura técnica da ação Ressignificar](docs/ressignificar/ARQUITETURA.md). [Abrir o protótipo interativo (dados fictícios)](https://magpe-stack.github.io/Orbitar/docs/ressignificar/prototipo.html). Ressignificar está disponível em Ações com cadastro privado de crenças, auxílio contextual e percurso demonstrativo das seis etapas. Crie uma frase-senha exclusiva para proteger as fichas; o backup geral inclui o cofre criptografado. Após salvar a crença, abra a aba Origem para registrar quatro respostas opcionais, indicando “Não sei” ou deixando em branco quando necessário. As respostas são protegidas pelo mesmo cofre. Na aba Evidências, registre acontecimentos reais que contrariem, ao menos em parte, a crença limitante. A Biblioteca reúne essas evidências, permite pesquisar, consultar, copiar para outra crença e excluir registros. Na aba Reinterpretação, registre descrições contextualizadas e consulte as versões anteriores. Experiências, Evolução, Dados e XP serão liberados nas próximas etapas.
+**Projeto em desenvolvimento:** [arquitetura técnica da ação Ressignificar](docs/ressignificar/ARQUITETURA.md). [Abrir o protótipo interativo (dados fictícios)](https://magpe-stack.github.io/Orbitar/docs/ressignificar/prototipo.html). Ressignificar está disponível em Ações com cadastro privado de crenças, auxílio contextual e percurso demonstrativo das seis etapas. Crie uma frase-senha exclusiva para proteger as fichas; o backup geral inclui o cofre criptografado. Após salvar a crença, abra a aba Origem para registrar quatro respostas opcionais, indicando “Não sei” ou deixando em branco quando necessário. As respostas são protegidas pelo mesmo cofre. Na aba Evidências, registre acontecimentos reais que contrariem, ao menos em parte, a crença limitante. A Biblioteca reúne essas evidências, permite pesquisar, consultar, copiar para outra crença e excluir registros. Na aba Reinterpretação, registre descrições contextualizadas e consulte as versões anteriores. Experiências permite planejar e observar atividades voluntárias, com vínculo opcional e privado a uma ação existente. Evolução, Dados e XP serão liberados nas próximas etapas.
 
 ### Navegação de Ressignificar
 
 Desbloqueie o cofre para entrar em **Fichas**. A lista paginada fica à esquerda e o editor à direita, como no protótipo. Clique em um título ou em **Nova**. Em uma janela estreita, o editor ocupa a área disponível e **Voltar** retorna à lista. Se houver alterações não salvas, a troca de ficha ou de aba exige confirmação.
 
-O menu interno mantém **Fichas**, **Biblioteca** e **Percurso**, com **Bloquear** para fechar a área privada. As seis abas do percurso aparecem na ficha; Experiências e Evolução ainda ficam desativadas, sem simular registros ou sessões. A Biblioteca conserva sua pesquisa de evidências.
+O menu interno mantém **Fichas**, **Biblioteca** e **Percurso**, com **Bloquear** para fechar a área privada. As seis abas do percurso aparecem na ficha; Evolução ainda fica desativada, sem simular registros ou sessões. A Biblioteca conserva sua pesquisa de evidências.
 
 **Pesquisar e gerenciar:** busque palavras do título, da crença, do contexto ou dos possíveis impactos. A busca não distingue caixa e acentos. Abra **Filtros** para escolher Exibir, Ordenar ou Limpar. As fichas ocupam até quatro posições por página, conforme o espaço disponível. Arquivar, reativar e excluir ficam no rodapé da ficha selecionada. Excluir exige confirmação e não altera backups anteriores. Consultas e filtros são reiniciados ao bloquear o cofre.
 
@@ -29,6 +29,12 @@ Por exemplo, em vez de “Eu nunca termino nada”, descreva “Adiei aquele pro
 **Salvar** registra uma versão com data e horário, sem substituir a original. Alterar a descrição ou as observações e salvar cria uma nova versão vinculada à anterior; salvar sem alterações não duplica o registro. **Histórico** permite escolher qualquer versão e consultar suas páginas, sem alterar o rascunho. A área continua privada, criptografada e inclusa no backup geral. Salvar uma reinterpretação não equivale a concluir uma sessão e ainda não concede XP.
 
 A versão 1.19.88 aceita todos os registros anteriores. Observações são um campo opcional novo em reinterpretações; versões anteriores do aplicativo não conhecem esse campo, portanto não é recomendável reabrir backups novos com uma versão antiga.
+
+### Experiências — planejar e observar
+
+Após salvar a crença, abra **Experiências**. Na primeira página, descreva uma pequena experiência voluntária; se desejar, relacione uma ação já existente e informe uma data de revisão. Na segunda página, descreva o que aconteceu, inclusive dificuldades ou imprevistos. Uma observação pode ser registrada depois; ela não representa uma conclusão automática. Salvar grava a experiência inteira; Adicionar inicia outro registro e Excluir remove apenas a experiência escolhida, após confirmação. A escolha de uma ação preserva somente a referência no cofre, sem alterar a ação externa, seu status ou XP. A data de revisão ainda não produz lembretes. O campo opcional novo de data de revisão exige a versão atual para leitura de backups que o utilizam.
+
+Em **Percurso**, Fonte e seu botão de orientação exibem o nome do vídeo de referência, “Em 22 minutos vou destruir a imagem que você tem de si mesmo”, e o endereço em texto copiável, sem hiperlink: `<https://www.youtube.com/watch?v=b4XEHUTnI4w>`. O botão Protótipo não aparece mais no aplicativo; o arquivo de demonstração permanece na documentação.
 
 ### Que tipo de crença registrar?
 

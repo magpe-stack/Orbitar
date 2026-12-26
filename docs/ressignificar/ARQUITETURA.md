@@ -145,3 +145,6 @@ Os 25 marcos estão em integracoes.json e seguem a sequência aprovada. Cada ver
 - Interface: ficha compacta, títulos sem quebra de palavra indevida, todos os auxílios com exemplo, abrir/fechar sem perda de estado, operações com teclado, modais sem barra de rolagem ou conteúdo fora da dobra, retorno do Ir para e mudança imediata de status.
 
 **Resultado desta etapa:** arquitetura e rastreabilidade versionadas, sem modificar o comportamento do aplicativo.
+
+
+**Marco funcional 11/25 (v1.19.89):** Experiências privadas em fichas salvas, com grupos paginados de planejamento e observação. Referência opcional à ação existente, data de revisão opcional (extensão compatível com backups anteriores), observação opcional, CRUD criptografado e orientação contextual. Não cria ações, não registra tempo, não concede XP nem cria lembretes. Fonte apresenta título e endereço em texto selecionável; Protótipo removido do percurso real.

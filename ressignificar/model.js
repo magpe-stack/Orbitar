@@ -122,7 +122,33 @@
   const result={id:uid(v.id),recordedAt:timestamp(v.recordedAt,now),description:text(v.description),previousId:v.previousId===null?null:uid(v.previousId)};
   if(hasNote)result.note=text(v.note);return result;
  }
- function experience(v,now){shape(v,['id','recordedAt','description','link','observedAt','result']);const recordedAt=timestamp(v.recordedAt,now),observedAt=maybeTime(v.observedAt,now);if(observedAt!==null&&observedAt<recordedAt)fail();return {id:uid(v.id),recordedAt,description:text(v.description),link:link(v.link),observedAt,result:text(v.result)};}
+ function experience(v,now){
+  const keys=['id','recordedAt','description','link','observedAt','result'],hasDate=!!v&&own(v,'reviewDate');
+  shape(v,hasDate?[...keys,'reviewDate']:keys);const recordedAt=timestamp(v.recordedAt,now),observedAt=maybeTime(v.observedAt,now);
+  if(observedAt!==null&&observedAt<recordedAt)fail();
+  const entry={id:uid(v.id),recordedAt,description:text(v.description),link:link(v.link),observedAt,result:text(v.result)};
+  if(hasDate)entry.reviewDate=dateOnly(v.reviewDate);return entry;
+ }
+ function saveExperience(domain,cardId,id,values,now=Date.now()){
+  timestamp(now);const card=domain.cards.find(c=>c.id===cardId);
+  if(!card)throw Error('Ficha indisponível.');
+  if(now<card.updatedAt)throw Error('O horário atual é anterior à última atualização da ficha.');
+  const prior=id?card.experiences.find(e=>e.id===id):null;
+  if(id&&!prior)throw Error('Experiência indisponível.');
+  if(!prior&&card.experiences.length>=MAX_ENTRIES)throw Error('Limite de experiências atingido.');
+  const description=text(values.description,4000,true).trim(),result=text(values.result??'').trim(),related=link(values.link??null),reviewDate=dateOnly(values.reviewDate??null);
+  const entry={id:prior?.id??newId(),recordedAt:prior?.recordedAt??now,description,link:related,observedAt:result?(prior?.result===result?prior.observedAt??now:now):null,result};
+  if(reviewDate!==null)entry.reviewDate=reviewDate;
+  const validated=experience(entry,now);
+  if(prior)card.experiences[card.experiences.indexOf(prior)]=validated;else card.experiences.push(validated);
+  card.updatedAt=now;return validated.id;
+ }
+ function removeExperience(domain,cardId,id,now=Date.now()){
+  timestamp(now);const card=domain.cards.find(c=>c.id===cardId);
+  if(!card||!card.experiences.some(e=>e.id===id))throw Error('Experiência indisponível.');
+  if(now<card.updatedAt)throw Error('O horário atual é anterior à última atualização da ficha.');
+  card.experiences=card.experiences.filter(e=>e.id!==id);card.updatedAt=now;
+ }
  function review(v,now){shape(v,['id','sessionId','recordedAt','description','before','after','nextAt']);const recordedAt=timestamp(v.recordedAt,now),nextAt=maybeTime(v.nextAt,MAX_DATE);if(nextAt!==null&&nextAt<recordedAt)fail();return {id:uid(v.id),sessionId:uid(v.sessionId),recordedAt,description:text(v.description),before:conviction(v.before),after:conviction(v.after),nextAt};}
  function validate(raw,{now=Date.now()}={}){
   timestamp(now);shape(raw,['version','cards','preferences']);if(raw.version!==VERSION)fail();
@@ -148,5 +174,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,createSession,transition,validate,dateOnly});
 });

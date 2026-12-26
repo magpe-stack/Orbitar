@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.88",
-  "estado": "reinterpretacao-privada",
+  "versaoMarco": "1.19.89",
+  "estado": "experiencias-privadas",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -69,7 +69,7 @@
       "etapa": 11,
       "versao": "1.19.89",
       "entrega": "Experiências",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 12,
@@ -650,6 +650,27 @@
     ],
     "schemaInterno": 1,
     "extensaoOpcional": "interpretations[].note",
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco11": {
+    "modulos": [
+      "ressignificar/model.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.js",
+      "app.js"
+    ],
+    "funcionalidades": [
+      "planejamento voluntário e observação opcional",
+      "vínculo privado a ação existente",
+      "data facultativa de revisão",
+      "CRUD e proteção criptográfica",
+      "fonte em texto copiável e remoção do botão Protótipo"
+    ],
+    "schemaInterno": 1,
+    "extensaoOpcional": "experiences[].reviewDate",
     "dadosReaisLiberados": true,
     "xpLiberado": false,
     "testeBrowserReal": false

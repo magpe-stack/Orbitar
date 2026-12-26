@@ -13,7 +13,7 @@ function harness(){const ctx=vm.createContext({document:{createElement:t=>new No
  const get=c=>find(section,n=>n.className===c)[0];const buttons=()=>find(section,n=>n.className==='rs-help-toggle');const tabs=find(section,n=>n.className==='rs-step-button');return {ctx,w,section,get,buttons,tabs,api:ctx.OrbitarRessignificarHelp};
 }
 test('catalog has stable unique semantic keys, immutable records and theory/how/example for all entries',()=>{
- const H=require('../ressignificar/help.js');assert.equal(Object.keys(H.catalog).length,102);assert.ok(Object.isFrozen(H.catalog));
+ const H=require('../ressignificar/help.js');assert.equal(Object.keys(H.catalog).length,106);assert.ok(Object.isFrozen(H.catalog));
  for(const [key,h] of Object.entries(H.catalog)){assert.ok(Object.isFrozen(h),key);assert.ok(h.label&&h.theory.length>12&&h.how.length>10&&h.example.length>5,key);assert.equal(H.get(key),h);if(h.source)assert.match(h.reference,/Vídeo indicado/);}
  for(const key of ['constructor','toString','__proto__','notRegistered'])assert.throws(()=>H.get(key),/não catalogada/);
  assert.match(H.get('who').reference,/14:37–16:00/);assert.match(H.get('fact').reference,/16:01–17:24/);assert.match(H.get('revised').reference,/17:25–18:19/);
@@ -24,9 +24,9 @@ test('production catalog covers all semantic identifiers in the standalone proto
  for(const match of literal.matchAll(/^\s*([\p{L}\w]+):entry\(/gmu))assert.ok(H.catalog[match[1]],match[1]);
  assert.match(read('index.html'),/src="ressignificar\/help\.js".*src="ressignificar\/ui\.js"/);assert.match(read('service-worker.js'),/\.\/ressignificar\/help\.js/);
 });
-test('all 24 field placements, six view buttons and two link commands have distinct adjacent expandable guides',()=>{
+test('all 24 field placements, six view buttons and source command have distinct adjacent expandable guides',()=>{
  const h=harness();let fields=0;for(const tab of h.tabs){tab.click();const pairs=find(h.section,n=>n.className==='rs-control-pair');
-  assert.equal(pairs.length,8);for(const pair of pairs){assert.equal(pair.children.length,2);assert.ok(['a','button'].includes(pair.children[0].tagName));assert.equal(pair.children[1].className,'rs-help-toggle');}
+  assert.equal(pairs.length,7);for(const pair of pairs){assert.equal(pair.children.length,2);assert.ok(['a','button'].includes(pair.children[0].tagName));assert.equal(pair.children[1].className,'rs-help-toggle');}
   const visibleFields=find(h.section,n=>n.className==='rs-field');assert.equal(visibleFields.length,4);
   for(const field of visibleFields){const toggle=field.children[1];assert.equal(toggle.className,'rs-help-toggle');assert.match(toggle.attrs['aria-label'],/^Orientação:/);assert.equal(toggle.attrs['aria-controls'],h.get('rs-context-guide').id);assert.equal(toggle.attrs['aria-expanded'],'false');assert.ok(h.api.get(toggle.attrs['data-rs-help']));fields++;}
   for(const b of h.buttons()){b.click();assert.equal(h.get('rs-context-guide').hidden,false);assert.equal(h.get('rs-context-guide').open,true);assert.equal(h.get('rs-example'),undefined);assert.equal(h.buttons().filter(x=>x.attrs['aria-expanded']==='true').length,1);const item=h.api.get(b.attrs['data-rs-help']);assert.ok(h.get('rs-help-body').textContent.includes(item.theory));assert.ok(h.get('rs-help-body').textContent.includes(item.how));assert.ok(h.get('rs-help-body').textContent.includes(item.example));b.click();assert.equal(h.get('rs-context-guide').hidden,true);assert.equal(h.get('rs-context-guide').open,false);assert.equal(h.get('rs-example'),undefined);}

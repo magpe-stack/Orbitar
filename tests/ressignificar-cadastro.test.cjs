@@ -317,7 +317,7 @@ test('prototype-inspired real editor keeps list and selection alongside fixed se
  assert.match(byClass('rs-editor-name').textContent,/23\/12\/2026/);
  assert.match(byClass('rs-section-bar').textContent,/Identificar a crença limitante/);
  assert.equal(get('rs-input-title').parent.hidden,false);assert.equal(get('rs-input-context').parent.hidden,true);
- assert.equal(button('Reinterpretação').disabled,false);for(const label of ['Experiências','Evolução'])assert.equal(button(label).disabled,true);
+ assert.equal(button('Reinterpretação').disabled,false);assert.equal(button('Experiências').disabled,false);assert.equal(button('Evolução').disabled,true);
  assert.equal(get('rs-use-conviction').checked,true);assert.equal(get('rs-input-conviction').value,0);
  const next=()=>find(byClass('rs-editor-pager rs-library-pager'),n=>n.attrs['aria-label']==='Próximo')[0];
  next().click();assert.match(byClass('rs-section-bar').textContent,/Contextualizar/);assert.equal(get('rs-input-context').parent.hidden,false);
@@ -354,5 +354,48 @@ test('reinterpretation appends encrypted versions, keeps the original, opens pag
  assert.doesNotMatch(f.raw,/Nova descrição|Observação privada|Rascunho privado/);
  get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);byClass('rs-card-open').click();button('Reinterpretação').click();
  assert.equal(get('rs-input-revised').value,'Nova descrição contextualizada');assert.equal(get('rs-input-note').value,'Novas circunstâncias');assert.equal(f.bridge.snapshot().cards[0].interpretations.length,2);
+ handle.dispose();
+});
+
+test('experience domain preserves old schema, optional dates, links, observation timestamps and independent IDs',()=>{
+ const d=M.empty(),c=M.createCard(100);c.title='Teste';d.cards.push(c);
+ const link={page:'Fazer',recordId:'acao-1',occurrenceId:null};
+ const id=M.saveExperience(d,c.id,null,{description:'Ler uma página',link,reviewDate:'2027-01-02',result:''},110);
+ assert.equal(c.experiences[0].observedAt,null);assert.equal(c.experiences[0].reviewDate,'2027-01-02');assert.equal(M.validate(d,{now:110}).cards[0].experiences[0].id,id);
+ assert.throws(()=>M.saveExperience(d,c.id,id,{description:'Teste',reviewDate:'2027-02-30'},120));
+ assert.throws(()=>M.saveExperience(d,c.id,id,{description:'Teste',link:{...link,page:'Ressignificar'}},120));
+ assert.throws(()=>M.saveExperience(d,c.id,id,{description:'  '},120));
+ assert.equal(M.saveExperience(d,c.id,id,{description:'Ler uma página',link,result:'Observei o ambiente'},120),id);
+ assert.equal(c.experiences[0].recordedAt,110);assert.equal(c.experiences[0].observedAt,120);assert.equal('reviewDate' in c.experiences[0],false);
+ const validated=M.validate(d,{now:120});assert.equal(validated.cards[0].experiences[0].result,'Observei o ambiente');
+ M.saveExperience(d,c.id,id,{description:'Ler uma página',link,result:'Observei o ambiente'},130);assert.equal(c.experiences[0].observedAt,120);
+ M.saveExperience(d,c.id,id,{description:'Ler uma página',link:null,result:''},140);assert.equal(c.experiences[0].observedAt,null);assert.equal(c.experiences[0].link,null);assert.deepEqual(c.sessions,[]);
+ M.removeExperience(d,c.id,id,150);assert.equal(c.experiences.length,0);assert.throws(()=>M.removeExperience(d,c.id,id,151));
+});
+test('experience UI saves confidential plans and optional observations without modifying linked action; preserves draft on failure and restores after lock',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);
+ let confirm=false,candidates=[{page:'Fazer',recordId:'acao-1',name:'Ler um livro'},{page:'Ressignificar',recordId:'privada',name:'Não oferecer'}];
+ const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>confirm,OrbitarRessignificarModel:{...M,saveExperience:(d,c,id,values)=>M.saveExperience(d,c,id,JSON.parse(JSON.stringify(values)))},Date});
+ for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const host=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge,{listActions:()=>candidates});
+ const get=id=>find(host,n=>n.id===id)[0],byClass=c=>find(host,n=>n.className===c)[0],button=label=>find(host,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],set=(id,value)=>{const input=get(id);input.value=value;input.listeners.input();};
+ button('Nova').click();assert.equal(button('Experiências').disabled,true);button('Cancelar').click();byClass('rs-card-open').click();button('Experiências').click();
+ assert.match(byClass('rs-section-bar').textContent,/Planejar uma experiência voluntária/);assert.equal(get('rs-input-result').parent.hidden,true);
+ set('rs-input-experiment','Experiência particular fictícia');set('rs-input-planned','2027-01-02');const select=get('rs-input-related');
+ assert.equal(select.children.length,2);select.value=select.children[1].value;select.listeners.change();
+ button('Salvar').click();await settle(handle);
+ let e=f.bridge.snapshot().cards[0].experiences[0];const id=e.id;assert.equal(e.link.recordId,'acao-1');assert.equal(e.reviewDate,'2027-01-02');assert.equal(e.observedAt,null);assert.equal(e.result,'');
+ find(byClass('rs-editor-pager rs-library-pager'),n=>n.attrs['aria-label']==='Próximo')[0].click();assert.match(byClass('rs-section-bar').textContent,/Observar o que aconteceu/);set('rs-input-result','Resultado particular fictício');
+ button('Crença').click();assert.equal(get('rs-input-result').value,'Resultado particular fictício');
+ const raw=f.raw;f.setFail(true);button('Salvar').click();await settle(handle);assert.equal(f.raw,raw);assert.equal(handle.isDirty(),true);
+ f.setFail(false);button('Salvar').click();await settle(handle);
+ e=f.bridge.snapshot().cards[0].experiences[0];assert.equal(e.id,id);assert.equal(e.result,'Resultado particular fictício');assert.ok(e.observedAt>=e.recordedAt);
+ button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].experiences.length,1);
+ candidates=[];confirm=true;button('Bloquear').click();assert.doesNotMatch(host.textContent,/Experiência particular|Resultado particular/);assert.doesNotMatch(f.raw,/Experiência particular|Resultado particular|acao-1/);
+ get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);byClass('rs-card-open').click();button('Experiências').click();
+ assert.equal(get('rs-input-experiment').value,'Experiência particular fictícia');assert.equal(get('rs-input-related').children.length,2);assert.match(get('rs-input-related').children[1].textContent,/Vínculo salvo/);
+ button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].experiences[0].link.recordId,'acao-1');
+ button('Adicionar').click();assert.equal(get('rs-input-experiment').value,'');set('rs-input-experiment','Outra experiência');button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].experiences.length,2);
+ button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].experiences.length,1);assert.deepEqual(f.bridge.snapshot().cards[0].sessions,[]);assert.equal(f.state.records.length,1);
  handle.dispose();
 });
