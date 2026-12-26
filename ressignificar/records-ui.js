@@ -5,7 +5,7 @@ const Help=root.OrbitarRessignificarHelp,Model=root.OrbitarRessignificarModel;
 function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;if(parent)parent.appendChild(n);return n;}
 function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{},listActions=()=>[]}={}){
  const shell=node('section',null,host,'rs-intro rs-records');shell.setAttribute('aria-label','Fichas privadas de Ressignificar');
- let dirty=false,disposed=false,generation=0,selected=null,evidenceSelected=null,experienceSelected=null,activeTab='belief',view='locked',notice='',busy=false;
+ let dirty=false,disposed=false,generation=0,selected=null,evidenceSelected=null,experienceSelected=null,reviewSelected=null,activeTab='belief',view='locked',notice='',busy=false;
  let libraryQuery='',libraryScope='',librarySort='newest',libraryPage=0,libraryTarget='';
  let mainView='list',cardsPage=0,cardsQuery='',cardsStatus='all',cardsSort='newest',currentGuide=null;
  let layoutRefresh=[],observer=null,layoutPending=false,editorPane=null,editorAnchor=0;
@@ -138,10 +138,10 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  function report(text){notice=text;onNotice(text);}
  function lock({force=false}={}){
   if(!force&&!discard())return false;
-  generation++;bridge.lock();resetLibrary();dirty=false;selected=null;evidenceSelected=null;experienceSelected=null;activeTab='belief';busy=false;notice='Área privada bloqueada.';
+  generation++;bridge.lock();resetLibrary();dirty=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';busy=false;notice='Área privada bloqueada.';
   if(!disposed)drawLocked();return true;
  }
- function dispose(){generation++;disposed=true;observer?.disconnect();root.removeEventListener?.('resize',scheduleLayout);bridge.lock();resetLibrary();dirty=false;busy=false;selected=null;evidenceSelected=null;experienceSelected=null;activeTab='belief';clear();}
+ function dispose(){generation++;disposed=true;observer?.disconnect();root.removeEventListener?.('resize',scheduleLayout);bridge.lock();resetLibrary();dirty=false;busy=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';clear();}
  function actions(parent,guide,label,key,fn,{primary=false,disabled=false}={}){
   const pair=node('span',null,parent,'rs-control-pair'),b=node('button',label,pair,primary?'primary':'');b.type='button';b.disabled=disabled;b.addEventListener('click',fn);guide.attach(pair,key,label);return b;
  }
@@ -151,7 +151,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const input=node(type==='textarea'?'textarea':'input',null,box);input.id=id;input.name=key;input.autocomplete='off';input.spellcheck=false;
   if(type!=='textarea')input.type=type;
   if(type==='number'){input.min='0';input.max='100';input.step='1';}else input.maxLength=max;
-  input.required=required;input.value=value??'';if(type==='date'&&typeof root.regionalNativeInput==='function')root.regionalNativeInput(input);if(placeholder)input.placeholder=placeholder;
+  input.required=required;input.value=value??'';if(['date','datetime-local'].includes(type)&&typeof root.regionalNativeInput==='function')root.regionalNativeInput(input);if(placeholder)input.placeholder=placeholder;
   return input;
  }
  function message(parent,text=''){const m=node('p',text,parent,'rs-record-status');m.setAttribute('role','status');return m;}
@@ -162,7 +162,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  async function run(parent,msg,task,done,working='Aguarde…',failure='Não foi possível confirmar a operação.'){
   if(busy||disposed)return;const attempt=generation;busy=true;msg.textContent=working;const restore=begin(parent);
   try{await task();if(disposed||generation!==attempt)return;busy=false;restore();done();}
-  catch(e){if(disposed||generation!==attempt)return;busy=false;restore();if(view==='records'&&!bridge.isUnlocked()){dirty=false;selected=null;evidenceSelected=null;experienceSelected=null;resetLibrary();notice='O cofre foi bloqueado. Reabra a área privada.';drawLocked();}else msg.textContent=failure+' '+(e?.message||'');}
+  catch(e){if(disposed||generation!==attempt)return;busy=false;restore();if(view==='records'&&!bridge.isUnlocked()){dirty=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;resetLibrary();notice='O cofre foi bloqueado. Reabra a área privada.';drawLocked();}else msg.textContent=failure+' '+(e?.message||'');}
  }
  function drawLocked(){
   view='locked';clear();const panel=node('div',null,shell,'rs-panel'),heading=node('div',null,panel,'rs-preview-heading');
@@ -180,16 +180,16 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   actions(bar,guide,'Percurso','preview',drawPreview);
   form.addEventListener('submit',ev=>{ev.preventDefault();if(!form.reportValidity())return;if(again&&pass.value!==again.value){msg.textContent='As frases-senha não coincidem.';return;}
    let secret=pass.value;pass.value='';if(again)again.value='';
-   run(form,msg,async()=>{try{await (existing?bridge.unlock(secret):bridge.initialize(secret));}finally{secret='';}},()=>{notice=existing?'Cofre desbloqueado.':'Cofre criado e salvo.';selected=null;evidenceSelected=null;experienceSelected=null;activeTab='belief';mainView='list';drawRecords();},'Preparando cofre…','Não foi possível abrir ou criar o cofre.');
+   run(form,msg,async()=>{try{await (existing?bridge.unlock(secret):bridge.initialize(secret));}finally{secret='';}},()=>{notice=existing?'Cofre desbloqueado.':'Cofre criado e salvo.';selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';mainView='list';drawRecords();},'Preparando cofre…','Não foi possível abrir ou criar o cofre.');
   });void submit;
  }
  function navigate(next){
   if(busy||disposed||next===mainView||!discard())return;
-  mainView=next;editorAnchor=0;notice='';selected=null;evidenceSelected=null;experienceSelected=null;activeTab='belief';drawRecords();
+  mainView=next;editorAnchor=0;notice='';selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';drawRecords();
  }
  function openCard(id=null,tab='belief',evidenceId=null){
   if(busy||disposed||!discard())return;
-  selected=id;evidenceSelected=evidenceId;experienceSelected=null;activeTab=tab;editorAnchor=0;mainView='editor';notice='';drawRecords();
+  selected=id;evidenceSelected=evidenceId;experienceSelected=null;reviewSelected=null;activeTab=tab;editorAnchor=0;mainView='editor';notice='';drawRecords();
  }
  function drawPreview(){
   if(busy||!discard())return;
@@ -278,21 +278,20 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const back=node('div',null,heading,'rs-editor-back');actions(back,guide,'Voltar','back',()=>navigate('list'));
   guide.attach(heading,'crença','Crença limitante');
   const tabs=node('div',null,editorPane,'rs-tabs rs-private-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Etapas disponíveis da ficha');
-  function chooseTab(next){if(next===activeTab||!discard())return;activeTab=next;if(next==='experience')experienceSelected=card?.experiences.at(-1)?.id??null;editorAnchor=0;notice='';drawRecords();}
+  function chooseTab(next){if(next===activeTab||!discard())return;activeTab=next;if(next==='experience')experienceSelected=card?.experiences.at(-1)?.id??null;if(next==='review')reviewSelected=card?.reviews.at(-1)?.id??null;editorAnchor=0;notice='';drawRecords();}
   const beliefTab=actions(tabs,guide,'Crença','crença',()=>chooseTab('belief'));
   const originTab=actions(tabs,guide,'Origem','originTab',()=>chooseTab('origin'),{disabled:!card});
   const evidenceTab=actions(tabs,guide,'Evidências','evidenceTab',()=>chooseTab('evidence'),{disabled:!card});
   const reinterpretTab=actions(tabs,guide,'Reinterpretação','reinterpretação',()=>chooseTab('reinterpret'),{disabled:!card});
   const experienceTab=actions(tabs,guide,'Experiências','experiências',()=>chooseTab('experience'),{disabled:!card});
-  for(const [label,key] of [['Evolução','evolução']]){
-   const future=actions(tabs,guide,label,key,()=>{},{disabled:true});future.title='Etapa ainda não disponível';future.setAttribute('aria-label',label+' (em desenvolvimento)');
-  }
-  for(const [button,key] of [[beliefTab,'belief'],[originTab,'origin'],[evidenceTab,'evidence'],[reinterpretTab,'reinterpret'],[experienceTab,'experience']]){button.classList.toggle('active',activeTab===key);button.setAttribute('aria-pressed',String(activeTab===key));}
+  const reviewTab=actions(tabs,guide,'Evolução','evolução',()=>chooseTab('review'),{disabled:!card});
+  for(const [button,key] of [[beliefTab,'belief'],[originTab,'origin'],[evidenceTab,'evidence'],[reinterpretTab,'reinterpret'],[experienceTab,'experience'],[reviewTab,'review']]){button.classList.toggle('active',activeTab===key);button.setAttribute('aria-pressed',String(activeTab===key));}
   const form=node('form',null,editorPane,'rs-record-form');form.autocomplete='off';
   if(activeTab==='origin'&&card){drawOrigin(form,guide,card);return;}
   if(activeTab==='evidence'&&card){drawEvidence(form,guide,card);return;}
   if(activeTab==='reinterpret'&&card){drawInterpretation(form,guide,card);return;}
   if(activeTab==='experience'&&card){drawExperience(form,guide,card);return;}
+  if(activeTab==='review'&&card){drawReview(form,guide,card);return;}
   const section=sectionBar(form),grids=node('div',null,form,'rs-edit-grid');
   const title=field(grids,guide,'Título','title',{value:card?.title||'',max:120,required:true,wide:true,placeholder:'Nome da ficha'});
   const phrase=field(grids,guide,'Crença limitante original','phrase',{type:'textarea',value:card?.phrase||'',max:1000,required:true,wide:true,placeholder:'Ex.: Eu nunca termino o que começo.'});
@@ -313,7 +312,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    actions(bar,guide,card.archivedAt===null?'Arquivar':'Reativar',card.archivedAt===null?'archive':'restoreArchive',()=>{
     if(!discard())return;const id=card.id;run(shell,msg,()=>bridge.update(d=>{const c=d.cards.find(x=>x.id===id);if(!c)throw Error('Ficha indisponível.');const now=Date.now();c.archivedAt=c.archivedAt===null?now:null;c.updatedAt=now;}),()=>{report('Organização da ficha salva.');drawRecords();});
    });
-   actions(bar,guide,'Excluir','delete',()=>{if(!root.confirm('Excluir permanentemente esta ficha privada e seu histórico? Alterações não salvas também serão descartadas se a exclusão for confirmada.'))return;const id=card.id;run(shell,msg,()=>bridge.update(d=>{if(!d.cards.some(c=>c.id===id))throw Error('Ficha indisponível.');d.cards=d.cards.filter(c=>c.id!==id);}),()=>{selected=null;evidenceSelected=null;experienceSelected=null;activeTab='belief';mainView='list';report('Ficha excluída.');drawRecords();});});
+   actions(bar,guide,'Excluir','delete',()=>{if(!root.confirm('Excluir permanentemente esta ficha privada e seu histórico? Alterações não salvas também serão descartadas se a exclusão for confirmada.'))return;const id=card.id;run(shell,msg,()=>bridge.update(d=>{if(!d.cards.some(c=>c.id===id))throw Error('Ficha indisponível.');d.cards=d.cards.filter(c=>c.id!==id);}),()=>{selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';mainView='list';report('Ficha excluída.');drawRecords();});});
   }
   const layout=paginateEditor(form,grids,guide,section,[['Identificar a crença limitante',3],['Contextualizar',3]],footer);
   const mark=()=>{dirty=true;msg.textContent='Alterações ainda não salvas.';};
@@ -476,6 +475,58 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    const values={description:description.value.trim(),link:links.get(related.value)||null,reviewDate:date.value||null,result:result.value.trim()};
    let id=experienceSelected;
    run(shell,msg,()=>bridge.update(d=>{id=Model.saveExperience(d,card.id,id,values);}),()=>{experienceSelected=id;dirty=false;report('Experiência salva com proteção criptográfica.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a experiência.');
+  });layout.refresh();
+ }
+ function localReviewTime(t){
+  if(t==null)return '';
+  const d=new Date(t),pad=v=>String(v).padStart(2,'0');
+  return String(d.getFullYear()).padStart(4,'0')+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+ }
+ function drawReview(form,guide,card){
+  const choice=node('div',null,form,'rs-record-selection'),head=node('div',null,choice,'rs-field-head'),label=node('label','Histórico de revisões ('+card.reviews.length+')',head);label.htmlFor='rs-review-select';guide.attach(head,'reviewSelect');
+  const select=node('select',null,choice);select.id='rs-review-select';select.autocomplete='off';
+  const blank=node('option','Nova revisão',select);blank.value='';
+  function scale(v){return v===null?'Não informado':v+'%';}
+  for(let i=card.reviews.length-1;i>=0;i--){
+   const r=card.reviews[i],option=node('option','Revisão '+(i+1)+' · '+formatDate(r.recordedAt)+' · Atual: '+scale(r.after),select);option.value=r.id;
+  }
+  const item=card.reviews.find(r=>r.id===reviewSelected)||null;reviewSelected=item?.id??null;select.value=reviewSelected||'';
+  select.addEventListener('change',()=>{if(!discard()){select.value=reviewSelected||'';return;}reviewSelected=select.value||null;editorAnchor=0;notice='';drawRecords();});
+  const section=sectionBar(form),grid=node('div',null,form,'rs-edit-grid rs-review-grid');
+  const description=field(grid,guide,'Reflexão da revisão','review',{type:'textarea',value:item?.description||'',required:true,wide:true,placeholder:'O que mudou, o que permaneceu e quais fatos ou situações você observou?'});
+  const before=field(grid,guide,'Convicção anterior (0–100, opcional)','reviewBefore',{type:'number',value:item?.before??'',placeholder:'Não informada'});
+  const after=field(grid,guide,'Convicção atual (0–100, opcional)','reviewAfter',{type:'number',value:item?.after??'',placeholder:'Não informada'});
+  const next=field(grid,guide,'Próxima revisão (opcional)','nextReview',{type:'datetime-local',value:localReviewTime(item?.nextAt),wide:true});next.step='60';
+  const initialNext=next.value;
+  const msg=message(form,notice),footer=node('div',null,form,'rs-editor-footer'),bar=node('div',null,footer,'rs-footer');
+  actions(bar,guide,'Salvar','saveReview',()=>form.requestSubmit(),{primary:true});
+  actions(bar,guide,'Cancelar','cancel',()=>{if(discard()){notice='';drawRecords();}});
+  actions(bar,guide,'Adicionar','addReview',()=>{if(discard()){reviewSelected=null;editorAnchor=0;notice='';drawRecords();}});
+  if(item)actions(bar,guide,'Excluir','deleteReview',()=>{
+   if(!root.confirm('Excluir permanentemente esta revisão e seu registro de sessão? Alterações não salvas serão descartadas.'))return;
+   run(shell,msg,()=>bridge.update(d=>{Model.removeReview(d,card.id,item.id);}),()=>{reviewSelected=null;editorAnchor=0;dirty=false;report('Revisão excluída.');drawRecords();});
+  });
+  const layout=paginateEditor(form,grid,guide,section,[['Registrar revisão',1],['Convicção e próxima revisão',3]],footer);
+  for(const input of [description,before,after,next])input.addEventListener('input',()=>{dirty=true;msg.textContent='Alterações ainda não salvas.';});
+  form.addEventListener('submit',ev=>{
+   ev.preventDefault();if(!layout.validate())return;
+   const reflection=description.value.trim();
+   if(!reflection){layout.reveal(description);msg.textContent='Descreva sua reflexão nesta revisão.';return;}
+   const scores=[];
+   for(const input of [before,after]){
+    const value=String(input.value).trim(),n=value===''?null:Number(value);
+    if(n!==null&&(!Number.isInteger(n)||n<0||n>100)){layout.reveal(input);msg.textContent='Informe um número inteiro de 0 a 100 ou deixe vazio.';return;}
+    scores.push(n);
+   }
+   let nextAt=null;
+   if(next.value){
+    nextAt=item&&next.value===initialNext?item.nextAt:new Date(next.value).getTime();
+    if(!Number.isSafeInteger(nextAt)||nextAt<0||(!(item&&next.value===initialNext)&&(localReviewTime(nextAt)!==next.value||nextAt<Date.now()))){layout.reveal(next);msg.textContent='Escolha uma data e horário futuros válidos ou deixe vazio.';return;}
+   }
+   const values={description:reflection,before:scores[0],after:scores[1],nextAt};
+   if(item&&item.description===reflection&&item.before===values.before&&item.after===values.after&&item.nextAt===nextAt){dirty=false;msg.textContent='Nenhuma alteração para salvar.';return;}
+   let id=reviewSelected;
+   run(shell,msg,()=>bridge.update(d=>{id=Model.saveReview(d,card.id,id,values);}),()=>{reviewSelected=id;dirty=false;report(item?'Revisão corrigida e salva.':'Revisão salva com proteção criptográfica.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a revisão.');
   });layout.refresh();
  }
  function drawLibrary(body,guide,data){

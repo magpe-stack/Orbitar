@@ -148,3 +148,6 @@ Os 25 marcos estão em integracoes.json e seguem a sequência aprovada. Cada ver
 
 
 **Marco funcional 11/25 (v1.19.89):** Experiências privadas em fichas salvas, com grupos paginados de planejamento e observação. Referência opcional à ação existente, data de revisão opcional (extensão compatível com backups anteriores), observação opcional, CRUD criptografado e orientação contextual. Não cria ações, não registra tempo, não concede XP nem cria lembretes. Fonte apresenta título e endereço em texto selecionável; Protótipo removido do percurso real.
+
+
+**Marco funcional 12/25 (v1.19.90):** libera Evolução após salvar a crença. Revisão e sessão concluída sem duração são persistidas em par único com instante real e token opaco, dentro do schema v1 existente. Histórico compacto por data/hora e convicção atual opcional, reflexão contextual obrigatória, convicções anterior/atual facultativas, data/hora futura escolhida pelo usuário, correção preserva ID, token e horário, exclusão remove o par atomicamente. Não há XP, duração inventada, projeção de Dados nem lembretes nesta etapa.

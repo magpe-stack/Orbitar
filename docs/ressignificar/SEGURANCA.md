@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 11/25 · revisão visual 5/5 · v1.19.89 | Estado: experiências privadas**
+**Marco funcional 12/25 · revisão visual 5/5 · v1.19.90 | Estado: revisões privadas**
 
 ## Implementação entregue
 
@@ -14,6 +14,8 @@ A etapa 7 reutiliza o schema interno v1 e o mesmo cofre para as quatro respostas
 A etapa 8 utiliza o mesmo schema e cofre para registros de evidências: UUID próprio, horário de registro, data do acontecimento opcional, fato, local, comportamento e circunstâncias. Os campos ficam privados; nenhum texto ou registro é projetado para o jogo, Meu Dia ou Orbit nesta etapa.
 
 A etapa 11 permite editar e excluir experiências voluntárias armazenadas no cofre, com descrição, referência opcional ao ID da ação existente, data de revisão facultativa e observação. A data de gravação é automática; não representa o momento real do acontecimento. O vínculo é unidirecional e não concede XP, não altera a ação relacionada nem envia texto ao Orbit. A extensão opcional `experiences[].reviewDate` preserva leitura de backups anteriores; backups novos com esse campo exigem a versão atual.
+
+A etapa 12 registra uma revisão e uma sessão de revisão concluída sem duração, atomicamente, no mesmo cofre. A data/hora da gravação é real; cada sessão tem identificador e token de XP próprios, ainda sem crédito no jogo. Corrigir a revisão conserva identidade, token e instante; excluir remove ambos os registros na mesma transação. Convicção anterior/atual é opcional e não modifica a convicção da ficha original. A data de próxima revisão é opcional, sem lembretes nesta etapa. Nenhuma alteração no formato de backup ou transmissão de conteúdos privados.
 
 ## Segredo distinto do PIN
 

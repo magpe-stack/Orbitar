@@ -13,7 +13,7 @@ function harness(){const ctx=vm.createContext({document:{createElement:t=>new No
  const get=c=>find(section,n=>n.className===c)[0];const buttons=()=>find(section,n=>n.className==='rs-help-toggle');const tabs=find(section,n=>n.className==='rs-step-button');return {ctx,w,section,get,buttons,tabs,api:ctx.OrbitarRessignificarHelp};
 }
 test('catalog has stable unique semantic keys, immutable records and theory/how/example for all entries',()=>{
- const H=require('../ressignificar/help.js');assert.equal(Object.keys(H.catalog).length,106);assert.ok(Object.isFrozen(H.catalog));
+ const H=require('../ressignificar/help.js');assert.equal(Object.keys(H.catalog).length,113);assert.ok(Object.isFrozen(H.catalog));
  for(const [key,h] of Object.entries(H.catalog)){assert.ok(Object.isFrozen(h),key);assert.ok(h.label&&h.theory.length>12&&h.how.length>10&&h.example.length>5,key);assert.equal(H.get(key),h);if(h.source)assert.match(h.reference,/Vídeo indicado/);}
  for(const key of ['constructor','toString','__proto__','notRegistered'])assert.throws(()=>H.get(key),/não catalogada/);
  assert.match(H.get('who').reference,/14:37–16:00/);assert.match(H.get('fact').reference,/16:01–17:24/);assert.match(H.get('revised').reference,/17:25–18:19/);

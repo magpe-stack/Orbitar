@@ -150,6 +150,32 @@
   card.experiences=card.experiences.filter(e=>e.id!==id);card.updatedAt=now;
  }
  function review(v,now){shape(v,['id','sessionId','recordedAt','description','before','after','nextAt']);const recordedAt=timestamp(v.recordedAt,now),nextAt=maybeTime(v.nextAt,MAX_DATE);if(nextAt!==null&&nextAt<recordedAt)fail();return {id:uid(v.id),sessionId:uid(v.sessionId),recordedAt,description:text(v.description),before:conviction(v.before),after:conviction(v.after),nextAt};}
+ // Uma revisão é uma sessão concluída sem duração conhecida: um único token,
+ // um único instante de registro. Corrigir texto não recria a sessão.
+ function saveReview(domain,cardId,id,values,now=Date.now()){
+  timestamp(now);const card=domain.cards.find(c=>c.id===cardId);
+  if(!card)throw Error('Ficha indisponível.');
+  if(now<card.updatedAt)throw Error('O horário atual é anterior à última atualização da ficha.');
+  const prior=id?card.reviews.find(x=>x.id===id):null;
+  if(id&&!prior)throw Error('Revisão indisponível.');
+  if(!prior&&(card.reviews.length>=MAX_ENTRIES||card.sessions.length>=MAX_ENTRIES))throw Error('Limite de revisões ou sessões atingido.');
+  const description=text(values.description,4000,true).trim(),before=conviction(values.before??null),after=conviction(values.after??null),nextAt=maybeTime(values.nextAt??null,MAX_DATE);
+  if(nextAt!==null&&nextAt<now&&nextAt!==prior?.nextAt)throw Error('Escolha uma próxima revisão no futuro ou deixe vazia.');
+  if(prior){
+   const updated=review({...prior,description,before,after,nextAt},now);
+   if(prior.description===description&&prior.before===before&&prior.after===after&&prior.nextAt===nextAt)return prior.id;
+   card.reviews[card.reviews.indexOf(prior)]=updated;card.updatedAt=now;return prior.id;
+  }
+  const completed=transition(createSession('review',false),'complete',now);
+  const entry=review({id:newId(),sessionId:completed.id,recordedAt:now,description,before,after,nextAt},now);
+  card.sessions.push(completed);card.reviews.push(entry);card.updatedAt=now;return entry.id;
+ }
+ function removeReview(domain,cardId,id,now=Date.now()){
+  timestamp(now);const card=domain.cards.find(c=>c.id===cardId),entry=card?.reviews.find(x=>x.id===id);
+  if(!entry||!card.sessions.some(x=>x.id===entry.sessionId&&x.type==='review'&&x.status==='completed'))throw Error('Revisão indisponível.');
+  if(now<card.updatedAt)throw Error('O horário atual é anterior à última atualização da ficha.');
+  card.reviews=card.reviews.filter(x=>x.id!==id);card.sessions=card.sessions.filter(x=>x.id!==entry.sessionId);card.updatedAt=now;
+ }
  function validate(raw,{now=Date.now()}={}){
   timestamp(now);shape(raw,['version','cards','preferences']);if(raw.version!==VERSION)fail();
   const ids=new Set();const add=id=>{uid(id);if(ids.has(id))fail();ids.add(id);return id;};
@@ -174,5 +200,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,validate,dateOnly});
 });

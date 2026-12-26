@@ -317,7 +317,7 @@ test('prototype-inspired real editor keeps list and selection alongside fixed se
  assert.match(byClass('rs-editor-name').textContent,/23\/12\/2026/);
  assert.match(byClass('rs-section-bar').textContent,/Identificar a crença limitante/);
  assert.equal(get('rs-input-title').parent.hidden,false);assert.equal(get('rs-input-context').parent.hidden,true);
- assert.equal(button('Reinterpretação').disabled,false);assert.equal(button('Experiências').disabled,false);assert.equal(button('Evolução').disabled,true);
+ assert.equal(button('Reinterpretação').disabled,false);assert.equal(button('Experiências').disabled,false);assert.equal(button('Evolução').disabled,false);
  assert.equal(get('rs-use-conviction').checked,true);assert.equal(get('rs-input-conviction').value,0);
  const next=()=>find(byClass('rs-editor-pager rs-library-pager'),n=>n.attrs['aria-label']==='Próximo')[0];
  next().click();assert.match(byClass('rs-section-bar').textContent,/Contextualizar/);assert.equal(get('rs-input-context').parent.hidden,false);
@@ -398,4 +398,52 @@ test('experience UI saves confidential plans and optional observations without m
  button('Adicionar').click();assert.equal(get('rs-input-experiment').value,'');set('rs-input-experiment','Outra experiência');button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].experiences.length,2);
  button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].experiences.length,1);assert.deepEqual(f.bridge.snapshot().cards[0].sessions,[]);assert.equal(f.state.records.length,1);
  handle.dispose();
+});
+
+test('review domain creates exactly one completed untimed session and preserves ID, token, date, optional 0 and independent beliefs',()=>{
+ const d=M.empty(),c=M.createCard(100);c.title='Teste';c.conviction=80;d.cards.push(c);
+ const id=M.saveReview(d,c.id,null,{description:'Reflexão inicial',before:0,after:null,nextAt:180},110);
+ const first=c.reviews[0],session=c.sessions[0];
+ assert.equal(first.id,id);assert.equal(first.recordedAt,110);assert.equal(first.before,0);assert.equal(first.after,null);assert.equal(first.sessionId,session.id);assert.equal(session.completedAt,110);assert.equal(session.status,'completed');assert.equal(session.timed,false);assert.equal(session.startedAt,null);assert.deepEqual(session.intervals,[]);assert.equal(c.conviction,80);
+ assert.deepEqual(M.validate(d,{now:110}),d);
+ assert.throws(()=>M.saveReview(d,c.id,null,{description:' ',after:0},120));assert.throws(()=>M.saveReview(d,c.id,null,{description:'Teste',before:101},120));assert.throws(()=>M.saveReview(d,c.id,null,{description:'Teste',nextAt:119},120));
+ const saved=M.saveReview(d,c.id,id,{description:'Correção de texto',before:0,after:95,nextAt:180},190);
+ assert.equal(saved,id);assert.equal(c.reviews[0].recordedAt,110);assert.deepEqual(c.sessions[0],session);assert.equal(c.conviction,80);assert.equal(c.reviews[0].after,95);
+ const snapshot=JSON.stringify(d);M.saveReview(d,c.id,id,{description:'Correção de texto',before:0,after:95,nextAt:180},200);assert.equal(JSON.stringify(d),snapshot);
+ assert.throws(()=>M.saveReview(d,c.id,id,{description:'Outro',nextAt:179},200));
+ const second=M.saveReview(d,c.id,null,{description:'Segunda reflexão',before:null,after:95,nextAt:null},200);
+ assert.notEqual(second,id);assert.equal(c.reviews.length,2);assert.equal(c.sessions.length,2);assert.notEqual(c.sessions[1].xpToken,session.xpToken);assert.deepEqual(M.validate(d,{now:200}),d);
+ M.removeReview(d,c.id,id,210);assert.equal(c.sessions.length,1);assert.equal(c.reviews.length,1);assert.equal(c.reviews[0].id,second);assert.deepEqual(M.validate(d,{now:210}),d);assert.throws(()=>M.removeReview(d,c.id,id,220));
+});
+
+test('Evolução UI records optional conviction, real timestamps, planned date, history correction without duplicating, and encrypted persistence',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);
+ let consent=false;
+ const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const host=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge,{formatDate:t=>'DATA '+t});
+ const get=id=>find(host,n=>n.id===id)[0],byClass=c=>find(host,n=>n.className===c)[0],button=label=>find(host,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],set=(id,value)=>{const input=get(id);input.value=value;input.listeners.input();};
+ const nextPage=()=>find(byClass('rs-editor-pager rs-library-pager'),n=>n.attrs['aria-label']==='Próximo')[0].click();
+ button('Nova').click();assert.equal(button('Evolução').disabled,true);button('Cancelar').click();byClass('rs-card-open').click();button('Evolução').click();
+ assert.match(byClass('rs-section-bar').textContent,/Registrar revisão/);assert.equal(get('rs-input-reviewBefore').parent.hidden,true);
+ set('rs-input-review','   ');button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].reviews.length,0);
+ set('rs-input-review','Reflexão confidencial fictícia');nextPage();assert.match(byClass('rs-section-bar').textContent,/Convicção e próxima revisão/);
+ set('rs-input-reviewBefore','0');set('rs-input-reviewAfter','100.5');button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].reviews.length,0);
+ set('rs-input-reviewAfter','');set('rs-input-nextReview','2000-01-01T12:00');button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].reviews.length,0);
+ const future=new Date(Date.now()+86400000*2),pad=n=>String(n).padStart(2,'0'),date=future.getFullYear()+'-'+pad(future.getMonth()+1)+'-'+pad(future.getDate())+'T'+pad(future.getHours())+':'+pad(future.getMinutes());
+ set('rs-input-nextReview',date);
+ f.setFail(true);const old=f.raw;button('Salvar').click();await settle(handle);assert.equal(f.raw,old);assert.equal(handle.isDirty(),true);assert.equal(f.bridge.snapshot().cards[0].sessions.length,0);
+ f.setFail(false);button('Salvar').click();await settle(handle);
+ let card=f.bridge.snapshot().cards[0],first=card.reviews[0],session=card.sessions[0];
+ assert.equal(first.before,0);assert.equal(first.after,null);assert.equal(first.nextAt,new Date(date).getTime());assert.equal(first.sessionId,session.id);assert.equal(first.recordedAt,session.completedAt);assert.equal(session.timed,false);assert.equal(card.conviction,0);assert.deepEqual(session.intervals,[]);assert.equal(f.state.records.length,1);
+ assert.match(get('rs-review-select').children[1].textContent,/DATA .*Atual: Não informado/);
+ const committed=f.raw;button('Salvar').click();await settle(handle);assert.equal(f.raw,committed);
+ set('rs-input-review','Correção confidencial fictícia');set('rs-input-reviewAfter','100');
+ button('Crença').click();assert.equal(get('rs-input-review').value,'Correção confidencial fictícia');
+ button('Salvar').click();await settle(handle);card=f.bridge.snapshot().cards[0];assert.equal(card.reviews.length,1);assert.equal(card.reviews[0].recordedAt,first.recordedAt);assert.equal(card.reviews[0].id,first.id);assert.deepEqual(card.sessions[0],session);assert.equal(card.reviews[0].after,100);
+ button('Adicionar').click();assert.equal(get('rs-input-review').value,'');set('rs-input-review','Segunda revisão particular');button('Salvar').click();await settle(handle);
+ card=f.bridge.snapshot().cards[0];assert.equal(card.reviews.length,2);assert.equal(card.sessions.length,2);
+ const selector=get('rs-review-select');selector.value=first.id;selector.listeners.change();assert.equal(get('rs-input-review').value,'Correção confidencial fictícia');
+ consent=true;button('Bloquear').click();assert.doesNotMatch(host.textContent,/Correção confidencial|Segunda revisão particular/);assert.doesNotMatch(f.raw,/Correção confidencial|Reflexão confidencial|Segunda revisão particular|sessionId/);
+ get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);byClass('rs-card-open').click();button('Evolução').click();
+ assert.equal(get('rs-input-review').value,'Segunda revisão particular');button('Excluir').click();await settle(handle);card=f.bridge.snapshot().cards[0];assert.equal(card.reviews.length,1);assert.equal(card.reviews[0].id,first.id);assert.equal(card.sessions.length,1);assert.deepEqual(card.sessions[0],session);handle.dispose();
 });

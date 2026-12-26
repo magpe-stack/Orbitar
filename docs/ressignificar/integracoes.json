@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.89",
-  "estado": "experiencias-privadas",
+  "versaoMarco": "1.19.90",
+  "estado": "revisoes-privadas",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -75,7 +75,7 @@
       "etapa": 12,
       "versao": "1.19.90",
       "entrega": "Histórico e revisões",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 13,
@@ -671,6 +671,24 @@
     ],
     "schemaInterno": 1,
     "extensaoOpcional": "experiences[].reviewDate",
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco12": {
+    "modulos": [
+      "ressignificar/model.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js"
+    ],
+    "funcionalidades": [
+      "histórico de revisões por data e horário",
+      "reflexão contextual e convicções facultativas",
+      "data e horário da próxima revisão opcional",
+      "par revisão/sessão única sem duração medida",
+      "correção e exclusão atômicas, com orientação contextual"
+    ],
+    "schemaInterno": 1,
     "dadosReaisLiberados": true,
     "xpLiberado": false,
     "testeBrowserReal": false
