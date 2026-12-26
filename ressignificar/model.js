@@ -1,0 +1,88 @@
+/* Ressignificar — domínio puro v1. Sem DOM, rede, storage ou gamificação. */
+(function(root,factory){'use strict';const api=factory(root.crypto);if(typeof module==='object'&&module.exports)module.exports=api;else root.OrbitarRessignificarModel=api;})(globalThis,function(crypto){
+ 'use strict';
+ const VERSION=1,MAX_BYTES=1024*1024,MAX_CARDS=500,MAX_ENTRIES=2000,MAX_DATE=8640000000000000;
+ const ORIGIN_KEYS=['who','age','situation','intent'], ACTIONS=['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'];
+ const fail=()=>{throw new Error('Estrutura de Ressignificar inválida ou incompatível.');};
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ function shape(v,keys){if(!v||typeof v!=='object'||Array.isArray(v)||Object.getPrototypeOf(v)!==Object.prototype||Object.keys(v).length!==keys.length||keys.some(k=>!own(v,k)))fail();return v;}
+ function text(s,max=4000,required=false){if(typeof s!=='string'||s.length>max||(required&&!s.trim()))fail();return s;}
+ function uid(v){if(typeof v!=='string'||!/^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/.test(v))fail();return v;}
+ function newId(){if(!crypto||typeof crypto.randomUUID!=='function')throw Error('Gerador seguro indisponível.');return crypto.randomUUID();}
+ function timestamp(t,now=MAX_DATE){if(!Number.isSafeInteger(t)||t<0||t>Math.min(now,MAX_DATE))fail();return t;}
+ function maybeTime(t,now){return t===null?null:timestamp(t,now);}
+ function dateOnly(v){if(v===null)return null;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))fail();const d=new Date(v+'T00:00:00.000Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==v)fail();return v;}
+ function conviction(v){if(v!==null&&(!Number.isInteger(v)||v<0||v>100))fail();return v;}
+ function bool(v){if(typeof v!=='boolean')fail();return v;}
+ function choice(v,values){if(!values.includes(v))fail();return v;}
+ function rows(v,max=MAX_ENTRIES){if(!Array.isArray(v)||v.length>max||Object.keys(v).length!==v.length)fail();for(let i=0;i<v.length;i++)if(!own(v,i))fail();return v;}
+ function unique(v){if(new Set(v).size!==v.length)fail();return v;}
+ function link(v){if(v===null)return null;shape(v,['page','recordId','occurrenceId']);return {page:choice(v.page,ACTIONS),recordId:text(v.recordId,160,true),occurrenceId:v.occurrenceId===null?null:text(v.occurrenceId,160,true)};}
+ function originAnswer(v){shape(v,['state','text']);const state=choice(v.state,['unanswered','unknown','answered']),answer=text(v.text);if(state==='answered'?!answer.trim():answer!=='')fail();return {state,text:answer};}
+ function origin(v){shape(v,ORIGIN_KEYS);return Object.fromEntries(ORIGIN_KEYS.map(k=>[k,originAnswer(v[k])]));}
+ function preference(v){shape(v,['showPrivateTitles','localAnalytics','reminders']);return {showPrivateTitles:bool(v.showPrivateTitles),localAnalytics:bool(v.localAnalytics),reminders:bool(v.reminders)};}
+ function defaultPreferences(){return {showPrivateTitles:false,localAnalytics:false,reminders:false};}
+ function empty(){return {version:VERSION,cards:[],preferences:defaultPreferences()};}
+ function createCard(now=Date.now()){timestamp(now);return {id:newId(),title:'Nova crença',phrase:'',context:'',emotions:'',consequences:'',conviction:null,createdAt:now,updatedAt:now,archivedAt:null,tagIds:[],origin:Object.fromEntries(ORIGIN_KEYS.map(k=>[k,{state:'unanswered',text:''}])),evidences:[],interpretations:[],experiences:[],sessions:[],reviews:[]};}
+ function createSession(type='reflection',timed=false){return {id:newId(),xpToken:newId(),type:choice(type,['reflection','review']),timed:bool(timed),status:'draft',startedAt:null,activeSince:null,pausedAt:null,completedAt:null,cancelledAt:null,intervals:[]};}
+ function session(v,now){
+  shape(v,['id','xpToken','type','timed','status','startedAt','activeSince','pausedAt','completedAt','cancelledAt','intervals']);
+  const s={id:uid(v.id),xpToken:uid(v.xpToken),type:choice(v.type,['reflection','review']),timed:bool(v.timed),status:choice(v.status,['draft','running','paused','completed','cancelled']),startedAt:maybeTime(v.startedAt,now),activeSince:maybeTime(v.activeSince,now),pausedAt:maybeTime(v.pausedAt,now),completedAt:maybeTime(v.completedAt,now),cancelledAt:maybeTime(v.cancelledAt,now),intervals:rows(v.intervals).map(i=>{shape(i,['start','end']);const start=timestamp(i.start,now),end=timestamp(i.end,now);if(end<=start)fail();return {start,end};})};
+  const {status,startedAt,activeSince,pausedAt,completedAt,cancelledAt,intervals,timed}=s;
+  if(s.id===s.xpToken||(!timed&&(activeSince!==null||intervals.length)))fail();
+  if((status==='completed')!==(completedAt!==null)||(status==='cancelled')!==(cancelledAt!==null)||(status==='paused')!==(pausedAt!==null)||(status==='running'&&timed)!==(activeSince!==null))fail();
+  if(status==='draft'&&(startedAt!==null||intervals.length))fail();
+  if(['running','paused'].includes(status)&&startedAt===null)fail();
+  if(timed&&status==='completed'&&startedAt===null)fail();
+  if(startedAt===null&&(activeSince!==null||pausedAt!==null||intervals.length))fail();
+  const end=completedAt??cancelledAt??pausedAt??activeSince??now;
+  if(startedAt!==null&&end<startedAt)fail();
+  let last=startedAt??0;
+  for(const i of intervals){if(i.start<last||i.end>end)fail();last=i.end;}
+  return s;
+ }
+ function transition(raw,kind,at=Date.now()){
+  timestamp(at);const s=session(raw,at);const finishSegment=()=>{if(s.activeSince!==null){if(at<s.activeSince)fail();if(at>s.activeSince)s.intervals.push({start:s.activeSince,end:at});s.activeSince=null;}};
+  if(kind==='start'){
+   if(!['draft','paused'].includes(s.status))fail();
+   if(s.pausedAt!==null&&at<s.pausedAt)fail();
+   s.startedAt=s.startedAt??at;s.activeSince=s.timed?at:null;s.pausedAt=null;s.status='running';
+  }else if(kind==='pause'){
+   if(s.status!=='running')fail();finishSegment();s.pausedAt=at;s.status='paused';
+  }else if(kind==='complete'||kind==='cancel'){
+   if(!['draft','running','paused'].includes(s.status)||(kind==='complete'&&s.timed&&s.status==='draft'))fail();
+   if(s.pausedAt!==null&&at<s.pausedAt)fail();
+   finishSegment();s.pausedAt=null;s.status=kind==='complete'?'completed':'cancelled';s[kind==='complete'?'completedAt':'cancelledAt']=at;
+  }else fail();
+  return session(s,at);
+ }
+ function evidence(v,now){shape(v,['id','recordedAt','factDate','fact','place','behavior','conditions','link']);return {id:uid(v.id),recordedAt:timestamp(v.recordedAt,now),factDate:dateOnly(v.factDate),fact:text(v.fact),place:text(v.place),behavior:text(v.behavior),conditions:text(v.conditions),link:link(v.link)};}
+ function interpretation(v,now){shape(v,['id','recordedAt','description','previousId']);return {id:uid(v.id),recordedAt:timestamp(v.recordedAt,now),description:text(v.description),previousId:v.previousId===null?null:uid(v.previousId)};}
+ function experience(v,now){shape(v,['id','recordedAt','description','link','observedAt','result']);const recordedAt=timestamp(v.recordedAt,now),observedAt=maybeTime(v.observedAt,now);if(observedAt!==null&&observedAt<recordedAt)fail();return {id:uid(v.id),recordedAt,description:text(v.description),link:link(v.link),observedAt,result:text(v.result)};}
+ function review(v,now){shape(v,['id','sessionId','recordedAt','description','before','after','nextAt']);const recordedAt=timestamp(v.recordedAt,now),nextAt=maybeTime(v.nextAt,MAX_DATE);if(nextAt!==null&&nextAt<recordedAt)fail();return {id:uid(v.id),sessionId:uid(v.sessionId),recordedAt,description:text(v.description),before:conviction(v.before),after:conviction(v.after),nextAt};}
+ function validate(raw,{now=Date.now()}={}){
+  timestamp(now);shape(raw,['version','cards','preferences']);if(raw.version!==VERSION)fail();
+  const ids=new Set();const add=id=>{uid(id);if(ids.has(id))fail();ids.add(id);return id;};
+  const cards=rows(raw.cards,MAX_CARDS).map(v=>{
+   shape(v,['id','title','phrase','context','emotions','consequences','conviction','createdAt','updatedAt','archivedAt','tagIds','origin','evidences','interpretations','experiences','sessions','reviews']);
+   const createdAt=timestamp(v.createdAt,now),updatedAt=timestamp(v.updatedAt,now),archivedAt=maybeTime(v.archivedAt,now);
+   if(updatedAt<createdAt||archivedAt!==null&&(archivedAt<createdAt||archivedAt>updatedAt))fail();
+   const data={id:add(v.id),title:text(v.title,120,true),phrase:text(v.phrase,1000),context:text(v.context),emotions:text(v.emotions),consequences:text(v.consequences),conviction:conviction(v.conviction),createdAt,updatedAt,archivedAt,tagIds:unique(rows(v.tagIds,100).map(x=>text(x,160,true))),origin:origin(v.origin),evidences:rows(v.evidences).map(e=>evidence(e,now)),interpretations:rows(v.interpretations).map(e=>interpretation(e,now)),experiences:rows(v.experiences).map(e=>experience(e,now)),sessions:rows(v.sessions).map(e=>session(e,now)),reviews:rows(v.reviews).map(e=>review(e,now))};
+   const within=t=>t===null||t>=createdAt&&t<=updatedAt;
+   const versions=new Set();let lastVersionAt=createdAt;
+   for(const x of data.interpretations){add(x.id);if(!within(x.recordedAt)||x.recordedAt<lastVersionAt||x.previousId!==null&&!versions.has(x.previousId))fail();versions.add(x.id);lastVersionAt=x.recordedAt;}
+   for(const x of [...data.evidences,...data.experiences]){add(x.id);if(!within(x.recordedAt)||own(x,'observedAt')&&!within(x.observedAt))fail();}
+   const ss=new Map();
+   for(const x of data.sessions){add(x.id);add(x.xpToken);for(const t of [x.startedAt,x.activeSince,x.pausedAt,x.completedAt,x.cancelledAt,...x.intervals.flatMap(i=>[i.start,i.end])])if(!within(t))fail();ss.set(x.id,x);}
+   if(data.sessions.filter(s=>s.status==='running'||s.status==='paused').length>1)fail();
+   const reviewed=new Set();
+   for(const x of data.reviews){add(x.id);const s=ss.get(x.sessionId);if(!within(x.recordedAt)||!s||s.type!=='review'||s.status!=='completed'||s.completedAt!==x.recordedAt||reviewed.has(s.id))fail();reviewed.add(s.id);}
+   if(data.sessions.some(s=>s.type==='review'&&s.status==='completed'&&!reviewed.has(s.id)))fail();
+   return data;
+  });
+  const value={version:VERSION,cards,preferences:preference(raw.preferences)};
+  if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
+  return value;
+ }
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createSession,transition,validate,dateOnly});
+});

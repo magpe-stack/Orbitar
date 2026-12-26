@@ -1,0 +1,40 @@
+# Ressignificar — estrutura e proteção de dados
+**Marco 6/25 · v1.19.79 | Estado: cadastro inicial integrado**
+
+## Implementação entregue
+
+- [model.js](../../ressignificar/model.js): contrato puramente local, versão interna 1; ficha, quatro respostas de origem, evidências, interpretações relacionadas, experiências, sessões, revisões e preferências restritivas. IDs UUID aleatórios, referências validadas, limites de tamanho, integridade de instantes reais e transições temporizadas ou sem duração. Convicção ausente (`null`) é diferente de 0%.
+- [vault.js](../../ressignificar/vault.js): envelope autônomo `orbitar-ressignificar-vault`, AES-GCM de 256 bits via Web Crypto, IV aleatório de 96 bits novo por gravação, etiqueta de autenticação de 128 bits, chave não extraível derivada via PBKDF2-SHA-256 com 600.000 iterações e sal aleatório de 128 bits independente. AAD vincula versão, formato, KDF, iterações, cifra e sal. Base64 canônica; limites estritos; falha de autenticação, versão ou schema não cria domínio vazio.
+- [store.js](../../ressignificar/store.js): transações assíncronas serializadas, validação antes da cifra, conteúdo em memória desbloqueada, compare-and-swap, bloqueio com invalidação imediata das operações pendentes, alteração de senha autenticada, importação autenticada com confirmação explícita e persistência de envelopes sem texto claro.
+
+Os módulos agora são carregados pelo aplicativo e utilizados no cadastro inicial. O adaptador verifica baseline, envelope no disco e estado, antes e após a gravação via save(true), com Web Locks quando disponível nas operações privadas e na troca de arquivo. O mecanismo existente de localStorage continua otimista para outras ações; não é uma transação ACID entre abas. O backup inclui o envelope criptografado independentemente da opção de credenciais do Orbit. A restauração autentica a frase-senha do arquivo e valida o domínio antes de trocar os dados; backups sem cofre exigem confirmação explícita da substituição. A área bloqueia ao sair e em conflito de estado. O protótipo segue descartável. Testes de integração executam Web Crypto e armazenamento simulado; não houve auditoria externa ou teste em navegador desktop real. Recomenda-se verificar com fichas fictícias e guardar backups antes de confiar informações sensíveis à versão em desenvolvimento.
+
+## Segredo distinto do PIN
+
+A decisão implementada nesta etapa é empregar **uma frase-senha exclusiva para Ressignificar**, no mínimo 16 caracteres não apenas dígitos, recomendando várias palavras aleatórias ou uma senha forte gerada separadamente e guardada com segurança. O mínimo não garante força. Não é obrigatório modificar o PIN/credencial de login do Orbitar, e uma alteração do PIN não recriptografará este envelope. Essa separação evita reutilizar o segredo de baixa entropia eventualmente usado no cofre de credenciais. O usuário poderá decidir quando desbloquear; a interface futura deve explicar que perder a frase-senha torna o conteúdo inacessível (não existe chave de recuperação nesta versão). Backups anteriores continuam protegidos por sua frase-senha antiga; alteração de senha não recriptografa arquivos previamente exportados.
+
+Tokens de sessão de cifra não são a senha nem expõem um CryptoKey: o WeakMap interno associa token opaco à chave enquanto desbloqueado. O bloqueio invalida o token, remove as referências de domínio e impede novos commits pendentes. Buffers binários temporários são sobrescritos quando possível; JavaScript não garante apagar imediatamente cópias de strings/objetos nem da memória do navegador. O adaptador recebe exclusivamente envelopes, não senha ou conteúdo. A interface futura deve impedir outros caches e cópias por acidente. Isso protege dados em repouso contra leitura casual e manipulação do envelope; não promete proteção contra dispositivo comprometido, código malicioso na origem, sessão já desbloqueada, senha fraca ou perda do arquivo.
+
+## Contrato do adaptador
+
+`Store.create({read, commit}, {clock?})`:
+
+- `read()` retorna um envelope validado ou `null` se realmente ausente; não converte erro de leitura em ausência. `commit(expectedEnvelope, nextEnvelope)` é síncrono e deve verificar o envelope esperado junto à versão total do estado, aplicar a mudança indivisivelmente, sem sobrescrever alteração de outra aba, e retornar `true` somente após gravação bem-sucedida. O próximo marco deverá ligar ao `save()` e preservar a garantia de `storageBaseline` existente; as transações isoladas não transformam localStorage em armazenamento concorrente atômico por si mesmas.
+- `initialize(pass)` cria domínio vazio somente se inexistente; `unlock(pass)` abre e valida o domínio da cópia salva, não cria nada ao falhar; `snapshot()` devolve cópia apenas desbloqueada e vigente.
+- `update(mutator)` recebe cópia de trabalho **síncrona**; domínio validado e criptografado antes da confirmação. Não guardar a cópia em objetos públicos, logs ou no DOM além do necessário. O mutator opera só na cópia, sem efeitos externos; a etapa de XP terá transação integrada ao ledger e não será implementada neste callback isoladamente. Falha não atualiza o snapshot confirmado.
+- `rotate(oldPass, newPass)` autentica o segredo anterior, gera sal/chave novos, só troca após commit confirmado. `lock()` limpa referências e invalida operações da geração anterior. `pending()` permite aguardar a fila; o resultado individual da promessa de cada mutação informa sucesso/falha. A fila não é garantia de sucesso de todos os commits.
+- `restore(envelope, pass, {confirmed:true})` autentica, valida versão e schema **antes** da substituição; com CAS correto, falha conserva a versão anterior. Após sucesso, permanece bloqueado, exigindo desbloqueio. O chamador apresentará a confirmação e coordenará a restauração do backup geral. A função não importa arquivos de outras ações.
+- A ausência em um backup antigo deve ser tratada explicitamente na futura importação: confirmar que a troca do arquivo também substituirá a área privada, não interpretar corrupção como vazio. A escolha de excluir credenciais do Orbit não deve excluir este envelope. Nem uma senha incorreta nem uma versão futura devem entrar em produção.
+
+## Limites e validações
+
+Domínio interno: até 1 MiB de JSON UTF-8; 500 fichas, 2.000 itens por coleção da ficha e limites individuais de campos. Isso não reserva espaço no navegador nem garante que o backup geral de 20 MB caiba: a futura integração deverá tratar quota, tamanho completo e falhas de gravação. A cifra pode acrescentar overhead de autenticação e Base64. Convicção opcional é restrita a 0–100 (ou null), sem score clínico. IDs da ficha, entidades e tokens de crédito não podem colidir. A data de evidência é opcional e distinta do instante em que foi gravada; sessão revisória concluída exige uma única revisão associada. Uma ficha não admite mais de uma sessão ativa/pausada; a revisão da interface definirá se haverá bloqueio global entre fichas.
+
+Os testes executam Web Crypto de verdade no Node, não um cifrador simulado. Verificam integridade, limite, autenticação, aleatoriedade de IV em duas operações, credenciais incorretas, bloqueio, cópias de leitura, transações, mudança de senha e restauração por envelope. Não substituem testes de browser, integração com o app e validação de uso real.
+
+## Próximos gates
+
+1. Expor a nova entrada sem desviar o roteamento ou as ações existentes; não expor campos reais até o armazenamento seguro.
+2. Conectar login independente, CAS com o estado global, backup e troca atômica de arquivo; manter um botão Salvar de um clique para o backup geral.
+3. Desbloquear conteúdo apenas em memória, proteger os pontos de projeção, revalidar integração com tags, janelas, histórico, notificações e IA. Nenhuma transmissão automática.
+4. Validar em desktop real, inclusive fechamento, bloqueio, recarga, quota, login, offline e restauração. O marco 24 conclui os testes integrados de backup e PWA, e o marco 25 a revisão final. A edição real só pode ser liberada quando os gates essenciais estiverem satisfeitos.

@@ -1,0 +1,30 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'), read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const plan=JSON.parse(read('docs/ressignificar/integracoes.json')),doc=read('docs/ressignificar/ARQUITETURA.md');
+test('roadmap contains 25 ordered and unique releases, with stages 1–6 as specification, prototype, secure domain, presentation, help and private registration',()=>{
+ assert.equal(plan.versaoBase,'1.19.73');assert.equal(plan.versaoMarco,'1.19.79');assert.equal(plan.estado,'cadastro-privado-integrado');assert.equal(plan.disponivel,true);
+ assert.deepEqual(plan.marcos.map(x=>x.etapa),Array.from({length:25},(_,i)=>i+1));
+ assert.equal(new Set(plan.marcos.map(x=>x.versao)).size,25);
+ for(let i=0;i<24;i++)assert.equal(plan.marcos[i].versao,'1.19.'+(74+i));
+ assert.equal(plan.marcos[24].versao,'1.20.0');assert.equal(plan.marcos[0].estado,'concluido');assert.equal(plan.marcos[1].estado,'concluido');assert.equal(plan.marcos[2].estado,'concluido');assert.equal(plan.marcos[3].estado,'concluido');assert.equal(plan.paginaDisponivel,true);assert.equal(plan.implementacaoMarco4.dadosReaisLiberados,false);assert.equal(plan.marcos[4].estado,'concluido');assert.equal(plan.implementacaoMarco5.dadosReaisLiberados,false);assert.equal(plan.marcos[5].estado,'concluido');assert.equal(plan.implementacaoMarco6.dadosReaisLiberados,true);assert.equal(plan.implementacaoMarco6.xpLiberado,false);assert.ok(plan.marcos.slice(6).every(x=>x.estado==='planejado'));assert.equal(plan.implementacaoMarco3.dadosReaisLiberados,false);for(const p of plan.implementacaoMarco3.modulos)assert.ok(read(p).length>1000);
+ assert.match(doc,/o cadastro privado inicial está disponível/);
+});
+test('inventory traces actual integration points to existing repository files',()=>{
+ const ids=new Set();let anchors=0;
+ for(const g of plan.integracoes){assert.ok(g.id&&!ids.has(g.id),g.id);ids.add(g.id);assert.ok(Number.isInteger(g.etapa)&&g.etapa>=1&&g.etapa<=25);assert.ok(g.contrato.length>10);assert.ok(g.ancoras.length);
+  const src=read(g.arquivo);for(const a of g.ancoras){assert.ok(src.includes(a),g.arquivo+' missing '+a);anchors++}
+ }
+ assert.equal(ids.size,21);assert.equal(anchors,97);
+});
+test('spec keeps first-person reflection and safety, privacy and non-diagnostic purpose explicit',()=>{
+ for(const pattern of [/Não afirmar que a ferramenta trata doenças/,/não será enviad[ao]|Nenhuma transmissão ao provedor/,/não persistir projeções textuais/,/PIN curto existente não garante/,/falha fechada/,/independentemente da escolha de incluir credenciais/,/sem humor em sofrimento pessoal/,/sem recursão|evitar recursão/])assert.match(doc,pattern);
+ assert.ok(plan.fonte.endsWith('b4XEHUTnI4w'));
+});
+test('architecture requires My Day timestamps without assumed duration, non-duplicated time/XP, and contextual help',()=>{
+ for(const pattern of [/mesmo se a coleta analítica geral estiver desligada/,/total é 35 minutos, e não 45/,/3\.600\.000 unidades internas = 1 XP/,/null.*travessão/,/Dados > Ressignificações/,/ao menos um exemplo concreto fictício/,/aria-expanded/,/todos os campos e botões próprios/,/Nenhum conteúdo é cortado/])assert.match(doc,pattern);
+});
+test('manual describes private registration and preserves legacy record types',()=>{
+ assert.match(read('README.md'),/cadastro privado de crenças/);
+ const app=read('app.js');const menu=app.match(/const pages=\[([^\]]+)\]/)[1];assert.doesNotMatch(menu,/Ressignificar/);assert.match(read('index.html'),/src="ressignificar\/ui.js"/);for(const file of ['model','vault','store','bridge','records-ui'])assert.ok(read('index.html').includes('src="ressignificar/'+file+'.js"'));
+});

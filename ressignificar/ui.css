@@ -1,0 +1,60 @@
+/* Apresentação nativa, usando exclusivamente a paleta ativa do Orbitar. */
+.rs-intro{display:grid;gap:10px;max-width:980px;min-width:0}
+.rs-intro p,.rs-intro h3{margin:0;overflow-wrap:break-word;word-break:normal}
+.rs-notice{display:grid;gap:4px;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.rs-notice p,.rs-note{font-size:.9rem}
+.rs-tabs{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.rs-tabs button{min-width:0;white-space:normal;word-break:normal;padding:8px 12px}
+.rs-panel{display:grid;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.rs-panel h3{font-size:1.18rem}
+.rs-lead{line-height:1.45}
+.rs-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.rs-field{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0;overflow-wrap:break-word;word-break:normal}
+.rs-example{display:grid;gap:5px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface));border-radius:6px;padding:11px 13px;line-height:1.45}
+.rs-footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rs-link{display:inline-flex;align-items:center;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:8px 12px;text-decoration:none}
+.rs-link:hover{border-color:var(--accent);color:var(--accent)}
+.rs-intro :is(button,a,summary,[tabindex]):focus-visible{outline:3px solid var(--color-3);outline-offset:2px}
+.rs-note{opacity:.82}
+@media(max-width:720px){.rs-fields{grid-template-columns:1fr}.rs-panel{padding:12px}}
+@media(max-height:820px){.rs-intro{gap:8px}.rs-panel{gap:8px;padding:12px}.rs-field{padding:7px 10px}.rs-example{padding:8px 11px}.rs-notice{padding:8px 12px}}
+
+/* Auxílio contextual — o painel substitui o exemplo da etapa, sem criar
+   uma segunda coluna, janela modal ou área de rolagem própria. */
+.rs-intro [hidden]{display:none!important}
+.rs-control-pair{display:inline-flex;align-items:center;gap:3px;max-width:100%;min-width:0}
+.rs-tabs .rs-step-button{flex:1;min-width:0;padding:7px 9px;word-break:normal}
+.rs-step-body{display:grid;gap:10px;min-width:0}
+.rs-field{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rs-field-label{flex:1;min-width:0;overflow-wrap:break-word;word-break:normal}
+.rs-intro .rs-help-toggle,.rs-intro .rs-help-close{
+ display:inline-grid;place-items:center;flex:0 0 27px;width:27px;height:27px;min-width:27px;min-height:27px;
+ padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--accent);
+ font-size:14px;font-weight:650;line-height:1;white-space:nowrap
+}
+.rs-intro .rs-help-toggle:hover,.rs-intro .rs-help-close:hover{border-color:var(--accent)}
+.rs-intro .rs-help-active{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.rs-context-guide{min-width:0;display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:7px;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.rs-help-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.rs-help-head strong{min-width:0;overflow-wrap:break-word;word-break:normal}
+.rs-help-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.rs-help-part{min-width:0;display:grid;align-content:start;gap:3px;font-size:.9rem;line-height:1.4}
+.rs-help-part strong{color:var(--accent)}
+.rs-help-part:nth-child(3){border-left:2px solid var(--line);padding-left:10px}
+.rs-help-reference{grid-column:1/-1;font-size:.8rem;opacity:.85}
+@media(max-width:850px){.rs-help-body{grid-template-columns:1fr}.rs-help-part:nth-child(3){padding-left:8px}}
+@media(max-height:820px){.rs-step-body{gap:7px}.rs-context-guide{gap:6px;padding:8px 10px}.rs-help-body{gap:6px 10px}}
+/* Fichas privadas: editor compacto, sem rolagem própria. */
+.rs-records .rs-record-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.rs-records .rs-record-form{display:grid;gap:8px;margin:0;padding:0;border:none;background:transparent}
+.rs-records .rs-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.rs-records .rs-edit-field{min-width:0;display:grid;gap:4px}
+.rs-records .rs-field-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rs-records .rs-field-head label{display:block;min-width:0;word-break:normal;overflow-wrap:break-word;font-size:.92rem}
+.rs-records :is(input,textarea,select){width:100%;min-width:0;max-width:100%;padding:7px 9px}
+.rs-records textarea{min-height:53px;height:53px;resize:vertical}
+.rs-records .rs-record-selection{display:grid;gap:4px}
+.rs-records .rs-record-status{font-size:.88rem;color:var(--accent);min-height:1.1em}
+.rs-records .rs-panel{gap:8px}
+.rs-records .rs-step-body{gap:8px}
+@media(max-width:720px){.rs-records .rs-edit-grid{grid-template-columns:1fr}}

@@ -1,0 +1,486 @@
+{
+  "versaoBase": "1.19.73",
+  "versaoMarco": "1.19.79",
+  "estado": "cadastro-privado-integrado",
+  "disponivel": true,
+  "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
+  "marcos": [
+    {
+      "etapa": 1,
+      "versao": "1.19.74",
+      "entrega": "Arquitetura e inventário",
+      "estado": "concluido"
+    },
+    {
+      "etapa": 2,
+      "versao": "1.19.75",
+      "entrega": "Protótipo visual",
+      "estado": "concluido"
+    },
+    {
+      "etapa": 3,
+      "versao": "1.19.76",
+      "entrega": "Modelo, criptografia e privacidade",
+      "estado": "concluido"
+    },
+    {
+      "etapa": 4,
+      "versao": "1.19.77",
+      "entrega": "Ação e menu",
+      "estado": "concluido"
+    },
+    {
+      "etapa": 5,
+      "versao": "1.19.78",
+      "entrega": "Auxílios retráteis",
+      "estado": "concluido"
+    },
+    {
+      "etapa": 6,
+      "versao": "1.19.79",
+      "entrega": "Registro de crenças",
+      "estado": "concluido"
+    },
+    {
+      "etapa": 7,
+      "versao": "1.19.80",
+      "entrega": "Origem",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 8,
+      "versao": "1.19.81",
+      "entrega": "Testemunha de defesa",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 9,
+      "versao": "1.19.82",
+      "entrega": "Biblioteca de evidências",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 10,
+      "versao": "1.19.83",
+      "entrega": "Reinterpretação",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 11,
+      "versao": "1.19.84",
+      "entrega": "Experiências",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 12,
+      "versao": "1.19.85",
+      "entrega": "Histórico e revisões",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 13,
+      "versao": "1.19.86",
+      "entrega": "Fazer, Habituar, Focar",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 14,
+      "versao": "1.19.87",
+      "entrega": "Agendar, Lançar, Capturar, Avaliar",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 15,
+      "versao": "1.19.88",
+      "entrega": "Ferramentas",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 16,
+      "versao": "1.19.89",
+      "entrega": "Orbitar, semáforos, Gravidade Zero",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 17,
+      "versao": "1.19.90",
+      "entrega": "Lembretes, etiquetas e configurações",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 18,
+      "versao": "1.19.91",
+      "entrega": "Dados: Meu Dia",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 19,
+      "versao": "1.19.92",
+      "entrega": "Dados: Ressignificações",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 20,
+      "versao": "1.19.93",
+      "entrega": "Estatística e indicadores",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 21,
+      "versao": "1.19.94",
+      "entrega": "Demais Dados",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 22,
+      "versao": "1.19.95",
+      "entrega": "XP e Gamificação",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 23,
+      "versao": "1.19.96",
+      "entrega": "Orbit",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 24,
+      "versao": "1.19.97",
+      "entrega": "Backup, restauração, offline e segurança",
+      "estado": "planejado"
+    },
+    {
+      "etapa": 25,
+      "versao": "1.20.0",
+      "entrega": "Refinamento, manual, FAQ e lançamento",
+      "estado": "planejado"
+    }
+  ],
+  "integracoes": [
+    {
+      "id": "menu-e-roteamento",
+      "etapa": 4,
+      "arquivo": "app.js",
+      "ancoras": [
+        "const pages=",
+        "const actionPages=",
+        "const menus=",
+        "function render(",
+        "function recordsFor("
+      ],
+      "contrato": "Roteamento separado; não inserir domínio sensível em state.records."
+    },
+    {
+      "id": "persistencia-e-restauracao",
+      "etapa": 3,
+      "arquivo": "app.js",
+      "ancoras": [
+        "let state=",
+        "function save(",
+        "function notifyOrbitalSaved(",
+        "function validateBackup(",
+        "function backupPayload(",
+        "function readOrbitarFile(",
+        "function replaceOrbitarState(",
+        "async function importBackup("
+      ],
+      "contrato": "Envelope dedicado, commit atômico, validação e restauração."
+    },
+    {
+      "id": "login-cofre-credenciais",
+      "etapa": 3,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function prepareImportedVault(",
+        "function ensureVault(",
+        "function writeVault(",
+        "function passwordSettingsWindow(",
+        "sessionPassword",
+        "includeVaultInBackup"
+      ],
+      "contrato": "Separar o novo envelope de credenciais e tratar recuperação/troca de senha."
+    },
+    {
+      "id": "cofre-criptografico-atual",
+      "etapa": 3,
+      "arquivo": "orbit/vault.js",
+      "ancoras": [
+        "async function derive(",
+        "async function seal(",
+        "async function unlock(",
+        "AES-GCM",
+        "PBKDF2"
+      ],
+      "contrato": "Dependência da base completa, não duplicada no ZIP; proteger área nova com chave/formato próprios."
+    },
+    {
+      "id": "componentes-fichas",
+      "etapa": 5,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function renderRecordHeading(",
+        "function renderCardBatchControls(",
+        "function recordCardDefaultOpen(",
+        "function actionFeedback(",
+        "function flushRecordRefresh("
+      ],
+      "contrato": "Controles compactos e ajuda individual com texto e exemplo."
+    },
+    {
+      "id": "estilos-cabecalho-e-paineis",
+      "etapa": 2,
+      "arquivo": "styles.css",
+      "ancoras": [
+        ".header-tools button",
+        ".orbit-entry-details"
+      ],
+      "contrato": "Preservar identidade visual; CSS novo escopado."
+    },
+    {
+      "id": "etiquetas",
+      "etapa": 17,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function deleteTag(",
+        "function tagPicker(",
+        "function openTagSelector(",
+        "function assignTags("
+      ],
+      "contrato": "Referências protegidas, seletor universal e deleção segura."
+    },
+    {
+      "id": "vinculos-e-navegacao",
+      "etapa": 13,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function removeRecord(",
+        "function openOrbitalControl(",
+        "function renderScheduledHabit(",
+        "function focusPanel(",
+        "function launchHistoryView(",
+        "function eventHistoryView("
+      ],
+      "contrato": "Vincular IDs e ocorrências explícitas, manter registros."
+    },
+    {
+      "id": "orbitar",
+      "etapa": 16,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function orbitHistory(",
+        "function orbitPlanning(",
+        "function orbitOverviewRows(",
+        "function orbitCardStatus(",
+        "function renderOrbit("
+      ],
+      "contrato": "Projeção genérica e status operacional, sem títulos privados."
+    },
+    {
+      "id": "gravidade-zero",
+      "etapa": 16,
+      "arquivo": "gravidade-zero.js",
+      "ancoras": [
+        "function project(",
+        "function tier(",
+        "function normalizeSpeed("
+      ],
+      "contrato": "Projeção somente de leitura, prioridade operacional e uma página."
+    },
+    {
+      "id": "avisos-e-fechamento",
+      "etapa": 17,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function activeActionEntries(",
+        "function warnActiveActionsBeforeUnload(",
+        "function dailyReminderRows(",
+        "function refreshDailyReminders("
+      ],
+      "contrato": "Sessão ativa e revisão opcional, mensagens genéricas."
+    },
+    {
+      "id": "tempo-e-diario",
+      "etapa": 18,
+      "arquivo": "temporal.js",
+      "ancoras": [
+        "function actualInterval(",
+        "function sessions(",
+        "function summarize(",
+        "function dailyData(",
+        "function dayTimeline(",
+        "function periodData("
+      ],
+      "contrato": "Eventos pontuais e intervalos reais, união temporal sem XP de duração."
+    },
+    {
+      "id": "meu-dia-e-dados",
+      "etapa": 18,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function renderMyDay(",
+        "function renderDataPage(",
+        "function renderDataContent(",
+        "function printDataReport(",
+        "OrbitarTemporal.dayTimeline("
+      ],
+      "contrato": "Atualização imediata, projeção autorizada, página dedicada e impressão."
+    },
+    {
+      "id": "analise-e-privacidade",
+      "etapa": 20,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function validateAnalytics(",
+        "function deriveAnalyticsEvents(",
+        "function analyticsCorrelations(",
+        "function analyticsDiscoveries(",
+        "function renderManagement(",
+        "function privacySettingsWindow(",
+        "function validatePrivacyPrefs("
+      ],
+      "contrato": "Estatística autorizada, sem duplicidade, sem texto em eventos públicos."
+    },
+    {
+      "id": "xp",
+      "etapa": 22,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function gameRates(",
+        "function gameProgress(",
+        "function gameCoverage(",
+        "function creditGameCompletion(",
+        "function rewardCompletedActions(",
+        "function validateGameProfile("
+      ],
+      "contrato": "1 XP por sessão ou revisão única, sem avançar fases por tempo."
+    },
+    {
+      "id": "orbit-contexto",
+      "etapa": 23,
+      "arquivo": "orbit/architecture.js",
+      "ancoras": [
+        "function analyticalContext(",
+        "function documentationTopic(",
+        "documentationLinks",
+        "institutionalKnowledge"
+      ],
+      "contrato": "Permissão pontual, sem inferências clínicas ou conteúdo em histórico."
+    },
+    {
+      "id": "orbit-interface",
+      "etapa": 23,
+      "arquivo": "orbit-window.js",
+      "ancoras": [
+        "function prefs(",
+        "function show(",
+        "function renderLaunchIcon("
+      ],
+      "contrato": "Preservar assistente, fornecer orientação em contexto explicitamente autorizado."
+    },
+    {
+      "id": "ferramentas",
+      "etapa": 15,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function validateMapear(",
+        "function openPeriodizadora(",
+        "function syncPeriodizadora(",
+        "function storeCards("
+      ],
+      "contrato": "Integrações voluntárias, sem transferência automática de texto."
+    },
+    {
+      "id": "preferencias-e-redefinicao",
+      "etapa": 17,
+      "arquivo": "app.js",
+      "ancoras": [
+        "function validatePreferences(",
+        "function regionalTime(",
+        "function resetSettingsDefaults(",
+        "function resetSettings("
+      ],
+      "contrato": "Data/hora regional, reset não apaga fichas."
+    },
+    {
+      "id": "pwa",
+      "etapa": 24,
+      "arquivo": "service-worker.js",
+      "ancoras": [
+        "importScripts('./version.js')",
+        "const ASSETS=",
+        "const CACHE="
+      ],
+      "contrato": "Cache do módulo completo e operação offline na etapa 24."
+    },
+    {
+      "id": "carregamento",
+      "etapa": 24,
+      "arquivo": "index.html",
+      "ancoras": [
+        "src=\"version.js\"",
+        "src=\"app.js\""
+      ],
+      "contrato": "Ordem de scripts e compatibilidade PWA."
+    }
+  ],
+  "implementacaoMarco3": {
+    "modulos": [
+      "ressignificar/model.js",
+      "ressignificar/vault.js",
+      "ressignificar/store.js"
+    ],
+    "integradoAoApp": false,
+    "dadosReaisLiberados": false,
+    "documentacao": "docs/ressignificar/SEGURANCA.md"
+  },
+  "paginaDisponivel": true,
+  "implementacaoMarco4": {
+    "modulos": [
+      "ressignificar/ui.js",
+      "ressignificar/ui.css"
+    ],
+    "rota": "Ressignificar",
+    "dadosReaisLiberados": false,
+    "adaptadorAplicativoLiberado": false,
+    "xpLiberado": false,
+    "abas": [
+      "Crença",
+      "Origem",
+      "Evidências",
+      "Reinterpretação",
+      "Experiências",
+      "Evolução"
+    ]
+  },
+  "implementacaoMarco5": {
+    "modulos": [
+      "ressignificar/help.js",
+      "ressignificar/ui.js",
+      "ressignificar/ui.css"
+    ],
+    "dadosReaisLiberados": false,
+    "camposDemonstrados": 24,
+    "abas": 6,
+    "comandos": 2,
+    "catalogo": "IDs imutáveis, teoria, instrução, exemplo, referência quando pertinente",
+    "painelUnico": true
+  },
+  "implementacaoMarco6": {
+    "modulos": [
+      "ressignificar/bridge.js",
+      "ressignificar/records-ui.js"
+    ],
+    "dadosReaisLiberados": true,
+    "campos": [
+      "title",
+      "phrase",
+      "context",
+      "emotions",
+      "consequences",
+      "conviction"
+    ],
+    "backup": "ressignificarVault",
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  }
+}

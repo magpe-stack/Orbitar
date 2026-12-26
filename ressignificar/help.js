@@ -1,0 +1,129 @@
+/* Ressignificar — catálogo imutável e orientação contextual reutilizável. */
+(function(root){
+'use strict';
+const entry=(label,theory,how,example,source=false)=>({label,theory,how,example,source});
+const H={
+ theme:entry('Tema','A interface deve acompanhar as preferências visuais do usuário.','Altere a paleta; nenhum registro é afetado.','Jade utiliza os tons verdes do Orbitar.'),
+ dark:entry('Aparência','O modo claro ou escuro é uma preferência visual, não uma categoria de reflexão.','Clique para alternar o modo.','Use o modo escuro se preferir uma superfície mais escura.'),
+ fichas:entry('Fichas','Cada crença é uma investigação independente, que pode ser retomada.','Abra uma ficha para percorrer os exercícios.','Escolha “Não concluo nada”.'),
+ meudia:entry('Meu Dia','O diário descreve atividades reais com horário, sem supor duração.','Consulte a demonstração cronológica com títulos genéricos.','09:12 · Ressignificar · Revisão.'),
+ dados:entry('Ressignificações','A visão de dados organiza registros e não avalia saúde mental.','Consulte as contagens e o histórico ilustrativos.','3 fichas, 2 sessões registradas.'),
+ new:entry('Nova ficha','O ponto de partida é identificar uma frase que você gostaria de examinar.','Crie uma ficha para uma frase que queira investigar.','“Não consigo manter uma rotina”.'),
+ search:entry('Pesquisar','Investigações podem ser retomadas sem perder as demais.','Pesquise pelo título de uma ficha desbloqueada.','Digite “disciplina”.'),
+ record:entry('Selecionar ficha','Uma crença pode reunir diferentes contextos e evidências.','Clique no título para abrir sua ficha, sem concluir nada.','Abra a ficha “Não consigo manter a disciplina”.'),
+ prevList:entry('Anterior','A paginação evita listas muito longas.','Volte à página anterior da lista.','Da página 2, volte à página 1.'),
+ nextList:entry('Próximo','A paginação mantém a lista compacta.','Avance para outras fichas, quando disponíveis.','Da página 1, avance à página 2.'),
+ crença:entry('Crença','Identificar a frase inicial permite distingui-la dos fatos.','Descreva a frase, sem tentar corrigi-la de imediato.','“Eu nunca termino nada”.',true),
+ origem:entry('Origem','Uma frase sobre si pode ter surgido em uma relação e contexto específicos. Não é preciso reconstruir lembranças.','Responda o que souber; deixe vazio ou escreva “Não sei”.','“Talvez tenha ouvido isso na escola”.',true),
+ evidências:entry('Evidências','Experiências concretas podem ajudar a examinar interpretações, sem inventar ou selecionar somente fatos favoráveis.','Registre situações reais, recentes quando possível, e seus contextos.','Terminei uma tarefa mesmo com dificuldade.',true),
+ reinterpretação:entry('Reinterpretação','Uma descrição contextualizada evita reduzir uma pessoa a um episódio.','Preserve os fatos e formule uma descrição específica, neutra ou realista.','“Adiei aquele trabalho durante uma semana difícil”.',true),
+ experiências:entry('Experiências','Uma experiência voluntária pode informar a reflexão; seu resultado não mede seu valor.','Registre uma atividade simples que queira observar.','Organizar um documento, se desejar.'),
+ evolução:entry('Evolução','Uma crença pode ser revisitada; a percepção não precisa mudar de forma linear.','Registre uma nova revisão ou consulte as anteriores.','“Hoje observei outras circunstâncias em que consegui agir”.'),
+ title:entry('Título','Um título curto ajuda a reencontrar a investigação.','Escolha um nome que descreva a ficha; ele não é um diagnóstico.','Disciplina em projetos pessoais.'),
+ phrase:entry('Crença original','Uma frase absoluta pode expressar uma interpretação aprendida. Não precisa ser substituída por uma afirmação positiva.','Registre a frase que pretende investigar.','“Eu nunca consigo manter a disciplina”.',true),
+ conviction:entry('Grau de convicção','O percentual é apenas uma percepção autodeclarada, não uma escala clínica.','Se fizer sentido, informe quanto acredita na frase agora. Pode desativar a medida.','60% representa uma crença parcial, sem julgamento.'),
+ useConviction:entry('Registrar convicção','Nem toda experiência precisa ser quantificada.','Marque somente se quiser registrar o autorrelato nesta sessão.','Desmarque se preferir escrever livremente.'),
+ context:entry('Situações','O contexto pode ajudar a evitar uma interpretação generalizada.','Descreva quando a frase costuma surgir.','Quando interrompo uma atividade por falta de tempo.'),
+ emotion:entry('Emoções','Reconhecer emoções é opcional e não implica diagnóstico.','Use palavras próprias, sem buscar uma resposta correta.','Frustração ou desânimo.'),
+ effect:entry('Consequências percebidas','Uma interpretação pode influenciar escolhas; registre percepções sem presumir causalidade.','Anote como percebe a relação com suas ações.','Às vezes desisto antes de começar.'),
+ who:entry('Quem disse isso primeiro?','A primeira lembrança pode ser incerta. Uma frase pode ter surgido da perspectiva de outra pessoa.','Descreva o que lembra, ou escreva “Não sei”.','Acho que foi um professor, mas não tenho certeza.',true),
+ age:entry('Que idade eu tinha?','O momento da experiência pode ajudar a contextualizar a frase.','Anote a idade aproximada, se souber; não tente recuperar uma lembrança à força.','Aproximadamente 12 anos.',true),
+ situation:entry('Em que situação?','O mesmo comentário pode ter significados distintos conforme a circunstância.','Descreva o contexto conhecido, sem inventar detalhes.','Eu havia deixado de entregar uma atividade.',true),
+ intent:entry('O que a pessoa poderia expressar?','Não é possível conhecer com certeza a intenção de outra pessoa apenas por uma lembrança.','Registre uma hipótese com palavras como “talvez”.','Talvez estivesse frustrada com o atraso.',true),
+ fact:entry('Acontecimento','Uma evidência é um acontecimento concreto, não uma opinião sobre seu valor.','Descreva um episódio real que ajude a examinar a frase.','Terminei a revisão de um texto na semana passada.',true),
+ factDate:entry('Data do acontecimento','A data do fato é diferente do momento em que foi registrada a reflexão.','Informe a data, se souber; deixe vazia quando incerta.','22/12/2026.',true),
+ place:entry('Local','O local ajuda a descrever a situação em vez de generalizar.','Descreva o ambiente, sem necessidade de dados identificáveis.','Em casa, durante uma tarde tranquila.',true),
+ behavior:entry('O que você fez?','Observar comportamentos concretos torna a investigação mais precisa.','Descreva suas ações, sem adjetivos absolutos.','Separei o material e terminei a revisão.',true),
+ conditions:entry('Circunstâncias','Condições diferentes podem facilitar ou dificultar uma atividade.','Registre fatores que observou.','Tive um tempo reservado e menos interrupções.',true),
+ evidenceSelect:entry('Evidência','Uma ficha pode reunir vários acontecimentos independentes.','Selecione um exemplo para examinar ou editar.','Escolha “Organizei documentos”.'),
+ addEvidence:entry('Adicionar evidência','Uma nova experiência pode acrescentar informação sem invalidar as anteriores.','Quando o cadastro estiver disponível, acrescente um acontecimento; cada evidência tem seus próprios campos.','Registre uma tarefa que terminou.'),
+ revised:entry('Descrição contextualizada','Trocar definição absoluta por episódio situado preserva os fatos sem reduzir a identidade a eles.','Escreva o que aconteceu, em que época e circunstâncias.','“Interrompi um projeto durante um período de dificuldades, mas concluí outras tarefas”.',true),
+ note:entry('Observações','A investigação pode permanecer aberta e incerta.','Anote nuances, dúvidas ou informações que não cabem na frase.','Quero examinar outras situações antes de concluir.'),
+ experiment:entry('Experiência proposta','Uma experiência pode oferecer novas observações sem exigir um resultado específico.','Escolha uma pequena atividade voluntária.','Ler uma página de um livro.'),
+ related:entry('Ação relacionada','Uma ligação com outra ação contextualiza a experiência.','Escolha um tipo de ação apenas se desejar.','Relacionar com Fazer, sem concluir automaticamente.'),
+ planned:entry('Data de revisão','Agendar é uma escolha, não uma obrigação de mudar.','Defina uma data facultativa para retomar a experiência.','Revisar no próximo sábado.'),
+ result:entry('Observação da experiência','Resultados variados ajudam a compreender circunstâncias; não são notas pessoais.','Descreva o que ocorreu, inclusive dificuldades ou interrupções.','Li uma página em um ambiente tranquilo.'),
+ review:entry('Nova revisão','A interpretação pode variar ao longo do tempo.','Escreva o que observou nesta revisão.','Percebi que atividades menores foram mais fáceis de iniciar.'),
+ reviewDate:entry('Data da revisão','Uma revisão registrada pertence a um momento real.','Informe a data real da revisão, sem inventar datas anteriores.','26/12/2026.'),
+ prevStep:entry('Voltar','A investigação pode ser percorrida no ritmo do usuário.','Volte ao grupo anterior de campos, sem apagar respostas.','Revise os dados da crença antes de registrar o contexto.'),
+ nextStep:entry('Avançar','Campos divididos em grupos evitam fichas extensas.','Avance para os próximos campos; não é preciso concluir a investigação.','Passe do acontecimento para as circunstâncias.'),
+ save:entry('Salvar','Registrar a sessão preserva a informação sem afirmar uma mudança de crença.','Use Salvar para confirmar as alterações protegidas.','Edite o contexto e clique em Salvar.'),
+ start:entry('Iniciar','Uma sessão em andamento indica apenas a realização de uma reflexão.','Quando disponível, inicie ou retome uma sessão; não há obrigação de usar cronômetro.','Inicie uma sessão enquanto escreve a origem.'),
+ pause:entry('Pausar','O usuário pode interromper a atividade quando desejar.','Quando disponível, pause a sessão para interromper a atividade sem concluir.','Pause e volte mais tarde.'),
+ finish:entry('Concluir','Concluir uma sessão não significa superar uma crença.','Quando disponível, conclua a sessão para registrar seu encerramento, independentemente do que sente.','Finalize uma sessão de revisão, mesmo mantendo a interpretação anterior.'),
+ dayDate:entry('Dia','O diário apresenta registros no dia de realização.','Selecione o dia de interesse.','26/12/2026 mostra a sessão fictícia de hoje.'),
+ history:entry('Registros de evolução','Valores de convicção são autorrelatos opcionais de uma única crença.','Compare somente observações registradas, sem meta obrigatória.','75% e 65% podem ser observações em dias diferentes.'),
+
+ combinedEmotion:entry('Emoções e consequências','Uma interpretação pode estar associada a emoções e decisões; a relação merece ser examinada, não presumida.','Se desejar, descreva o que sente e o que percebe fazer quando a frase aparece.','Sinto desânimo e às vezes deixo de iniciar uma tarefa.'),
+ factWhenWhere:entry('Quando e onde?','Um acontecimento situado no tempo e no espaço tem mais contexto do que uma generalização.','Registre a época e o lugar de que se lembra; deixe em aberto o que não souber.','Na semana passada, em casa, durante uma tarde tranquila.',true),
+ episode:entry('Episódio específico','Uma ocorrência não define toda a identidade de uma pessoa.','Descreva uma ação ou dificuldade concreta, sem transformar o episódio em rótulo.','Deixei de entregar um relatório em determinado semestre.',true),
+ reinterpretContext:entry('Contexto e circunstâncias','Circunstâncias ajudam a compreender um episódio sem apagar os fatos nem transferir culpa.','Identifique condições relevantes, apenas quando conhecidas.','Naquela época eu acumulava tarefas e tinha pouco tempo.',true),
+ resources:entry('Condições e recursos','Experiências voluntárias podem ocorrer de maneiras diferentes conforme o ambiente e os recursos.','Escolha condições possíveis e seguras, sem se obrigar a testar a crença.','Reservar alguns minutos e separar o material com antecedência.'),
+ learned:entry('O que aprendi','Uma observação pode acrescentar nuance sem exigir que sua crença mude.','Descreva uma descoberta, uma dúvida ou algo que deseja observar depois.','Uma lista curta ajudou; ainda não sei se funciona em outros contextos.'),
+ newFacts:entry('Novas evidências','Uma revisão pode incorporar fatos que não estavam disponíveis antes.','Considere acontecimentos recentes sem apagar os registros anteriores.','Concluí uma atividade em etapas desde a última revisão.'),
+ contextualReflection:entry('Reflexão contextual','A evolução da investigação não precisa ser linear. O percentual de convicção é facultativo.','Descreva o que mudou, o que permanece e as dúvidas; não há resposta ideal.','A frase ainda aparece quando estou sob pressão, mas reconheço exceções.'),
+ prototype:entry('Protótipo','A demonstração permite explorar a futura experiência sem usar informações pessoais.','Abra em outra aba, experimente as fichas fictícias e não insira dados reais.','Explore a ficha de exemplo “Eu nunca termino nada”.'),
+ source:entry('Fonte','O percurso foi inspirado nos três exercícios do vídeo indicado pelo idealizador; experiências, evolução e integrações são propostas do Orbitar.','Abra o vídeo para conhecer a explicação original.','O trecho de 16:01 a 17:24 apresenta a busca de uma situação concreta contrária à frase.'),
+ edit:entry('Editar','Investigações podem ser complementadas sem apagar o histórico que já foi confirmado.','Altere o campo necessário e confirme a gravação.','Corrigir uma data aproximada que agora é conhecida.'),
+ archive:entry('Arquivar','Arquivar uma investigação permite retirá-la da lista ativa sem confundir isso com superar uma crença.','Arquive fichas que não pretende revisar agora.','Arquivar uma ficha depois de uma revisão, preservando o histórico.'),
+ delete:entry('Excluir','A exclusão é uma operação sobre o registro, não sobre a história pessoal.','Revise a confirmação antes de excluir definitivamente a ficha.','Excluir uma ficha de teste que não deseja manter.'),
+ confirm:entry('Confirmar','A confirmação autoriza a operação descrita na interface.','Confira o que será alterado antes de confirmar.','Confirmar a criação de uma nova ficha quando disponível.'),
+ cancel:entry('Cancelar','Cancelar permite interromper uma operação sem aceitar a alteração proposta.','Use quando não quiser confirmar a alteração.','Cancelar a exclusão de uma ficha para preservá-la.'),
+ tag:entry('Etiquetas','Etiquetas ajudam a organizar, mas não são classificações psicológicas.','Quando disponível, escolha somente etiquetas adequadas à privacidade da ficha.','Usar uma categoria genérica como “Reflexões”.'),
+ lock:entry('Bloquear','O bloqueio restringe o acesso ao conteúdo privado durante a sessão.','Bloqueie ao terminar ou antes de compartilhar a tela.','Bloquear a área antes de se afastar do computador.'),
+ unlock:entry('Desbloquear','O conteúdo privado requer uma frase-senha própria, distinta do PIN geral.','Use sua frase-senha de Ressignificar; não a compartilhe.','Desbloquear a área para consultar uma ficha.'),
+ passphrase:entry('Frase-senha','A proteção depende de um segredo forte e separado. Perder esse segredo pode tornar os arquivos inacessíveis.','Escolha uma frase-senha forte e mantenha-a em local seguro.','Usar palavras aleatórias geradas de forma segura, sem copiar um exemplo público.'),
+ reviewTime:entry('Horário da revisão','O horário deve refletir o instante real do registro ou uma revisão futura escolhida.','Informe o horário quando for necessário e conhecido.','Agendar uma revisão voluntária para sábado às 10h.'),
+ timed:entry('Cronômetro','O tempo é facultativo e não estabelece a qualidade da reflexão.','Quando disponível, use o cronômetro somente se quiser medir o intervalo real.','Registrar uma reflexão sem cronômetro e sem inventar duração.'),
+ filter:entry('Filtros','Filtros organizam a visualização e não alteram os registros.','Quando disponível, escolha uma condição para localizar as fichas que procura.','Mostrar apenas fichas ativas.'),
+ changePassphrase:entry('Alterar frase-senha','Atualizar o segredo protege os futuros registros; backups antigos continuam com a frase-senha usada ao exportá-los.','Quando disponível, confirme a frase-senha atual e escolha uma nova.','Alterar o segredo depois de suspeitar que foi exposto.'),
+ preview:entry('Percurso','Os seis exercícios podem ser conhecidos sem modificar as fichas.','Abra o percurso para consultar as etapas, orientações e exemplos fictícios.','Consulte Origem antes de decidir se deseja registrar uma investigação.'),
+ back:entry('Voltar','Retornar à lista não conclui nem altera o conteúdo da investigação.','Volte às fichas; salve primeiro se tiver feito mudanças que deseja preservar.','Inspecionar o percurso e retornar à área de cadastro.'),
+ passphraseRepeat:entry('Repetir frase-senha','A repetição ajuda a detectar erros de digitação antes da criação do cofre.','Digite a mesma frase-senha exclusiva no segundo campo.','Confira se os dois campos coincidem antes de criar.'),
+ createVault:entry('Criar cofre','O armazenamento privado utiliza uma frase-senha própria e não depende do PIN geral.','Crie o cofre vazio e desbloqueie-o para começar; mantenha sua frase-senha guardada.','Criar um cofre antes de escrever a primeira crença.'),
+ restoreArchive:entry('Reativar','Arquivar e reativar são escolhas de organização, não avaliações sobre a crença.','Reative uma ficha arquivada para retomá-la.','Retomar uma investigação que estava guardada.'),
+};
+
+const ranges=Object.freeze({
+ crença:'14:29–15:13',phrase:'14:29–15:13',origem:'14:37–16:00',who:'14:37–16:00',age:'14:37–16:00',situation:'14:37–16:00',intent:'14:37–16:00',
+ evidências:'16:01–17:24',fact:'16:01–17:24',factDate:'16:01–17:24',place:'16:01–17:24',behavior:'16:01–17:24',conditions:'16:01–17:24',factWhenWhere:'16:01–17:24',
+ reinterpretação:'17:25–18:19',revised:'17:25–18:19',episode:'17:25–18:19',reinterpretContext:'17:25–18:19'
+});
+for(const [key,value] of Object.entries(H)){value.reference=value.source?'Vídeo indicado · '+(ranges[key]||'14:29–20:47')+' (conforme resumo fornecido)':null;Object.freeze(value);}
+Object.freeze(H);
+function get(key){if(!Object.prototype.hasOwnProperty.call(H,key))throw new Error('Orientação não catalogada: '+key);return H[key];}
+let serial=0;
+function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;parent.appendChild(n);return n;}
+function createGuide(scope,host){
+ const id='rs-help-'+(++serial),titleId=id+'-title';
+ const guide=node('section',null,host,'rs-context-guide');guide.id=id;guide.setAttribute('role','region');guide.setAttribute('aria-labelledby',titleId);guide.hidden=true;
+ const header=node('div',null,guide,'rs-help-head'),title=node('strong','Orientação',header);title.id=titleId;
+ const closeButton=node('button','×',header,'rs-help-close');closeButton.type='button';closeButton.setAttribute('aria-label','Fechar orientação');closeButton.title='Fechar orientação';
+ const content=node('div',null,guide,'rs-help-body');content.setAttribute('aria-live','polite');
+ let active=null,defaultContent=null;
+ function release(){if(active){active.setAttribute('aria-expanded','false');active.textContent='?';active.classList.remove('rs-help-active');active=null;}}
+ function close(returnFocus=false){
+  const previous=active;release();guide.hidden=true;if(defaultContent)defaultContent.hidden=false;
+  if(returnFocus&&previous)previous.focus();
+ }
+ function section(label,text,parent){const part=node('div',null,parent,'rs-help-part');node('strong',label,part);node('p',text,part);return part;}
+ function open(key,trigger){
+  if(active===trigger){close();return;}
+  const h=get(key);release();active=trigger;active.setAttribute('aria-expanded','true');active.textContent='−';active.classList.add('rs-help-active');
+  title.textContent='Orientação · '+h.label;if(defaultContent)defaultContent.hidden=true;guide.hidden=false;content.replaceChildren();
+  section('Entenda',h.theory,content);section('Como usar',h.how,content);section('Exemplo fictício',h.example,content);
+  if(h.reference)node('p',h.reference,content,'rs-help-reference');
+ }
+ function attach(parent,key,label){
+  const h=get(key),b=node('button','?',parent,'rs-help-toggle');b.type='button';
+  b.setAttribute('data-rs-help',key);b.setAttribute('aria-label','Orientação: '+(label||h.label));b.title='Orientação: '+(label||h.label);
+  b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',id);b.addEventListener('click',()=>open(key,b));return b;
+ }
+ function setDefault(el){close();defaultContent=el;if(el)el.hidden=false;}
+ closeButton.addEventListener('click',()=>close(true));
+ scope.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&active){ev.preventDefault();ev.stopPropagation();close(true);}});
+ return Object.freeze({attach,close,setDefault,element:guide,get active(){return active;}});
+}
+const api=Object.freeze({catalog:H,get,createGuide});
+if(typeof module==='object'&&module.exports)module.exports=api;else root.OrbitarRessignificarHelp=api;
+})(globalThis);

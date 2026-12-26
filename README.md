@@ -1,10 +1,12 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.73**
+**Magpe Stack · Base funcional v1.19.79**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
 Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
+
+**Projeto em desenvolvimento:** [arquitetura técnica da ação Ressignificar](docs/ressignificar/ARQUITETURA.md). [Abrir o protótipo interativo (dados fictícios)](https://magpe-stack.github.io/Orbitar/docs/ressignificar/prototipo.html). Ressignificar está disponível em Ações com cadastro privado de crenças, auxílio contextual e percurso demonstrativo das seis etapas. Crie uma frase-senha exclusiva para proteger as fichas; o backup geral inclui o cofre criptografado. Origem, demais exercícios, Dados e XP serão liberados nas etapas seguintes.
 
 ## Sumário
 
@@ -107,11 +109,11 @@ Os dados locais dependem do ambiente de armazenamento utilizado. Limpar os dados
 
 ## 03. Interface, navegação e personalização
 
-A navegação principal reúne oito menus. Iniciar contém Salvar, Abrir e Arquivo. Ações reúne a experiência orbital e os sete tipos de atividade. Ferramentas oferece recursos auxiliares. Dados concentra consultas e análises. Configurações reúne preferências. Gamificação dá acesso ao jogo quando habilitado. Sistema inclui Verificar e NetReviews. Ajuda reúne Manual, Github, FAQ, Blog e Sobre.
+A navegação principal reúne oito menus. Iniciar contém Salvar, Abrir e Arquivo. Ações reúne a experiência orbital, sete tipos de atividade e Ressignificar, com cadastro privado inicial. Ferramentas oferece recursos auxiliares. Dados concentra consultas e análises. Configurações reúne preferências. Gamificação dá acesso ao jogo quando habilitado. Sistema inclui Verificar e NetReviews. Ajuda reúne Manual, Github, FAQ, Blog e Sobre.
 
 Essa divisão permite escolher o ambiente de acordo com a intenção do momento. Para planejar uma tarefa, procure Ações; para consultar a distribuição do tempo, procure Dados; para mudar a aparência, procure Configurações. Não é necessário percorrer todos os menus para começar a trabalhar.
 
-A barra lateral apresenta exclusivamente as oito ações do Orbitar. O gerenciamento de etiquetas fica em Configurações → Etiquetas; os filtros ficam nas próprias páginas. Em qualquer seletor de etiquetas, use **Adicionar** no rodapé, após Confirmar e Cancelar para criar uma nova etiqueta sem sair da ficha ou do filtro. O texto pesquisado preenche o nome; escolha a cor e salve. A nova etiqueta é selecionada automaticamente, mantendo as demais seleções quando múltiplas são permitidas. Confirme o seletor para aplicar a seleção; cancelar a seleção não apaga a etiqueta global já salva. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura. A abertura de painéis laterais do navegador, como o Copilot, ou a redução da janela em um computador não bloqueiam o Orbitar; o aviso de telas maiores é reservado aos navegadores identificados como celulares.
+A barra lateral apresenta exclusivamente as nove ações do Orbitar. O gerenciamento de etiquetas fica em Configurações → Etiquetas; os filtros ficam nas próprias páginas. Em qualquer seletor de etiquetas, use **Adicionar** no rodapé, após Confirmar e Cancelar para criar uma nova etiqueta sem sair da ficha ou do filtro. O texto pesquisado preenche o nome; escolha a cor e salve. A nova etiqueta é selecionada automaticamente, mantendo as demais seleções quando múltiplas são permitidas. Confirme o seletor para aplicar a seleção; cancelar a seleção não apaga a etiqueta global já salva. Use o controle de fixação para manter a área disponível ou recolhê-la conforme a necessidade. Quando estiver recolhida, utilize o controle correspondente para abri-la novamente. Em uma tela pequena, reservar espaço para o conteúdo principal pode facilitar a leitura. A abertura de painéis laterais do navegador, como o Copilot, ou a redução da janela em um computador não bloqueiam o Orbitar; o aviso de telas maiores é reservado aos navegadores identificados como celulares.
 
 O Orbitar oferece oito paletas: Original, Terracora, Pistashe, Jade, Celeste, Safira, Lavanda e Grená. As combinações podem ser utilizadas em modo claro ou escuro. Abra Configurações → Aparência para explorar as opções. O controle rápido de paleta permite avançar para o próximo tema sem precisar retornar à janela de configurações a cada troca.
 
