@@ -68,6 +68,22 @@
   if(!card||!card.evidences.some(e=>e.id===evidenceId))throw Error('Evidência indisponível.');
   card.evidences=card.evidences.filter(e=>e.id!==evidenceId);card.updatedAt=now;
  }
+ // A reinterpretação é aditiva: não altera a crença, as evidências ou a versão anterior.
+ function appendInterpretation(domain,cardId,description,note='',now=Date.now()){
+  timestamp(now);const card=domain.cards.find(c=>c.id===cardId);
+  if(!card)throw Error('Ficha indisponível.');
+  if(typeof description!=='string'||!description.trim())throw Error('Escreva uma descrição contextualizada.');
+  description=text(description.trim(),4000,true);note=text(note,4000).trim();
+  const previous=card.interpretations.at(-1);
+  if(previous&&previous.description===description&&(previous.note||'')===note)return {id:previous.id,created:false};
+  if(now<card.updatedAt)throw Error('O horário atual é anterior à última atualização da ficha.');
+  if(card.interpretations.length>=MAX_ENTRIES)throw Error('Limite de versões desta ficha atingido.');
+  const entry={id:newId(),recordedAt:now,description,previousId:previous?.id??null};
+  // Extensão opcional do registro v1. Backups anteriores sem observações
+  // permanecem válidos; não inserir um campo novo em versões antigas.
+  if(note)entry.note=note;
+  card.interpretations.push(entry);card.updatedAt=now;return {id:entry.id,created:true};
+ }
  function createSession(type='reflection',timed=false){return {id:newId(),xpToken:newId(),type:choice(type,['reflection','review']),timed:bool(timed),status:'draft',startedAt:null,activeSince:null,pausedAt:null,completedAt:null,cancelledAt:null,intervals:[]};}
  function session(v,now){
   shape(v,['id','xpToken','type','timed','status','startedAt','activeSince','pausedAt','completedAt','cancelledAt','intervals']);
@@ -101,7 +117,11 @@
   return session(s,at);
  }
  function evidence(v,now){shape(v,['id','recordedAt','factDate','fact','place','behavior','conditions','link']);return {id:uid(v.id),recordedAt:timestamp(v.recordedAt,now),factDate:dateOnly(v.factDate),fact:text(v.fact),place:text(v.place),behavior:text(v.behavior),conditions:text(v.conditions),link:link(v.link)};}
- function interpretation(v,now){shape(v,['id','recordedAt','description','previousId']);return {id:uid(v.id),recordedAt:timestamp(v.recordedAt,now),description:text(v.description),previousId:v.previousId===null?null:uid(v.previousId)};}
+ function interpretation(v,now){
+  const keys=['id','recordedAt','description','previousId'];const hasNote=!!v&&own(v,'note');shape(v,hasNote?[...keys,'note']:keys);
+  const result={id:uid(v.id),recordedAt:timestamp(v.recordedAt,now),description:text(v.description),previousId:v.previousId===null?null:uid(v.previousId)};
+  if(hasNote)result.note=text(v.note);return result;
+ }
  function experience(v,now){shape(v,['id','recordedAt','description','link','observedAt','result']);const recordedAt=timestamp(v.recordedAt,now),observedAt=maybeTime(v.observedAt,now);if(observedAt!==null&&observedAt<recordedAt)fail();return {id:uid(v.id),recordedAt,description:text(v.description),link:link(v.link),observedAt,result:text(v.result)};}
  function review(v,now){shape(v,['id','sessionId','recordedAt','description','before','after','nextAt']);const recordedAt=timestamp(v.recordedAt,now),nextAt=maybeTime(v.nextAt,MAX_DATE);if(nextAt!==null&&nextAt<recordedAt)fail();return {id:uid(v.id),sessionId:uid(v.sessionId),recordedAt,description:text(v.description),before:conviction(v.before),after:conviction(v.after),nextAt};}
  function validate(raw,{now=Date.now()}={}){
@@ -128,5 +148,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listCards,listEvidence,copyEvidence,removeEvidence,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,createSession,transition,validate,dateOnly});
 });

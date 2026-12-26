@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.86",
-  "estado": "compactacao-adaptativa",
+  "versaoMarco": "1.19.88",
+  "estado": "reinterpretacao-privada",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -63,7 +63,7 @@
       "etapa": 10,
       "versao": "1.19.88",
       "entrega": "Reinterpretação",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 11,
@@ -576,8 +576,8 @@
       {
         "etapa": 5,
         "versao": "1.19.87",
-        "entrega": "Revisão de usabilidade, acessibilidade e persistência",
-        "estado": "planejado"
+        "entrega": "Interface baseada no protótipo, usabilidade, acessibilidade e persistência",
+        "estado": "concluido"
       }
     ],
     "dadosReaisLiberados": true,
@@ -619,6 +619,39 @@
       "schemaInterno": 1,
       "xpLiberado": false,
       "testeBrowserReal": false
+    },
+    "implementacao5": {
+      "funcionalidades": [
+        "lista lateral pesquisável e editor independente",
+        "filtros em diálogo",
+        "grupos semânticos do protótipo e paginação de contingência",
+        "convicção opcional com escala",
+        "abas futuras desativadas",
+        "comandos no rodapé e guardas de rascunho"
+      ],
+      "schemaInterno": 1,
+      "xpLiberado": false,
+      "testeBrowserReal": false
     }
+  },
+  "implementacaoMarco10": {
+    "modulos": [
+      "ressignificar/model.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "descrição contextualizada e observações opcionais",
+      "preservação da crença original",
+      "versões vinculadas sem duplicação",
+      "histórico privado paginado",
+      "validação e persistência criptografada"
+    ],
+    "schemaInterno": 1,
+    "extensaoOpcional": "interpretations[].note",
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
   }
 }

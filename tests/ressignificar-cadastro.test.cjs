@@ -57,11 +57,11 @@ const find=(n,p)=>[...(p(n)?[n]:[]),...n.children.flatMap(c=>find(c,p))],settle=
 test('native editor creates, edits, archives, reactivates and deletes via real encrypted bridge; lock removes plaintext DOM',async()=>{
  const f=fixture(),ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
- const input=key=>find(root,n=>n.id==='rs-input-'+key)[0],button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0];
+ const input=key=>find(root,n=>n.id==='rs-input-'+key)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0];
  input('passphrase').value=pass;input('passphraseRepeat').value=pass;button('Criar cofre').click();await settle(handle);
- assert.ok(f.bridge.isUnlocked());assert.equal(input('phrase'),undefined);button('Nova').click();assert.ok(input('phrase'));input('title').value='Ficha fictícia';input('phrase').value='Crença confidencial';input('context').value='Contexto fictício';input('conviction').value='0';input('phrase').listeners.input();assert.equal(handle.isDirty(),true);
+ assert.ok(f.bridge.isUnlocked());assert.equal(input('phrase'),undefined);button('Nova').click();assert.ok(input('phrase'));input('title').value='Ficha fictícia';input('phrase').value='Crença confidencial';input('context').value='Contexto fictício';const useConviction=find(root,n=>n.id==='rs-use-conviction')[0];useConviction.checked=true;useConviction.listeners.change();input('conviction').value='0';input('conviction').listeners.input();input('phrase').listeners.input();assert.equal(handle.isDirty(),true);
  button('Salvar').click();await settle(handle);assert.equal(handle.isDirty(),false);assert.equal(f.bridge.snapshot().cards.length,1);assert.equal(f.bridge.snapshot().cards[0].conviction,0);assert.doesNotMatch(f.raw,/Crença confidencial|Ficha fictícia/);
- input('conviction').value='';input('conviction').listeners.input();button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].conviction,null);
+ const unset=find(root,n=>n.id==='rs-use-conviction')[0];unset.checked=false;unset.listeners.change();button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].conviction,null);
  button('Arquivar').click();await settle(handle);assert.notEqual(f.bridge.snapshot().cards[0].archivedAt,null);button('Reativar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].archivedAt,null);
  button('Bloquear').click();assert.equal(f.bridge.isUnlocked(),false);assert.equal(input('phrase'),undefined);assert.doesNotMatch(root.textContent,/Ficha fictícia|Crença confidencial/);
  input('passphrase').value=pass;button('Desbloquear').click();await settle(handle);find(root,n=>n.id==='rs-card-'+f.bridge.snapshot().cards[0].id)[0].click();assert.equal(input('phrase').value,'Crença confidencial');
@@ -72,7 +72,7 @@ test('Origem is available only for a saved belief; four independent responses an
  const f=fixture(),ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  await f.bridge.initialize(pass);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
- const input=key=>find(root,n=>n.id==='rs-input-'+key)[0],state=key=>find(root,n=>n.id==='rs-origin-state-'+key)[0],button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0];
+ const input=key=>find(root,n=>n.id==='rs-input-'+key)[0],state=key=>find(root,n=>n.id==='rs-origin-state-'+key)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0];
  const change=(key,v)=>{const el=state(key);el.value=v;el.listeners.change();},type=(key,v)=>{const el=input(key);el.value=v;el.listeners.input();};
  button('Nova').click();assert.equal(button('Origem').disabled,true);button('Origem').click();assert.equal(input('who'),undefined);
  type('title','Crença de teste');type('phrase','Ideia original fictícia');button('Salvar').click();await settle(handle);
@@ -104,10 +104,10 @@ test('Origem drafts are isolated per card, confirmation preserves edits on cance
  const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(d=>{add(d);const c=M.createCard();c.title='Outra crença fictícia';c.phrase='Outro exemplo';d.cards.push(c);});
  let answer=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>answer,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge),ids=f.bridge.snapshot().cards.map(c=>c.id);
- const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0],choose=id=>{if(input('phrase')||input('who'))button('Fichas').click();const entry=find(root,n=>n.id==='rs-card-'+id)[0];if(entry)entry.click();};
+ const button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0],choose=id=>{if(input('phrase')||input('who'))button('Fichas').click();const entry=find(root,n=>n.id==='rs-card-'+id)[0];if(entry)entry.click();};
  choose(ids[0]);button('Origem').click();input('who').value='Resposta não salva';input('who').listeners.input();
  button('Crença').click();assert.equal(input('who').value,'Resposta não salva');assert.equal(handle.isDirty(),true);
- choose(ids[1]);assert.equal(find(root,n=>n.id==='rs-card-'+ids[1])[0],undefined);assert.equal(input('who').value,'Resposta não salva');
+ choose(ids[1]);assert.equal(find(root,n=>n.id==='rs-card-'+ids[1])[0].attrs['aria-pressed'],'false');assert.equal(input('who').value,'Resposta não salva');
  const old=f.raw;f.setFail(true);button('Salvar').click();await settle(handle);assert.equal(f.raw,old);assert.equal(f.bridge.snapshot().cards[0].origin.who.state,'unanswered');assert.equal(input('who').value,'Resposta não salva');assert.equal(handle.isDirty(),true);
  f.setFail(false);answer=true;choose(ids[1]);button('Origem').click();assert.equal(input('who').value,'');assert.equal(handle.isDirty(),false);
  const state=find(root,n=>n.id==='rs-origin-state-intent')[0];state.value='answered';state.listeners.change();button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[1].origin.intent.state,'unanswered');assert.equal(handle.isDirty(),false);
@@ -118,7 +118,7 @@ test('limiting belief guidance and defense evidence save privately, reject futur
  const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);
  const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
- const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
+ const button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
  button('Nova').click();assert.doesNotMatch(root.textContent,/Não é um espaço para frases soltas, citações ou tarefas/);const beliefGuide=find(root,n=>n.attrs['data-rs-help']==='crença')[0];beliefGuide.click();assert.match(root.textContent,/Não é um espaço para frases soltas, citações ou tarefas/);beliefGuide.click();assert.match(root.textContent,/Crença limitante original/);assert.match(root.textContent,/Possíveis impactos na vida e nos objetivos/);
  assert.equal(button('Evidências').disabled,true);
  const before=f.bridge.snapshot().cards[0];button('Voltar').click();find(root,n=>n.id==='rs-card-'+before.id)[0].click();button('Evidências').click();
@@ -185,10 +185,10 @@ test('new workspace navigation keeps Fichas, Biblioteca and Percurso separate, w
  await f.bridge.update(d=>{for(let i=0;i<7;i++){const c=M.createCard(Date.now()-1000+i);c.title='Crença de teste '+i;c.phrase='Texto privado '+i;if(i===0)c.archivedAt=c.updatedAt;d.cards.push(c);}});
  let consent=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
- const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],get=id=>find(root,n=>n.id===id)[0],cards=()=>find(root,n=>n.className==='rs-card-open');
+ const button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],get=id=>find(root,n=>n.id===id)[0],cards=()=>find(root,n=>n.className==='rs-card-open');
  assert.equal(button('Fichas').attrs['aria-current'],'page');assert.equal(cards().length,4);assert.equal(get('rs-card-select'),undefined);assert.equal(get('rs-input-title'),undefined);
  button('Próximo').click();assert.equal(cards().length,3);assert.equal(button('Próximo').disabled,true);assert.match(root.textContent,/Arquivada/);
- cards()[0].click();assert.equal(get('rs-input-title').value,'Crença de teste 2');assert.equal(cards().length,0);assert.equal(button('Fichas').attrs['aria-current'],'page');
+ cards()[0].click();assert.equal(get('rs-input-title').value,'Crença de teste 2');assert.equal(cards().length,3);assert.equal(cards()[0].attrs['aria-pressed'],'true');assert.equal(button('Fichas').attrs['aria-current'],'page');
  get('rs-input-title').value='Alteração não gravada';get('rs-input-title').listeners.input();button('Biblioteca').click();assert.equal(get('rs-input-title').value,'Alteração não gravada');assert.equal(handle.isDirty(),true);
  button('Voltar').click();assert.equal(get('rs-input-title').value,'Alteração não gravada');
  consent=true;button('Voltar').click();assert.equal(cards().length,3);assert.equal(handle.isDirty(),false);assert.equal(f.bridge.snapshot().cards[2].title,'Crença de teste 2');
@@ -211,20 +211,20 @@ test('Fichas management searches private content accent-insensitively, filters a
  });
  let consent=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge),ids=f.bridge.snapshot().cards.map(c=>c.id);
- const get=id=>find(root,n=>n.id===id)[0],button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],cards=()=>find(root,n=>n.className==='rs-card-open');
+ const get=id=>find(root,n=>n.id===id)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],cards=()=>find(root,n=>n.className==='rs-card-open');
  const search=()=>get('rs-input-cardSearch'),status=()=>get('rs-card-status'),sort=()=>get('rs-card-sort');
  const setSearch=value=>{const el=search();el.value=value;el.listeners.input();},set=(input,value)=>{const el=input();el.value=value;el.listeners.change();};
- assert.equal(cards().length,4);assert.match(root.textContent,/5 de 5 ficha/);
- setSearch('CALCULO ingles');assert.deepEqual(cards().map(c=>c.textContent),['Curso']);assert.equal(handle.isDirty(),false);
- const raw=f.raw;setSearch('disciplina');assert.equal(cards().length,1);set(status,'active');assert.equal(cards().length,0);set(status,'archived');assert.equal(cards().length,1);assert.equal(f.raw,raw);
- button('Reativar').click();await settle(handle);assert.equal(cards().length,0);assert.equal(f.bridge.snapshot().cards[2].archivedAt,null);
- button('Limpar').click();assert.equal(search().value,'');assert.equal(status().value,'all');assert.equal(sort().value,'newest');set(sort,'alphabetical');assert.deepEqual(cards().map(c=>c.textContent),['Álgebra','Bicicleta','Curso','Disciplina']);
- setSearch('Zelo');assert.equal(cards().length,1);button('Arquivar').click();await settle(handle);assert.notEqual(f.bridge.snapshot().cards[0].archivedAt,null);
+ assert.equal(cards().length,4);assert.match(find(root,n=>n.attrs['aria-label']?.includes('5 de 5 ficha'))[0].attrs['aria-label'],/5 de 5 ficha/);
+ setSearch('CALCULO ingles');assert.deepEqual(cards().map(c=>find(c,n=>n.className==='rs-card-title')[0].textContent),['Curso']);assert.equal(handle.isDirty(),false);
+ const raw=f.raw;setSearch('disciplina');assert.equal(cards().length,1);button('Filtros').click();set(status,'active');assert.equal(cards().length,0);set(status,'archived');assert.equal(cards().length,1);assert.equal(f.raw,raw);
+ button('Fechar filtros').click();cards()[0].click();button('Reativar').click();await settle(handle);assert.equal(cards().length,0);assert.equal(f.bridge.snapshot().cards[2].archivedAt,null);
+ button('Filtros').click();button('Limpar').click();assert.equal(search().value,'');assert.equal(status().value,'all');assert.equal(sort().value,'newest');set(sort,'alphabetical');assert.deepEqual(cards().map(c=>find(c,n=>n.className==='rs-card-title')[0].textContent),['Álgebra','Bicicleta','Curso','Disciplina']);button('Fechar filtros').click();
+ setSearch('Zelo');assert.equal(cards().length,1);cards()[0].click();button('Arquivar').click();await settle(handle);assert.notEqual(f.bridge.snapshot().cards[0].archivedAt,null);
  button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,5);
  consent=true;f.setFail(true);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,5);assert.match(root.textContent,/Não foi possível/);
  f.setFail(false);button('Excluir').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,4);assert.equal(f.bridge.snapshot().cards.some(c=>c.id===ids[0]),false);
  setSearch('cálculo');set(status,'active');set(sort,'oldest');assert.equal(cards().length,2);
- cards()[0].click();assert.ok(get('rs-input-title'));assert.equal(search(),undefined);button('Voltar').click();assert.equal(search().value,'cálculo');assert.equal(status().value,'active');assert.equal(sort().value,'oldest');
+ cards()[0].click();assert.ok(get('rs-input-title'));assert.ok(search());button('Voltar').click();assert.equal(search().value,'cálculo');assert.equal(status().value,'active');assert.equal(sort().value,'oldest');
  button('Bloquear').click();assert.equal(search(),undefined);assert.doesNotMatch(root.textContent,/Cálculo e inglês|Disciplina|Álgebra/);
  get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);assert.equal(search().value,'');assert.equal(status().value,'all');assert.equal(sort().value,'newest');assert.equal(cards().length,4);assert.doesNotMatch(f.raw,/Cálculo e inglês|Não consigo matemática/);
  handle.dispose();
@@ -234,7 +234,7 @@ test('floating help never changes a private draft and is explicitly closed befor
  const f=fixture();await f.bridge.initialize(pass);
  const ctx=vm.createContext({document:{createElement:t=>{const n=new Node(t);if(t==='dialog'){n.showModal=()=>{n.open=true};n.close=()=>{n.open=false;n.listeners.close?.()}}return n;}},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
- const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
+ const button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
  button('Nova').click();input('phrase').value='Rascunho privado de teste';input('phrase').listeners.input();const raw=f.raw;
  const toggle=find(root,n=>n.attrs['data-rs-help']==='phrase')[0],dialog=find(root,n=>n.className==='rs-context-guide')[0];toggle.click();assert.equal(dialog.open,true);assert.equal(handle.isDirty(),true);
  button('×').click();assert.equal(dialog.open,false);assert.equal(input('phrase').value,'Rascunho privado de teste');assert.equal(f.raw,raw);assert.equal(handle.isDirty(),true);
@@ -260,7 +260,9 @@ test('adaptive pages retain the original input nodes, reveal invalid fields and 
     const list=find(this,n=>n.className==='rs-card-list'||n.className==='rs-library-list')[0];
     return {top:35,height:editor?250+editor.getBoundingClientRect().height:170+(list?.getBoundingClientRect().height||0)};
    }
-   if(this.className?.includes('rs-edit-grid'))return {top:0,height:Math.ceil(this.children.filter(c=>!c.hidden).length/2)*80};
+   if(this.className==='rs-side-panel'){const list=find(this,n=>n.className==='rs-card-list')[0];return {top:35,height:170+(list?.getBoundingClientRect().height||0)};}
+   if(this.className==='rs-editor-panel'){const grid=find(this,n=>n.className?.includes('rs-edit-grid'))[0];return {top:35,height:250+(grid?.getBoundingClientRect().height||0)};}
+   if(this.className?.includes('rs-edit-grid')){let rows=0,half=false;for(const field of this.children.filter(c=>!c.hidden)){if(field.classes.has('rs-wide')){if(half){rows++;half=false;}rows++;}else if(half){rows++;half=false;}else half=true;}return {top:0,height:(rows+Number(half))*80};}
    if(this.className==='rs-card-list'||this.className==='rs-library-list')return {top:0,height:this.children.length*55};
    return {top:0,height:this.className==='rs-card-list-row'||this.className==='rs-library-entry'?55:80};
   }
@@ -270,18 +272,19 @@ test('adaptive pages retain the original input nodes, reveal invalid fields and 
  for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  host=new LayoutNode('main');host.height=350;const handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge);
  const rows=()=>find(host,n=>n.className==='rs-card-list-row');
- const button=label=>find(host,n=>n.tagName==='button'&&n.textContent===label)[0];
+ const button=label=>find(host,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0];
  const input=key=>find(host,n=>n.id==='rs-input-'+key)[0];
+ const stepNext=()=>find(find(host,n=>n.className==='rs-editor-pager rs-library-pager')[0],n=>n.attrs['aria-label']==='Próximo')[0];
  assert.equal(rows().length,2);button('Próximo').click();assert.equal(rows().length,2);
  host.height=850;resize();assert.equal(rows().length,4);
  button('Nova').click();const title=input('title'),phrase=input('phrase'),effect=input('effect');
  host.height=405;resize();assert.equal(title.parent.hidden,false);assert.equal(phrase.parent.hidden,true);
- title.value='Nova ficha';title.listeners.input();button('Próximo').click();assert.equal(phrase.parent.hidden,false);
- phrase.value='Crença fictícia completa';phrase.listeners.input();button('Próximo').click();assert.equal(effect.parent.hidden,false);
+ title.value='Nova ficha';title.listeners.input();stepNext().click();assert.equal(phrase.parent.hidden,false);
+ phrase.value='Crença fictícia completa';phrase.listeners.input();while(effect.parent.hidden&&!stepNext().disabled)stepNext().click();assert.equal(effect.parent.hidden,false);
  effect.value='Impacto fictício';effect.listeners.input();
  assert.equal(handle.isDirty(),true);host.height=850;resize();
  assert.equal(input('title'),title);assert.equal(input('phrase'),phrase);assert.equal(input('effect'),effect);
- assert.equal(title.parent.hidden,false);assert.equal(effect.parent.hidden,false);assert.equal(effect.value,'Impacto fictício');
+ assert.equal(title.parent.hidden,true);assert.equal(effect.parent.hidden,false);assert.equal(effect.value,'Impacto fictício');
  host.height=405;resize();phrase.value='';phrase.listeners.input();button('Salvar').click();assert.equal(phrase.parent.hidden,false);assert.equal(handle.isDirty(),true);
  phrase.value='Crença fictícia completa';phrase.listeners.input();button('Salvar').click();await settle(handle);
  assert.equal(f.bridge.snapshot().cards.length,8);const card=f.bridge.snapshot().cards.find(c=>c.title==='Nova ficha');assert.equal(card.consequences,'Impacto fictício');assert.doesNotMatch(f.raw,/Impacto fictício/);
@@ -292,7 +295,7 @@ test('original belief reader is separate and clears its private content when clo
  const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(d=>{const c=M.createCard();c.title='Teste';c.phrase='0123456789'.repeat(90);d.cards.push(c);});
  const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
- const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0];
+ const button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0];
  find(root,n=>n.className==='rs-card-open')[0].click();button('Origem').click();
  const reader=find(root,n=>n.className==='rs-context-guide rs-private-reference')[0];
  const content=find(reader,n=>n.className==='rs-reference-text')[0];
@@ -302,4 +305,54 @@ test('original belief reader is separate and clears its private content when clo
  find(reader,n=>n.attrs['aria-label']==='Fechar crença original')[0].click();assert.equal(reader.hidden,true);assert.equal(content.textContent,'');
  button('Consultar crença limitante original').click();handle.lock({force:true});assert.equal(find(root,n=>n.className==='rs-reference-text').length,0);
  assert.doesNotMatch(root.textContent,/01234567890123456789/);
+});
+
+test('prototype-inspired real editor keeps list and selection alongside fixed semantic groups, future tabs disabled and optional conviction',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(d=>{add(d);});
+ const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const host=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge,{formatDay:()=> '23/12/2026'});
+ const get=id=>find(host,n=>n.id===id)[0],byClass=c=>find(host,n=>n.className===c)[0],button=label=>find(host,n=>n.tagName==='button'&&n.textContent===label)[0];
+ byClass('rs-card-open').click();
+ assert.ok(byClass('rs-side-panel'));assert.ok(byClass('rs-editor-panel'));assert.equal(byClass('rs-card-open').attrs['aria-pressed'],'true');
+ assert.match(byClass('rs-editor-name').textContent,/23\/12\/2026/);
+ assert.match(byClass('rs-section-bar').textContent,/Identificar a crença limitante/);
+ assert.equal(get('rs-input-title').parent.hidden,false);assert.equal(get('rs-input-context').parent.hidden,true);
+ assert.equal(button('Reinterpretação').disabled,false);for(const label of ['Experiências','Evolução'])assert.equal(button(label).disabled,true);
+ assert.equal(get('rs-use-conviction').checked,true);assert.equal(get('rs-input-conviction').value,0);
+ const next=()=>find(byClass('rs-editor-pager rs-library-pager'),n=>n.attrs['aria-label']==='Próximo')[0];
+ next().click();assert.match(byClass('rs-section-bar').textContent,/Contextualizar/);assert.equal(get('rs-input-context').parent.hidden,false);
+ get('rs-input-context').value='Contexto do segundo grupo';get('rs-input-context').listeners.input();button('Salvar').click();await settle(handle);
+ assert.equal(f.bridge.snapshot().cards[0].context,'Contexto do segundo grupo');assert.match(byClass('rs-section-bar').textContent,/Contextualizar/);
+ button('Origem').click();assert.match(byClass('rs-section-bar').textContent,/Rastrear a origem/);
+ button('Evidências').click();assert.match(byClass('rs-section-bar').textContent,/Testemunha de defesa/);assert.equal(get('rs-input-behavior').parent.hidden,true);
+ next().click();assert.match(byClass('rs-section-bar').textContent,/Detalhes e condições/);assert.equal(get('rs-input-behavior').parent.hidden,false);
+ assert.deepEqual(f.bridge.snapshot().cards[0].sessions,[]);assert.equal(f.state.records.length,1);handle.dispose();assert.doesNotMatch(host.textContent,/Contexto do segundo grupo/);
+});
+
+test('reinterpretation appends encrypted versions, keeps the original, opens paginated historical text without discarding a draft',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);
+ let consent=false;const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const host=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge);
+ const get=id=>find(host,n=>n.id===id)[0],byClass=c=>find(host,n=>n.className===c)[0],button=label=>find(host,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],set=(id,value)=>{const input=get(id);input.value=value;input.listeners.input();};
+ button('Nova').click();assert.equal(button('Reinterpretação').disabled,true);button('Cancelar').click();byClass('rs-card-open').click();
+ const original=f.bridge.snapshot().cards[0];button('Reinterpretação').click();
+ assert.match(byClass('rs-section-bar').textContent,/Do rótulo ao contexto/);assert.match(byClass('rs-original-excerpt').textContent,/Crença confidencial fictícia/);assert.equal(button('Histórico (0)').disabled,true);
+ set('rs-input-revised','   ');button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].interpretations.length,0);
+ set('rs-input-revised','Episódio fictício contextualizado');set('rs-input-note','Observação privada inicial');button('Salvar').click();await settle(handle);
+ const first=f.bridge.snapshot().cards[0].interpretations[0];assert.equal(first.previousId,null);assert.equal(first.note,'Observação privada inicial');assert.equal(first.description,'Episódio fictício contextualizado');
+ const committed=f.raw;button('Salvar').click();await settle(handle);assert.equal(f.raw,committed);assert.equal(f.bridge.snapshot().cards[0].interpretations.length,1);
+ set('rs-input-revised','Nova descrição contextualizada');set('rs-input-note','Novas circunstâncias');
+ f.setFail(true);button('Salvar').click();await settle(handle);assert.equal(f.raw,committed);assert.equal(handle.isDirty(),true);
+ f.setFail(false);button('Salvar').click();await settle(handle);
+ const after=f.bridge.snapshot().cards[0];assert.equal(after.interpretations.length,2);assert.deepEqual(after.interpretations[0],first);assert.equal(after.interpretations[1].previousId,first.id);assert.equal(after.phrase,original.phrase);assert.deepEqual(after.origin,original.origin);assert.deepEqual(after.evidences,original.evidences);assert.deepEqual(after.sessions,[]);assert.equal(f.state.records.length,1);
+ set('rs-input-revised','Rascunho privado não salvo');button('Histórico (2)').click();
+ const dialog=byClass('rs-context-guide rs-interpret-history');assert.equal(dialog.hidden,false);
+ const version=get('rs-interpret-version');version.value='0';version.listeners.change();assert.equal(byClass('rs-history-text').textContent,first.description);button('Próxima página').click();assert.equal(byClass('rs-history-text').textContent,first.note);
+ button('Fechar histórico de reinterpretações').click();assert.equal(dialog.hidden,true);assert.equal(byClass('rs-history-text').textContent,'');assert.equal(get('rs-input-revised').value,'Rascunho privado não salvo');
+ button('Crença').click();assert.equal(get('rs-input-revised').value,'Rascunho privado não salvo');assert.equal(handle.isDirty(),true);
+ consent=true;button('Bloquear').click();assert.doesNotMatch(host.textContent,/Rascunho privado|Observação privada|Episódio fictício/);
+ assert.doesNotMatch(f.raw,/Nova descrição|Observação privada|Rascunho privado/);
+ get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);byClass('rs-card-open').click();button('Reinterpretação').click();
+ assert.equal(get('rs-input-revised').value,'Nova descrição contextualizada');assert.equal(get('rs-input-note').value,'Novas circunstâncias');assert.equal(f.bridge.snapshot().cards[0].interpretations.length,2);
+ handle.dispose();
 });

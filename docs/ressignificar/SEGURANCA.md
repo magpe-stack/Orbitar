@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 9/25 · revisão visual 4/5 · v1.19.86 | Estado: compactação adaptativa**
+**Marco funcional 10/25 · revisão visual 5/5 · v1.19.88 | Estado: reinterpretação privada**
 
 ## Implementação entregue
 
@@ -52,3 +52,7 @@ Na revisão visual 2, pesquisas e filtros de fichas permanecem apenas em memóri
 Na revisão visual 3, as orientações usam diálogos com conteúdo educativo estático e independente dos valores da ficha. A abertura, a paginação e o fechamento não alteram os rascunhos nem os envelopes privados. A navegação, bloqueio, descarte e encerramento do diálogo de importação liberam a orientação antes de remover a vista; Escape fecha a orientação sem cancelar o formulário de importação subjacente.
 
 Na revisão visual 4, a paginação de campos muda apenas a visibilidade em memória. A consulta da crença original não é encaminhada ao catálogo de ajuda, nem a Dados, Orbit ou logs. A leitura é eliminada da interface ao bloquear o cofre.
+
+Na revisão visual 5, a seleção lateral, filtros, grupos e indicador de convicção permanecem no processo privado desbloqueado. Nenhum estado de sessão é inventado; o esquema do envelope permanece o mesmo. A troca de ficha continua protegida por confirmação de descarte e o bloqueio remove lista, editor e diálogos.
+
+No marco 10, as versões da descrição e suas observações permanecem no envelope privado. O histórico contém somente dados autenticados, não envia texto para Orbit nem Dados e não dispara XP ou sessões. O campo opcional note é validado sem alterar envelopes anteriores que não o contenham. Backups novos com note exigem versão compatível. A troca de ficha e o bloqueio continuam sujeitos às guardas de rascunho.

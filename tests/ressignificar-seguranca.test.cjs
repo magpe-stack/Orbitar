@@ -91,3 +91,18 @@ test('restores a different authenticated backup atomically; locks on stale sourc
  await s.unlock(pass);await assert.rejects(s.restore(fresh.envelope,pass,{confirmed:true}),/inválido/);assert.deepEqual(a.value,before);
  await s.restore(fresh.envelope,other,{confirmed:true});assert.equal(s.isUnlocked(),false);await s.unlock(other);assert.equal(s.snapshot().cards[0].title,'Reflexão privada');s.lock();
 });
+
+test('model: reinterpretation accepts the old shape, validates optional notes, chains immutable versions and rejects empty or duplicate saves',()=>{
+ const d=fixture(),c=d.cards[0];const original=c.phrase;
+ assert.throws(()=>M.appendInterpretation(d,c.id,'   ','',N),/descrição contextualizada/);
+ assert.throws(()=>M.appendInterpretation(d,c.id,'Descrição','',N-1),/horário/);
+ const a=M.appendInterpretation(d,c.id,'Descrição contextualizada','',N);assert.equal(a.created,true);assert.equal(c.interpretations[0].previousId,null);assert.equal(Object.hasOwn(c.interpretations[0],'note'),false);
+ assert.deepEqual(M.validate(d,now),d);
+ assert.deepEqual(M.appendInterpretation(d,c.id,'Descrição contextualizada','',N),{id:a.id,created:false});
+ const previous=copy(c.interpretations[0]);const b=M.appendInterpretation(d,c.id,'Descrição contextualizada','Observação opcional',N);
+ assert.equal(b.created,true);assert.notEqual(a.id,b.id);assert.equal(c.interpretations[1].previousId,a.id);assert.deepEqual(c.interpretations[0],previous);assert.equal(c.phrase,original);assert.deepEqual(M.validate(d,now),d);
+ const invalid=copy(d);invalid.cards[0].interpretations[1].note=7;assert.throws(()=>M.validate(invalid,now));
+ invalid.cards[0].interpretations[1].note='x'.repeat(4001);assert.throws(()=>M.validate(invalid,now));
+ invalid.cards[0].interpretations[1].note='Nota';invalid.cards[0].interpretations[1].previousId=crypto.randomUUID();assert.throws(()=>M.validate(invalid,now));
+ assert.throws(()=>M.appendInterpretation(d,c.id,'Outra','x'.repeat(4001),N));assert.equal(c.interpretations.length,2);
+});

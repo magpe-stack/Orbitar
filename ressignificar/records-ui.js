@@ -3,12 +3,12 @@
 'use strict';
 const Help=root.OrbitarRessignificarHelp,Model=root.OrbitarRessignificarModel;
 function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;if(parent)parent.appendChild(n);return n;}
-function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),onNotice=()=>{}}={}){
+function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{}}={}){
  const shell=node('section',null,host,'rs-intro rs-records');shell.setAttribute('aria-label','Fichas privadas de Ressignificar');
  let dirty=false,disposed=false,generation=0,selected=null,evidenceSelected=null,activeTab='belief',view='locked',notice='',busy=false;
  let libraryQuery='',libraryScope='',librarySort='newest',libraryPage=0,libraryTarget='';
  let mainView='list',cardsPage=0,cardsQuery='',cardsStatus='all',cardsSort='newest',currentGuide=null;
- let layoutRefresh=null,observer=null,layoutPending=false;
+ let layoutRefresh=[],observer=null,layoutPending=false,editorPane=null,editorAnchor=0;
  // Medir a área útil real do aplicativo, não a resolução nominal da tela.
  function availableHeight(){
   const outer=host.getBoundingClientRect?.(),inner=shell.getBoundingClientRect?.();
@@ -17,69 +17,104 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
   return Math.max(0,outer.top+host.clientHeight-padding-inner.top-(host.scrollTop||0));
  }
  function measure(el){return el.getBoundingClientRect?.().height||0;}
- function availableFor(el){return availableHeight()-Math.max(0,measure(shell)-measure(el));}
+ function availableFor(el,pane=shell){
+  const a=pane.getBoundingClientRect?.(),b=shell.getBoundingClientRect?.();
+  return availableHeight()-Math.max(0,(a?.top||0)-(b?.top||0))-Math.max(0,measure(pane)-measure(el));
+ }
  function scheduleLayout(){
   if(disposed||layoutPending)return;layoutPending=true;
-  const refresh=()=>{layoutPending=false;if(!disposed&&!busy)layoutRefresh?.();};
+  const refresh=()=>{layoutPending=false;if(!disposed&&!busy)layoutRefresh.forEach(fn=>fn());};
   if(typeof root.requestAnimationFrame==='function')root.requestAnimationFrame(refresh);else refresh();
  }
- // Só altera a visibilidade dos campos: nenhum rascunho é reconstruído.
- function paginateEditor(form,grid,guide){
-  const fields=Array.from(grid.children),pager=node('div',null,form,'rs-editor-pager rs-library-pager');
-  let page=0,size=fields.length;form.noValidate=true;
+ // Os grupos seguem o percurso do protótipo; apenas subdividem em alturas extremas.
+ // Os elementos editáveis permanecem montados entre páginas.
+ function sectionBar(form){
+  const row=node('div',null,form,'rs-section-bar');
+  return {title:node('h4','',row),counter:node('span','',row,'rs-note')};
+ }
+ function pagerButton(parent,guide,caption,arrow,key,fn){
+  const b=actions(parent,guide,arrow,key,fn);
+  b.setAttribute('aria-label',caption);b.title=caption;return b;
+ }
+ function paginateEditor(form,grid,guide,section,groups,footer){
+  const fields=Array.from(grid.children),pager=node('div',null,footer,'rs-editor-pager rs-library-pager');
+  let offset=0,pages=groups.map(([title,count],group)=>{const first=offset;offset+=count;return {title,group,first,last:offset};}),page=0;
+  page=Math.max(0,pages.findIndex(p=>editorAnchor>=p.first&&editorAnchor<p.last));
+  form.noValidate=true;
   pager.setAttribute('role','group');pager.setAttribute('aria-label','Páginas de campos desta etapa');
-  const prev=actions(pager,guide,'Anterior','prevFields',()=>show(page-1)),count=node('span','',pager,'rs-note'),next=actions(pager,guide,'Próximo','nextFields',()=>show(page+1));
+  const prev=pagerButton(pager,guide,'Anterior','‹','prevFields',()=>show(page-1)),count=node('span','',pager,'rs-note'),next=pagerButton(pager,guide,'Próximo','›','nextFields',()=>show(page+1));
   count.setAttribute('role','status');
+  function display(p){
+   fields.forEach((box,i)=>box.hidden=i<p.first||i>=p.last);
+   section.title.textContent=p.title;
+   section.counter.textContent=groups.length>1?'Grupo '+(p.group+1)+' de '+groups.length:'';
+  }
   function show(n){
-   const total=Math.max(1,Math.ceil(fields.length/size));page=Math.max(0,Math.min(total-1,n));
-   fields.forEach((box,i)=>box.hidden=i<page*size||i>=(page+1)*size);
-   pager.hidden=total===1;prev.disabled=page===0;next.disabled=page===total-1;
-   count.textContent='Campos '+(page*size+1)+'–'+Math.min(fields.length,(page+1)*size)+' de '+fields.length+' · '+(page+1)+' / '+total;
+   page=Math.max(0,Math.min(pages.length-1,n));
+   display(pages[page]);editorAnchor=pages[page].first;pager.hidden=pages.length===1;prev.disabled=page===0;next.disabled=page===pages.length-1;
+   count.textContent=(page+1)+' / '+pages.length;
   }
   function reveal(input){
-   const i=fields.findIndex(box=>box===input||box.contains?.(input)||input?.parent===box);
-   if(i>=0)show(Math.floor(i/size));
+   const i=fields.findIndex(box=>box===input||box.contains?.(input)||input?.parent===box||input?.parent?.parent===box);
+   if(i>=0)show(pages.findIndex(p=>i>=p.first&&i<p.last));
   }
   function refresh(){
-   if(!Number.isFinite(availableHeight())){show(page);return;}
    const focused=document.activeElement,anchor=fields.findIndex(box=>box.contains?.(focused));
-   const first=anchor>=0?anchor:page*size;
-   // Meça os próprios campos com todos visíveis, inclusive rótulos em duas linhas.
-   fields.forEach(box=>box.hidden=false);pager.hidden=true;
-   const width=grid.clientWidth||shell.clientWidth||host.clientWidth||980;
-   const columns=width>=950&&!grid.className.includes('rs-origin-grid')?3:width>=520?2:1;
-   if(grid.style)grid.style.gridTemplateColumns='repeat('+columns+', minmax(0,1fr))';
-   if(measure(shell)<=availableHeight()-12){size=fields.length;show(0);return;}
-   pager.hidden=false;
-   const gap=Number.parseFloat(root.getComputedStyle?.(grid)?.rowGap)||8;
-   const cell=Math.max(1,...fields.map(measure));
-   const rows=Math.max(1,Math.floor((availableFor(grid)-18+gap)/(cell+gap)));
-   size=Math.max(1,Math.min(fields.length,rows*columns));show(Math.floor(first/size));
+   const first=anchor>=0?anchor:pages[page]?.first||0;
+   // Cada grupo é uma unidade semântica. Testamos seu tamanho real, sem
+   // substituir nós de formulário, e só dividimos o grupo se necessário.
+   const width=grid.clientWidth||editorPane?.clientWidth||shell.clientWidth||host.clientWidth||980;
+   if(grid.style)grid.style.gridTemplateColumns=width>=480?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)';
+   let start=0;const nextPages=[];
+   for(const [group,[title,length]] of groups.entries()){
+    const finish=start+length;
+    while(start<finish){
+     let last=finish;
+     if(Number.isFinite(availableHeight())){
+      pager.hidden=false;
+      while(last>start+1){
+       display({title,group,first:start,last});
+       if(measure(grid)<=availableFor(grid,editorPane||shell)-24)break;
+       last--;
+      }
+     }
+     nextPages.push({title,group,first:start,last});start=last;
+    }
+   }
+   pages=nextPages;show(Math.max(0,pages.findIndex(p=>first>=p.first&&first<p.last)));
   }
   function validate(){
    const invalid=Array.from(form.querySelectorAll('input,textarea,select')).find(input=>!input.disabled&&(input.validity?.valid===false||(input.required&&!String(input.value||'').trim())));
    if(invalid)reveal(invalid);
    return form.reportValidity();
   }
-  // A primeira medição precisa incluir a barra de comandos, criada depois do paginador.
-  layoutRefresh=refresh;return {refresh,validate,reveal};
+  layoutRefresh.push(refresh);return {refresh,validate,reveal};
  }
- function adaptiveList(list,getPage,setPage,maximum,render){
+ function adaptiveList(list,getPage,setPage,maximum,render,pane=shell){
   let capacity=maximum;
   function refresh(){
-   if(!Number.isFinite(availableHeight()))return;
+   if(!Number.isFinite(availableHeight())||list.getClientRects?.().length===0)return;
    const anchor=getPage()*capacity;
    capacity=maximum;setPage(Math.floor(anchor/capacity));render();
-   // Uma linha real pode ser mais alta quando a janela está estreita.
    const rows=Array.from(list.children),gap=Number.parseFloat(root.getComputedStyle?.(list)?.rowGap)||6;
    const row=Math.max(1,...rows.map(measure));
-   const fit=Math.max(1,Math.min(maximum,Math.floor((availableFor(list)-18+gap)/(row+gap))));
+   const fit=Math.max(1,Math.min(maximum,Math.floor((availableFor(list,pane)-12+gap)/(row+gap))));
    if(fit!==capacity){capacity=fit;setPage(Math.floor(anchor/capacity));render();}
   }
-  layoutRefresh=refresh;return {size:()=>capacity,refresh};
+  layoutRefresh.push(refresh);return {size:()=>capacity,refresh};
  }
- function showOriginal(parent,guide,phrase){
-  const trigger=node('button','Consultar crença limitante original',parent,'rs-origin-phrase');trigger.type='button';
+ function readingChunks(value,max){
+  const chars=Array.from(value||''),chunks=[];
+  for(let i=0;i<chars.length;){
+   let end=Math.min(chars.length,i+max);
+   if(end<chars.length){let split=end;while(split>i+Math.floor(max/2)&&!/\s/u.test(chars[split-1]))split--;if(/\s/u.test(chars[split-1]))end=split;}
+   chunks.push(chars.slice(i,end).join(''));i=end;
+  }
+  return chunks.length?chunks:[''];
+ }
+ function readingSize(){return (root.innerHeight||800)<500?150:300;}
+ function showOriginal(parent,guide,phrase,caption='Consultar crença limitante original'){
+  const trigger=node('button',caption,parent,'rs-origin-phrase');trigger.type='button';trigger.setAttribute('aria-label','Consultar crença limitante original');
   guide.attach(parent,'phrase','Consultar crença limitante original');
   const dialog=node('dialog',null,shell,'rs-context-guide rs-private-reference');dialog.hidden=true;dialog.setAttribute('aria-label','Crença limitante original');
   const head=node('div',null,dialog,'rs-help-head');node('strong','Crença limitante original',head);
@@ -91,20 +126,15 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
   function dismiss(){if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute?.('open');dialog.hidden=true;content.textContent='';chunks=[];trigger.focus({preventScroll:true});}
   close.addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
   trigger.addEventListener('click',()=>{
-   guide.close();const max=(root.innerHeight||800)<500?150:300,chars=Array.from(phrase||'Crença limitante não informada.');
-   chunks=[];for(let i=0;i<chars.length;){
-    let end=Math.min(chars.length,i+max);
-    if(end<chars.length){let split=end;while(split>i+Math.floor(max/2)&&!/\s/u.test(chars[split-1]))split--;if(/\s/u.test(chars[split-1]))end=split;}
-    chunks.push(chars.slice(i,end).join(''));i=end;
-   }
+   guide.close();chunks=readingChunks(phrase||'Crença limitante não informada.',readingSize());
    display(0);dialog.hidden=false;if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');close.focus();
   });
  }
 
- function resetLibrary(){libraryQuery='';libraryScope='';librarySort='newest';libraryPage=0;libraryTarget='';mainView='list';cardsPage=0;cardsQuery='';cardsStatus='all';cardsSort='newest';}
+ function resetLibrary(){editorAnchor=0;libraryQuery='';libraryScope='';librarySort='newest';libraryPage=0;libraryTarget='';mainView='list';cardsPage=0;cardsQuery='';cardsStatus='all';cardsSort='newest';}
  const hasDirty=()=>dirty;
  function discard(){return !dirty||root.confirm('Descartar as alterações ainda não salvas de Ressignificar?');}
- function clear(){layoutRefresh=null;currentGuide?.destroy();currentGuide=null;shell.replaceChildren();}
+ function clear(){layoutRefresh=[];editorPane=null;currentGuide?.destroy();currentGuide=null;shell.replaceChildren();}
  function report(text){notice=text;onNotice(text);}
  function lock({force=false}={}){
   if(!force&&!discard())return false;
@@ -115,8 +145,8 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
  function actions(parent,guide,label,key,fn,{primary=false,disabled=false}={}){
   const pair=node('span',null,parent,'rs-control-pair'),b=node('button',label,pair,primary?'primary':'');b.type='button';b.disabled=disabled;b.addEventListener('click',fn);guide.attach(pair,key,label);return b;
  }
- function field(parent,guide,label,key,{type='text',value='',max=4000,required=false,placeholder=''}={}){
-  const box=node('div',null,parent,'rs-edit-field'),head=node('div',null,box,'rs-field-head'),l=node('label',label,head);
+ function field(parent,guide,label,key,{type='text',value='',max=4000,required=false,placeholder='',wide=false}={}){
+  const box=node('div',null,parent,'rs-edit-field');if(wide)box.classList.add('rs-wide');const head=node('div',null,box,'rs-field-head'),l=node('label',label,head);
   const id='rs-input-'+key; l.htmlFor=id;guide.attach(head,key,label);
   const input=node(type==='textarea'?'textarea':'input',null,box);input.id=id;input.name=key;input.autocomplete='off';input.spellcheck=false;
   if(type!=='textarea')input.type=type;
@@ -155,11 +185,11 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
  }
  function navigate(next){
   if(busy||disposed||next===mainView||!discard())return;
-  mainView=next;notice='';selected=null;evidenceSelected=null;activeTab='belief';drawRecords();
+  mainView=next;editorAnchor=0;notice='';selected=null;evidenceSelected=null;activeTab='belief';drawRecords();
  }
  function openCard(id=null,tab='belief',evidenceId=null){
   if(busy||disposed||!discard())return;
-  selected=id;evidenceSelected=evidenceId;activeTab=tab;mainView='editor';notice='';drawRecords();
+  selected=id;evidenceSelected=evidenceId;activeTab=tab;editorAnchor=0;mainView='editor';notice='';drawRecords();
  }
  function drawPreview(){
   if(busy||!discard())return;
@@ -170,11 +200,15 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
   root.OrbitarRessignificarUI.render(body,{sharedGuide:guide});
  }
  function drawCardList(body,guide,data){
-  const header=node('div',null,body,'rs-list-heading');node('h3','Minhas crenças limitantes',header);
+  const header=node('div',null,body,'rs-list-heading');node('h3','Fichas',header);
   actions(header,guide,'Nova','new',()=>openCard(),{primary:true});
-  const filters=node('div',null,body,'rs-card-filters');
-  const search=field(filters,guide,'Pesquisar','cardSearch',{value:cardsQuery,max:200,placeholder:'Título, crença ou contexto'});
+  const search=field(body,guide,'Pesquisar','cardSearch',{value:cardsQuery,max:200,placeholder:'Buscar crença'});
   search.type='search';
+  const tools=node('div',null,body,'rs-list-tools');
+  const filterDialog=node('dialog',null,shell,'rs-context-guide rs-filters-dialog');filterDialog.hidden=true;filterDialog.setAttribute('aria-label','Filtros de fichas');
+  const filterHead=node('div',null,filterDialog,'rs-help-head');node('strong','Filtros',filterHead);
+  const close=node('button','×',filterHead,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar filtros');
+  const filters=node('div',null,filterDialog,'rs-filter-fields');
   function selectField(label,key,id,options,value){
    const box=node('div',null,filters,'rs-edit-field'),head=node('div',null,box,'rs-field-head'),l=node('label',label,head);l.htmlFor=id;guide.attach(head,key,label);
    const select=node('select',null,box);select.id=id;select.autocomplete='off';
@@ -182,41 +216,36 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
    select.value=value;return select;
   }
   const status=selectField('Exibir','cardStatus','rs-card-status',[['all','Todas'],['active','Ativas'],['archived','Arquivadas']],cardsStatus);
-  const sort=selectField('Ordenar','cardSort','rs-card-sort',[['newest','Atualizadas recentemente'],['oldest','Atualizadas há mais tempo'],['alphabetical','Ordem alfabética']],cardsSort);
-  const clearGroup=node('div',null,filters,'rs-card-clear');actions(clearGroup,guide,'Limpar','clearCardFilters',()=>{cardsQuery='';cardsStatus='all';cardsSort='newest';cardsPage=0;search.value='';status.value='all';sort.value='newest';renderList();search.focus();});
+  const sort=selectField('Ordenar','cardSort','rs-card-sort',[['newest','Mais recentes'],['oldest','Mais antigas'],['alphabetical','Ordem alfabética']],cardsSort);
+  const clearGroup=node('div',null,filters,'rs-card-clear');actions(clearGroup,guide,'Limpar','clearCardFilters',()=>{cardsQuery='';cardsStatus='all';cardsSort='newest';cardsPage=0;search.value='';status.value='all';sort.value='newest';renderList();});
+  const filterButton=actions(tools,guide,'Filtros','filter',()=>{guide.close();filterDialog.hidden=false;if(filterDialog.showModal)filterDialog.showModal();else filterDialog.setAttribute('open','');close.focus();});
+  function closeFilters(){guide.close();if(filterDialog.open&&filterDialog.close)filterDialog.close();else filterDialog.removeAttribute?.('open');filterDialog.hidden=true;filterButton.focus({preventScroll:true});}
+  close.addEventListener('click',closeFilters);filterDialog.addEventListener('cancel',e=>{e.preventDefault();closeFilters();});
   const list=node('div',null,body,'rs-card-list'),pager=node('div',null,body,'rs-library-pager');
-  const previous=actions(pager,guide,'Anterior','prevList',()=>{cardsPage--;renderList();});
+  const previous=pagerButton(pager,guide,'Anterior','‹','prevList',()=>{cardsPage--;renderList();});
   const counter=node('span','',pager,'rs-note');counter.setAttribute('role','status');
-  const next=actions(pager,guide,'Próximo','nextList',()=>{cardsPage++;renderList();});
-  const msg=message(body,notice);
+  const next=pagerButton(pager,guide,'Próximo','›','nextList',()=>{cardsPage++;renderList();});
   function renderList(){
    guide.close();list.replaceChildren();
    const cards=Model.listCards(data,{query:cardsQuery,status:cardsStatus,sort:cardsSort});
    const pageSize=layout.size(),total=Math.max(1,Math.ceil(cards.length/pageSize));cardsPage=Math.min(total-1,Math.max(0,cardsPage));
    previous.disabled=cardsPage===0;next.disabled=cardsPage===total-1;
-   counter.textContent=(cardsPage+1)+' / '+total+' · '+cards.length+' de '+data.cards.length+' ficha(s)';
+   counter.textContent=(cardsPage+1)+' / '+total;counter.title=cards.length+' de '+data.cards.length+' ficha(s)';counter.setAttribute('aria-label',counter.textContent+' · '+counter.title);
+   filterButton.classList.toggle('rs-filter-active',cardsStatus!=='all'||cardsSort!=='newest');
    if(!cards.length)node('p',data.cards.length?'Nenhuma ficha corresponde aos filtros.':'Nenhuma crença registrada.',list,'rs-empty-list');
    for(const card of cards.slice(cardsPage*pageSize,(cardsPage+1)*pageSize)){
-    const row=node('article',null,list,'rs-card-list-row'),title=node('button',card.title,row,'rs-card-open');
-    title.type='button';title.id='rs-card-'+card.id;title.title=card.title;title.setAttribute('aria-label','Abrir ficha: '+card.title+(card.archivedAt!==null?' (arquivada)':''));
-    title.addEventListener('click',()=>openCard(card.id));guide.attach(row,'record','Abrir ficha');
-    if(card.archivedAt!==null)node('span','Arquivada',row,'rs-card-archived');
-    const commands=node('div',null,row,'rs-card-list-actions');
-    const archive=actions(commands,guide,card.archivedAt===null?'Arquivar':'Reativar',card.archivedAt===null?'archive':'restoreArchive',()=>{
-     run(shell,msg,()=>bridge.update(d=>{const c=d.cards.find(x=>x.id===card.id);if(!c)throw Error('Ficha indisponível.');const now=Date.now();c.archivedAt=c.archivedAt===null?now:null;c.updatedAt=now;}),()=>{report(card.archivedAt===null?'Ficha arquivada.':'Ficha reativada.');drawRecords();});
-    });
-    archive.setAttribute('aria-label',(card.archivedAt===null?'Arquivar: ':'Reativar: ')+card.title);
-    const remove=actions(commands,guide,'Excluir','delete',()=>{
-     if(!root.confirm('Excluir permanentemente esta ficha privada, suas evidências e todo o histórico?'))return;
-     run(shell,msg,()=>bridge.update(d=>{if(!d.cards.some(x=>x.id===card.id))throw Error('Ficha indisponível.');d.cards=d.cards.filter(x=>x.id!==card.id);}),()=>{report('Ficha excluída.');drawRecords();});
-    });
-    remove.setAttribute('aria-label','Excluir: '+card.title);
+    const row=node('article',null,list,'rs-card-list-row'),title=node('button',null,row,'rs-card-open');
+    title.type='button';title.id='rs-card-'+card.id;title.title=card.title;title.setAttribute('aria-pressed',String(mainView==='editor'&&selected===card.id));title.setAttribute('aria-label','Abrir ficha: '+card.title+(card.archivedAt!==null?' (arquivada)':''));
+    node('span',null,title,card.archivedAt===null?'rs-card-dot':'rs-card-dot rs-archived-dot').setAttribute('aria-hidden','true');
+    const caption=node('span',null,title,'rs-card-caption');node('strong',card.title,caption,'rs-card-title');node('span',card.archivedAt===null?'Ativa':'Arquivada',caption,'rs-card-sub');
+    title.addEventListener('click',()=>{if(mainView==='editor'&&selected===card.id)return;openCard(card.id);});
+    guide.attach(row,'record','Abrir ficha');
    }
   }
   search.addEventListener('input',()=>{cardsQuery=search.value;cardsPage=0;renderList();});
   status.addEventListener('change',()=>{cardsStatus=status.value;cardsPage=0;renderList();});
   sort.addEventListener('change',()=>{cardsSort=sort.value;cardsPage=0;renderList();});
-  const layout=adaptiveList(list,()=>cardsPage,n=>cardsPage=n,4,renderList);renderList();layout.refresh();
+  const layout=adaptiveList(list,()=>cardsPage,n=>cardsPage=n,4,renderList,body);renderList();layout.refresh();
  }
  function drawRecords(){
   view='records';clear();dirty=false;let data;try{data=bridge.snapshot();}catch{bridge.lock();resetLibrary();notice='Cofre bloqueado. Reabra para continuar.';drawLocked();return;}
@@ -231,33 +260,51 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
   const lockGroup=node('div',null,nav,'rs-workspace-lock');actions(lockGroup,guide,'Bloquear','lock',()=>lock());
   if(mainView==='library'){drawLibrary(body,guide,data);return;}
   if(mainView==='preview'){root.OrbitarRessignificarUI.render(body,{sharedGuide:guide});return;}
-  if(mainView==='list'){drawCardList(body,guide,data);return;}
+  panel.classList.add('rs-prototype-workspace');
+  const split=node('div',null,body,'rs-split'+(mainView==='editor'?' rs-has-editor':' rs-no-editor'));
+  const sidebar=node('section',null,split,'rs-side-panel');sidebar.setAttribute('aria-label','Lista de fichas');
+  editorPane=node('section',null,split,'rs-editor-panel');editorPane.setAttribute('aria-label','Editor de crença limitante');
+  drawCardList(sidebar,guide,data);
+  if(mainView==='list'){
+   const empty=node('div',null,editorPane,'rs-select-empty');node('p',data.cards.length?'Selecione uma ficha para editar.':'Crie uma ficha para investigar uma crença limitante.',empty);
+   return;
+  }
   const card=data.cards.find(c=>c.id===selected)||null;selected=card?.id??null;if(!selected)activeTab='belief';
-  const heading=node('div',null,body,'rs-editor-heading');
-  actions(heading,guide,'Voltar','back',()=>navigate('list'));
-  const titleNode=node('h3',card?.title||'Nova crença limitante',heading);titleNode.title=card?.title||'Nova crença limitante';
-  if(card?.archivedAt!=null)node('span','Arquivada',heading,'rs-card-archived');
+  const heading=node('div',null,editorPane,'rs-editor-heading');
+  const htext=node('div',null,heading,'rs-editor-name');
+  const titleNode=node('h3',card?.title||'Nova crença limitante',htext);titleNode.title=card?.title||'Nova crença limitante';
+  if(card)node('p','Criada em '+formatDay(card.createdAt),htext,'rs-note');
+  if(card){const status=node('span',null,heading,'rs-editor-status');node('span',null,status,card.archivedAt===null?'rs-card-dot':'rs-card-dot rs-archived-dot').setAttribute('aria-hidden','true');node('span',card.archivedAt===null?'Ativa':'Arquivada',status);}
+  const back=node('div',null,heading,'rs-editor-back');actions(back,guide,'Voltar','back',()=>navigate('list'));
   guide.attach(heading,'crença','Crença limitante');
-  const tabs=node('div',null,body,'rs-tabs rs-private-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Etapas disponíveis da ficha');
-  function chooseTab(next){if(next===activeTab||!discard())return;activeTab=next;notice='';drawRecords();}
+  const tabs=node('div',null,editorPane,'rs-tabs rs-private-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Etapas disponíveis da ficha');
+  function chooseTab(next){if(next===activeTab||!discard())return;activeTab=next;editorAnchor=0;notice='';drawRecords();}
   const beliefTab=actions(tabs,guide,'Crença','crença',()=>chooseTab('belief'));
   const originTab=actions(tabs,guide,'Origem','originTab',()=>chooseTab('origin'),{disabled:!card});
   const evidenceTab=actions(tabs,guide,'Evidências','evidenceTab',()=>chooseTab('evidence'),{disabled:!card});
-  for(const [button,key] of [[beliefTab,'belief'],[originTab,'origin'],[evidenceTab,'evidence']]){button.classList.toggle('active',activeTab===key);button.setAttribute('aria-pressed',String(activeTab===key));}
-  const form=node('form',null,body,'rs-record-form');form.autocomplete='off';
+  const reinterpretTab=actions(tabs,guide,'Reinterpretação','reinterpretação',()=>chooseTab('reinterpret'),{disabled:!card});
+  for(const [label,key] of [['Experiências','experiências'],['Evolução','evolução']]){
+   const future=actions(tabs,guide,label,key,()=>{},{disabled:true});future.title='Etapa ainda não disponível';future.setAttribute('aria-label',label+' (em desenvolvimento)');
+  }
+  for(const [button,key] of [[beliefTab,'belief'],[originTab,'origin'],[evidenceTab,'evidence'],[reinterpretTab,'reinterpret']]){button.classList.toggle('active',activeTab===key);button.setAttribute('aria-pressed',String(activeTab===key));}
+  const form=node('form',null,editorPane,'rs-record-form');form.autocomplete='off';
   if(activeTab==='origin'&&card){drawOrigin(form,guide,card);return;}
   if(activeTab==='evidence'&&card){drawEvidence(form,guide,card);return;}
-  const grids=node('div',null,form,'rs-edit-grid');
-  const title=field(grids,guide,'Título da crença','title',{value:card?.title||'',max:120,required:true});
-  const conviction=field(grids,guide,'Convicção percebida (0–100, opcional)','conviction',{type:'number',value:card?.conviction??'',placeholder:'Não informado'});
-  const phrase=field(grids,guide,'Crença limitante original','phrase',{type:'textarea',value:card?.phrase||'',max:1000,required:true});
-  const context=field(grids,guide,'Em que situações essa crença aparece?','context',{type:'textarea',value:card?.context||''});
-  const emotion=field(grids,guide,'Emoções (opcional)','emotion',{type:'textarea',value:card?.emotions||''});
-  const effect=field(grids,guide,'Possíveis impactos na vida e nos objetivos','effect',{type:'textarea',value:card?.consequences||''});
-  const layout=paginateEditor(form,grids,guide);
-  if(card)node('p','Criada: '+formatDate(card.createdAt)+' · Atualizada: '+formatDate(card.updatedAt),form,'rs-note');
-  const msg=message(form,notice);
-  const bar=node('div',null,form,'rs-footer');
+  if(activeTab==='reinterpret'&&card){drawInterpretation(form,guide,card);return;}
+  const section=sectionBar(form),grids=node('div',null,form,'rs-edit-grid');
+  const title=field(grids,guide,'Título','title',{value:card?.title||'',max:120,required:true,wide:true,placeholder:'Nome da ficha'});
+  const phrase=field(grids,guide,'Crença limitante original','phrase',{type:'textarea',value:card?.phrase||'',max:1000,required:true,wide:true,placeholder:'Ex.: Eu nunca termino o que começo.'});
+  const scaleBox=node('div',null,grids,'rs-edit-field rs-conviction');scaleBox.classList.add('rs-wide');
+  const scaleHead=node('div',null,scaleBox,'rs-field-head'),scaleLabel=node('label','Grau de convicção (opcional)',scaleHead);scaleLabel.htmlFor='rs-input-conviction';guide.attach(scaleHead,'conviction');
+  const checkRow=node('div',null,scaleBox,'rs-conviction-check'),check=node('input',null,checkRow);check.type='checkbox';check.id='rs-use-conviction';check.checked=card?.conviction!=null;
+  const checkLabel=node('label','Registrar convicção',checkRow);checkLabel.htmlFor=check.id;guide.attach(checkRow,'useConviction');
+  const scale=node('div',null,scaleBox,'rs-scale-row'),conviction=node('input',null,scale);conviction.type='range';conviction.id='rs-input-conviction';conviction.min='0';conviction.max='100';conviction.step='1';conviction.value=card?.conviction??50;conviction.disabled=!check.checked;
+  const output=node('output',check.checked?conviction.value+'%':'—',scale);output.setAttribute('for',conviction.id);output.setAttribute('aria-live','polite');
+  const labels=node('div',null,scaleBox,'rs-range-labels');['Nada','Em parte','Totalmente'].forEach(t=>node('span',t,labels));
+  const context=field(grids,guide,'Situações','context',{type:'textarea',value:card?.context||'',wide:true,placeholder:'Opcional'});
+  const emotion=field(grids,guide,'Emoções (opcional)','emotion',{type:'textarea',value:card?.emotions||'',placeholder:'Opcional'});
+  const effect=field(grids,guide,'Possíveis impactos na vida e nos objetivos','effect',{type:'textarea',value:card?.consequences||'',placeholder:'Opcional'});
+  const msg=message(form,notice),footer=node('div',null,form,'rs-editor-footer'),bar=node('div',null,footer,'rs-footer');
   actions(bar,guide,'Salvar','save',()=>form.requestSubmit(),{primary:true});
   actions(bar,guide,'Cancelar','cancel',()=>{if(!card){navigate('list');return;}if(discard()){notice='';drawRecords();}});
   if(card){
@@ -266,10 +313,15 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
    });
    actions(bar,guide,'Excluir','delete',()=>{if(!root.confirm('Excluir permanentemente esta ficha privada e seu histórico? Alterações não salvas também serão descartadas se a exclusão for confirmada.'))return;const id=card.id;run(shell,msg,()=>bridge.update(d=>{if(!d.cards.some(c=>c.id===id))throw Error('Ficha indisponível.');d.cards=d.cards.filter(c=>c.id!==id);}),()=>{selected=null;evidenceSelected=null;activeTab='belief';mainView='list';report('Ficha excluída.');drawRecords();});});
   }
-  for(const input of [title,conviction,phrase,context,emotion,effect])input.addEventListener('input',()=>{dirty=true;msg.textContent='Alterações ainda não salvas.';});
+  const layout=paginateEditor(form,grids,guide,section,[['Identificar a crença limitante',3],['Contextualizar',3]],footer);
+  const mark=()=>{dirty=true;msg.textContent='Alterações ainda não salvas.';};
+  for(const input of [phrase,context,emotion,effect])input.addEventListener('input',mark);
+  title.addEventListener('input',()=>{mark();titleNode.textContent=title.value.trim()||'Nova crença limitante';titleNode.title=titleNode.textContent;});
+  check.addEventListener('change',()=>{conviction.disabled=!check.checked;output.textContent=check.checked?conviction.value+'%':'—';mark();});
+  conviction.addEventListener('input',()=>{output.textContent=check.checked?conviction.value+'%':'—';mark();});
   form.addEventListener('submit',ev=>{
    ev.preventDefault();if(!layout.validate())return;
-   const values={title:title.value.trim(),phrase:phrase.value.trim(),context:context.value,emotions:emotion.value,consequences:effect.value,conviction:conviction.value===''?null:Number(conviction.value)};
+   const values={title:title.value.trim(),phrase:phrase.value.trim(),context:context.value,emotions:emotion.value,consequences:effect.value,conviction:check.checked?Number(conviction.value):null};
    if(!values.title||!values.phrase){layout.reveal(!values.title?title:phrase);msg.textContent='Preencha o título e a crença limitante que deseja investigar.';return;}
    if(values.conviction!==null&&(!Number.isInteger(values.conviction)||values.conviction<0||values.conviction>100)){layout.reveal(conviction);msg.textContent='Informe um número inteiro de 0 a 100 ou deixe vazio.';return;}
    let id=selected;run(shell,msg,()=>bridge.update(d=>{const now=Date.now();let c=id?d.cards.find(x=>x.id===id):null;if(id&&!c)throw Error('Ficha indisponível.');if(!c){c=Model.createCard(now);id=c.id;d.cards.push(c);}Object.assign(c,values,{updatedAt:now});}),()=>{selected=id;dirty=false;report('Ficha salva com proteção criptográfica.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a ficha.');
@@ -278,14 +330,14 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
  function drawOrigin(form,guide,card){
   const questionList=[
    ['who','Quem disse isso primeiro?'],
-   ['age','Que idade eu tinha quando ouvi a frase pela primeira vez?'],
-   ['situation','Em que situação ela apareceu?'],
-   ['intent','O que aquela pessoa poderia estar tentando expressar?']
+   ['age','Que idade eu tinha?'],
+   ['situation','Em que situação aconteceu?'],
+   ['intent','O que a pessoa poderia estar tentando expressar?']
   ];
   const intro=node('div',null,form,'rs-origin-intro');
   const originalRow=node('div',null,intro,'rs-origin-reference');
   showOriginal(originalRow,guide,card.phrase);
-  const grid=node('div',null,form,'rs-edit-grid rs-origin-grid'),controls=[];
+  const section=sectionBar(form),grid=node('div',null,form,'rs-edit-grid rs-origin-grid'),controls=[];
   // An explicit unknown is different from an unanswered question. A discarded
   // answer survives toggling only in this transient view, never in the envelope.
   for(const [key,label] of questionList){
@@ -312,9 +364,8 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
    });
    controls.push({key,state,input});
   }
-  const layout=paginateEditor(form,grid,guide);
-  const msg=message(form,notice);
-  const bar=node('div',null,form,'rs-footer');
+  const msg=message(form,notice),footer=node('div',null,form,'rs-editor-footer'),bar=node('div',null,footer,'rs-footer');
+  const layout=paginateEditor(form,grid,guide,section,[['Rastrear a origem',4]],footer);
   actions(bar,guide,'Salvar','saveOrigin',()=>form.requestSubmit(),{primary:true});
   actions(bar,guide,'Cancelar','cancel',()=>{if(discard()){notice='';drawRecords();}});
   form.addEventListener('submit',ev=>{
@@ -328,6 +379,54 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
     const saved=d.cards.find(c=>c.id===id);if(!saved)throw Error('Ficha indisponível.');
     for(const [key,answer] of Object.entries(origin)){saved.origin[key].state=answer.state;saved.origin[key].text=answer.text;}saved.updatedAt=Date.now();
    }),()=>{dirty=false;report('Origem salva com proteção criptográfica.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a origem.');
+  });layout.refresh();
+ }
+ function historyButton(parent,guide,card){
+  const versions=card.interpretations;
+  const trigger=actions(parent,guide,'Histórico ('+versions.length+')','interpretationHistory',open,{disabled:!versions.length});
+  if(!versions.length)return trigger;
+  const dialog=node('dialog',null,shell,'rs-context-guide rs-interpret-history');dialog.hidden=true;dialog.setAttribute('aria-label','Histórico de reinterpretações');
+  const head=node('div',null,dialog,'rs-help-head');node('strong','Histórico de reinterpretações',head);
+  const close=node('button','×',head,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar histórico de reinterpretações');
+  const content=node('div',null,dialog,'rs-history-body'),selectHead=node('div',null,content,'rs-field-head'),label=node('label','Versão',selectHead);label.htmlFor='rs-interpret-version';guide.attach(selectHead,'interpretationVersion');
+  const select=node('select',null,content);select.id='rs-interpret-version';select.autocomplete='off';
+  for(let i=versions.length-1;i>=0;i--){const option=node('option','Versão '+(i+1)+' · '+formatDate(versions[i].recordedAt)+(i===versions.length-1?' · Atual':''),select);option.value=String(i);}
+  const title=node('strong','',content,'rs-history-label'),text=node('p','',content,'rs-history-text');
+  const footer=node('div',null,dialog,'rs-reference-pages');let chunks=[],page=0;
+  const prev=pagerButton(footer,guide,'Página anterior','‹','prevReading',()=>display(page-1)),count=node('span','',footer,'rs-note'),next=pagerButton(footer,guide,'Próxima página','›','nextReading',()=>display(page+1));count.setAttribute('role','status');
+  function display(n){page=Math.max(0,Math.min(chunks.length-1,n));title.textContent=chunks[page]?.label||'';text.textContent=chunks[page]?.text||'';count.textContent=(page+1)+' / '+chunks.length;prev.disabled=page===0;next.disabled=page===chunks.length-1;}
+  function choose(){
+   const v=versions[Number(select.value)];if(!v)return;
+   chunks=readingChunks(v.description,readingSize()).map(text=>({label:'Descrição contextualizada',text}));
+   if(v.note)chunks.push(...readingChunks(v.note,readingSize()).map(text=>({label:'Observações',text})));
+   display(0);
+  }
+  function open(){guide.close();select.value=String(versions.length-1);choose();dialog.hidden=false;if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');close.focus();}
+  function dismiss(){guide.close();if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute?.('open');dialog.hidden=true;title.textContent='';text.textContent='';chunks=[];trigger.focus({preventScroll:true});}
+  close.addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});select.addEventListener('change',choose);
+  return trigger;
+ }
+ function drawInterpretation(form,guide,card){
+  const section=sectionBar(form),quote=node('div',null,form,'rs-reinterpret-original');
+  const top=node('div',null,quote,'rs-original-heading'),label=node('span','Crença limitante original · preservada',top,'rs-note');
+  const read=node('div',null,top,'rs-origin-reference');showOriginal(read,guide,card.phrase,'Consultar');
+  node('p',card.phrase,quote,'rs-original-excerpt');
+  const latest=card.interpretations.at(-1),grid=node('div',null,form,'rs-edit-grid rs-interpret-grid');
+  const description=field(grid,guide,'Descrição contextualizada','revised',{type:'textarea',value:latest?.description||'',required:true,wide:true,placeholder:'Ex.: Adiei aquele projeto naquela época, quando estava sobrecarregado.'});
+  const note=field(grid,guide,'Observações (opcional)','note',{type:'textarea',value:latest?.note||'',wide:true,placeholder:'Opcional'});
+  const msg=message(form,notice),footer=node('div',null,form,'rs-editor-footer'),bar=node('div',null,footer,'rs-footer');
+  actions(bar,guide,'Salvar','saveInterpretation',()=>form.requestSubmit(),{primary:true});
+  actions(bar,guide,'Cancelar','cancel',()=>{if(discard()){notice='';drawRecords();}});
+  historyButton(bar,guide,card);
+  const layout=paginateEditor(form,grid,guide,section,[['Do rótulo ao contexto',2]],footer);
+  for(const input of [description,note])input.addEventListener('input',()=>{dirty=true;msg.textContent='Alterações ainda não salvas.';});
+  form.addEventListener('submit',ev=>{
+   ev.preventDefault();if(!layout.validate())return;
+   const revised=description.value.trim(),observation=note.value.trim();
+   if(!revised){layout.reveal(description);msg.textContent='Escreva uma descrição contextualizada a partir de um episódio real.';return;}
+   if(latest&&latest.description===revised&&(latest.note||'')===observation){dirty=false;msg.textContent='Nenhuma alteração para salvar.';return;}
+   const id=card.id;
+   run(shell,msg,()=>bridge.update(d=>{Model.appendInterpretation(d,id,revised,observation);}),()=>{dirty=false;report(latest?'Nova versão salva. A anterior foi preservada.':'Reinterpretação salva.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a reinterpretação.');
   });layout.refresh();
  }
  function drawLibrary(body,guide,data){
@@ -388,26 +487,24 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),on
   const blank=node('option','Nova evidência',select);blank.value='';
   for(const e of card.evidences){const description=e.fact.length>75?e.fact.slice(0,75)+'…':e.fact;const option=node('option',description||'Evidência registrada',select);option.value=e.id;}
   const item=card.evidences.find(e=>e.id===evidenceSelected)||null;evidenceSelected=item?.id??null;select.value=evidenceSelected||'';
-  select.addEventListener('change',()=>{if(!discard()){select.value=evidenceSelected||'';return;}evidenceSelected=select.value||null;notice='';drawRecords();});
-  const grid=node('div',null,form,'rs-edit-grid rs-evidence-grid');
-  const fact=field(grid,guide,'O que aconteceu?','fact',{type:'textarea',value:item?.fact||'',required:true});
+  select.addEventListener('change',()=>{if(!discard()){select.value=evidenceSelected||'';return;}evidenceSelected=select.value||null;editorAnchor=0;notice='';drawRecords();});
+  const section=sectionBar(form),grid=node('div',null,form,'rs-edit-grid rs-evidence-grid');
+  const fact=field(grid,guide,'Acontecimento','fact',{type:'textarea',value:item?.fact||'',required:true,wide:true});
   const date=field(grid,guide,'Data do acontecimento (opcional)','factDate',{type:'date',value:item?.factDate||''});
   const localToday=()=>{const t=new Date();return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');};
   date.max=localToday();
-  const place=field(grid,guide,'Onde ocorreu?','place',{value:item?.place||''});
-  const behavior=field(grid,guide,'O que você fez?','behavior',{type:'textarea',value:item?.behavior||''});
-  const conditions=field(grid,guide,'Quais condições contribuíram?','conditions',{type:'textarea',value:item?.conditions||''});
-  const layout=paginateEditor(form,grid,guide);
-  if(item)node('p','Registrada em '+formatDate(item.recordedAt)+'.',form,'rs-note');
-  const msg=message(form,notice);
-  const bar=node('div',null,form,'rs-footer');
+  const place=field(grid,guide,'Local','place',{value:item?.place||''});
+  const behavior=field(grid,guide,'O que você fez?','behavior',{type:'textarea',value:item?.behavior||'',wide:true,placeholder:'Opcional'});
+  const conditions=field(grid,guide,'Circunstâncias','conditions',{type:'textarea',value:item?.conditions||'',wide:true,placeholder:'Opcional'});
+  const msg=message(form,notice),footer=node('div',null,form,'rs-editor-footer'),bar=node('div',null,footer,'rs-footer');
   actions(bar,guide,'Salvar','saveEvidence',()=>form.requestSubmit(),{primary:true});
   actions(bar,guide,'Cancelar','cancel',()=>{if(discard()){notice='';drawRecords();}});
-  actions(bar,guide,'Adicionar','addEvidence',()=>{if(discard()){evidenceSelected=null;notice='';drawRecords();}});
+  actions(bar,guide,'Adicionar','addEvidence',()=>{if(discard()){evidenceSelected=null;editorAnchor=0;notice='';drawRecords();}});
   if(item)actions(bar,guide,'Excluir','deleteEvidence',()=>{
    if(!root.confirm('Excluir permanentemente esta evidência e descartar alterações não salvas? Cópias em outras fichas permanecem.'))return;
-   run(shell,msg,()=>bridge.update(d=>{Model.removeEvidence(d,card.id,item.id);}),()=>{evidenceSelected=null;dirty=false;report('Evidência excluída.');drawRecords();});
+   run(shell,msg,()=>bridge.update(d=>{Model.removeEvidence(d,card.id,item.id);}),()=>{evidenceSelected=null;editorAnchor=0;dirty=false;report('Evidência excluída.');drawRecords();});
   });
+  const layout=paginateEditor(form,grid,guide,section,[['Testemunha de defesa',3],['Detalhes e condições',2]],footer);
   for(const input of [fact,date,place,behavior,conditions])input.addEventListener('input',()=>{dirty=true;msg.textContent='Alterações ainda não salvas.';});
   form.addEventListener('submit',ev=>{
    ev.preventDefault();if(!layout.validate())return;
