@@ -7,12 +7,12 @@ function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!=
 // amplia somente ao digitar uma frase-senha (não altera o segredo digitado).
 function secretWidth(input,pin){input.classList.toggle('rs-pin-input',pin);input.classList.toggle('rs-long-secret',!pin);}
 function fitSecretInput(input){const refresh=()=>secretWidth(input,/^[0-9]{0,4}$/.test(input.value));input.addEventListener('input',refresh);refresh();return refresh;}
-const theoryActions=new Set(['crença','originTab','evidenceTab','reinterpretação','experiências','evolução','libraryCopy','toolIntegration','toolCreate','toolLink','reflectionSession','sessionComplete','privateTags','privateSettings']);
+const theoryActions=new Set(['crença','originTab','evidenceTab','reinterpretação','experiências','evolução','libraryCopy','toolIntegration','toolCreate','toolLink','reflectionSession','sessionComplete','privateTags','privateSettings','orbitConsult']);
 const plainFields=new Set(['passphrase','passphraseRepeat','currentPassphrase','cardSearch','librarySearch','title']);
-function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{},listActions=()=>[],openAction=null,listTools=()=>[],openTool=null,initialCardId=null}={}){
+function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{},listActions=()=>[],openAction=null,listTools=()=>[],openTool=null,orbitConnection=null,askOrbit=null,initialCardId=null}={}){
  const shell=node('section',null,host,'rs-intro rs-records');shell.setAttribute('aria-label','Fichas privadas de Ressignificar');
  let dirty=false,disposed=false,generation=0,selected=null,evidenceSelected=null,experienceSelected=null,reviewSelected=null,activeTab='belief',view='locked',notice='',busy=false;
- let pendingTarget=initialCardId,sessionTicker=null;
+ let pendingTarget=initialCardId,sessionTicker=null,closeOrbitConsult=null;
  function stopSessionTicker(){if(sessionTicker!==null){root.clearInterval?.(sessionTicker);sessionTicker=null;}}
  let libraryQuery='',libraryScope='',librarySort='newest',libraryPage=0,libraryTarget='',libraryTag='';
  let mainView='library',libraryMode='cards',cardsPage=0,cardsQuery='',cardsStatus='all',cardsSort='newest',cardsTag='',currentGuide=null;
@@ -143,7 +143,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  function resetLibrary(){editorAnchor=0;libraryQuery='';libraryScope='';librarySort='newest';libraryPage=0;libraryTarget='';mainView='library';libraryMode='cards';cardsPage=0;cardsQuery='';cardsStatus='all';cardsSort='newest';cardsTag='';libraryTag='';}
  const hasDirty=()=>dirty;
  function discard(){return !dirty||root.confirm('Descartar as alterações ainda não salvas de Ressignificar?');}
- function clear(){stopSessionTicker();layoutRefresh=[];editorPane=null;currentGuide?.destroy();currentGuide=null;shell.replaceChildren();}
+ function clear(){closeOrbitConsult?.();closeOrbitConsult=null;stopSessionTicker();layoutRefresh=[];editorPane=null;currentGuide?.destroy();currentGuide=null;shell.replaceChildren();}
  function report(text){notice=text;onNotice(text);}
  function lock({force=false}={}){
   if(!force&&!discard())return false;
@@ -343,7 +343,14 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const titleNode=node('h3',card?.title||'Nova crença limitante',htext);titleNode.title=card?.title||'Nova crença limitante';
   if(card)node('p','Criada em '+formatDay(card.createdAt),htext,'rs-note');
   if(card){const status=node('span',null,heading,'rs-editor-status');node('span',null,status,card.archivedAt===null?'rs-card-dot':'rs-card-dot rs-archived-dot').setAttribute('aria-hidden','true');node('span',Model.activeReflection(card)?.status==='running'?'Sessão em andamento':Model.activeReflection(card)?.status==='paused'?'Sessão pausada':card.archivedAt===null?'Ativa':'Arquivada',status);}
-  const back=node('div',null,heading,'rs-editor-back');if(card&&card.archivedAt===null)actions(back,guide,'Sessão','reflectionSession',()=>sessionDialog(card,guide));if(card&&typeof openTool==='function')actions(back,guide,'Ferramentas','toolIntegration',()=>toolDialog(card,guide));actions(back,guide,'Voltar','back',()=>navigate('library'));
+  const back=node('div',null,heading,'rs-editor-back');if(card&&card.archivedAt===null)actions(back,guide,'Sessão','reflectionSession',()=>sessionDialog(card,guide));if(card&&typeof openTool==='function')actions(back,guide,'Ferramentas','toolIntegration',()=>toolDialog(card,guide));if(card&&root.OrbitarRessignificarOrbitUI&&root.OrbitArchitecture&&typeof orbitConnection==='function'&&typeof askOrbit==='function')actions(back,guide,'Orbit','orbitConsult',()=>{
+   if(dirty){report('Salve ou cancele as alterações antes de consultar Orbit.');return;}
+   if(busy||disposed||closeOrbitConsult)return;guide.close();
+   const valid=()=>{try{return !disposed&&selected===card.id&&bridge.isUnlocked()&&bridge.snapshot().cards.some(x=>x.id===card.id);}catch{return false;}};
+   if(!valid())return;const stage=activeTab,selection={evidence:evidenceSelected,experience:experienceSelected,review:reviewSelected};
+   const getSources=()=>{if(!valid())throw Error('Cofre indisponível.');return root.OrbitarRessignificarOrbitUI.sources(bridge.snapshot().cards.find(x=>x.id===card.id),stage,selection);};
+   closeOrbitConsult=root.OrbitarRessignificarOrbitUI.open(shell,{getSources,stage,guide,connection:orbitConnection,valid,ask:askOrbit,onClose:()=>{closeOrbitConsult=null;}});
+  });actions(back,guide,'Voltar','back',()=>navigate('library'));
   // A orientação de crença limitante permanece apenas na aba Crença.
   const tabs=node('div',null,editorPane,'rs-tabs rs-private-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Etapas disponíveis da ficha');
   function chooseTab(next){if(next===activeTab||!discard())return;activeTab=next;if(next==='experience')experienceSelected=card?.experiences.at(-1)?.id??null;if(next==='review')reviewSelected=card?.reviews.at(-1)?.id??null;editorAnchor=0;notice='';drawRecords();}

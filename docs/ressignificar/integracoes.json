@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.20.2",
-  "estado": "gamificacao-privada",
+  "versaoMarco": "1.20.3",
+  "estado": "orbit-consulta-pontual",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -141,7 +141,7 @@
       "etapa": 23,
       "versao": "1.20.3",
       "entrega": "Orbit",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 24,
@@ -945,6 +945,27 @@
       "token aleatório de conclusão, idempotência no saldo existente e gravação atômica com o cofre",
       "sem XP retroativo na abertura, importação, edição ou reativação do jogo",
       "confirmação de XP efetivamente gravado; senha e conteúdo privados preservados"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": true,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco23": {
+    "modulos": [
+      "orbit/architecture.js",
+      "orbit-window.js",
+      "app.js",
+      "ressignificar/orbit-ui.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "orientação offline por seis etapas sem leitura de dados privados",
+      "consulta pontual com provedor identificado, prévia editável de um trecho de até 320 caracteres e autorização revogada por edição",
+      "solicitação isolada das conversas e análises gerais; resposta sem histórico, voz, XP ou gravação",
+      "cancelamento e descarte no fechamento, bloqueio ou navegação; orientação não diagnóstica"
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,

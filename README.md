@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.20.2**
+**Magpe Stack · Base funcional v1.20.3**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -66,6 +66,14 @@ Com a gamificação ativada, cada nova reflexão concluída pelo botão **Conclu
 Iniciar, pausar, cancelar, criar fichas, salvar evidências, reinterpretar, planejar experiências, editar registros ou consultar relatórios não gera XP de Ressignificar. Revisão e sua sessão são um único evento. Os créditos já ganhos permanecem mesmo se uma ficha ou revisão for apagada; a restauração de um backup não concede pontos adicionais. Com o jogo desativado não há crédito, e as sessões antigas não são premiadas retroativamente.
 
 O saldo e o cofre são gravados juntos. O registro comum do jogo contém apenas um token aleatório por conclusão creditada, sem associação pública ao título, conteúdo, horário ou convicção. A quantidade de créditos privados pode ser inferida pelo arquivo geral; o PIN ou senha de Ressignificar continua independente.
+
+### Orbit em Ressignificar
+
+Em uma ficha salva e desbloqueada, clique em **Orbit** ao lado dos controles da ficha. A orientação da etapa atual funciona sem conexão, sem IA ativada e sem consultar o conteúdo. Cada exemplo é fictício. Para uma consulta personalizada, clique em **Consultar IA**, confira o provedor configurado em Inteligência, selecione um campo salvo da etapa ou escreva um trecho de até 320 caracteres. A prévia começa vazia; escolha somente o que deseja compartilhar, retire nomes ou outros detalhes identificáveis e marque **Autorizo somente este envio**. Alterar a seleção ou a prévia desmarca a autorização. O botão Enviar realiza uma consulta com a pergunta de orientação específica da etapa, o trecho revisado e instruções gerais; não inclui a ficha inteira, IDs, convicção, dados analíticos ou conversas anteriores.
+
+A resposta aparece na mesma janela privada, paginada quando necessário. Fechar, voltar, bloquear ou sair descarta a consulta local e interrompe a solicitação quando possível. A resposta não é lida em voz alta nem copiada ao histórico do Orbit, ao backup ou à ficha; não gera XP. Se o provedor já recebeu o trecho, fechar não poderá recolhê-lo: serviços externos podem armazenar mensagens conforme suas próprias políticas. A permissão de análises locais e a senha privada são independentes da autorização de envio. Em caso de erro ou nova pergunta, confirme novamente. O assistente comum continua capaz de explicar o software e os exercícios, sem acesso automático às crenças.
+
+As orientações auxiliam a formular perguntas, contextualizar episódios e investigar fatos. Não são diagnóstico, tratamento, recuperação de memórias ou promessa de mudança. Procure apoio profissional se precisar de acompanhamento.
 
 ### Navegação de Ressignificar
 
