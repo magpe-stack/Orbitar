@@ -65,5 +65,5 @@ test('release roadmap and documentation match real features and count every FAQ 
  a.equal(plan.versaoMarco,'1.20.5');a.equal(plan.marcos.filter(x=>x.estado==='concluido').length,25);
  a.ok(faq.includes((faq.match(/<details\b/g)||[]).length+' perguntas e respostas'));
  for(const doc of ['README.md','manual.html']){const s=read(doc);a.match(s,/Ressignificar: por onde começar/);a.match(s,/b4XEHUTnI4w/);a.match(s,/1 XP/);}
- a.match(help,/nextReview:[^\n]*lembretes privados ativos/);a.match(read('orbit/architecture.js'),/v1\.20\.6; baseado/);
+ a.match(help,/nextReview:[^\n]*lembretes privados ativos/);a.match(read('orbit/architecture.js'),/v1\.20\.7; baseado/);
 });

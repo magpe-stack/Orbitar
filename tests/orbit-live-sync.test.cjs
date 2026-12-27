@@ -165,3 +165,30 @@ test('período personalizado, etiqueta e contadores integram o mesmo rascunho; e
  period.value='30';period.onchange();h.applyFilters();assert.equal(dlg.open,false);assert.equal(bar.textContent,'30 dias · 8 ações · 7 status · Trabalho');assert.deepEqual(h.statuses(),{task:'pending'});
  h.openFilters();h.filterButton('Limpar filtros').onclick();h.applyFilters();assert.equal(bar.textContent,'30 dias · 8 ações · 7 status');assert.equal(h.statuses().other,'pending');
 });
+
+test('painel orbital recolhe controles e lista, mantém contagem viva e preserva expansão dos cartões',()=>{
+ const h=liveHarness(),c=h.ctx;
+ const panel=()=>h.host.descendants.find(n=>n.classList.contains('orbit-history'));
+ const body=()=>panel().querySelector('.orbit-history-body');
+ const toggle=()=>panel().querySelector('.orbit-history-toggle');
+ const count=()=>panel().querySelector('.orbit-history-count');
+ const card=id=>h.host.descendants.find(n=>n.classList.contains('orbit-entry')&&n.dataset.orbitId===id);
+ c.commit(task);h.flush();assert.equal(body().hidden,false);assert.equal(toggle().attributes['aria-expanded'],'true');assert.equal(count().hidden,true);
+ panel().descendants.find(n=>n.tagName==='button'&&n.textContent==='Abrir todos').onclick();assert.equal(card('task').dataset.expanded,'true');
+ const writes=h.writes,raw=h.raw;
+ toggle().onclick();assert.equal(body().hidden,true);assert.equal(toggle().attributes['aria-expanded'],'false');assert.equal(count().hidden,false);assert.equal(count().textContent,'1 de 1 ação');assert.equal(h.writes,writes);assert.equal(h.raw,raw);
+ c.commit({...task,id:'second',name:'Outra tarefa'});h.flush();assert.equal(body().hidden,true);assert.equal(count().textContent,'2 de 2 ações');assert.equal(card('task').dataset.expanded,'true');assert.equal(h.statuses().second,'pending');
+ h.openFilters();h.filterButton('Limpar seleção','statuses').onclick();h.applyFilters();h.flush();assert.equal(body().hidden,true);assert.equal(count().textContent,'0 de 2 ações');
+ h.openFilters();h.filterButton('Limpar filtros').onclick();h.applyFilters();h.flush();assert.equal(count().textContent,'2 de 2 ações');assert.equal(body().hidden,true);
+ // O redesenho da página conserva o recolhimento, sem persistir preferências novas.
+ h.host.replaceChildren();c.renderOrbit(h.host);assert.equal(body().hidden,true);assert.equal(toggle().attributes['aria-expanded'],'false');
+ toggle().onclick();assert.equal(body().hidden,false);assert.equal(count().hidden,true);assert.equal(card('task').dataset.expanded,'true');assert.equal(h.statuses().second,'pending');
+});
+test('selecionar datas e voltar para Todas atualiza o título do painel mesmo recolhido',()=>{
+ const h=liveHarness(),c=h.ctx;c.commit(task);h.flush();
+ const panel=h.host.descendants.find(n=>n.classList.contains('orbit-history')),toggle=panel.querySelector('.orbit-history-toggle'),title=panel.querySelector('.orbit-history-name'),count=panel.querySelector('.orbit-history-count'),body=panel.querySelector('.orbit-history-body');
+ assert.equal(title.textContent,'Todas as ações');
+ toggle.onclick();assert.equal(body.hidden,true);
+ h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Hoje').onclick();assert.equal(title.textContent,'Hoje');assert.match(count.textContent,/registro/);assert.equal(body.hidden,true);
+ h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Todas'&&n.parentElement.classList.contains('orbit-controls')).onclick();assert.equal(title.textContent,'Todas as ações');assert.equal(count.textContent,'1 de 1 ação');assert.equal(body.hidden,true);
+});

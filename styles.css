@@ -1035,3 +1035,22 @@ dialog.rs-records button:not(:where(.rs-help-toggle,.rs-help-close,.rs-card-open
  #orbit-filters-dialog .orbit-filter-option{min-height:29px;padding-block:3px}
  #orbit-filters-dialog .orbit-filter-head,#orbit-filters-dialog .orbit-filter-footer,#orbit-filters-dialog .orbit-filter-nav{padding-block:4px}
 }
+
+
+/* v1.20.7 — a lista orbital inteira é uma ficha retrátil. */
+.orbit-content .orbit-history.panel{padding:0;min-width:0}
+.orbit-history .orbit-history-title{margin:0;padding:0;font-size:1.12rem}
+.orbit-history .orbit-history-toggle{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:var(--orbitar-action-button-height,40px);margin:0;padding:10px 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);text-align:start;font:inherit;line-height:1.3}
+.orbit-history-toggle:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.orbit-history-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.orbit-history-name{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+.orbit-history-count{flex:none;white-space:nowrap;font-size:.83rem;font-weight:400;font-variant-numeric:tabular-nums}
+.orbit-history-toggle::after{content:"";flex:0 0 auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-inline:2px 3px}
+.orbit-history-toggle[aria-expanded="true"]::after{transform:rotate(45deg);margin-top:-4px}
+.orbit-history[data-expanded="true"] .orbit-history-toggle{border-radius:9px 9px 0 0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.orbit-history-body{padding:12px 14px 14px;min-width:0}
+.orbit-history-body[hidden],.orbit-history-count[hidden]{display:none!important}
+.orbit-history-body .orbit-history-head{justify-content:space-between;align-items:center;gap:6px 12px}
+.orbit-history-body .orbit-history-head>button{margin:0;white-space:nowrap}
+.orbit-history-body .orbit-history-summary{margin:10px 0 8px}
+@media(max-width:600px){.orbit-history .orbit-history-toggle{padding-inline:10px;gap:8px}.orbit-history-body{padding:10px}.orbit-history-count{font-size:.77rem}}
