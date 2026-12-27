@@ -55,3 +55,9 @@ test('mock data views stay generic; dates and totals are coherent and no sensiti
  const date=h.$('day-select');date.value='2026-12-25';date.onchange();assert.match(h.n['data-card'].textContent,/00:20:00/);
  h.T.changeView('dados');assert.match(h.n['data-card'].textContent,/Não informado/);assert.match(h.n['data-card'].textContent,/não há meta/);assert.equal(h.n['data-card'].querySelectorAll('table').length,1);
 });
+
+test('prototype pagination also uses standalone written labels, only where necessary',()=>{
+ const h=harness();assert.equal(h.n['list-pager'].querySelectorAll('button').length,0);
+ h.T.newCard();assert.deepEqual(h.n['list-pager'].querySelectorAll('button').map(x=>x.textContent),['Anterior','Próximo']);assert.equal(h.n['list-pager'].querySelectorAll('[data-help]').length,0);
+ h.T.go('crença');assert.deepEqual(h.n['step-nav'].querySelectorAll('button').map(x=>x.textContent),['Anterior','Próximo']);assert.equal(h.n['step-nav'].querySelectorAll('[data-help]').length,0);
+});

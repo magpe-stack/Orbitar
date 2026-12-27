@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 12/25 · refinamento de navegação · v1.19.91 | Estado: biblioteca unificada**
+**Marco funcional 12/25 · refinamento de navegação · v1.19.92 | Estado: biblioteca unificada e paginação uniforme**
 
 ## Implementação entregue
 

@@ -38,3 +38,11 @@ test('page resources are loaded and cached; vault, storage and game are not acce
  assert.doesNotMatch(ui,/localStorage|sessionStorage|indexedDB|fetch\(|state\.records|\.commit\(|awardXP/);
  assert.match(read('ressignificar/ui.css'),/var\(--accent\)/);assert.doesNotMatch(read('ressignificar/ui.css'),/overflow\s*:\s*(auto|scroll)/);
 });
+
+test('Ressignificar receives a concise subtitle through the same action descriptions renderer',()=>{
+ const ctx=vm.createContext({});const assignment=app.match(/const descriptions=\{[^}]+\};/)[0];
+ vm.runInContext(assignment+';globalThis.description=descriptions.Ressignificar;',ctx);
+ assert.equal(ctx.description,'Reflexão sobre crenças limitantes');
+ assert.match(app,/if\(descriptions\[page\]\)el\('p',descriptions\[page\],w\);/);
+ assert.doesNotMatch(app,/page!==['"]Ressignificar['"]&&descriptions\[page\]/);
+});

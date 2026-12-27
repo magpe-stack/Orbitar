@@ -154,3 +154,6 @@ Os 25 marcos estão em integracoes.json e seguem a sequência aprovada. Cada ver
 
 
 **Refinamento visual após o marco 12 (v1.19.91):** Biblioteca unificada como página inicial desbloqueada, com consulta de Crenças e Evidências e filtros independentes; Nova substitui o comando Fichas e abre diretamente a ficha sem coluna lateral; Voltar preserva consulta e protege rascunho. Fonte abre a orientação diretamente, sem botão ? redundante; endereço literal em Como usar. Nenhuma alteração no domínio, backup ou XP. Marcos 13–25 têm suas versões deslocadas em uma unidade para preservar a ordem.
+
+
+**Refinamento visual após o marco 12 (v1.19.92):** subtítulo curto padronizado com as demais ações, paginação de Ressignificar e do protótipo com os rótulos Anterior e Próximo, sem ajuda redundante e oculta quando há página única. Auxílios de teoria e exemplo permanecem nos campos e comandos substantivos. Não altera dados, cofre ou XP; marcos futuros deslocados em uma versão.

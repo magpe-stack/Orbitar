@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.91**
+**Magpe Stack · Base funcional v1.19.92**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -10,6 +10,8 @@ Este manual apresenta os recursos do aplicativo, com exemplos de utilização e 
 
 ### Navegação de Ressignificar
 
+O subtítulo da ação é **Reflexão sobre crenças limitantes**. A paginação de listas, formulários e janelas de leitura usa somente **Anterior** e **Próximo**, sem botões de interrogação redundantes. Quando há uma única página, os controles de navegação ficam ocultos.
+
 Desbloqueie o cofre para entrar sempre na **Biblioteca**, no modo Crenças. Clique em uma crença para abrir a ficha em toda a área de trabalho ou em **Nova** para abrir uma ficha vazia. **Voltar** retorna à Biblioteca, preservando o modo de consulta, a busca, os filtros e a página. Se houver alterações não salvas, a troca de ficha, o comando Nova ou de aba exige confirmação.
 
 O menu interno contém **Nova**, **Biblioteca** e **Percurso**, com **Bloquear** para fechar a área privada. A antiga aba Fichas e a coluna lateral foram removidas. Na Biblioteca, alterne **Crenças** e **Evidências**; cada modo tem seus próprios filtros e busca, sem duplicar a página. As seis abas do percurso aparecem na ficha; todas ficam habilitadas após salvar a crença, sem exigir preenchimento sequencial.
@@ -18,7 +20,7 @@ O menu interno contém **Nova**, **Biblioteca** e **Percurso**, com **Bloquear**
 
 Os tutoriais, textos introdutórios e exemplos fictícios da interface do aplicativo ficam recolhidos por padrão: clique no botão **?** junto ao campo, aba ou comando para revelar a explicação. Isso vale também para a apresentação do Percurso. As mensagens operacionais e os avisos essenciais continuam visíveis quando necessários. A orientação abre em uma janela flutuante centralizada, com as cores do tema ativo, sem expandir o formulário nem reorganizar a página. Em telas ou janelas reduzidas, as partes Entenda, Como usar e Exemplo podem ser alternadas, sem barra de rolagem dentro da orientação. Feche pelo X ou pela tecla Esc; o foco volta ao botão de origem e o rascunho permanece como estava. Apenas uma orientação fica aberta por vez, e o bloqueio do cofre encerra a janela. O protótipo demonstrativo também utiliza diálogos flutuantes.
 
-A disposição preserva os grupos semânticos da quinta revisão de interface, agora no editor de largura integral. Crença apresenta os grupos **Identificar a crença limitante** e **Contextualizar**; Origem apresenta **Rastrear a origem**; Evidências apresenta **Testemunha de defesa** e **Detalhes e condições**. O grau de convicção é um autorrelato opcional de 0 a 100, habilitado mediante marcação explícita. Os grupos têm ordem fixa; só são subdivididos quando a altura disponível exige. As setas do rodapé alternam grupos sem descartar o rascunho e Salvar grava a etapa inteira. A crença original pode ser consultada em janela própria, fechada por X ou Esc. O formato do cofre e a integração futura com XP permanecem inalterados.
+A disposição preserva os grupos semânticos da quinta revisão de interface, agora no editor de largura integral. Crença apresenta os grupos **Identificar a crença limitante** e **Contextualizar**; Origem apresenta **Rastrear a origem**; Evidências apresenta **Testemunha de defesa** e **Detalhes e condições**. O grau de convicção é um autorrelato opcional de 0 a 100, habilitado mediante marcação explícita. Os grupos têm ordem fixa; só são subdivididos quando a altura disponível exige. Os botões Anterior e Próximo do rodapé alternam grupos sem descartar o rascunho e Salvar grava a etapa inteira. A crença original pode ser consultada em janela própria, fechada por X ou Esc. O formato do cofre e a integração futura com XP permanecem inalterados.
 
 ### Reinterpretação — do rótulo ao contexto
 

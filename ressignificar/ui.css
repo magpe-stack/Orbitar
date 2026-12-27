@@ -224,7 +224,7 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 .rs-records .rs-archived-dot{background:var(--ink);opacity:.35}
 .rs-records .rs-side-panel .rs-help-toggle{width:24px;height:24px;min-width:24px;min-height:24px;font-size:.8rem}
 .rs-records .rs-side-panel .rs-library-pager{gap:5px}
-.rs-records .rs-side-panel .rs-library-pager button:not(.rs-help-toggle),.rs-records .rs-editor-pager button:not(.rs-help-toggle){padding:4px 9px;min-width:28px;min-height:30px;font-size:1.05rem;line-height:1}
+
 .rs-records .rs-side-panel .rs-library-pager .rs-note,.rs-records .rs-editor-pager .rs-note{font-size:.84rem;white-space:nowrap}
 .rs-records .rs-editor-panel{container:rseditor / inline-size;display:flex;flex-direction:column}
 .rs-records .rs-select-empty{display:grid;place-items:center;min-height:170px;padding:20px;color:var(--ink);opacity:.72;text-align:center}
@@ -327,3 +327,8 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 .rs-records .rs-library-home .rs-library-pager{gap:5px}
 @container rsworkspace (max-width:520px){.rs-records .rs-library-home{padding:10px}.rs-records .rs-library-search-row{grid-template-columns:minmax(0,1fr)}.rs-records .rs-library-search-row .rs-list-tools{justify-content:flex-start}}
 @media(max-height:780px){.rs-records .rs-library-home{padding-block:9px;gap:7px}.rs-records .rs-library-content{gap:5px}}
+
+/* Paginação uniforme em listas, editores e leitura privada. */
+.rs-records .rs-library-pager button.rs-page-button,.rs-records .rs-reference-pages button.rs-page-button{min-width:76px;min-height:32px;padding:6px 10px;font-size:.9rem;line-height:1.2;white-space:nowrap;flex:0 0 auto}
+.rs-records .rs-library-pager,.rs-records .rs-reference-pages{flex-wrap:wrap}
+.rs-records .rs-library-pager .rs-note,.rs-records .rs-reference-pages .rs-note{min-width:0;text-align:center}

@@ -349,7 +349,7 @@ test('reinterpretation appends encrypted versions, keeps the original, opens pag
  const after=f.bridge.snapshot().cards[0];assert.equal(after.interpretations.length,2);assert.deepEqual(after.interpretations[0],first);assert.equal(after.interpretations[1].previousId,first.id);assert.equal(after.phrase,original.phrase);assert.deepEqual(after.origin,original.origin);assert.deepEqual(after.evidences,original.evidences);assert.deepEqual(after.sessions,[]);assert.equal(f.state.records.length,1);
  set('rs-input-revised','Rascunho privado não salvo');button('Histórico (2)').click();
  const dialog=byClass('rs-context-guide rs-interpret-history');assert.equal(dialog.hidden,false);
- const version=get('rs-interpret-version');version.value='0';version.listeners.change();assert.equal(byClass('rs-history-text').textContent,first.description);button('Próxima página').click();assert.equal(byClass('rs-history-text').textContent,first.note);
+ const version=get('rs-interpret-version');version.value='0';version.listeners.change();assert.equal(byClass('rs-history-text').textContent,first.description);find(dialog,n=>n.tagName==='button'&&n.textContent==='Próximo')[0].click();assert.equal(byClass('rs-history-text').textContent,first.note);
  button('Fechar histórico de reinterpretações').click();assert.equal(dialog.hidden,true);assert.equal(byClass('rs-history-text').textContent,'');assert.equal(get('rs-input-revised').value,'Rascunho privado não salvo');
  button('Crença').click();assert.equal(get('rs-input-revised').value,'Rascunho privado não salvo');assert.equal(handle.isDirty(),true);
  consent=true;button('Bloquear').click();assert.doesNotMatch(host.textContent,/Rascunho privado|Observação privada|Episódio fictício/);
@@ -448,4 +448,22 @@ test('Evolução UI records optional conviction, real timestamps, planned date, 
  consent=true;button('Bloquear').click();assert.doesNotMatch(host.textContent,/Correção confidencial|Segunda revisão particular/);assert.doesNotMatch(f.raw,/Correção confidencial|Reflexão confidencial|Segunda revisão particular|sessionId/);
  get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);byClass('rs-card-open').click();button('Evolução').click();
  assert.equal(get('rs-input-review').value,'Segunda revisão particular');button('Excluir').click();await settle(handle);card=f.bridge.snapshot().cards[0];assert.equal(card.reviews.length,1);assert.equal(card.reviews[0].id,first.id);assert.equal(card.sessions.length,1);assert.deepEqual(card.sessions[0],session);handle.dispose();
+});
+
+test('pagination uses only Anterior and Próximo, without redundant help or single-page controls',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);
+ await f.bridge.update(d=>{
+  for(let i=0;i<7;i++){const c=M.createCard(Date.now()-5000+i);c.title='Crença '+i;c.phrase='Crença limitante fictícia';if(i===6){for(let j=0;j<4;j++){const e=M.createEvidence(Date.now()-1000+j);e.fact='Evidência '+j;c.evidences.push(e);}c.updatedAt=Date.now();}d.cards.push(c);}
+ });
+ const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const host=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge);
+ const get=id=>find(host,n=>n.id===id)[0],button=label=>find(host,n=>n.tagName==='button'&&n.textContent===label)[0],byClass=c=>find(host,n=>n.className===c)[0];
+ function pagerButtons(pager,hidden=false){
+  assert.ok(pager);const b=find(pager,n=>n.tagName==='button');assert.deepEqual(b.map(x=>x.textContent),['Anterior','Próximo']);assert.ok(b.every(x=>!x.attrs['data-rs-help']&&x.className==='rs-page-button'));assert.ok(b.every(x=>!!x.hidden===hidden));assert.equal(find(pager,n=>n.className==='rs-help-toggle').length,0);return b;
+ }
+ let b=pagerButtons(byClass('rs-library-pager'));assert.equal(b[0].disabled,true);assert.equal(b[1].disabled,false);b[1].click();b=pagerButtons(byClass('rs-library-pager'));assert.equal(b[0].disabled,false);assert.equal(b[1].disabled,true);
+ get('rs-input-cardSearch').value='Crença 6';get('rs-input-cardSearch').listeners.input();pagerButtons(byClass('rs-library-pager'),true);
+ button('Evidências').click();b=pagerButtons(byClass('rs-library-pager'));assert.equal(b[0].disabled,true);b[1].click();assert.equal(pagerButtons(byClass('rs-library-pager'))[1].disabled,true);
+ get('rs-input-librarySearch').value='Evidência 0';get('rs-input-librarySearch').listeners.input();pagerButtons(byClass('rs-library-pager'),true);
+ button('Nova').click();const pg=byClass('rs-editor-pager rs-library-pager');b=pagerButtons(pg);assert.equal(b[0].disabled,true);b[1].click();assert.equal(b[1].disabled,true);assert.equal(get('rs-input-context').parent.hidden,false);b[0].click();assert.equal(get('rs-input-title').parent.hidden,false);handle.dispose();
 });

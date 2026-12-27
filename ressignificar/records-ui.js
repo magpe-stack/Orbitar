@@ -32,9 +32,10 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const row=node('div',null,form,'rs-section-bar');
   return {title:node('h4','',row),counter:node('span','',row,'rs-note')};
  }
- function pagerButton(parent,guide,caption,arrow,key,fn){
-  const b=actions(parent,guide,arrow,key,fn);
-  b.setAttribute('aria-label',caption);b.title=caption;return b;
+ // Ações de paginação já têm rótulo autossuficiente: sem setas, dica ou ajuda adicional.
+ function pagerButton(parent,caption,fn){
+  const b=node('button',caption,parent,'rs-page-button');b.type='button';
+  b.setAttribute('aria-label',caption);b.addEventListener('click',fn);return b;
  }
  function paginateEditor(form,grid,guide,section,groups,footer){
   const fields=Array.from(grid.children),pager=node('div',null,footer,'rs-editor-pager rs-library-pager');
@@ -42,7 +43,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   page=Math.max(0,pages.findIndex(p=>editorAnchor>=p.first&&editorAnchor<p.last));
   form.noValidate=true;
   pager.setAttribute('role','group');pager.setAttribute('aria-label','Páginas de campos desta etapa');
-  const prev=pagerButton(pager,guide,'Anterior','‹','prevFields',()=>show(page-1)),count=node('span','',pager,'rs-note'),next=pagerButton(pager,guide,'Próximo','›','nextFields',()=>show(page+1));
+  const prev=pagerButton(pager,'Anterior',()=>show(page-1)),count=node('span','',pager,'rs-note'),next=pagerButton(pager,'Próximo',()=>show(page+1));
   count.setAttribute('role','status');
   function display(p){
    fields.forEach((box,i)=>box.hidden=i<p.first||i>=p.last);
@@ -119,10 +120,10 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const dialog=node('dialog',null,shell,'rs-context-guide rs-private-reference');dialog.hidden=true;dialog.setAttribute('aria-label','Crença limitante original');
   const head=node('div',null,dialog,'rs-help-head');node('strong','Crença limitante original',head);
   const close=node('button','×',head,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar crença original');
-  const content=node('p','',dialog,'rs-reference-text'),bar=node('div',null,dialog,'rs-reference-pages');
+  const content=node('p','',dialog,'rs-reference-text'),bar=node('div',null,dialog,'rs-reference-pages');bar.setAttribute('role','group');bar.setAttribute('aria-label','Paginação da leitura');
   let chunks=[],page=0;
-  const prev=node('button','Anterior',bar),counter=node('span','',bar,'rs-note'),next=node('button','Próximo',bar);prev.type=next.type='button';prev.addEventListener('click',()=>display(page-1));next.addEventListener('click',()=>display(page+1));
-  function display(n){page=Math.min(chunks.length-1,Math.max(0,n));content.textContent=chunks[page]||'';counter.textContent=(page+1)+' / '+chunks.length;prev.disabled=page===0;next.disabled=page===chunks.length-1;}
+  const prev=pagerButton(bar,'Anterior',()=>display(page-1)),counter=node('span','',bar,'rs-note'),next=pagerButton(bar,'Próximo',()=>display(page+1));counter.setAttribute('role','status');
+  function display(n){page=Math.min(chunks.length-1,Math.max(0,n));content.textContent=chunks[page]||'';counter.textContent=(page+1)+' / '+chunks.length;prev.disabled=page===0;next.disabled=page===chunks.length-1;prev.hidden=next.hidden=chunks.length<=1;}
   function dismiss(){if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute?.('open');dialog.hidden=true;content.textContent='';chunks=[];trigger.focus({preventScroll:true});}
   close.addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
   trigger.addEventListener('click',()=>{
@@ -220,15 +221,15 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const filterButton=actions(tools,guide,'Filtros','filter',()=>{guide.close();filterDialog.hidden=false;if(filterDialog.showModal)filterDialog.showModal();else filterDialog.setAttribute('open','');close.focus();});
   function closeFilters(){guide.close();if(filterDialog.open&&filterDialog.close)filterDialog.close();else filterDialog.removeAttribute?.('open');filterDialog.hidden=true;filterButton.focus({preventScroll:true});}
   close.addEventListener('click',closeFilters);filterDialog.addEventListener('cancel',e=>{e.preventDefault();closeFilters();});
-  const list=node('div',null,body,'rs-card-list'),pager=node('div',null,body,'rs-library-pager');
-  const previous=pagerButton(pager,guide,'Anterior','‹','prevList',()=>{cardsPage--;renderList();});
+  const list=node('div',null,body,'rs-card-list'),pager=node('div',null,body,'rs-library-pager');pager.setAttribute('role','group');pager.setAttribute('aria-label','Paginação de crenças');
+  const previous=pagerButton(pager,'Anterior',()=>{cardsPage--;renderList();});
   const counter=node('span','',pager,'rs-note');counter.setAttribute('role','status');
-  const next=pagerButton(pager,guide,'Próximo','›','nextList',()=>{cardsPage++;renderList();});
+  const next=pagerButton(pager,'Próximo',()=>{cardsPage++;renderList();});
   function renderList(){
    guide.close();list.replaceChildren();
    const cards=Model.listCards(data,{query:cardsQuery,status:cardsStatus,sort:cardsSort});
    const pageSize=layout.size(),total=Math.max(1,Math.ceil(cards.length/pageSize));cardsPage=Math.min(total-1,Math.max(0,cardsPage));
-   previous.disabled=cardsPage===0;next.disabled=cardsPage===total-1;
+   previous.disabled=cardsPage===0;next.disabled=cardsPage===total-1;previous.hidden=next.hidden=total===1;
    counter.textContent=(cardsPage+1)+' / '+total+' · '+cards.length+' de '+data.cards.length+' crença(s)';counter.setAttribute('aria-label',counter.textContent);
    filterButton.classList.toggle('rs-filter-active',cardsStatus!=='all'||cardsSort!=='newest');
    if(!cards.length)node('p',data.cards.length?'Nenhuma ficha corresponde aos filtros.':'Nenhuma crença registrada.',list,'rs-empty-list');
@@ -387,9 +388,9 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const select=node('select',null,content);select.id='rs-interpret-version';select.autocomplete='off';
   for(let i=versions.length-1;i>=0;i--){const option=node('option','Versão '+(i+1)+' · '+formatDate(versions[i].recordedAt)+(i===versions.length-1?' · Atual':''),select);option.value=String(i);}
   const title=node('strong','',content,'rs-history-label'),text=node('p','',content,'rs-history-text');
-  const footer=node('div',null,dialog,'rs-reference-pages');let chunks=[],page=0;
-  const prev=pagerButton(footer,guide,'Página anterior','‹','prevReading',()=>display(page-1)),count=node('span','',footer,'rs-note'),next=pagerButton(footer,guide,'Próxima página','›','nextReading',()=>display(page+1));count.setAttribute('role','status');
-  function display(n){page=Math.max(0,Math.min(chunks.length-1,n));title.textContent=chunks[page]?.label||'';text.textContent=chunks[page]?.text||'';count.textContent=(page+1)+' / '+chunks.length;prev.disabled=page===0;next.disabled=page===chunks.length-1;}
+  const footer=node('div',null,dialog,'rs-reference-pages');footer.setAttribute('role','group');footer.setAttribute('aria-label','Paginação do histórico');let chunks=[],page=0;
+  const prev=pagerButton(footer,'Anterior',()=>display(page-1)),count=node('span','',footer,'rs-note'),next=pagerButton(footer,'Próximo',()=>display(page+1));count.setAttribute('role','status');
+  function display(n){page=Math.max(0,Math.min(chunks.length-1,n));title.textContent=chunks[page]?.label||'';text.textContent=chunks[page]?.text||'';count.textContent=(page+1)+' / '+chunks.length;prev.disabled=page===0;next.disabled=page===chunks.length-1;prev.hidden=next.hidden=chunks.length<=1;}
   function choose(){
    const v=versions[Number(select.value)];if(!v)return;
    chunks=readingChunks(v.description,readingSize()).map(text=>({label:'Descrição contextualizada',text}));
@@ -545,17 +546,17 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const scope=selectField('Ficha','libraryScope','rs-library-scope',[['','Todas as crenças'],...data.cards.map(c=>[c.id,c.title+(c.archivedAt!==null?' (arquivada)':'')])],libraryScope);libraryScope=scope.value;
   const order=selectField('Ordenar','librarySort','rs-library-sort',[['newest','Registros mais recentes'],['oldest','Registros mais antigos']],librarySort);librarySort=order.value;
   const target=selectField('Copiar para','libraryTarget','rs-library-target',[['','Selecione outra ficha ativa'],...data.cards.filter(c=>c.archivedAt===null).map(c=>[c.id,c.title])],libraryTarget);libraryTarget=target.value;
-  const summary=message(body,''),list=node('div',null,body,'rs-library-list'),pager=node('div',null,body,'rs-library-pager');
-  const previous=actions(pager,guide,'Anterior','prevList',()=>{libraryPage--;renderList();});
-  const counter=node('span','',pager,'rs-note');
-  const next=actions(pager,guide,'Próximo','nextList',()=>{libraryPage++;renderList();});
+  const summary=message(body,''),list=node('div',null,body,'rs-library-list'),pager=node('div',null,body,'rs-library-pager');pager.setAttribute('role','group');pager.setAttribute('aria-label','Paginação de evidências');
+  const previous=pagerButton(pager,'Anterior',()=>{libraryPage--;renderList();});
+  const counter=node('span','',pager,'rs-note');counter.setAttribute('role','status');
+  const next=pagerButton(pager,'Próximo',()=>{libraryPage++;renderList();});
   const msg=message(body,notice);
   function renderList(){
    guide.close();list.replaceChildren();
    const results=Model.listEvidence(data,{query:libraryQuery,cardId:libraryScope,sort:librarySort}),pageSize=layout.size(),total=Math.max(1,Math.ceil(results.length/pageSize));
    libraryPage=Math.min(total-1,Math.max(0,libraryPage));
    summary.textContent=results.length+' evidência(s) encontrada(s)';counter.textContent=(libraryPage+1)+' / '+total;
-   previous.disabled=libraryPage===0;next.disabled=libraryPage===total-1;
+   previous.disabled=libraryPage===0;next.disabled=libraryPage===total-1;previous.hidden=next.hidden=total===1;
    if(!results.length){node('p',data.cards.some(c=>c.evidences.length)?'Nenhuma evidência corresponde à pesquisa.':'Nenhuma evidência registrada.',list,'rs-note');return;}
    for(const row of results.slice(pageSize*libraryPage,pageSize*(libraryPage+1))){
     const e=row.evidence,entry=node('article',null,list,'rs-library-entry'),copy=node('div',null,entry,'rs-library-description');
