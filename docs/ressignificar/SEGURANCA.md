@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 24/25 · v1.20.4 | Estado: backup, restauração e offline**
+**Marco funcional 25/25 · v1.20.5 | Estado: percurso completo**
 
 ## Implementação entregue
 
@@ -102,3 +102,5 @@ Marco 24: os novos backups omitem o índice operacional e incluem SHA-256 do con
 A correção v1.20.4.1 retira a página Reflexões de Dados; as oito outras consultas privadas e Meu Dia/Ressignificações permanecem. A ferramenta Reflexões comuns mantém os dados gerais sem criptografia pelo PIN; não transfere textos ao cofre nem altera a autenticação.
 
 Na correção v1.20.4.2, Dados fica sem editores ou controles de gravação e exclusão. As configurações da ação Ressignificar permanecem a única interface para alterar as autorizações privadas. A análise e o gerenciamento gerais migram para Configurações, sem alterar o schema.
+
+A validação da etapa 25 inclui a integração local e a restauração; não equivale a auditoria criptográfica independente.

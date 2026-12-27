@@ -1288,9 +1288,24 @@ function renderDataPage(page,w){
 function renderGeneralDataPage(page,panel){
  const enabled=state.analytics?.enabled===true;
  if(enabled){
- const tabs=el('div',undefined,panel);tabs.className='actions';const original=el('div',undefined,panel),temporal=el('div',undefined,panel);temporal.hidden=true;temporal.classList.add('report-temporal');
- btn('Registros',tabs,()=>{original.hidden=false;temporal.hidden=true});btn('Tempo',tabs,()=>{original.hidden=true;temporal.hidden=false;temporal.replaceChildren();renderTemporalData(page,temporal)});
- panel.refreshRecords=()=>{if(typeof original.refreshRecords==='function')original.refreshRecords();else{original.replaceChildren();renderDataContent(page,original,state.analytics?.enabled===true);}if(!temporal.hidden)temporal.refreshRecords?.();};
+ const tabs=el('div',undefined,panel);tabs.className='actions data-view-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Perspectiva dos dados');
+ const original=el('div',undefined,panel),temporal=el('div',undefined,panel);temporal.hidden=true;temporal.classList.add('report-temporal');
+ let temporalReady=false;
+ const recordsButton=btn('Registros',tabs,()=>show(false)),timeButton=btn('Tempo',tabs,()=>show(true));
+ function mark(showTime){
+  original.hidden=showTime;temporal.hidden=!showTime;
+  for(const [button,selected] of [[recordsButton,!showTime],[timeButton,showTime]]){button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected));}
+ }
+ function show(showTime){
+  if(temporal.hidden===!showTime)return;
+  mark(showTime);
+  if(showTime){
+   if(!temporalReady){renderTemporalData(page,temporal);temporalReady=true;}
+   else temporal.refreshRecords?.();
+  }
+ }
+ mark(false);
+ panel.refreshRecords=()=>{if(typeof original.refreshRecords==='function')original.refreshRecords();else{original.replaceChildren();renderDataContent(page,original,state.analytics?.enabled===true);}if(!temporal.hidden&&temporalReady)temporal.refreshRecords?.();};
  panel.replaceChildren(tabs,original,temporal);return renderDataContent(page,original,enabled);
  }
  return renderDataContent(page,panel,enabled);

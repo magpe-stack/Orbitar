@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.20.4",
-  "estado": "backup-integridade-offline",
+  "versaoMarco": "1.20.5",
+  "estado": "percurso-completo",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -153,7 +153,7 @@
       "etapa": 25,
       "versao": "1.20.5",
       "entrega": "Refinamento, manual, FAQ e lançamento",
-      "estado": "planejado"
+      "estado": "concluido"
     }
   ],
   "integracoes": [
@@ -1002,5 +1002,26 @@
     "aposMarco": 24,
     "estado": "concluido",
     "entrega": "Dados restrito a dez páginas de consulta; editores existentes em Ferramentas > Metas e controles em Configurações > Análise/Gerenciamento; autorizações privadas na ação Ressignificar"
+  },
+  "implementacaoMarco25": {
+    "modulos": [
+      "app.js",
+      "ressignificar/help.js",
+      "orbit/architecture.js",
+      "README.md",
+      "manual.html",
+      "faq.html"
+    ],
+    "funcionalidades": [
+      "revisão das orientações do percurso e das integrações",
+      "abas Registros e Tempo com seleção exclusiva e preservação da consulta",
+      "manual e FAQ atualizados",
+      "validação automatizada integrada do percurso"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": true,
+    "testeBrowserReal": false,
+    "publicacao": "pendente"
   }
 }
