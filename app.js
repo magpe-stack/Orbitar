@@ -23,7 +23,7 @@ function getRessignificarBridge(){
  if(!ressignificarBridge)ressignificarBridge=OrbitarRessignificarBridge.create({
   getState:()=>state,getBaseline:()=>storageBaseline,readRaw:()=>localStorage.getItem('orbitar.v1'),
   blocked:()=>storageInvalid,save:()=>save(true),canOperate:()=>!openBusy&&!backupBusy&&!updateApplying,
-  withExclusive:privateExclusive
+  withExclusive:privateExclusive,rewardCompletions:rewardPrivateCompletions
  });
  return ressignificarBridge;
 }
@@ -1796,11 +1796,29 @@ function gameCreditUnits(keys){
  const wanted=new Set(keys),p=validateGameProfile(state.gameProfile);
  return p.credits.filter(x=>wanted.has(x.key)).reduce((n,x)=>n+(Number.isSafeInteger(x.earnedUnits)&&x.earnedUnits>=0?x.earnedUnits:(x.end-x.start)*x.rate),0);
 }
-function creditGameCompletion(key,temporalUnits=0){
- const p=validateGameProfile(state.gameProfile);
- if(!p.enabled||p.completionCredits.includes(key))return;
+// Reusable pure completion credit; no I/O and no change to phase hours.
+function gameCompletionProfile(profile,key,temporalUnits=0){
+ const p=validateGameProfile(profile);
+ if(!p.enabled||p.completionCredits.includes(key))return profile;
  const bonus=Math.max(0,3600000-temporalUnits),units=p.xpUnits+bonus;
- state.gameProfile=validateGameProfile({...p,completionCredits:[...p.completionCredits,key],xpUnits:units,xp:p.xp+Math.floor(units/3600000)-Math.floor(p.xpUnits/3600000)});
+ return validateGameProfile({...p,completionCredits:[...p.completionCredits,key],xpUnits:units,xp:p.xp+Math.floor(units/3600000)-Math.floor(p.xpUnits/3600000)});
+}
+function creditGameCompletion(key,temporalUnits=0){
+ state.gameProfile=gameCompletionProfile(state.gameProfile,key,temporalUnits);
+}
+// Ressignificar provides only independently random tokens from the authenticated
+// transaction. The ledger has no card ID, phrase, review type, timestamp or duration.
+function rewardPrivateCompletions(profile,tokens){
+ if(!validateGameProfile(profile).enabled)return {profile,awarded:0};
+ let next=profile,awarded=0;
+ for(const token of new Set(tokens)){
+  if(typeof token!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(token))throw Error('Token de conclusão inválido.');
+  const key=JSON.stringify(['private-completion',token]),p=validateGameProfile(next);
+  if(p.completionCredits.includes(key))continue;
+  if(!Number.isSafeInteger(p.xpUnits+3600000)||!Number.isSafeInteger(p.xp+1))throw Error('Limite de pontos atingido.');
+  next=gameCompletionProfile(next,key);awarded++;
+ }
+ return {profile:next,awarded};
 }
 function rewardCompletedActions(prev,r,records){
  const T=OrbitarTemporal;
@@ -1853,7 +1871,7 @@ function rewardCompletedActions(prev,r,records){
 function creditGameFocus(ms,end=Date.now()){if(!Number.isFinite(ms)||ms<=0)return;creditGameAction('Focar',end-Math.floor(ms),end,'focus:'+end);}
 function validateGameProfile(v){return {xpUnits:Number.isSafeInteger(v?.xpUnits)&&v.xpUnits>=0?v.xpUnits:Math.max(0,Math.min(5760*3600000,Number.isSafeInteger(v?.activityMs)?v.activityMs:0))*15,credits:Array.isArray(v?.credits)?v.credits.filter(x=>x&&typeof x.key==='string'&&x.key&&Number.isSafeInteger(x.start)&&x.start>=0&&Number.isSafeInteger(x.end)&&x.end>x.start&&x.end<=Date.now()&&(x.rate==null||Object.values(gameRates()).includes(x.rate))).map(x=>({...x,rate:x.rate??15})).filter((x,i,a)=>a.findIndex(y=>y.key===x.key)===i):[],completionCredits:Array.isArray(v?.completionCredits)?[...new Set(v.completionCredits.filter(x=>typeof x==='string'&&x.length>0))]:[],activityMs:Number.isSafeInteger(v?.activityMs)&&v.activityMs>=0?Math.min(v.activityMs,5760*3600000):0,xpSpent:Number.isSafeInteger(v?.xpSpent)&&v.xpSpent>=0?v.xpSpent:Math.max(0,Math.floor((Number.isSafeInteger(v?.xpUnits)?v.xpUnits:0)/3600000)-(Number.isSafeInteger(v?.xp)?v.xp:0)),enabled:v?.enabled===true,name:typeof v?.name==='string'?v.name.slice(0,60):'',gallery:validateGallery(v?.gallery),avatar:Number.isInteger(v?.avatar)&&v.avatar>=1&&v.avatar<=12?v.avatar:null,xp:Number.isSafeInteger(v?.xp)&&v.xp>=0?v.xp:0,owned:Array.isArray(v?.owned)?[...new Set(v.owned.filter(id=>gameCatalog().some(item=>item.id===id)))]:[]};}
 function updateGameProfile(patch){const old=state.gameProfile;state.gameProfile=validateGameProfile({...old,...patch});if(!save()){state.gameProfile=old;return false}return true;}
-function gameSettingsWindow(){const d=floatingWindow('gamification-settings-window','Gamificação');d.querySelector('.game-settings')?.remove();const body=el('div',undefined,d);body.className='floating-body game-settings';el('p','Ative ou desative a área de jogos. Seu perfil será preservado.',body);const toggle=btn('',body,()=>{if(updateGameProfile({enabled:!validateGameProfile(state.gameProfile).enabled})){sync();if(!state.gameProfile.enabled&&['Início','Identidade','Loja','Galeria'].includes(current))render('Orbitar');}});toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Gamificação');function sync(){const enabled=validateGameProfile(state.gameProfile).enabled;toggle.textContent=enabled?'Desativar':'Ativar';toggle.setAttribute('aria-checked',String(enabled));}sync();}
+function gameSettingsWindow(){const d=floatingWindow('gamification-settings-window','Gamificação');d.querySelector('.game-settings')?.remove();const body=el('div',undefined,d);body.className='floating-body game-settings';el('p','Ative ou desative a área de jogos. Seu perfil será preservado.',body);el('p','Ressignificar: 1 XP por reflexão concluída ou nova revisão salva, independentemente da duração. Sem crédito retroativo ou horas de fase.',body);const toggle=btn('',body,()=>{if(updateGameProfile({enabled:!validateGameProfile(state.gameProfile).enabled})){sync();if(!state.gameProfile.enabled&&['Início','Identidade','Loja','Galeria'].includes(current))render('Orbitar');}});toggle.setAttribute('role','switch');toggle.setAttribute('aria-label','Gamificação');function sync(){const enabled=validateGameProfile(state.gameProfile).enabled;toggle.textContent=enabled?'Desativar':'Ativar';toggle.setAttribute('aria-checked',String(enabled));}sync();}
 function openGame(){const profile=validateGameProfile(state.gameProfile);if(!profile.enabled){gameSettingsWindow();return}render(profile.name.trim()&&profile.avatar!==null?'Identidade':'Início');}
 function gameNav(w,page){document.querySelectorAll('#pages button').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current')});const nav=el('div',undefined,w);nav.className='actions';for(const name of ['Início','Identidade','Loja','Galeria']){const b=btn(name,nav,()=>render(name));if(name===page){b.className='active';b.setAttribute('aria-current','page')}}}
 function renderGameIdentity(w){gameNav(w,'Identidade');const profile=validateGameProfile(state.gameProfile);const top=el('div',undefined,w);top.className='game-identity-top';const player=el('section',undefined,top);player.className='panel game-identity-player';el('h3','Jogador',player);if(profile.avatar){const frame=el('div',undefined,player);frame.className='game-identity-avatar';const img=el('img',undefined,frame);img.src='./assets/avatars/'+String(profile.avatar).padStart(2,'0')+'-avatar-'+(profile.avatar%2?'masculino':'feminino')+'.png';img.alt='Avatar do jogador'}else{const placeholder=el('div','Avatar não escolhido',player);placeholder.className='game-identity-avatar game-identity-placeholder'}el('h3',profile.name||'Nome ou apelido',player);const xp=el('div',undefined,player);xp.className='game-identity-xp';const progress=gameProgress(profile);el('small','XP disponível',xp);el('strong',regionalNumber(profile.xp)+' XP',xp);el('small','XP acumulado: '+regionalNumber(progress.earned),xp);el('small','XP gasto: '+regionalNumber(profile.xpSpent||0),xp);el('p','Fases concluídas: '+progress.phases+'/12',player);el('p','Horas: '+regionalNumber(Math.floor(progress.ms/3600000))+'/5.760',player);const awards=el('section',undefined,top);awards.className='panel';el('h3','Conquistas',awards);const medals=gameAwards();gameEmptySlots(awards,36,6,'Conquista',medals,medals.filter(x=>x.phase<=progress.phases).map(x=>x.id));el('p',progress.phases*3+' de 36 conquistas',awards);const inventory=el('section',undefined,w);inventory.className='panel game-identity-inventory';el('h3','Itens adquiridos',inventory);const owned=profile.owned||[];el('p',owned.length+'/60',inventory);for(const name of ['Armas','Elixires','Jaquetas']){const items=gameCatalog().filter(item=>item.category===name);el('h4',name+' · '+items.filter(item=>owned.includes(item.id)).length+'/'+items.length,inventory);gameEmptySlots(inventory,items.length,12,name,items,owned)}}

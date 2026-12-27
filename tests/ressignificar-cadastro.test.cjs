@@ -3,8 +3,9 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const M=require('../ressignificar/model.js'),B=require('../ressignificar/bridge.js'),V=require('../ressignificar/vault.js');
 const pass='teste-ficticio-lago-nuvem-ponte',bad='outra-frase-ficticia-errada';
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),src=read('app.js');
-function fixture(){let state={records:[{name:'Registro anterior'}],orbitVault:{encrypted:'orbit'},theme:'Original'},raw=JSON.stringify(state),baseline=raw,fail=false,blocked=false,can=true;
+function fixture(game=false){let state={records:[{name:'Registro anterior'}],orbitVault:{encrypted:'orbit'},theme:'Original',...(game?{gameProfile:{enabled:true}}:{})},raw=JSON.stringify(state),baseline=raw,fail=false,blocked=false,can=true;
  const options={getState:()=>state,getBaseline:()=>baseline,readRaw:()=>raw,blocked:()=>blocked,canOperate:()=>can,save(){if(fail||raw!==baseline)return false;raw=JSON.stringify(state);baseline=raw;return true;}};
+ if(game){const c=vm.createContext({});vm.runInContext(src.slice(src.indexOf('function gameCatalog('),src.indexOf('function gameSettingsWindow(')),c);options.rewardCompletions=c.rewardPrivateCompletions;}
  return {options,bridge:B.create(options),get state(){return state},get raw(){return raw},setFail:v=>fail=v,setBlocked:v=>blocked=v,setCan:v=>can=v,external:v=>{raw=v},reload(){state=JSON.parse(raw);baseline=raw;return B.create(options);}};
 }
 function add(d){const c=M.createCard();c.title='Título particular';c.phrase='Crença confidencial fictícia';c.context='Exemplo de contexto privado';c.conviction=0;d.cards.push(c);}
@@ -72,24 +73,24 @@ test('Ferramentas dialog associates and removes references using real encrypted 
 });
 
 test('Sessão controla a reflexão real, e Ir para exige desbloqueio antes de abrir a ficha correta',async()=>{
- const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);const id=f.bridge.snapshot().cards[0].id;
+ const f=fixture(true);await f.bridge.initialize(pass);await f.bridge.update(add);const id=f.bridge.snapshot().cards[0].id;
  class DialogNode extends Node{showModal(){this.open=true;}close(){this.open=false;}remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);}removeAttribute(k){delete this.attrs[k];}}
  const ctx=vm.createContext({document:{createElement:t=>new DialogNode(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});
  for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
- const root=new DialogNode('main');let handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const root=new DialogNode('main'),notices=[];let handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge,{onNotice:t=>notices.push(t)});
  const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0];
  const input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
  assert.equal(handle.openOrbital(id),true);assert.equal(input('phrase').value,'Crença confidencial fictícia');
  button('Sessão').click();button('Iniciar').click();await settle(handle);assert.equal(f.state.ressignificarOrbital.items[0].status,'running');
  button('Pausar').click();await settle(handle);assert.equal(f.state.ressignificarOrbital.items[0].status,'paused');
  handle.dispose();assert.equal(f.bridge.isUnlocked(),false);assert.doesNotMatch(root.textContent,/Crença confidencial/);
- handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge,{initialCardId:id});
+ handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge,{initialCardId:id,onNotice:t=>notices.push(t)});
  assert.equal(input('phrase'),undefined);assert.equal(button('Concluir'),undefined);
  input('passphrase').value=pass;button('Desbloquear').click();await settle(handle);
  assert.equal(input('phrase').value,'Crença confidencial fictícia');assert.ok(button('Retomar'));
  button('Retomar').click();await settle(handle);assert.equal(f.state.ressignificarOrbital.items[0].status,'running');
  button('Concluir').click();await settle(handle);assert.equal(f.state.ressignificarOrbital.items[0].status,'done');
- assert.equal(f.bridge.snapshot().cards[0].sessions.length,1);assert.deepEqual(f.bridge.snapshot().cards[0].sessions[0].intervals,[]);
+ assert.equal(f.state.gameProfile.xp,1);assert.match(notices.at(-1),/\+1 XP/);assert.equal(f.bridge.snapshot().cards[0].sessions.length,1);assert.deepEqual(f.bridge.snapshot().cards[0].sessions[0].intervals,[]);
  handle.dispose();
 });
 
@@ -483,10 +484,10 @@ test('review domain creates exactly one completed untimed session and preserves 
 });
 
 test('Evolução UI records optional conviction, real timestamps, planned date, history correction without duplicating, and encrypted persistence',async()=>{
- const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);
- let consent=false;
+ const f=fixture(true);await f.bridge.initialize(pass);await f.bridge.update(add);
+ let consent=false;const notices=[];
  const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>consent,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
- const host=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge,{formatDate:t=>'DATA '+t});
+ const host=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(host,f.bridge,{formatDate:t=>'DATA '+t,onNotice:t=>notices.push(t)});
  const get=id=>find(host,n=>n.id===id)[0],byClass=c=>find(host,n=>n.className===c)[0],button=label=>find(host,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],set=(id,value)=>{const input=get(id);input.value=value;input.listeners.input();};
  const nextPage=()=>find(byClass('rs-editor-pager rs-library-pager'),n=>n.attrs['aria-label']==='Próximo')[0].click();
  button('Nova').click();assert.equal(button('Evolução').disabled,true);button('Cancelar').click();byClass('rs-card-open').click();button('Evolução').click();
@@ -499,15 +500,16 @@ test('Evolução UI records optional conviction, real timestamps, planned date, 
  set('rs-input-nextReview',date);
  f.setFail(true);const old=f.raw;button('Salvar').click();await settle(handle);assert.equal(f.raw,old);assert.equal(handle.isDirty(),true);assert.equal(f.bridge.snapshot().cards[0].sessions.length,0);
  f.setFail(false);button('Salvar').click();await settle(handle);
+ assert.equal(f.state.gameProfile.xp,1);assert.match(notices.at(-1),/\+1 XP/);
  let card=f.bridge.snapshot().cards[0],first=card.reviews[0],session=card.sessions[0];
  assert.equal(first.before,0);assert.equal(first.after,null);assert.equal(first.nextAt,new Date(date).getTime());assert.equal(first.sessionId,session.id);assert.equal(first.recordedAt,session.completedAt);assert.equal(session.timed,false);assert.equal(card.conviction,0);assert.deepEqual(session.intervals,[]);assert.equal(f.state.records.length,1);
  assert.match(get('rs-review-select').children[1].textContent,/DATA .*Atual: Não informado/);
- const committed=f.raw;button('Salvar').click();await settle(handle);assert.equal(f.raw,committed);
+ const committed=f.raw;button('Salvar').click();await settle(handle);assert.equal(f.raw,committed);assert.equal(f.state.gameProfile.xp,1);
  set('rs-input-review','Correção confidencial fictícia');set('rs-input-reviewAfter','100');
  button('Crença').click();assert.equal(get('rs-input-review').value,'Correção confidencial fictícia');
- button('Salvar').click();await settle(handle);card=f.bridge.snapshot().cards[0];assert.equal(card.reviews.length,1);assert.equal(card.reviews[0].recordedAt,first.recordedAt);assert.equal(card.reviews[0].id,first.id);assert.deepEqual(card.sessions[0],session);assert.equal(card.reviews[0].after,100);
+ button('Salvar').click();await settle(handle);card=f.bridge.snapshot().cards[0];assert.equal(card.reviews.length,1);assert.equal(card.reviews[0].recordedAt,first.recordedAt);assert.equal(card.reviews[0].id,first.id);assert.deepEqual(card.sessions[0],session);assert.equal(card.reviews[0].after,100);assert.equal(f.state.gameProfile.xp,1);assert.doesNotMatch(notices.at(-1),/XP/);
  button('Adicionar').click();assert.equal(get('rs-input-review').value,'');set('rs-input-review','Segunda revisão particular');button('Salvar').click();await settle(handle);
- card=f.bridge.snapshot().cards[0];assert.equal(card.reviews.length,2);assert.equal(card.sessions.length,2);
+ card=f.bridge.snapshot().cards[0];assert.equal(card.reviews.length,2);assert.equal(card.sessions.length,2);assert.equal(f.state.gameProfile.xp,2);assert.match(notices.at(-1),/\+1 XP/);
  const selector=get('rs-review-select');selector.value=first.id;selector.listeners.change();assert.equal(get('rs-input-review').value,'Correção confidencial fictícia');
  consent=true;button('Bloquear').click();assert.doesNotMatch(host.textContent,/Correção confidencial|Segunda revisão particular/);assert.doesNotMatch(f.raw,/Correção confidencial|Reflexão confidencial|Segunda revisão particular|sessionId/);
  get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);byClass('rs-card-open').click();button('Evolução').click();

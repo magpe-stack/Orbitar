@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.20.1",
-  "estado": "integracao-dados-protegida",
+  "versaoMarco": "1.20.2",
+  "estado": "gamificacao-privada",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -135,7 +135,7 @@
       "etapa": 22,
       "versao": "1.20.2",
       "entrega": "XP e Gamificação",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 23,
@@ -930,6 +930,25 @@
     "schemaInterno": 1,
     "dadosReaisLiberados": true,
     "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco22": {
+    "modulos": [
+      "app.js",
+      "ressignificar/store.js",
+      "ressignificar/bridge.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js"
+    ],
+    "funcionalidades": [
+      "1 XP por nova reflexão concluída ou revisão salva, sem crédito de duração ou horas de fase",
+      "token aleatório de conclusão, idempotência no saldo existente e gravação atômica com o cofre",
+      "sem XP retroativo na abertura, importação, edição ou reativação do jogo",
+      "confirmação de XP efetivamente gravado; senha e conteúdo privados preservados"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": true,
     "testeBrowserReal": false
   }
 }

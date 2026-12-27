@@ -484,6 +484,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   });
   if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
  }
+ function withReward(message){const xp=bridge.lastReward?.()||0;return xp>0?message+' +'+xp+' XP.':message;}
  function sessionDialog(card,guide){
   if(busy||disposed)return;
   if(dirty){report('Salve ou cancele as alterações antes de controlar a sessão.');return;}
@@ -509,7 +510,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    function change(kind){
     if(kind==='cancel'&&!root.confirm('Cancelar a sessão? Ela não será marcada como concluída.'))return;
     run(dialog,msg,()=>bridge.update(d=>{Model.changeReflection(d,card.id,kind,{timed:timed.checked});}),()=>{
-     if(kind==='complete'||kind==='cancel'){report(kind==='complete'?'Sessão de reflexão concluída.':'Sessão cancelada.');dismiss();}
+     if(kind==='complete'||kind==='cancel'){report(kind==='complete'?withReward('Sessão de reflexão concluída.'):'Sessão cancelada.');dismiss();}
      else draw();
     });
    }
@@ -783,7 +784,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    const values={description:reflection,before:scores[0],after:scores[1],nextAt};
    if(item&&item.description===reflection&&item.before===values.before&&item.after===values.after&&item.nextAt===nextAt){dirty=false;msg.textContent='Nenhuma alteração para salvar.';return;}
    let id=reviewSelected;
-   run(shell,msg,()=>bridge.update(d=>{id=Model.saveReview(d,card.id,id,values);}),()=>{reviewSelected=id;dirty=false;report(item?'Revisão corrigida e salva.':'Revisão salva com proteção criptográfica.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a revisão.');
+   run(shell,msg,()=>bridge.update(d=>{id=Model.saveReview(d,card.id,id,values);}),()=>{reviewSelected=id;dirty=false;report(item?'Revisão corrigida e salva.':withReward('Revisão salva com proteção criptográfica.'));drawRecords();},'Criptografando e salvando…','Não foi possível salvar a revisão.');
   });layout.refresh();
  }
  function drawLibraryHome(body,guide,data){
