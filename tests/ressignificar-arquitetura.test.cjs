@@ -33,6 +33,6 @@ test('manual describes private registration and preserves legacy record types',(
 test('hotfix version sorts after 1.19.93 but before the planned 1.19.94',()=>{
  const vm=require('node:vm'),app=read('app.js'),match=app.match(/function compareOrbitarVersions\(a,b\)\{[^\n]+\}/);
  const compare=vm.runInNewContext('('+match[0]+')');
- assert.equal(compare('1.19.93.1','1.19.93'),1);assert.equal(compare('1.19.94','1.19.93.1'),1);
- assert.match(read('version.js'),/'1\.19\.98'/);
+ assert.equal(compare('1.19.93.1','1.19.93'),1);assert.equal(compare('1.19.94','1.19.93.1'),1);assert.equal(compare('1.19.98.1','1.19.98'),1);assert.equal(compare('1.19.99','1.19.98.1'),1);
+ assert.match(read('version.js'),/'1\.19\.98\.1'/);
 });

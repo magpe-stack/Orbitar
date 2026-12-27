@@ -344,7 +344,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   if(card)node('p','Criada em '+formatDay(card.createdAt),htext,'rs-note');
   if(card){const status=node('span',null,heading,'rs-editor-status');node('span',null,status,card.archivedAt===null?'rs-card-dot':'rs-card-dot rs-archived-dot').setAttribute('aria-hidden','true');node('span',Model.activeReflection(card)?.status==='running'?'Sessão em andamento':Model.activeReflection(card)?.status==='paused'?'Sessão pausada':card.archivedAt===null?'Ativa':'Arquivada',status);}
   const back=node('div',null,heading,'rs-editor-back');if(card&&card.archivedAt===null)actions(back,guide,'Sessão','reflectionSession',()=>sessionDialog(card,guide));if(card&&typeof openTool==='function')actions(back,guide,'Ferramentas','toolIntegration',()=>toolDialog(card,guide));actions(back,guide,'Voltar','back',()=>navigate('library'));
-  guide.attach(heading,'crença','Crença limitante');
+  // A orientação de crença limitante permanece apenas na aba Crença.
   const tabs=node('div',null,editorPane,'rs-tabs rs-private-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Etapas disponíveis da ficha');
   function chooseTab(next){if(next===activeTab||!discard())return;activeTab=next;if(next==='experience')experienceSelected=card?.experiences.at(-1)?.id??null;if(next==='review')reviewSelected=card?.reviews.at(-1)?.id??null;editorAnchor=0;notice='';drawRecords();}
   const beliefTab=actions(tabs,guide,'Crença','crença',()=>chooseTab('belief'));

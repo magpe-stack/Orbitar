@@ -873,3 +873,31 @@ body:has(#workspace>.gravity-immersive) #orbit-tray-restore{display:none!importa
 .myday-private-controls small{display:block}
 .myday-private-login input{width:12rem;max-width:100%;flex:0 1 12rem}
 @media print{.report-print-sheet .myday-private-controls{border:0;padding:0}.report-print-sheet .myday-private-controls small{font-size:10pt}}
+
+
+/* v1.19.98.1 — régua de botões textuais das ações.
+   Uma altura mínima comum, que acompanha o tamanho de letra escolhido;
+   rótulos com mais de uma linha podem crescer sem cortar conteúdo.
+   Ícones de ajuda, controles de janelas, cartões e bolinhas orbitais
+   mantêm suas próprias geometrias. */
+:root{--orbitar-action-button-height:max(38px,2.25rem)}
+#workspace[data-action-view="true"] button:not(:where(.gravity-marker,.orbit-entry-toggle,.action-card-toggle,.rs-card-open,.rs-help-toggle,.rs-help-close,.orbit-window-heading button)),
+#dialog:has(.task-editor,.habit-editor,.compact-editor:not(.period-form),.actual-editor,.launch-history) button:not(:where(.rs-help-toggle,.rs-help-close)),
+dialog.universal-tags button,dialog.tag-inline-editor button,
+dialog.rs-records button:not(:where(.rs-help-toggle,.rs-help-close,.rs-card-open)){
+ min-height:var(--orbitar-action-button-height);
+ padding-block:.3rem;
+ line-height:1.25;
+ box-sizing:border-box;
+}
+#workspace[data-action-view="true"]>button{
+ display:inline-flex;align-items:center;justify-content:center;
+ vertical-align:middle;margin:4px 6px 4px 0;
+}
+#workspace[data-action-view="true"]>.card-batch-controls{
+ vertical-align:middle;margin:4px 0;gap:6px;align-items:center;
+}
+#workspace[data-action-view="true"] .card-batch-controls>button{margin:0}
+#workspace[data-action-view="true"] :is(.rs-control-pair,.rs-editor-back,.rs-workspace-lock,.rs-tabs,.focus-buttons,.task-manage,.review-manage,.event-execution,.launch-execution){
+ align-items:center;
+}

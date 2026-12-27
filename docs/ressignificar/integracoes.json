@@ -859,5 +859,11 @@
     "dadosReaisLiberados": true,
     "xpLiberado": false,
     "testeBrowserReal": false
+  },
+  "correcaoBotoes": {
+    "versao": "1.19.98.1",
+    "aposMarco": 18,
+    "entrega": "Altura uniforme dos botões de texto das ações; ajuda redundante removida do cabeçalho de Ressignificar",
+    "estado": "concluido"
   }
 }
