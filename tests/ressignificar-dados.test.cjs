@@ -78,7 +78,7 @@ class Node{
 const find=(n,p)=>[...(p(n)?[n]:[]),...n.children.flatMap(c=>find(c,p))];
 function harness(d,options={}){
  let unlocked=false,opens=[],printed=0,reopened=0;
- const bridge={isUnlocked:()=>unlocked,snapshot:()=>structuredClone(d),unlock:async p=>{if(p!=='1234')throw Error();unlocked=true;},lock(){unlocked=false;}};
+ const bridge={isUnlocked:()=>unlocked,snapshot:()=>structuredClone(d),unlock:async p=>{if(p!=='1234')throw Error();unlocked=true;},update:async fn=>{if(!unlocked)throw Error();fn(d);},lock(){unlocked=false;}};
  const ctx=vm.createContext({document:{createElement:t=>new Node(t)},OrbitarRessignificarModel:M,OrbitarRessignificarData:D,Date,innerHeight:900,confirm:()=>true});
  for(const f of ['help','data-ui'])vm.runInContext(read('ressignificar/'+f+'.js'),ctx);
  const panel=new Node('section'),view=ctx.OrbitarRessignificarDataUI.mount(panel,{bridge,clock:()=>now,formatDate:t=>String(t),formatDay:t=>String(t),duration:t=>String(t),openCard:id=>opens.push(id),onPrint:()=>printed++,onReopen:()=>reopened++,...options});
@@ -116,4 +116,58 @@ test('app registers the new page and both scripts in the offline core, keeping p
  assert.match(app,/\['Ressignificar','Meu Dia','Ressignificações'\]\.includes\(current\)/);
  for(const f of ['data','data-ui']){assert.ok(html.includes('src="ressignificar/'+f+'.js"'));assert.ok(sw.includes('./ressignificar/'+f+'.js'));}
  for(const p of ['ressignificar/data.js','ressignificar/data-ui.js'])assert.doesNotMatch(read(p),/\b(?:localStorage|sessionStorage|indexedDB|fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*[.(]|state\.records|awardXP/);
+});
+
+test('advanced indicators require private consent and never include text, identities or conviction totals',()=>{
+ const {d,a}=fixture();assert.equal(D.indicators(d,{now,days:7}),null);assert.equal(D.reviewStatistics(d,D.report(d,{now}),a.id),null);
+ M.updatePrivatePreferences(d,{localAnalytics:true});const original=JSON.stringify(d),q=D.indicators(d,{now,days:7});
+ assert.equal(q.activity.completed,5);assert.equal(q.activity.distinctDays,1);assert.equal(q.activity.calendarDays,7);assert.equal(q.activity.dayFraction,1/7);
+ assert.equal(q.activity.observedTimed,2);assert.equal(q.activity.withoutMeasuredTime,0);assert.equal(q.activity.medianMs,35*minute);assert.equal(q.activity.timeMs,50*minute);
+ assert.equal(q.rhythm.reduce((n,x)=>n+x.completed,0),5);assert.equal(q.rhythm.reduce((n,x)=>n+x.reflections,0),2);assert.equal(q.rhythm.reduce((n,x)=>n+x.reviews,0),3);
+ assert.deepEqual(q.coverage,{denominator:2,origins:{answered:1,unknown:1,unanswered:6},evidence:1,interpretation:1,experience:0,observation:1,review:2});
+ assert.deepEqual(q.comparison.metrics.evidences,{current:1,previous:1,difference:0,relative:0});assert.deepEqual(q.comparison.metrics.completed,{current:5,previous:0,difference:5,relative:null});
+ assert.deepEqual(q.comparison.metrics.planned,{current:0,previous:1,difference:-1,relative:-1});assert.equal(q.comparison.metrics.timeMs.current,50*minute);
+ assert.doesNotMatch(JSON.stringify(q),/Título|Frase|Etiqueta|conviction|cardId|xpToken/);assert.equal(JSON.stringify(d),original);assert.equal(D.indicators(d,{now}).comparison,null);
+ const only=D.indicators(d,{now,days:7,status:'active'});assert.equal(only.coverage.denominator,1);assert.equal(only.activity.completed,3);assert.equal(only.activity.medianMs,40*minute);
+ const empty=M.empty();M.updatePrivatePreferences(empty,{localAnalytics:true});const e=D.indicators(empty,{now});assert.equal(e.range,null);assert.equal(e.activity.dayFraction,null);assert.equal(e.activity.medianMs,null);assert.equal(e.coverage.denominator,0);
+});
+test('individual paired statistics distinguish zero, absent and signs; never mix different beliefs',()=>{
+ const {d,a,b}=fixture();M.updatePrivatePreferences(d,{localAnalytics:true});let v=D.reviewStatistics(d,D.report(d,{now}),a.id);
+ assert.deepEqual(v,{total:2,paired:1,missing:1,lower:1,equal:0,higher:0,median:null});
+ M.saveReview(d,a.id,null,{description:'Fictícia',before:0,after:0},now-8*minute);
+ M.saveReview(d,a.id,null,{description:'Fictícia',before:30,after:40},now-7*minute);
+ v=D.reviewStatistics(d,D.report(d,{now}),a.id);assert.deepEqual(v,{total:4,paired:3,missing:1,lower:1,equal:1,higher:1,median:0});
+ assert.equal(D.reviewStatistics(d,D.report(d,{now}),b.id).paired,1);assert.equal(D.reviewStatistics(d,D.report(d,{now}),'missing'),null);
+});
+test('previous period keeps the same civil local clock and rhythm buckets partition all completions across a DST transition',()=>{
+ const tz=process.env.TZ;try{process.env.TZ='America/New_York';
+ const reference=+new Date(2026,2,10,18,30),d=M.empty(),c=M.createCard(+new Date(2026,1,1,12));c.title='Fictícia';c.phrase='Fictícia';d.cards.push(c);M.updatePrivatePreferences(d,{localAnalytics:true});
+ M.saveReview(d,c.id,null,{description:'Anterior',before:10,after:20},+new Date(2026,2,3,18,30));
+ M.saveReview(d,c.id,null,{description:'Depois do corte anterior',before:0,after:0},+new Date(2026,2,3,18,31));
+ M.saveReview(d,c.id,null,{description:'Início',before:0,after:0},+new Date(2026,2,4,0,0));
+ M.saveReview(d,c.id,null,{description:'DST',before:0,after:0},+new Date(2026,2,8,3,0));
+ M.saveReview(d,c.id,null,{description:'Hoje',before:0,after:0},reference);
+ const q=D.indicators(d,{now:reference,days:7});
+ assert.equal(q.comparison.previous.end,+new Date(2026,2,3,18,30));assert.equal(q.comparison.previous.calendarDays,7);assert.equal(q.activity.calendarDays,7);assert.equal(q.comparison.metrics.completed.previous,1);assert.equal(q.comparison.metrics.completed.current,3);assert.equal(reference-q.comparison.previous.end,167*3600000);
+ assert.equal(q.rhythm.reduce((n,x)=>n+x.completed,0),3);for(let i=1;i<q.rhythm.length;i++)assert.equal(q.rhythm[i-1].end+1,q.rhythm[i].start);
+ }finally{if(tz===undefined)delete process.env.TZ;else process.env.TZ=tz;}
+});
+test('untimed reflections and incomplete/cancelled time are not imputed into individual durations',()=>{
+ const d=M.empty(),c=M.createCard(now-100*minute);c.title='Fictícia';c.phrase='Fictícia';d.cards.push(c);M.updatePrivatePreferences(d,{localAnalytics:true});
+ M.changeReflection(d,c.id,'start',{timed:false,now:now-90*minute});M.changeReflection(d,c.id,'complete',{now:now-89*minute});
+ M.changeReflection(d,c.id,'start',{timed:true,now:now-80*minute});M.changeReflection(d,c.id,'cancel',{now:now-75*minute});
+ M.changeReflection(d,c.id,'start',{timed:true,now:now-70*minute});M.changeReflection(d,c.id,'pause',{now:now-65*minute});
+ const q=D.indicators(d,{now,days:7});assert.equal(q.activity.completed,1);assert.equal(q.activity.observedTimed,0);assert.equal(q.activity.withoutMeasuredTime,1);assert.equal(q.activity.medianMs,null);assert.equal(q.activity.timeMs,5*minute);
+});
+test('UI requires explicit authorization, switches indicator views, prints without private conviction statistics and revokes permission',async()=>{
+ const {d,a}=fixture(),h=harness(d);await h.authenticate('1234');
+ h.get('Indicadores').click();assert.match(h.panel.textContent,/Indicadores privados desativados/);assert.doesNotMatch(h.panel.textContent,/Mediana por reflexão/);
+ await h.get('Autorizar').click();assert.equal(d.preferences.localAnalytics,true);assert.match(h.panel.textContent,/Mediana por reflexão/);
+ h.pick('Período','7');h.pick('Consulta','rhythm');assert.match(h.panel.textContent,/Sessões concluídas por bloco/);
+ h.pick('Consulta','coverage');assert.match(h.panel.textContent,/Origens \(estado atual\)/);h.pick('Consulta','comparison');assert.match(h.panel.textContent,/Atual:.*Anterior:/);
+ h.get('Evolução').click();h.pick('Crença',a.id);h.get('Estatísticas').click();assert.match(h.panel.textContent,/Pares informados/);assert.match(h.panel.textContent,/pelo menos três pares/);
+ h.panel.dataset.printAll='true';h.panel.listeners.reportprint();assert.doesNotMatch(h.panel.textContent,/Pares informados|Mediana|55%|Valor inferior/);
+ delete h.panel.dataset.printAll;h.panel.listeners.reportprint();assert.match(h.panel.textContent,/Pares informados/);
+ h.get('Panorama').click();await h.get('Desativar').click();assert.equal(d.preferences.localAnalytics,false);assert.match(h.panel.textContent,/Indicadores privados desativados/);
+ h.get('Evolução').click();assert.equal(h.get('Estatísticas'),undefined);h.view.dispose();
 });

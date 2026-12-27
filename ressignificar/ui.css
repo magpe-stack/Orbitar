@@ -434,3 +434,23 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 .rs-data-login input.rs-data-pin{width:6.5rem;max-width:100%;text-align:center;letter-spacing:.18em}
 .rs-data-login input:not(.rs-data-pin){width:min(20rem,100%)}
 .rs-data-login{flex-wrap:wrap}
+
+/* Indicadores optativos: modos pequenos, colunas comparáveis e sem gráficos decorativos. */
+.rs-data-subtabs,.rs-data-stat-controls{gap:6px;align-items:center}
+.rs-data-subtabs{padding-bottom:5px;border-bottom:1px solid var(--line)}
+.rs-data-stat-controls .rs-data-select{display:flex;align-items:center;gap:6px;margin:0;flex:0 1 260px;font-size:.86rem}
+.rs-data-stat-controls select{flex:1;min-width:0}
+.rs-data-rhythm{display:grid;gap:6px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.rs-data-rhythm-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem}
+.rs-data-rhythm-legend span{display:inline-flex;gap:5px;align-items:center}
+.rs-data-rhythm-legend span::before{content:"";width:10px;height:10px;border:1px solid var(--accent);border-radius:2px;background:var(--accent)}
+.rs-data-rhythm-legend .rs-data-legend-review::before{background:var(--color-2)}
+.rs-data-rhythm-row{display:grid;grid-template-columns:minmax(105px,1fr) minmax(50px,2fr) minmax(55px,auto);align-items:center;gap:8px;min-width:0;font-size:.83rem}
+.rs-data-rhythm-date{overflow-wrap:anywhere}
+.rs-data-rhythm-track{display:flex;align-items:stretch;height:13px;background:color-mix(in srgb,var(--line) 35%,var(--surface));border-radius:4px;min-width:0;overflow:hidden}
+.rs-data-rhythm-track i{display:block;height:100%;flex:none}
+.rs-data-bar-reflection{background:var(--accent)}
+.rs-data-bar-review{background:var(--color-2)}
+.rs-data-rhythm-total{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-height:720px){.rs-data-rhythm{gap:4px;padding:6px 8px}.rs-data-rhythm-row{gap:5px}.rs-data-subtabs{padding-bottom:3px}.rs-data-stat-controls .rs-data-select{gap:4px}}
+@media print{.report-print-sheet .rs-data-rhythm{break-inside:avoid}.report-print-sheet .rs-data-rhythm-track{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

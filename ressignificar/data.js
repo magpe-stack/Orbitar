@@ -52,5 +52,83 @@
   if(!card)return {card:null,reviews:[],versions:[]};
   return {card,reviews:data.reviews.filter(x=>x.cardId===cardId).reverse(),versions:data.versions.filter(x=>x.cardId===cardId)};
  }
- return Object.freeze({PERIODS,bounds,report,evolution});
+ // Indicadores opcionais: o consentimento vive dentro do próprio cofre.
+ // Todas as janelas usam dias civis locais e o mesmo recorte atual de fichas.
+ const dayNumber=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;};
+ function localStart(n){const d=new Date(n*86400000),local=new Date(0);local.setFullYear(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());local.setHours(0,0,0,0);return +local;}
+ function earlier(t,n){const d=new Date(t);d.setDate(d.getDate()-n);return +d;}
+ function quantile(values,q){
+  if(!values.length)return null;const a=[...values].sort((x,y)=>x-y),position=(a.length-1)*q,lo=Math.floor(position),hi=Math.ceil(position);
+  return a[lo]+(a[hi]-a[lo])*(position-lo);
+ }
+ function indicators(domain,{status='all',tag='',days=0,now=Date.now()}={}){
+  if(domain?.preferences?.localAnalytics!==true)return null;
+  if(!Array.isArray(domain.cards)||!['all','active','archived'].includes(status))throw Error('Consulta privada indisponível.');
+  const range=bounds(days,now);
+  const cards=domain.cards.filter(c=>(status==='all'||(status==='archived')===(c.archivedAt!==null))&&contains(c,tag));
+  const project=P.project({...domain,cards},{now,showTitles:false});
+  const completed=cards.flatMap(c=>c.sessions.filter(s=>s.status==='completed').map(s=>({at:s.completedAt,type:s.type,timed:s.timed,intervals:s.intervals})));
+  const makeWindow=(start,end)=>({start,end,calendarDays:Math.max(0,dayNumber(end)-dayNumber(start)+1)});
+  const first=cards.reduce((n,c)=>Math.min(n,c.createdAt),now);
+  const effective=days?makeWindow(range.start,now):cards.length?makeWindow(Math.max(0,localStart(dayNumber(first))),now):null;
+  const inWindow=(t,w)=>Number.isSafeInteger(t)&&t>=w.start&&t<=w.end;
+  function count(w){
+   const out={reflections:0,reviews:0,completed:0,evidences:0,versions:0,planned:0,observed:0,timeMs:0};
+   if(!w)return out;
+   for(const s of completed)if(inWindow(s.at,w)){out.completed++;out[s.type==='review'?'reviews':'reflections']++;}
+   for(const c of cards){
+    for(const e of c.evidences)if(inWindow(e.recordedAt,w))out.evidences++;
+    for(const v of c.interpretations)if(inWindow(v.recordedAt,w))out.versions++;
+    for(const x of c.experiences){if(inWindow(x.recordedAt,w))out.planned++;if(inWindow(x.observedAt,w))out.observed++;}
+   }
+   const segments=project.intervals.filter(x=>x.start<w.end&&x.end>w.start).map(x=>({...x,start:Math.max(w.start,x.start),end:Math.min(w.end,x.end)}));
+   out.timeMs=T.summarizeDiary([],segments).totalMs;return out;
+  }
+  const nowCounts=count(effective),samples=effective?completed.filter(s=>inWindow(s.at,effective)):[];
+  const reflections=samples.filter(s=>s.type==='reflection');
+  // Individual integral durations of completed reflections, independent of period clipping.
+  // Untimed and zero-recorded-interval sessions are not imputed as zero.
+  const lengths=reflections.filter(s=>s.timed&&s.intervals.length>0).map(s=>s.intervals.reduce((n,x)=>n+x.end-x.start,0));
+  const activeDays=new Set(samples.map(s=>dayNumber(s.at))).size;
+  const activity={completed:nowCounts.completed,reflections:nowCounts.reflections,reviews:nowCounts.reviews,distinctDays:activeDays,calendarDays:effective?.calendarDays??0,
+   dayFraction:effective?.calendarDays?activeDays/effective.calendarDays:null,observedTimed:lengths.length,withoutMeasuredTime:reflections.length-lengths.length,
+   medianMs:quantile(lengths,.5),q1Ms:quantile(lengths,.25),q3Ms:quantile(lengths,.75),timeMs:nowCounts.timeMs};
+  const rhythm=[];
+  if(effective){
+   const firstDay=dayNumber(effective.start),lastDay=dayNumber(effective.end),step=Math.max(1,Math.ceil((lastDay-firstDay+1)/6));
+   // At most six disjoint civil buckets, even for very old data; no per-day expansion.
+   for(let x=firstDay;x<=lastDay;x+=step){
+    const stop=Math.min(lastDay,x+step-1),start=Math.max(effective.start,localStart(x)),end=Math.min(effective.end,localStart(stop+1)-1);
+    const n=samples.filter(s=>dayNumber(s.at)>=x&&dayNumber(s.at)<=stop);
+    rhythm.push({start,end,reflections:n.filter(s=>s.type==='reflection').length,reviews:n.filter(s=>s.type==='review').length,completed:n.length});
+   }
+  }
+  const coverage={denominator:cards.length,origins:{answered:0,unknown:0,unanswered:0},evidence:0,interpretation:0,experience:0,observation:0,review:0};
+  for(const c of cards){
+   for(const q of Object.values(c.origin))coverage.origins[q.state]++;
+   if(effective){
+    if(c.evidences.some(e=>inWindow(e.recordedAt,effective)))coverage.evidence++;
+    if(c.interpretations.some(e=>inWindow(e.recordedAt,effective)))coverage.interpretation++;
+    if(c.experiences.some(e=>inWindow(e.recordedAt,effective)))coverage.experience++;
+    if(c.experiences.some(e=>inWindow(e.observedAt,effective)))coverage.observation++;
+    if(c.sessions.some(e=>e.type==='review'&&e.status==='completed'&&inWindow(e.completedAt,effective)))coverage.review++;
+   }
+  }
+  // A calendar-matched previous interval stops at the same local time of day.
+  // No invented denominator for "all dates" or previous value of zero.
+  let comparison=null;
+  if(days&&effective&&earlier(effective.start,days)>=0){
+   const previous=makeWindow(earlier(effective.start,days),earlier(now,days)),past=count(previous);
+   comparison={current:effective,previous,metrics:Object.fromEntries(Object.keys(nowCounts).map(k=>[k,{current:nowCounts[k],previous:past[k],difference:nowCounts[k]-past[k],relative:past[k]===0?null:(nowCounts[k]-past[k])/past[k]}]))};
+  }
+  return {range:effective,activity,rhythm,coverage,comparison};
+ }
+ function reviewStatistics(domain,data,cardId){
+  if(domain?.preferences?.localAnalytics!==true)return null;
+  const series=evolution(data,cardId);if(!series.card)return null;
+  const paired=series.reviews.filter(x=>x.before!==null&&x.after!==null).map(x=>x.after-x.before);
+  return {total:series.reviews.length,paired:paired.length,missing:series.reviews.length-paired.length,lower:paired.filter(x=>x<0).length,equal:paired.filter(x=>x===0).length,higher:paired.filter(x=>x>0).length,
+   median:paired.length>=3?quantile(paired,.5):null};
+ }
+ return Object.freeze({PERIODS,bounds,report,evolution,indicators,reviewStatistics});
 });

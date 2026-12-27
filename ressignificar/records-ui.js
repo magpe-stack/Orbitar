@@ -467,7 +467,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const leadRow=node('label','Antecedência',form,'rs-tool-field'),lead=node('select',null,leadRow);lead.id='rs-pref-reminderLead';
   for(const n of Model.LEADS){const o=node('option',n===0?'No horário marcado':n+' min antes',lead);o.value=String(n);}lead.value=String(prefs.reminderLead??0);lead.disabled=!reminders.checked;
   reminders.addEventListener('change',()=>{lead.disabled=!reminders.checked;});
-  node('p','Preferências de Dados · títulos em consultas protegidas; análises avançadas em etapa futura',form,'rs-note');
+  node('p','Preferências de Dados · títulos e indicadores nas consultas protegidas',form,'rs-note');
   const titles=checkbox('Mostrar títulos em consultas protegidas','showPrivateTitles',prefs.showPrivateTitles,'privateDataPreferences'),analytics=checkbox('Autorizar análises locais privadas','localAnalytics',prefs.localAnalytics,'privateDataPreferences');
   const msg=message(form),bar=node('div',null,form,'rs-footer');
   function dismiss(){if(busy)return;guide.close();if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute?.('open');dialog.remove?.();drawRecords();}

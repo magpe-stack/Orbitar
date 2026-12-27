@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 19/25 · v1.19.99.1 | Estado: Ressignificações protegidas**
+**Marco funcional 20/25 · v1.20.0 | Estado: indicadores privados opcionais**
 
 ## Implementação entregue
 
@@ -88,3 +88,5 @@ A projeção detalhada de Meu Dia é calculada a partir do cofre desbloqueado e 
 O marco 19 acrescenta Dados > Ressignificações com autenticação e projeção descartável em memória. Não persiste os filtros ou resultados, nem expõe o conteúdo textual das crenças. Títulos são opt-in; a impressão usa nomes genéricos e omite convicções, etiquetas e datas particulares dos fatos e próximas revisões. Datas operacionais e contagens ainda podem revelar uma rotina. A consulta não produz XP nem indicadores clínicos.
 
 A correção v1.19.99.1 separa a autenticação geral da privada: o envelope recebido é estruturalmente validado, armazenado sem decifrar e sem importar projeções. O PIN particular não é solicitado na importação. AES-GCM verifica integridade e senha somente no primeiro desbloqueio privado. Não há garantia de integridade interna no instante da importação; preserve o backup original e uma cópia anterior. O método privado store.restore autenticado permanece disponível e inalterado, mas não é usado para abrir o arquivo geral.
+
+O marco 20 ativa as análises avançadas somente com autorização local dentro do cofre. Os cálculos são projeções temporárias da consulta autenticada, sem armazenamento extra ou telemetria. A preferência pode ser revogada no Panorama ou nas configurações privadas. As estatísticas de convicção são individuais, não impressas e não utilizadas em rankings, XP ou IA. A impressão das demais estatísticas inclui contagens e datas que podem revelar rotina. Não há inferências clínicas.

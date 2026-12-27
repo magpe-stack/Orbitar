@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.99",
-  "estado": "ressignificacoes-protegidas",
+  "versaoMarco": "1.20.0",
+  "estado": "indicadores-privados",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -123,7 +123,7 @@
       "etapa": 20,
       "versao": "1.20.0",
       "entrega": "Estatística e indicadores",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 21,
@@ -891,5 +891,25 @@
     "aposMarco": 19,
     "estado": "concluido",
     "entrega": "Autenticação geral independente; restauração cifrada com validação estrutural e desbloqueio privado posterior; descarte do índice recebido; janelas compactas padronizadas."
+  },
+  "implementacaoMarco20": {
+    "modulos": [
+      "ressignificar/data.js",
+      "ressignificar/data-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "Indicadores optativos e locais no Panorama, com autorização criptografada e revogação sem apagar fichas",
+      "Atividade, duração individual mediana e quartis; tempo consolidado pela união de intervalos",
+      "Ritmo por blocos civis; proporções por ficha e origens com estados explícitos",
+      "Comparação com período anterior até a mesma hora local, sem divisão por zero",
+      "Estatísticas de pares da mesma crença, somente na consulta autenticada; impressão sem valores de convicção"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
   }
 }
