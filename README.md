@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.20.4**
+**Magpe Stack · Base funcional v1.20.4.2**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -41,7 +41,7 @@ A impressão da aba selecionada inclui todas as linhas do recorte, usando nomes 
 
 ### Indicadores privados (opcionais)
 
-Em **Dados > Ressignificações > Panorama > Indicadores**, autorize as análises locais privadas ou use a mesma opção nas Configurações de Ressignificar. É possível desativar a qualquer momento, sem apagar fichas, histórico ou registros de Meu Dia. Os cálculos são feitos em memória após o desbloqueio e não são enviados à análise geral ou ao Orbit.
+Autorize as análises locais privadas nas Configurações da ação Ressignificar. Consulte os resultados em **Dados > Ressignificações > Panorama > Indicadores**. É possível desativar a qualquer momento, sem apagar fichas, histórico ou registros de Meu Dia. Os cálculos são feitos em memória após o desbloqueio e não são enviados à análise geral ou ao Orbit.
 
 - **Atividade:** dias distintos com sessão concluída, proporção de dias observados, tempo registrado pela união de intervalos e mediana da duração individual integral das reflexões temporizadas encerradas no recorte. Sessões sem duração medida não são tratadas como zero. Com quatro ou mais durações, mostra os quartis centrais calculados por interpolação linear entre observações ordenadas.
 - **Ritmo:** gráfico de reflexões e revisões concluídas em até seis blocos civis contíguos; contagens são separadas e uma revisão não é duplicada. O último bloco pode ser parcial.
@@ -53,13 +53,13 @@ A impressão mantém somente a consulta selecionada, sem títulos e sem estatís
 
 ### Ressignificar nas demais páginas de Dados
 
-Em **Panorama, Evolução, Reflexões, Ritmos, Descobertas, Correlações, Relatórios, Gerenciamento e Privacidade**, alterne entre **Geral** e **Ressignificar**. A aba Geral mantém os dados comuns. A aba Ressignificar exige o PIN ou senha exclusivos do cofre e, para indicadores, a autorização de análises locais privadas. Gerenciamento e Privacidade permitem inventariar registros e controlar as permissões após autenticação, mesmo com a análise desativada. Nenhum conteúdo privado é materializado na aba Geral; ao retornar a ela ou sair da página, o cofre é bloqueado e a consulta descartada.
+Em **Panorama, Ritmos, Descobertas, Correlações e Relatórios**, alterne entre **Geral** e **Ressignificar**. A aba Geral mantém os dados comuns. A aba Ressignificar exige o PIN ou senha exclusivos do cofre e, para indicadores, a autorização de análises locais privadas. A autorização e sua revogação são feitas nas Configurações da ação Ressignificar, não nas páginas de consulta. Nenhum conteúdo privado é materializado na aba Geral; ao retornar a ela ou sair da página, o cofre é bloqueado e a consulta descartada.
 
-Panorama e Relatórios combinam tempos com autorização também da análise geral. As etiquetas e a situação privadas filtram a parte de Ressignificar; as demais ações entram sem filtros privados, no mesmo período. São mostrados tempo das outras ações, tempo privado exclusivo, sobreposição e total consolidado. Um intervalo compartilhado só conta uma vez. Evolução compara períodos de registros, Reflexões lista tipos e horários sem copiar textos para o rascunho comum, Ritmos distribui conclusões por dia da semana ou faixa horária e Descobertas apresenta contagens descritivas.
+Panorama e Relatórios combinam tempos com autorização também da análise geral. As etiquetas e a situação privadas filtram a parte de Ressignificar; as demais ações entram sem filtros privados, no mesmo período. São mostrados tempo das outras ações, tempo privado exclusivo, sobreposição e total consolidado. Um intervalo compartilhado só conta uma vez. Meu Dia e Ressignificações exibem o histórico protegido; Ritmos distribui conclusões por dia da semana ou faixa horária e Descobertas apresenta contagens descritivas.
 
 Em Correlações, com ambas as autorizações, consulte a associação entre duração registrada em Ressignificar e Focar por Pearson e Spearman. O recorte usa dias civis completos (hoje excluído), com medidas positivas de ambas as atividades, mínimo de cinco pares e variabilidade. Empates recebem postos médios; dias sem medidas não viram zeros. Sobreposição e seleção de dias podem influenciar os resultados. Não há correlação com valores de convicção nem inferência causal ou clínica.
 
-Gerenciamento apresenta o inventário privado sem misturá-lo à exclusão de eventos gerais. Para editar ou excluir fichas, entre na área Ressignificar. Na aba privada de Privacidade é possível ativar/desativar análises e exibição de títulos nas consultas específicas que a admitem; as consultas cruzadas permanecem genéricas mesmo se títulos estiverem autorizados. A impressão pela aba privada inclui somente indicadores e ocorrências genéricos, sem frase, título, etiqueta ou valores de convicção; datas e contagens ainda podem revelar a rotina. Tarefas, Hábitos, Ferramentas e Dimensões não recebem classificações automáticas de crenças. Nenhuma dessas consultas transmite dados à IA ou gera XP.
+Para editar ou excluir fichas, entre na área Ressignificar. Em suas Configurações é possível ativar/desativar análises e exibição de títulos nas consultas específicas que a admitem; as consultas cruzadas permanecem genéricas mesmo se títulos estiverem autorizados. A impressão pela aba privada inclui somente indicadores e ocorrências genéricos, sem frase, título, etiqueta ou valores de convicção; datas e contagens ainda podem revelar a rotina. Tarefas, Hábitos e Ferramentas não recebem classificações automáticas de crenças. Nenhuma dessas consultas transmite dados à IA ou gera XP.
 
 ### Ressignificar e Gamificação
 
@@ -632,7 +632,7 @@ Use a evolução diária para investigar mudanças na rotina. Um dia sem registr
 
 ## 21. Dados — análises, autoconhecimento e relatórios
 
-O menu Dados oferece perspectivas complementares sobre os registros. A análise pessoal é voluntária: em Dados → Privacidade, você pode ativá-la e escolher a coleta de eventos de ações e aberturas de ferramentas. A ativação não reconstrói eventos antigos inexistentes. Quando disponíveis, as abas Registros e Tempo permitem alternar entre contagens e durações; muitos painéis oferecem períodos de 7, 30 ou 90 dias.
+O menu Dados oferece somente consultas, números, indicadores, descobertas e relatórios derivados dos registros. Os filtros não criam registros. A análise pessoal é voluntária: em Configurações > Análise, você pode ativá-la e escolher a coleta de eventos de ações e aberturas de ferramentas. A ativação não reconstrói eventos antigos inexistentes. Quando disponíveis, as abas Registros e Tempo permitem alternar entre contagens e durações; muitos painéis oferecem períodos de 7, 30 ou 90 dias.
 
 ### Acompanhar atividades e regularidade
 
@@ -652,21 +652,21 @@ O menu Dados oferece perspectivas complementares sobre os registros. A análise 
 
 **Correlações:** examine associações entre variáveis registradas no mesmo dia. O cálculo temporal de Pearson exige pelo menos cinco dias pareados e variação nas medidas. Uma associação entre foco e hábitos não demonstra que um provoca o outro. Dias sem registro não são automaticamente zeros, e a seleção de dias registrados pode influenciar os resultados.
 
-### Refletir e acompanhar objetivos
+### Cadastros manuais fora de Dados
 
-**Dimensões:** utilize a Roda da Vida para avaliar voluntariamente áreas como Saúde, Relacionamentos, Trabalho e Aprendizado. Escolha notas de zero a dez ou deixe Sem avaliação. Adicione dimensões pertinentes à sua realidade. Não existe uma nota ideal obrigatória; o gráfico é um ponto de partida para reflexão.
+**Ferramentas > Metas > Dimensões:** utilize a Roda da Vida para avaliar voluntariamente áreas como Saúde, Relacionamentos, Trabalho e Aprendizado. Escolha notas de zero a dez ou deixe Sem avaliação. Adicione dimensões pertinentes à sua realidade. Não existe uma nota ideal obrigatória; o gráfico é um ponto de partida para reflexão.
 
-**Evolução:** acompanhe metas pessoais e seus percentuais de progresso. Registre avaliações históricas das dimensões para comparar mudanças ao longo do tempo. O percentual informado é uma avaliação do próprio usuário, não uma medição automática de sucesso.
+**Ferramentas > Metas:** acompanhe metas pessoais e seus percentuais de progresso. Registre avaliações históricas das dimensões para comparar mudanças ao longo do tempo. O percentual informado é uma avaliação do próprio usuário, não uma medição automática de sucesso.
 
-**Reflexões:** registre observações voluntárias sobre sua experiência. Use o espaço para identificar aprendizados e pensar em ajustes possíveis. Relacione essas reflexões às informações de Meu Dia sem confundir observações pessoais com diagnósticos.
+**Ferramentas > Reflexões:** registre observações voluntárias sobre sua experiência em uma janela compacta, nas abas Nova e Histórico. As anotações e rascunhos anteriores continuam disponíveis; não pertencem ao cofre de Ressignificar. A página Reflexões foi retirada do menu Dados. Consulte Meu Dia e Ressignificações para o histórico protegido; relatórios gerais continuam contabilizando as reflexões comuns sem divulgar seu texto.
 
 ### Relatórios, gerenciamento e privacidade
 
 Em **Relatórios**, selecione o período e navegue pelas seções com os controles Anterior e Próximo ou pelo seletor de seção. Exportar gera um relatório textual local. Nas páginas com Imprimir, confira a prévia antes de imprimir ou salvar em PDF. Os arquivos podem conter informações pessoais e não devem ser compartilhados indiscriminadamente.
 
-Em **Gerenciamento**, consulte o inventário analítico e exclua grupos específicos apenas quando necessário. Verificar valida a estrutura do JSON geral, mas não garante a exatidão dos registros nem cria uma cópia. Use Salvar para exportar um backup antes de excluir dados.
+Em **Configurações > Gerenciamento**, consulte o inventário analítico e exclua grupos específicos apenas quando necessário. Verificar valida a estrutura do JSON geral, mas não garante a exatidão dos registros nem cria uma cópia. Use Salvar para exportar um backup antes de excluir dados.
 
-Em **Privacidade**, desativar a análise interrompe sua utilização e coleta conforme as preferências, sem apagar automaticamente o histórico. Apagar é uma operação distinta, que exige confirmação e preserva as ações originais. Arquivos já exportados não são removidos. A análise local não envia dados analíticos por si só a serviços externos; o uso opcional do Orbit possui controles próprios de contexto.
+Em **Configurações > Análise**, desativar a análise interrompe sua utilização e coleta conforme as preferências, sem apagar automaticamente o histórico. Apagar é uma operação distinta, que exige confirmação e preserva as ações originais. Arquivos já exportados não são removidos. A análise local não envia dados analíticos por si só a serviços externos; o uso opcional do Orbit possui controles próprios de contexto.
 
 [Voltar ao sumário](#sumário)
 
@@ -864,7 +864,7 @@ Para recuperar uma cópia, selecione **Iniciar > Abrir**, escolha o JSON e leia 
 
 ### 25.2. Proteção e manutenção
 
-Em **Configurações > Privacidade**, ative a confirmação de exportação e oculte nomes nos lembretes se compartilhar a tela. Em **Dados > Privacidade**, examine os controles de análise pessoal. Em **Senha**, utilize os campos de senha atual, nova senha e confirmação para alterar a proteção do cofre. Essa proteção não torna todo o armazenamento local criptografado. Evite compartilhar backups ou chaves API.
+Em **Configurações > Privacidade**, ative a confirmação de exportação e oculte nomes nos lembretes se compartilhar a tela. Em **Configurações > Análise**, examine os controles de análise pessoal. Em **Senha**, utilize os campos de senha atual, nova senha e confirmação para alterar a proteção do cofre. Essa proteção não torna todo o armazenamento local criptografado. Evite compartilhar backups ou chaves API.
 
 Em **Sistema > Instalar**, solicite a instalação do Orbitar como aplicativo. Se o navegador não disponibilizar a solicitação nativa, siga as instruções exibidas para instalar pelo menu do navegador. A instalação não substitui o backup.
 
@@ -899,7 +899,7 @@ Ao fim da semana, ela consulta Meu Dia e Ritmos com a etiqueta correspondente. S
 
 ### 26.3. Revisar, ajustar e preservar
 
-Reserve um momento semanal para comparar períodos equivalentes, verificar tarefas pendentes e examinar hábitos. Diferencie ausência de registro de ausência de atividade. Use Dimensões para refletir sobre áreas da vida que merecem atenção. Se desejar, peça ao Orbit sugestões, respeitando as permissões de contexto e revisando suas respostas. A gamificação pode celebrar a continuidade, mas não deve incentivar registros artificiais nem substituir descanso.
+Reserve um momento semanal para comparar períodos equivalentes, verificar tarefas pendentes e examinar hábitos. Diferencie ausência de registro de ausência de atividade. Use Ferramentas > Metas > Dimensões para refletir sobre áreas da vida que merecem atenção. Se desejar, peça ao Orbit sugestões, respeitando as permissões de contexto e revisando suas respostas. A gamificação pode celebrar a continuidade, mas não deve incentivar registros artificiais nem substituir descanso.
 
 Ao encerrar a revisão, escolha uma mudança pequena e observável para a próxima semana. Salve uma cópia dos dados pelo botão Salvar na barra principal e mantenha backups separados. O propósito do Orbitar é favorecer autonomia: medir o que importa, aprender com a experiência e ajustar o percurso sem confundir produtividade com valor pessoal.
 

@@ -8,7 +8,6 @@ const select=(parent,label,options,value,fn)=>{const l=node('label',label,parent
 const percent=n=>n==null?'—':new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:1}).format(n);
 const signed=(n,fmt=String)=>n===0?fmt(0):(n>0?'+':'−')+fmt(Math.abs(n));
 const coef=n=>n==null?'—':n.toFixed(2).replace('.',',');
-const management=page=>page==='Gerenciamento'||page==='Privacidade';
 function mount(panel,{page,bridge=null,recordsProvider=()=>[],generalEnabled=()=>false,formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),duration=t=>String(t),weekOrder=()=>[0,1,2,3,4,5,6],openAction=()=>{},openData=()=>{},onPrint=()=>{},clock=()=>Date.now()}={}){
  if(!supports(page))throw Error('Consulta privada indisponível.');
  panel.classList.add('rs-intro','rs-data-page','rs-related-page');
@@ -18,14 +17,6 @@ function mount(panel,{page,bridge=null,recordsProvider=()=>[],generalEnabled=()=
  function lock(){bridge?.lock();clear();busy=false;guide.close();content.replaceChildren();if(!disposed)draw();}
  function dispose(){if(disposed)return;disposed=true;bridge?.lock();clear();guide.destroy();panel.removeEventListener('reportprint',draw);panel.refreshRecords=()=>{};content.replaceChildren();}
  function change(fn){fn();offset=0;draw();}
- async function changePreference(key,value){
-  if(busy||disposed||!bridge?.isUnlocked())return;
-  if(value&&root.confirm&&!root.confirm(key==='localAnalytics'?'Autorizar análises locais de Ressignificar? Nenhum texto será incluído na análise geral ou enviado à IA.':'Mostrar títulos apenas nas consultas privadas que os admitem? A impressão continua genérica.'))return;
-  busy=true;message='Salvando…';draw();
-  try{await bridge.update(d=>{Model.updatePrivatePreferences(d,{[key]:value});});if(!disposed)message='Preferência salva.';}
-  catch{if(!disposed)message='Não foi possível salvar a preferência.';}
-  finally{busy=false;if(!disposed)draw();}
- }
  function login(){
   node('h3','Ressignificar · Consulta privada',content);
   if(!bridge){node('p','Nenhum cofre de Ressignificar neste arquivo.',content);btn(content,'Abrir Ressignificar',openAction);return;}
@@ -46,12 +37,12 @@ function mount(panel,{page,bridge=null,recordsProvider=()=>[],generalEnabled=()=
   const head=node('div',null,content,'rs-related-head actions');node('h3','Ressignificar · '+page,head);
   if(!printing){btn(head,'Bloquear',lock).disabled=busy;guide.attach(head,'relatedScope');}
   const consent=domain.preferences.localAnalytics===true;
-  if(!management(page)&&!consent){
+  if(!consent){
    node('p','Análises privadas desativadas.',content,'rs-data-empty');
-   if(!printing){node('p','Esta consulta exige a autorização local de Ressignificar; o histórico básico permanece disponível.',content,'rs-data-note');const bar=node('div',null,content,'actions');btn(bar,'Autorizar',()=>changePreference('localAnalytics',true)).disabled=busy;btn(bar,'Ressignificações',()=>openData('Ressignificações'));}
+   if(!printing){node('p','Autorize análises locais nas configurações da ação Ressignificar. O histórico básico permanece disponível.',content,'rs-data-note');const bar=node('div',null,content,'actions');btn(bar,'Ressignificar',openAction).disabled=busy;btn(bar,'Ressignificações',()=>openData('Ressignificações'));}
    if(message&&!printing)node('p',message,content,'rs-data-message').setAttribute('role','status');return;
   }
-  if(!management(page)&&!printing){
+  if(!printing){
    const filters=node('div',null,content,'rs-data-filters');
    select(filters,'Situação',[['all','Todas'],['active','Ativas'],['archived','Arquivadas']],status,x=>change(()=>{status=x;}));
    select(filters,'Etiquetas',[['','Todas'],['@untagged','Sem etiquetas'],...Model.listTags(domain).map(t=>[t.id,t.name])],tag,x=>change(()=>{tag=x;}));
@@ -61,7 +52,7 @@ function mount(panel,{page,bridge=null,recordsProvider=()=>[],generalEnabled=()=
   const q=API.query(domain,{page,status,tag,days,now:clock(),generalAuthorized:generalEnabled()===true,recordsProvider});
   if(!q)return;
   const out=node('div',null,content,'rs-data-output');
-  if(printing&&!management(page))node('p','Recorte: '+days+' dias · '+(status==='all'?'todas as fichas':status==='active'?'fichas ativas':'fichas arquivadas')+(tag?' · etiqueta privada selecionada':'')+'. Nenhum título, texto, valor de convicção ou etiqueta privada incluído.',out,'rs-data-note');
+  if(printing)node('p','Recorte: '+days+' dias · '+(status==='all'?'todas as fichas':status==='active'?'fichas ativas':'fichas arquivadas')+(tag?' · etiqueta privada selecionada':'')+'. Nenhum título, texto, valor de convicção ou etiqueta privada incluído.',out,'rs-data-note');
   function metrics(items){const grid=node('div',null,out,'rs-data-metrics');for(const [label,value,detail] of items){const cell=node('div',null,grid,'rs-data-metric');node('span',label,cell);node('strong',value,cell);if(detail)node('small',detail,cell);}}
   function table(headers,rows){
    if(!rows.length){node('p','Nenhum registro neste recorte.',out,'rs-data-empty');return;}
@@ -84,16 +75,8 @@ function mount(panel,{page,bridge=null,recordsProvider=()=>[],generalEnabled=()=
    const c=q.counts;metrics([['Fichas',c.cards,c.active+' ativas · '+c.archived+' arquivadas'],['Sessões concluídas',c.completed,c.reflections+' reflexões · '+c.reviews+' revisões'],['Evidências',c.evidences,'Registros no período'],['Tempo privado',duration(c.timeMs),'União dos intervalos privados']]);
    subtitle('Tempo integrado','relatedJoint');
    if(q.combined){const j=q.combined;metrics([['Demais ações',duration(j.publicMs),'Sem filtros privados'],['Ressignificar exclusivo',duration(j.exclusivePrivateMs),'Fora da sobreposição'],['Sobreposição',duration(j.overlapMs),'Não somada duas vezes'],['Total consolidado',duration(j.combinedMs),'Demais ações + recorte privado']]);}
-   else node('p','Análise geral desativada: apenas os registros privados estão incluídos. Ative a análise em Dados > Privacidade para combinar os tempos.',out,'rs-data-note');
+   else node('p','Análise geral desativada: apenas os registros privados estão incluídos. Ative a análise em Configurações > Análise para combinar os tempos.',out,'rs-data-note');
    if(page==='Relatórios')node('p',c.versions+' reinterpretações · '+c.observations+' observações · '+c.scheduled+' revisões futuras · '+c.overdue+' atrasadas (situação atual).',out,'rs-data-note');
-  }else if(page==='Evolução'){
-   subtitle('Comparação de períodos','relatedEvolution');
-   comparison(q.comparison,['completed','evidences','versions','observed','timeMs']);
-   node('p','Mesmas fichas selecionadas hoje, janelas civis com o mesmo horário de corte; ausência de variação percentual quando o valor anterior é zero.',out,'rs-data-note');
-  }else if(page==='Reflexões'){
-   subtitle('Registros privados recentes','relatedReflections');
-   if(!printing)btn(out,'Abrir Ressignificar',openAction).className='rs-related-open';
-   table(['Horário do registro','Atividade'],q.events.map(x=>[formatDate(x.at),x.kind]));
   }else if(page==='Ritmos'){
    subtitle('Sessões concluídas por horário','relatedRhythm');
    if(!printing)select(out,'Agrupar por',[['weekdays','Dia da semana'],['bands','Faixa horária']],mode,x=>change(()=>{mode=x;}));
@@ -108,21 +91,9 @@ function mount(panel,{page,bridge=null,recordsProvider=()=>[],generalEnabled=()=
   }else if(page==='Correlações'){
    subtitle('Tempo de Ressignificar × tempo de Focar','relatedCorrelation');
    const c=q.correlation;
-   if(!c){node('p','Ative também a análise pessoal em Dados > Privacidade para consultar esta associação.',out,'rs-data-empty');if(!printing)btn(out,'Privacidade',()=>openData('Privacidade'));}
+   if(!c){node('p','Ative também a análise pessoal em Configurações > Análise para consultar esta associação.',out,'rs-data-empty');if(!printing)btn(out,'Análise',()=>openData('Análise'));}
    else{metrics([['Dias pareados',c.paired+' / '+c.days,'Ambas as durações positivas'],['Pearson',coef(c.pearson),'Associação linear'],['Spearman',coef(c.spearman),'Associação por postos'],['Dias com sobreposição',c.overlapDays+' / '+c.paired,'Entre intervalos pareados']]);
     node('p',formatDay(c.start)+' — '+formatDay(c.end)+' · dias completos, excluindo hoje. Mínimo de cinco pares e variação em ambas as medidas. Sobreposição e seleção de dias podem influenciar a associação; não implica causalidade.',out,'rs-data-note');}
-  }else if(page==='Gerenciamento'){
-   subtitle('Inventário protegido','relatedManagement');
-   const c=q.inventory;table(['Tipo','Registros'],[['Crenças ativas',c.cards-c.archived],['Crenças arquivadas',c.archived],['Respostas de origem',c.originsAnswered],['Evidências',c.evidences],['Reinterpretações',c.versions],['Experiências',c.experiences],['Observações',c.observations],['Sessões de reflexão (todos os estados)',c.reflections],['Revisões',c.reviews],['Etiquetas privadas',c.privateTags]]);
-   if(!printing)btn(out,'Gerenciar fichas',openAction).className='rs-related-open';
-  }else if(page==='Privacidade'){
-   subtitle('Preferências privadas','relatedPrivacy');const p=q.privacy;
-   for(const [key,label] of [['localAnalytics','Análises locais privadas'],['showPrivateTitles','Títulos nas consultas privadas']]){
-    const row=node('div',null,out,'rs-related-pref');node('span',label+' · '+(p[key]?'Ativo':'Desativado'),row);
-    if(!printing)btn(row,p[key]?'Desativar':'Ativar',()=>changePreference(key,!p[key])).disabled=busy;
-   }
-   node('p','Estas preferências pertencem ao cofre de Ressignificar. Não alteram a coleta geral, a senha, os registros ou as cópias já exportadas.',out,'rs-data-note');
-   if(!printing)btn(out,'Abrir Ressignificar',openAction).className='rs-related-open';
   }
   if(message&&!printing)node('p',message,out,'rs-data-message').setAttribute('role','status');
  }

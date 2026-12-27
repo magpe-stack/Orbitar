@@ -22,11 +22,11 @@ function fixture(){
  other.archivedAt=dayAgo(1,17);other.updatedAt=other.archivedAt;
  return {d,c,other,tag,publicRows};
 }
-test('only nine related pages and both authorizations for joint time; public records read lazily',()=>{
+test('only five related pages and both authorizations for joint time; public records read lazily',()=>{
  const {d,tag,publicRows}=fixture();let reads=0;const get=()=>{reads++;return publicRows;};
- assert.deepEqual(R.PAGES,['Panorama','Evolução','Reflexões','Ritmos','Descobertas','Correlações','Relatórios','Gerenciamento','Privacidade']);
+ assert.deepEqual(R.PAGES,['Panorama','Ritmos','Descobertas','Correlações','Relatórios']);
  for(const p of R.PAGES.filter(x=>!['Gerenciamento','Privacidade'].includes(x)))assert.equal(R.query(d,{page:p,days:7,now,generalAuthorized:true,recordsProvider:get}),null);
- assert.equal(reads,0);assert.equal(R.query(d,{page:'Gerenciamento'}).inventory.cards,2);assert.equal(R.query(d,{page:'Privacidade'}).privacy.localAnalytics,false);assert.equal(reads,0);
+ assert.equal(reads,0);assert.equal(R.inventory(d).cards,2);assert.equal(R.privacy(d).localAnalytics,false);assert.equal(reads,0);
  M.updatePrivatePreferences(d,{localAnalytics:true});const before=JSON.stringify(d);
  const own=R.query(d,{page:'Panorama',days:7,now,tag,recordsProvider:get});assert.equal(own.counts.cards,1);assert.equal(own.counts.completed,7);assert.equal(own.combined,null);assert.equal(reads,0);
  const merged=R.query(d,{page:'Panorama',days:7,now,tag,generalAuthorized:true,recordsProvider:get});assert.equal(reads,1);
@@ -44,16 +44,14 @@ test('Pearson and Spearman require paired measured days and variation, omit curr
  assert.equal(R.pearson([1,2,3,4],[4,3,2,1]),null);assert.equal(R.pearson([1,1,1,1,1],[1,2,3,4,5]),null);
  const limited=R.query(d,{page:'Correlações',days:7,now,generalAuthorized:true,recordsProvider:()=>publicRows.slice(0,4)}).correlation;assert.equal(limited.paired,4);assert.equal(limited.pearson,null);assert.equal(limited.spearman,null);
 });
-test('rhythm and reflection history count a review once and expose no identifiers or private text',()=>{
+test('rhythm counts a review once and removed reflection route exposes no private text',()=>{
  const {d,tag}=fixture();M.updatePrivatePreferences(d,{localAnalytics:true,showPrivateTitles:true});
- const a=R.query(d,{page:'Ritmos',days:7,now,tag}),h=R.query(d,{page:'Reflexões',days:7,now,tag});
+ const a=R.query(d,{page:'Ritmos',days:7,now,tag});assert.throws(()=>R.query(d,{page:'Reflexões',days:7,now,tag}));
  assert.equal(a.rhythm.total,7);assert.equal(a.rhythm.bands.reduce((n,x)=>n+x,0),7);assert.equal(a.rhythm.weekdays.reduce((n,x)=>n+x,0),7);
- assert.equal(h.events.filter(x=>x.kind==='Revisão registrada').length,1);assert.equal(h.events.filter(x=>x.kind==='Reflexão concluída').length,6);
- assert.equal(h.events.length,9);assert.ok(h.events.every(x=>Object.keys(x).sort().join(',')==='at,kind'));
- const manage=R.query(d,{page:'Gerenciamento'}).inventory;assert.equal(manage.reflections,6);assert.equal(manage.reviews,1);assert.equal(manage.privateTags,1);
- assert.doesNotMatch(JSON.stringify([a,h,manage]),/Título íntimo|Crença particular|Etiqueta secreta|Evidência secreta|Experiência confidencial|Revisão particular/);
+ const manage=R.inventory(d);assert.equal(manage.reflections,6);assert.equal(manage.reviews,1);assert.equal(manage.privateTags,1);
+ assert.doesNotMatch(JSON.stringify([a,manage]),/Título íntimo|Crença particular|Etiqueta secreta|Evidência secreta|Experiência confidencial|Revisão particular/);
  const discovery=R.query(d,{page:'Descobertas',days:7,now,tag});assert.equal(discovery.coverage.denominator,1);assert.equal(discovery.coverage.evidence,1);
- assert.equal(R.query(d,{page:'Evolução',days:7,now,tag}).comparison.metrics.completed.current,7);
+ assert.equal(R.query(d,{page:'Panorama',days:7,now,tag}).comparison.metrics.completed.current,7);
 });
 class Node{
  constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.listeners={};this.hidden=false;this.disabled=false;this._text='';this.style={};this.dataset={};this.value='';this.classes=new Set();this.classList={add:(...x)=>x.forEach(k=>this.classes.add(k)),remove:k=>this.classes.delete(k),toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k)};}
@@ -64,26 +62,29 @@ class Node{
 }
 const find=(n,p)=>[...(p(n)?[n]:[]),...n.children.flatMap(c=>find(c,p))];
 function harness(d,page,opts={}){
- let unlocked=false,prints=0,reads=0;
+ let unlocked=false,prints=0,reads=0,opens=0;
  const bridge={isUnlocked:()=>unlocked,snapshot:()=>{if(!unlocked)throw Error();return structuredClone(d);},unlock:async key=>{if(key!=='0042')throw Error();unlocked=true;},update:async fn=>{if(!unlocked)throw Error();fn(d);},lock:()=>{unlocked=false;}};
  const ctx=vm.createContext({document:{createElement:t=>new Node(t)},OrbitarRessignificarRelated:R,OrbitarRessignificarModel:M,Date,innerHeight:900,confirm:()=>true});
  for(const f of ['help','related-data-ui'])vm.runInContext(read('ressignificar/'+f+'.js'),ctx);
- const panel=new Node('section'),view=ctx.OrbitarRessignificarRelatedUI.mount(panel,{page,bridge,clock:()=>now,recordsProvider:()=>{reads++;return opts.records||[]},generalEnabled:()=>!!opts.general,formatDate:String,formatDay:String,duration:String,onPrint:()=>prints++});
+ const panel=new Node('section'),view=ctx.OrbitarRessignificarRelatedUI.mount(panel,{page,bridge,clock:()=>now,recordsProvider:()=>{reads++;return opts.records||[]},generalEnabled:()=>!!opts.general,formatDate:String,formatDay:String,duration:String,onPrint:()=>prints++,openAction:()=>opens++});
  const button=label=>find(panel,n=>n.tagName==='button'&&n._text===label)[0];
  async function unlock(key){const pass=find(panel,n=>n.type==='password')[0];pass.value=key;await find(panel,n=>n.tagName==='form')[0].listeners.submit({preventDefault(){}});}
- return {panel,view,button,unlock,get unlocked(){return unlocked},get prints(){return prints},get reads(){return reads}};
+ return {panel,view,button,unlock,get unlocked(){return unlocked},get prints(){return prints},get reads(){return reads},get opens(){return opens}};
 }
 test('private tab authenticates, obtains consent, never exposes titles, and prints only generic content',async()=>{
  const {d,publicRows}=fixture(),h=harness(d,'Panorama',{general:true,records:publicRows});assert.doesNotMatch(h.panel.textContent,/Etiqueta secreta|Tempo privado/);
  await h.unlock('wrong');assert.equal(h.unlocked,false);assert.match(h.panel.textContent,/Não foi possível/);
  await h.unlock('0042');assert.match(h.panel.textContent,/Análises privadas desativadas/);assert.equal(h.reads,0);
- await h.button('Autorizar').click();assert.equal(d.preferences.localAnalytics,true);assert.match(h.panel.textContent,/Total consolidado/);assert.match(h.panel.textContent,/Etiqueta secreta/);
+ assert.equal(h.button('Autorizar'),undefined);h.button('Ressignificar').click();assert.equal(h.opens,1);assert.equal(d.preferences.localAnalytics,false);M.updatePrivatePreferences(d,{localAnalytics:true});h.view.refresh();assert.equal(d.preferences.localAnalytics,true);assert.match(h.panel.textContent,/Total consolidado/);assert.match(h.panel.textContent,/Etiqueta secreta/);
  h.view.print();assert.equal(h.prints,1);h.panel.dataset.printAll='true';h.panel.listeners.reportprint();assert.doesNotMatch(h.panel.textContent,/Etiqueta secreta|Título íntimo|Crença particular/);assert.match(h.panel.textContent,/Total consolidado/);
  delete h.panel.dataset.printAll;h.panel.listeners.reportprint();h.view.dispose();assert.equal(h.unlocked,false);assert.doesNotMatch(h.panel.textContent,/Etiqueta secreta|Total consolidado/);
 });
-test('inventory and privacy work without analytics; private revocation does not delete records',async()=>{
- const {d}=fixture(),m=harness(d,'Gerenciamento');await m.unlock('0042');assert.match(m.panel.textContent,/Inventário protegido/);assert.equal(m.reads,0);m.view.dispose();
- const p=harness(d,'Privacidade');await p.unlock('0042');assert.match(p.panel.textContent,/Análises locais privadas · Desativado/);await p.button('Ativar').click();assert.equal(d.preferences.localAnalytics,true);await p.button('Desativar').click();assert.equal(d.preferences.localAnalytics,false);assert.equal(d.cards.length,2);assert.equal(p.reads,0);p.view.dispose();
+test('former mutation routes are unavailable in Dados, private consent is controlled in Ressignificar',()=>{
+ const {d}=fixture();
+ for(const page of ['Gerenciamento','Privacidade','Evolução','Dimensões']){assert.throws(()=>R.query(d,{page}));assert.throws(()=>harness(d,page));}
+ assert.equal(R.inventory(d).cards,2);assert.equal(R.privacy(d).localAnalytics,false);
+ M.updatePrivatePreferences(d,{localAnalytics:true});assert.equal(R.privacy(d).localAnalytics,true);
+ M.updatePrivatePreferences(d,{localAnalytics:false});assert.equal(R.inventory(d).cards,2);
 });
 test('app integrates independent view lifecycle and offline scripts, leaving unsupported pages on general path',()=>{
  const app=read('app.js'),html=read('index.html'),sw=read('service-worker.js');

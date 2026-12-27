@@ -990,5 +990,17 @@
     "dadosReaisLiberados": true,
     "xpLiberado": true,
     "testeBrowserReal": false
+  },
+  "correcaoReflexoes": {
+    "versao": "1.20.4.1",
+    "aposMarco": 24,
+    "estado": "concluido",
+    "entrega": "Reflexões comuns em Ferramentas; remoção de Dados, preservação de registros e consultas em Ressignificações e Meu Dia"
+  },
+  "correcaoDadosConsultivos": {
+    "versao": "1.20.4.2",
+    "aposMarco": 24,
+    "estado": "concluido",
+    "entrega": "Dados restrito a dez páginas de consulta; editores existentes em Ferramentas > Metas e controles em Configurações > Análise/Gerenciamento; autorizações privadas na ação Ressignificar"
   }
 }

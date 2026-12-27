@@ -904,6 +904,26 @@ dialog.orbitar-password-window .orbitar-password-body input.orbitar-secret-pin{w
 @media(max-height:550px){dialog.orbitar-password-window .orbitar-password-body{padding:9px 12px;gap:6px}.orbitar-password-head{padding:7px 12px}.orbitar-password-body label{gap:2px}}
 @media(max-height:400px){dialog.orbitar-password-window,dialog.orbitar-password-window.rs-context-guide{overflow:auto}}
 
+/* Reflexões: ferramenta compacta, com histórico separado do editor. */
+#reflections-window{width:560px;max-width:calc(100vw - 32px)}
+#reflections-window .reflection-tool{gap:6px;padding:16px}
+#reflections-window .reflection-tool p{margin:0;overflow-wrap:anywhere}
+#reflections-window .reflection-tabs{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+#reflections-window .reflection-tool label{margin:0}
+#reflections-window select,#reflections-window textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#reflections-window textarea{resize:none;height:clamp(80px,23vh,180px);min-height:0}
+#reflections-window .reflection-note{font-size:.86rem}
+#reflections-window .reflection-question{max-height:3.5em;overflow:auto}
+#reflections-window .reflection-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+
+/* Editores manuais e gerenciamento fora do menu Dados. */
+#metas-window,#analytics-settings-window,#analytics-management-window{width:680px;max-width:calc(100vw - 32px)}
+.metas-tool,.analytics-settings-body,.analytics-management-body{gap:8px;padding:16px}
+.metas-content{display:grid;gap:7px;min-width:0}
+.metas-content :is(h3,h4,p),.analytics-settings-body :is(h3,h4,p),.analytics-management-body :is(h3,h4,p){margin:0;overflow-wrap:anywhere}
+.metas-content .data-period{flex-wrap:wrap}
+.metas-content .data-period>span,.metas-content .data-period>label{flex:1;min-width:120px}
+.analytics-management-body>div:not(.reflection-pagination){padding:5px 0;border-bottom:1px solid var(--line)}
 /* v1.19.98.1 — régua de botões textuais das ações.
    Uma altura mínima comum, que acompanha o tamanho de letra escolhido;
    rótulos com mais de uma linha podem crescer sem cortar conteúdo.
@@ -930,4 +950,5 @@ dialog.rs-records button:not(:where(.rs-help-toggle,.rs-help-close,.rs-card-open
 #workspace[data-action-view="true"] :is(.rs-control-pair,.rs-editor-back,.rs-workspace-lock,.rs-tabs,.focus-buttons,.task-manage,.review-manage,.event-execution,.launch-execution){
  align-items:center;
 }
+
 

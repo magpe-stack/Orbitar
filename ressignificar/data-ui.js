@@ -17,14 +17,6 @@ function mount(panel,{bridge=null,formatDate=t=>new Date(t).toLocaleString('pt-B
  function resize(){if(disposed||resizePending)return;resizePending=true;const run=()=>{resizePending=false;if(!disposed&&!busy&&bridge?.isUnlocked())draw();};if(root.requestAnimationFrame)root.requestAnimationFrame(run);else run();}
  root.addEventListener?.('resize',resize);
  function change(fn){fn();page=0;draw();}
- async function authorize(value){
-  if(busy||disposed||!bridge?.isUnlocked())return;
-  if(value&&root.confirm&&!root.confirm('Autorizar indicadores privados calculados apenas neste dispositivo? Nenhum resultado ou texto será enviado à IA ou a eventos analíticos gerais.'))return;
-  busy=true;message='Salvando preferência…';draw();
-  try{await bridge.update(d=>{Model.updatePrivatePreferences(d,{localAnalytics:value});});if(!disposed)message='';}
-  catch{if(!disposed)message='Não foi possível salvar a preferência de análise.';}
-  finally{busy=false;if(!disposed)draw();}
- }
  const date=t=>t==null?'—':formatDate(t);
  const day=t=>t==null?'—':formatDay(t);
  const score=n=>n==null?'Não informado':n+'%';
@@ -105,7 +97,7 @@ function mount(panel,{bridge=null,formatDate=t=>new Date(t).toLocaleString('pt-B
    if(overviewMode==='indicators'){
     if(!allowed){
      node('p','Indicadores privados desativados.',output,'rs-data-empty');
-     if(!printing){node('p','Autorize para consultar estatísticas locais da área privada, sem incluir os dados na análise geral.',output,'rs-data-note');const bar=node('div',null,output,'actions');button(bar,'Autorizar',()=>authorize(true)).disabled=busy;if(message)node('p',message,output,'rs-data-message').setAttribute('role','status');}
+     if(!printing){node('p','Autorize as análises locais nas configurações da ação Ressignificar, sem incluir os dados na análise geral.',output,'rs-data-note');const bar=node('div',null,output,'actions');button(bar,'Ressignificar',openAction).disabled=busy;if(message)node('p',message,output,'rs-data-message').setAttribute('role','status');}
      return;
     }
     const stats=API.indicators(domain,{status,tag,days,now:data.range.end});
@@ -113,7 +105,7 @@ function mount(panel,{bridge=null,formatDate=t=>new Date(t).toLocaleString('pt-B
     if(!printing){
      const control=node('div',null,output,'rs-data-stat-controls actions');
      select(control,'Consulta',[['activity','Atividade'],['rhythm','Ritmo'],['coverage','Percurso'],['comparison','Comparação']],statsMode,x=>change(()=>{statsMode=x;}));
-     guide.attach(control,{activity:'dataStatsActivity',rhythm:'dataStatsRhythm',coverage:'dataStatsCoverage',comparison:'dataStatsComparison'}[statsMode]);button(control,'Desativar',()=>authorize(false)).disabled=busy;
+     guide.attach(control,{activity:'dataStatsActivity',rhythm:'dataStatsRhythm',coverage:'dataStatsCoverage',comparison:'dataStatsComparison'}[statsMode]);
      if(message)node('p',message,output,'rs-data-message').setAttribute('role','status');
     }else node('h4',{activity:'Indicadores · Atividade',rhythm:'Indicadores · Ritmo',coverage:'Indicadores · Percurso',comparison:'Indicadores · Comparação'}[statsMode],output);
     if(statsMode==='activity'){

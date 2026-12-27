@@ -162,12 +162,12 @@ test('untimed reflections and incomplete/cancelled time are not imputed into ind
 test('UI requires explicit authorization, switches indicator views, prints without private conviction statistics and revokes permission',async()=>{
  const {d,a}=fixture(),h=harness(d);await h.authenticate('1234');
  h.get('Indicadores').click();assert.match(h.panel.textContent,/Indicadores privados desativados/);assert.doesNotMatch(h.panel.textContent,/Mediana por reflexão/);
- await h.get('Autorizar').click();assert.equal(d.preferences.localAnalytics,true);assert.match(h.panel.textContent,/Mediana por reflexão/);
+ assert.equal(h.get('Autorizar'),undefined);assert.ok(h.get('Ressignificar'));assert.equal(d.preferences.localAnalytics,false);M.updatePrivatePreferences(d,{localAnalytics:true});h.view.refresh();assert.equal(d.preferences.localAnalytics,true);assert.match(h.panel.textContent,/Mediana por reflexão/);
  h.pick('Período','7');h.pick('Consulta','rhythm');assert.match(h.panel.textContent,/Sessões concluídas por bloco/);
  h.pick('Consulta','coverage');assert.match(h.panel.textContent,/Origens \(estado atual\)/);h.pick('Consulta','comparison');assert.match(h.panel.textContent,/Atual:.*Anterior:/);
  h.get('Evolução').click();h.pick('Crença',a.id);h.get('Estatísticas').click();assert.match(h.panel.textContent,/Pares informados/);assert.match(h.panel.textContent,/pelo menos três pares/);
  h.panel.dataset.printAll='true';h.panel.listeners.reportprint();assert.doesNotMatch(h.panel.textContent,/Pares informados|Mediana|55%|Valor inferior/);
  delete h.panel.dataset.printAll;h.panel.listeners.reportprint();assert.match(h.panel.textContent,/Pares informados/);
- h.get('Panorama').click();await h.get('Desativar').click();assert.equal(d.preferences.localAnalytics,false);assert.match(h.panel.textContent,/Indicadores privados desativados/);
+ h.get('Panorama').click();assert.equal(h.get('Desativar'),undefined);M.updatePrivatePreferences(d,{localAnalytics:false});h.view.refresh();assert.equal(d.preferences.localAnalytics,false);assert.match(h.panel.textContent,/Indicadores privados desativados/);
  h.get('Evolução').click();assert.equal(h.get('Estatísticas'),undefined);h.view.dispose();
 });

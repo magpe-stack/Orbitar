@@ -1,7 +1,7 @@
 /* Consultas cruzadas optativas. Resultados anônimos, transitórios, sem escrita ou XP. */
 (function(root,factory){'use strict';const node=typeof module==='object'&&module.exports;const api=factory(node?require('./data.js'):root.OrbitarRessignificarData,node?require('./projections.js'):root.OrbitarRessignificarProjections,node?require('../temporal.js'):root.OrbitarTemporal);if(node)module.exports=api;else root.OrbitarRessignificarRelated=api;})(globalThis,function(D,P,T){
  'use strict';
- const PAGES=Object.freeze(['Panorama','Evolução','Reflexões','Ritmos','Descobertas','Correlações','Relatórios','Gerenciamento','Privacidade']);
+ const PAGES=Object.freeze(['Panorama','Ritmos','Descobertas','Correlações','Relatórios']);
  const periods=Object.freeze([7,30,90,365]);
  const clip=(rows,start,end)=>rows.filter(x=>x.start<end&&x.end>start).map(x=>({...x,start:Math.max(start,x.start),end:Math.min(end,x.end)}));
  const totalPublic=rows=>T.summarize(rows).totalMs;
@@ -32,8 +32,6 @@
  function query(domain,{page='Panorama',status='all',tag='',days=30,now=Date.now(),generalAuthorized=false,recordsProvider=()=>[]}={}){
   if(!PAGES.includes(page))throw Error('Consulta inválida.');
   if(!domain||!Array.isArray(domain.cards))throw Error('Cofre indisponível.');
-  if(page==='Gerenciamento')return {inventory:inventory(domain)};
-  if(page==='Privacidade')return {privacy:privacy(domain)};
   if(domain.preferences.localAnalytics!==true)return null;
   if(!periods.includes(days)||!['all','active','archived'].includes(status))throw Error('Recorte inválido.');
   const selected=domain.cards.filter(c=>(status==='all'||(status==='archived')===(c.archivedAt!==null))&&(!tag||(tag==='@untagged'?c.tagIds.length===0:c.tagIds.includes(tag))));
@@ -52,18 +50,6 @@
     const publicMs=totalPublic(pub),privateMs=totalPrivate(priv),joint=T.summarizeDiary(pub,priv);
     out.combined={publicMs,privateMs,combinedMs:joint.totalMs,exclusivePrivateMs:joint.byAction.Ressignificar||0,overlapMs:publicMs+privateMs-joint.totalMs};
    }
-  }else if(page==='Evolução'){
-   out.comparison=stats.comparison;out.rhythm=stats.rhythm;
-  }else if(page==='Reflexões'){
-   const events=[];
-   const add=(at,kind)=>{if(on(at))events.push({at,kind});};
-   for(const c of selected){
-    for(const s of c.sessions)if(s.status==='completed')add(s.completedAt,s.type==='review'?'Revisão registrada':'Reflexão concluída');
-    for(const v of c.interpretations)add(v.recordedAt,'Reinterpretação registrada');
-    for(const e of c.evidences)add(e.recordedAt,'Evidência registrada');
-    for(const x of c.experiences){add(x.recordedAt,'Experiência planejada');add(x.observedAt,'Observação registrada');}
-   }
-   out.events=events.sort((a,b)=>b.at-a.at||a.kind.localeCompare(b.kind,'pt-BR'));
   }else if(page==='Ritmos'){
    const weekdays=Array(7).fill(0),bands=Array(4).fill(0);
    for(const c of selected)for(const s of c.sessions)if(s.status==='completed'&&on(s.completedAt)){const d=new Date(s.completedAt);weekdays[d.getDay()]++;bands[Math.floor(d.getHours()/6)]++;}
