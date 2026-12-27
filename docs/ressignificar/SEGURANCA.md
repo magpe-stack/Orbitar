@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 20/25 · v1.20.0 | Estado: indicadores privados opcionais**
+**Marco funcional 21/25 · v1.20.1 | Estado: consultas cruzadas protegidas**
 
 ## Implementação entregue
 
@@ -90,3 +90,5 @@ O marco 19 acrescenta Dados > Ressignificações com autenticação e projeção
 A correção v1.19.99.1 separa a autenticação geral da privada: o envelope recebido é estruturalmente validado, armazenado sem decifrar e sem importar projeções. O PIN particular não é solicitado na importação. AES-GCM verifica integridade e senha somente no primeiro desbloqueio privado. Não há garantia de integridade interna no instante da importação; preserve o backup original e uma cópia anterior. O método privado store.restore autenticado permanece disponível e inalterado, mas não é usado para abrir o arquivo geral.
 
 O marco 20 ativa as análises avançadas somente com autorização local dentro do cofre. Os cálculos são projeções temporárias da consulta autenticada, sem armazenamento extra ou telemetria. A preferência pode ser revogada no Panorama ou nas configurações privadas. As estatísticas de convicção são individuais, não impressas e não utilizadas em rankings, XP ou IA. A impressão das demais estatísticas inclui contagens e datas que podem revelar rotina. Não há inferências clínicas.
+
+No marco 21, as nove abas privadas nas páginas de Dados consultam apenas um snapshot desbloqueado; indicadores exigem localAnalytics, e combinar intervalos de ações comuns ou correlacionar durações também exige análise geral ativada. Nenhum conteúdo, identificador, título ou convicção é retornado nas projeções cruzadas, mesmo se showPrivateTitles estiver ativado. As etiquetas privadas aparecem apenas no seletor autenticado e são omitidas da impressão. Ao voltar a Geral, o cofre é bloqueado e sua interface removida. A exclusão da análise geral não exclui o cofre. Consultas e impressão não persistem dados, não concedem XP e não se comunicam com Orbit.

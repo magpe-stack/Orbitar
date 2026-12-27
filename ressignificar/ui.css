@@ -454,3 +454,20 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 .rs-data-rhythm-total{font-variant-numeric:tabular-nums;text-align:right}
 @media(max-height:720px){.rs-data-rhythm{gap:4px;padding:6px 8px}.rs-data-rhythm-row{gap:5px}.rs-data-subtabs{padding-bottom:3px}.rs-data-stat-controls .rs-data-select{gap:4px}}
 @media print{.report-print-sheet .rs-data-rhythm{break-inside:avoid}.report-print-sheet .rs-data-rhythm-track{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Dados: alternância explícita, consulta isolada e sem dados privados na vista Geral. */
+.rs-related-nav{align-items:center;gap:6px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.rs-related-nav button{min-height:var(--orbitar-action-button-height,38px);margin:0;padding:5px 12px}
+.rs-related-nav button.active{background:var(--accent);color:var(--surface)}
+.rs-related-page.rs-data-page{margin-top:0;padding:3px 0}
+.rs-related-page[hidden]{display:none!important}
+.rs-related-head{align-items:center;gap:6px}
+.rs-related-head h3{font-size:1.1rem;flex:1;min-width:0;margin:0}
+.rs-related-head .rs-help-toggle{flex:none}
+.rs-related-pref{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;min-width:0}
+.rs-related-open{justify-self:start}
+.rs-related-page .rs-data-output>.rs-data-select{justify-self:start;display:flex;align-items:center;gap:7px}
+.rs-related-page .rs-data-output>.rs-data-select select{width:auto}
+@media(max-height:720px){.rs-related-nav{padding-bottom:5px;margin-bottom:5px}.rs-related-page .rs-data-content{gap:5px}.rs-related-pref{padding:5px 8px}}
+@media print{.report-print-sheet .rs-related-page{padding:0;margin:0}.report-print-sheet .rs-related-head{margin-bottom:5px}}
+@media print{.rs-related-page .rs-data-filters,.rs-related-page .rs-guide-host,.rs-related-page .rs-related-head button{display:none!important}}

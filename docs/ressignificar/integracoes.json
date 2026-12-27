@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.20.0",
-  "estado": "indicadores-privados",
+  "versaoMarco": "1.20.1",
+  "estado": "integracao-dados-protegida",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -129,7 +129,7 @@
       "etapa": 21,
       "versao": "1.20.1",
       "entrega": "Demais Dados",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 22,
@@ -906,6 +906,26 @@
       "Ritmo por blocos civis; proporções por ficha e origens com estados explícitos",
       "Comparação com período anterior até a mesma hora local, sem divisão por zero",
       "Estatísticas de pares da mesma crença, somente na consulta autenticada; impressão sem valores de convicção"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco21": {
+    "modulos": [
+      "app.js",
+      "ressignificar/related-data.js",
+      "ressignificar/related-data-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "nove páginas de Dados com aba privada independente e descarte ao retornar a Geral",
+      "tempo consolidado de Panorama e Relatórios com consentimento duplo e união de intervalos",
+      "histórico genérico, ritmos, evolução e descobertas de registros",
+      "Pearson e Spearman por postos médios em empates, dias completos pareados, mínimo de cinco e variação",
+      "inventário protegido e permissões privadas sem modificar a coleta geral; impressão genérica"
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,

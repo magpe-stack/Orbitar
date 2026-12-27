@@ -1260,8 +1260,30 @@ function renderDataPage(page,w){
   const view=ui.mount(panel,{bridge,formatDate:regionalStamp,formatDay:regionalDate,duration,openCard:id=>openPrivateOrbital(id),openAction:()=>render('Ressignificar'),onPrint:()=>printDataReport(page,panel),onReopen:()=>render(page)});
   ressignificarDiaryClose=()=>view.dispose();return;
  }
- if(!['Gerenciamento','Privacidade'].includes(page)){const bar=el('div',undefined,w);bar.className='report-print-toolbar';w.insertBefore(bar,panel);btn('Imprimir',bar,()=>printDataReport(page,panel));}
+ const relatedUI=globalThis.OrbitarRessignificarRelatedUI;
+ let relatedView=null,printTarget=panel;
+ if(!['Gerenciamento','Privacidade'].includes(page)){const bar=el('div',undefined,w);bar.className='report-print-toolbar';w.insertBefore(bar,panel);btn('Imprimir',bar,()=>{if(relatedView)relatedView.print();else printDataReport(page,printTarget);});}
  if(page==='Meu Dia'){renderMyDay(panel);return;}
+ if(relatedUI?.supports(page)){
+  const nav=el('div',undefined,panel);nav.className='actions rs-related-nav';nav.setAttribute('role','group');nav.setAttribute('aria-label','Consultas de '+page);
+  const general=el('div',undefined,panel),privateHost=el('div',undefined,panel);privateHost.hidden=true;printTarget=general;
+  const generalButton=btn('Geral',nav,()=>show('general')),privateButton=btn('Ressignificar',nav,()=>show('private'));
+  function mark(privateMode){for(const [b,active] of [[generalButton,!privateMode],[privateButton,privateMode]]){b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));}}
+  function closeRelated(){if(relatedView){relatedView.dispose();relatedView=null;}privateHost.replaceChildren();privateHost.hidden=true;general.hidden=false;printTarget=general;mark(false);if(ressignificarDiaryClose===closeRelated)ressignificarDiaryClose=null;}
+  function show(which){
+   if(which==='general'){if(!relatedView)return;closeRelated();general.refreshRecords?.();return;}
+   if(relatedView)return;general.hidden=true;privateHost.hidden=false;mark(true);printTarget=privateHost;
+   const bridge=state.ressignificarVault?getRessignificarBridge():null;
+   relatedView=relatedUI.mount(privateHost,{page,bridge,recordsProvider:()=>state.records,generalEnabled:()=>state.analytics?.enabled===true,formatDate:regionalStamp,formatDay:regionalDate,duration,weekOrder:regionalWeek,openAction:()=>render('Ressignificar'),openData:target=>render(target),onPrint:()=>printDataReport(page,privateHost)});
+   ressignificarDiaryClose=closeRelated;
+  }
+  mark(false);renderGeneralDataPage(page,general);
+  panel.refreshRecords=()=>{if(relatedView)relatedView.refresh();else general.refreshRecords?.();};
+  return;
+ }
+ return renderGeneralDataPage(page,panel);
+}
+function renderGeneralDataPage(page,panel){
  const enabled=state.analytics?.enabled===true;
  if(enabled&&page!=='Privacidade'){
  const tabs=el('div',undefined,panel);tabs.className='actions';const original=el('div',undefined,panel),temporal=el('div',undefined,panel);temporal.hidden=true;temporal.classList.add('report-temporal');
@@ -1283,7 +1305,7 @@ function renderDataContent(page,panel,enabled){
    const row=el('div',undefined,panel),l=el('label',undefined,row),input=el('input',undefined,l);input.type='checkbox';input.checked=state.analytics?.collection?.[key]!==false;l.append(document.createTextNode(' '+label));el('p',description,row);input.onchange=()=>commit({collection:{...state.analytics?.collection,[key]:input.checked}});
   }
   el('p','Desativar a análise ou uma categoria não apaga registros anteriores. Não há reconstrução retroativa dos eventos. Até 2.000 eventos recentes por categoria.',panel);
-  el('p','Metas, avaliações, reflexões e rascunhos voluntários são armazenados localmente. O JSON geral inclui esses conteúdos, históricos e preferências, inclusive o consentimento. Abrir um JSON restaura suas preferências. JSON e relatórios TXT não são criptografados; proteja as cópias. Apagar aqui não remove arquivos já exportados.',panel);
+  el('p','Metas, avaliações, reflexões e rascunhos voluntários são armazenados localmente. O JSON geral inclui esses conteúdos, históricos e preferências, inclusive o consentimento. Abrir um JSON restaura suas preferências. JSON e relatórios TXT não são criptografados; proteja as cópias. Apagar aqui não remove arquivos já exportados. O cofre de Ressignificar tem controles independentes na aba Ressignificar.',panel);
   el('p',String(state.analytics?.events?.length||0)+' eventos de ações armazenados · '+(state.analytics?.toolEvents?.length||0)+' aberturas de ferramentas.',panel);
   btn('Gerenciamento',panel,()=>render('Gerenciamento'));
   btn('Apagar',panel,()=>{if(!confirm('Desativar a análise e apagar todos os dados analíticos, incluindo dimensões personalizadas, metas, reflexões e rascunhos? As ações originais e arquivos exportados serão preservados.'))return;commit({enabled:false,events:[],toolEvents:[],dimensions:[],goals:[],snapshots:[],reflections:[],reflectionDraft:null});});return;
@@ -1561,7 +1583,7 @@ function clearAnalyticsGroup(a,key){
 }
 function renderManagement(panel){
  el('h3','Inventário local',panel);
- el('p','Gerencie os dados analíticos mesmo com a coleta desativada. As ações originais e preferências gerais não são excluídas.',panel);
+ el('p','Gerencie os dados analíticos gerais mesmo com a coleta desativada. As ações originais, o cofre de Ressignificar e preferências gerais não são excluídos.',panel);
  let rows;try{rows=managementInventory(state.analytics);}catch(e){el('p',e.message,panel);return;}
  for(const row of rows){const group=el('div',undefined,panel);el('h4',row.label,group);el('p',`${row.count} de ${row.limit} armazenados.`,group);const b=btn('Excluir',group,()=>{if(!confirm('Excluir '+row.label+'? Esta operação não pode ser desfeita sem um backup.'))return;const old=state.analytics;try{state.analytics=clearAnalyticsGroup(old,row.key);if(!save(true)){state.analytics=old;return;}render('Gerenciamento');}catch(e){state.analytics=old;alert(e.message);}});b.disabled=!row.count;}
  el('p','Excluir dimensões restaura a lista padrão sem notas; avaliações históricas são um grupo separado. A coleta ativa pode gerar novos eventos.',panel);
@@ -2044,7 +2066,7 @@ const watchedUpdateRegistrations=new WeakSet();
 function registerOrbitarWorker(){if(!('serviceWorker' in navigator))return Promise.reject(new Error('Navegador sem suporte ao serviço offline'));if(!updateRegistrationPromise)updateRegistrationPromise=navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>{updateRegistration=reg;if(!watchedUpdateRegistrations.has(reg)){watchedUpdateRegistrations.add(reg);watchUpdate(reg)}return reg}).finally(()=>{updateRegistrationPromise=null});return updateRegistrationPromise}
 async function prepareOrbitarWorker(){const sw=navigator.serviceWorker;if(!sw)throw Error('Serviço offline indisponível');let reg=await sw.getRegistration(location.href);if(!reg||(!reg.active&&!reg.waiting&&!reg.installing))reg=await registerOrbitarWorker();updateRegistration=reg;if(!watchedUpdateRegistrations.has(reg)){watchedUpdateRegistrations.add(reg);watchUpdate(reg)}if(reg.waiting||reg.installing)return reg;try{await reg.update();return reg}catch(e){if(e.name!=='InvalidStateError')throw e;reg=await registerOrbitarWorker();return reg}}
 window.addEventListener('storage',e=>{if((e.key==='orbitar.v1'||e.key===null)&&e.newValue!==storageBaseline){pendingExternalRecords=null;if(!syncExternalRecords(e.newValue)){if(ressignificarMounted)ressignificarMounted.lock({force:true});if(ressignificarDiaryClose)closeRessignificarView();updateNotice('Dados alterados em outra aba. Se houver edição aberta ou conflito, preserve suas alterações antes de recarregar.');}}});
-window.addEventListener('beforeunload',e=>{if(ressignificarMounted?.isDirty()||ressignificarBridge?.isBusy()){e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>closeRessignificarView());window.addEventListener('pageshow',e=>{if(e.persisted&&['Ressignificar','Meu Dia','Ressignificações'].includes(current))render(current);});
+window.addEventListener('beforeunload',e=>{if(ressignificarMounted?.isDirty()||ressignificarBridge?.isBusy()){e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>closeRessignificarView());window.addEventListener('pageshow',e=>{if(e.persisted&&(['Ressignificar','Meu Dia','Ressignificações'].includes(current)||globalThis.OrbitarRessignificarRelatedUI?.supports(current)))render(current);});
 applyInterface();current=validateInterface(state.interface).home;updateSidebar();renderTags();theme();render(current);if(storageInvalid)updateNotice('Dados locais inválidos ou inacessíveis. Gravação bloqueada; abra um backup válido para recuperar.');if('serviceWorker'in navigator){
  const sw=navigator.serviceWorker;
  let hadController=Boolean(sw.controller),reportedController=null;
