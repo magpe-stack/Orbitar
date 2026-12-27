@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const root=path.resolve(__dirname,'..'), read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const plan=JSON.parse(read('docs/ressignificar/integracoes.json')),doc=read('docs/ressignificar/ARQUITETURA.md');
 test('roadmap contains 25 ordered and unique releases, with stages 1–13 including operational links',()=>{
- assert.equal(plan.versaoBase,'1.19.73');assert.equal(plan.versaoMarco,'1.19.93');assert.equal(plan.estado,'vinculos-operacionais-privados');assert.equal(plan.disponivel,true);
+ assert.equal(plan.correcaoPIN.versao,'1.19.93.1');assert.equal(plan.correcaoPIN.aposMarco,13);assert.equal(plan.versaoBase,'1.19.73');assert.equal(plan.versaoMarco,'1.19.93.1');assert.equal(plan.estado,'vinculos-operacionais-privados');assert.equal(plan.disponivel,true);
  assert.deepEqual(plan.marcos.map(x=>x.etapa),Array.from({length:25},(_,i)=>i+1));
  assert.equal(new Set(plan.marcos.map(x=>x.versao)).size,25);
  for(let i=0;i<9;i++)assert.equal(plan.marcos[i].versao,'1.19.'+(74+i));for(let i=9;i<25;i++){const n=88+i-9+(i>=12?2:0);assert.equal(plan.marcos[i].versao,n<100?'1.19.'+n:'1.20.'+(n-100));}
@@ -28,4 +28,11 @@ test('architecture requires My Day timestamps without assumed duration, non-dupl
 test('manual describes private registration and preserves legacy record types',()=>{
  assert.match(read('README.md'),/cadastro privado de crenças/);
  const app=read('app.js');const menu=app.match(/const pages=\[([^\]]+)\]/)[1];assert.doesNotMatch(menu,/Ressignificar/);assert.match(read('index.html'),/src="ressignificar\/ui.js"/);for(const file of ['model','vault','store','bridge','records-ui'])assert.ok(read('index.html').includes('src="ressignificar/'+file+'.js"'));
+});
+
+test('hotfix version sorts after 1.19.93 but before the planned 1.19.94',()=>{
+ const vm=require('node:vm'),app=read('app.js'),match=app.match(/function compareOrbitarVersions\(a,b\)\{[^\n]+\}/);
+ const compare=vm.runInNewContext('('+match[0]+')');
+ assert.equal(compare('1.19.93.1','1.19.93'),1);assert.equal(compare('1.19.94','1.19.93.1'),1);
+ assert.match(read('version.js'),/'1\.19\.93\.1'/);
 });

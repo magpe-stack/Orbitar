@@ -146,9 +146,9 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  function actions(parent,guide,label,key,fn,{primary=false,disabled=false}={}){
   const pair=node('span',null,parent,'rs-control-pair'),b=node('button',label,pair,primary?'primary':'');b.type='button';b.disabled=disabled;b.addEventListener('click',fn);guide.attach(pair,key,label);return b;
  }
- function field(parent,guide,label,key,{type='text',value='',max=4000,required=false,placeholder='',wide=false}={}){
+ function field(parent,guide,label,key,{type='text',value='',max=4000,required=false,placeholder='',wide=false,labelRef=null}={}){
   const box=node('div',null,parent,'rs-edit-field');if(wide)box.classList.add('rs-wide');const head=node('div',null,box,'rs-field-head'),l=node('label',label,head);
-  const id='rs-input-'+key; l.htmlFor=id;guide.attach(head,key,label);
+  const id='rs-input-'+key; l.htmlFor=id;labelRef?.(l);guide.attach(head,key,labelRef?undefined:label);
   const input=node(type==='textarea'?'textarea':'input',null,box);input.id=id;input.name=key;input.autocomplete='off';input.spellcheck=false;
   if(type!=='textarea')input.type=type;
   if(type==='number'){input.min='0';input.max='100';input.step='1';}else input.maxLength=max;
@@ -165,6 +165,53 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   try{await task();if(disposed||generation!==attempt)return;busy=false;restore();done();}
   catch(e){if(disposed||generation!==attempt)return;busy=false;restore();if(view==='records'&&!bridge.isUnlocked()){dirty=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;resetLibrary();notice='O cofre foi bloqueado. Reabra a área privada.';drawLocked();}else msg.textContent=failure+' '+(e?.message||'');}
  }
+ // PIN é o modo simples padrão. Frase-senha continua disponível para compatibilidade
+ // e para quem precisa de maior resistência à tentativa offline sobre os backups.
+ function newCredentials(form,grid,guide){
+  let passLabel,againLabel;
+  const pass=field(grid,guide,'PIN (4 dígitos)','passphrase',{type:'password',max:4,required:true,labelRef:l=>passLabel=l});
+  const again=field(grid,guide,'Repetir PIN','passphraseRepeat',{type:'password',max:4,required:true,labelRef:l=>againLabel=l});
+  pass.autocomplete=again.autocomplete='new-password';
+  const options=node('div',null,form,'rs-credential-options');
+  const label=node('label',null,options,'rs-credential-mode'),mode=node('input',null,label);mode.type='checkbox';mode.id='rs-use-passphrase';mode.checked=false;
+  node('span','Usar senha longa',label);guide.attach(options,'credentialMode');
+  const risk=node('p','',form,'rs-note rs-credential-note');
+  function refresh(){
+   const long=!!mode.checked;
+   passLabel.textContent=long?'Frase-senha (mín. 16 caracteres)':'PIN (4 dígitos)';
+   againLabel.textContent=long?'Repetir frase-senha':'Repetir PIN';
+   for(const input of [pass,again]){
+    input.value='';input.maxLength=long?256:4;input.minLength=long?16:4;input.pattern=long?'.{16,}':'[0-9]{4}';input.inputMode=long?'text':'numeric';input.placeholder=long?'':'••••';
+   }
+   risk.textContent=long?'Sem recuperação da senha. Guarde-a em segurança.':'PIN: apenas 10.000 combinações, sem recuperação. Para proteger dados sensíveis e backups, prefira uma senha longa.';
+  }
+  mode.addEventListener('change',refresh);refresh();
+  return {pass,again,clear(){pass.value=again.value='';},validate(msg){
+   if(!mode.checked&&(!/^[0-9]{4}$/.test(pass.value)||!/^[0-9]{4}$/.test(again.value))){msg.textContent='Digite um PIN de exatamente 4 dígitos.';return false;}
+   if(mode.checked&&(Array.from(pass.value.trim()).length<16||/^\s*\d+\s*$/.test(pass.value))){msg.textContent='Use uma frase-senha de pelo menos 16 caracteres, não apenas dígitos.';return false;}
+   if(pass.value!==again.value){msg.textContent='Os segredos não coincidem.';return false;}return true;
+  }};
+ }
+ function changeCredential(guide){
+  if(busy||disposed)return;
+  if(dirty){onNotice('Salve ou cancele as alterações antes de trocar a senha.');return;}
+  guide.close();
+  const dialog=node('dialog',null,shell,'rs-context-guide rs-credential-dialog');dialog.setAttribute('aria-label','Alterar proteção do cofre');
+  const head=node('div',null,dialog,'rs-help-head');node('strong','Alterar proteção do cofre',head);
+  const close=node('button','×',head,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar alteração de senha');
+  const area=node('div',null,dialog,'rs-credential-body'),form=node('form',null,area,'rs-record-form'),grid=node('div',null,form,'rs-edit-grid');form.autocomplete='off';
+  const old=field(grid,guide,'PIN ou senha atual','currentPassphrase',{type:'password',max:256,required:true,wide:true});old.autocomplete='current-password';
+  const fresh=newCredentials(form,grid,guide);
+  const msg=message(form,'Backups anteriores mantêm a senha usada na exportação.'),bar=node('div',null,form,'rs-footer');
+  function dismiss(){if(busy)return;old.value='';fresh.clear();guide.close();if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute?.('open');drawRecords();}
+  actions(bar,guide,'Salvar','changePassphrase',()=>form.requestSubmit(),{primary:true});actions(bar,guide,'Cancelar','cancel',dismiss);
+  close.addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
+  form.addEventListener('submit',ev=>{ev.preventDefault();if(!form.reportValidity()||!fresh.validate(msg))return;
+   let previous=old.value,next=fresh.pass.value;old.value='';fresh.clear();
+   run(dialog,msg,async()=>{try{await bridge.rotate(previous,next);}finally{previous=next='';}},()=>{guide.close();if(dialog.open&&dialog.close)dialog.close();report('Proteção alterada. Salve um novo backup.');drawRecords();},'Alterando a proteção…','Não foi possível trocar a proteção.');
+  });
+  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');old.focus();
+ }
  function drawLocked(){
   view='locked';clear();const panel=node('div',null,shell,'rs-panel'),heading=node('div',null,panel,'rs-preview-heading');
   node('h3','Cofre privado de crenças limitantes',heading);
@@ -174,13 +221,14 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   if(bridge.isBusy()){message(area,'Uma operação anterior está sendo encerrada. Aguarde alguns instantes e reabra a página.');return;}
   const form=node('form',null,area,'rs-record-form');form.autocomplete='off';
   const grid=node('div',null,form,'rs-edit-grid');
-  const pass=field(grid,guide,'Frase-senha (mín. 16 caracteres)','passphrase',{type:'password',max:256,required:true});pass.autocomplete=existing?'current-password':'new-password';
-  const again=existing?null:field(grid,guide,'Repetir frase-senha','passphraseRepeat',{type:'password',max:256,required:true});if(again){again.autocomplete='new-password';node('p','Sem recuperação da frase-senha.',form,'rs-note');}
+  const fresh=existing?null:newCredentials(form,grid,guide);
+  const pass=existing?field(grid,guide,'PIN ou senha anterior','passphrase',{type:'password',max:256,required:true,wide:true}):fresh.pass;
+  if(existing)pass.autocomplete='current-password';
   const msg=message(form,notice),bar=node('div',null,form,'rs-footer');
   const submit=actions(bar,guide,existing?'Desbloquear':'Criar cofre',existing?'unlock':'createVault',()=>form.requestSubmit(),{primary:true});
   actions(bar,guide,'Percurso','preview',drawPreview);
-  form.addEventListener('submit',ev=>{ev.preventDefault();if(!form.reportValidity())return;if(again&&pass.value!==again.value){msg.textContent='As frases-senha não coincidem.';return;}
-   let secret=pass.value;pass.value='';if(again)again.value='';
+  form.addEventListener('submit',ev=>{ev.preventDefault();if(!form.reportValidity()||(fresh&&!fresh.validate(msg)))return;
+   let secret=pass.value;pass.value='';fresh?.clear();
    run(form,msg,async()=>{try{await (existing?bridge.unlock(secret):bridge.initialize(secret));}finally{secret='';}},()=>{notice=existing?'Cofre desbloqueado.':'Cofre criado e salvo.';selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';mainView='library';libraryMode='cards';drawRecords();},'Preparando cofre…','Não foi possível abrir ou criar o cofre.');
   });void submit;
  }
@@ -252,14 +300,15 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const panel=node('div',null,shell,'rs-panel rs-workspace'),nav=node('nav',null,panel,'rs-workspace-nav'),body=node('div',null,panel,'rs-step-body'),guideHost=node('div',null,panel,'rs-guide-host'),guide=currentGuide=Help.createGuide(panel,guideHost);
   nav.setAttribute('aria-label','Navegação de Ressignificar');
   const navButtons=node('div',null,nav,'rs-tabs rs-workspace-tabs');
-  const newButton=actions(navButtons,guide,'Nova','new',()=>openCard(),{primary:true});
-  if(mainView==='editor'&&!selected)newButton.setAttribute('aria-current','page');
+  const newButton=actions(navButtons,guide,'Nova','new',()=>openCard());
+  const newActive=mainView==='editor'&&!selected;newButton.classList.toggle('active',newActive);
+  if(newActive)newButton.setAttribute('aria-current','page');
   for(const [name,key,target] of [['Biblioteca','library','library'],['Percurso','preview','preview']]){
    const b=actions(navButtons,guide,name,key,()=>navigate(target));
    const active=mainView===target||target==='library'&&mainView==='editor'&&!!selected;
    b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');
   }
-  const lockGroup=node('div',null,nav,'rs-workspace-lock');actions(lockGroup,guide,'Bloquear','lock',()=>lock());
+  const lockGroup=node('div',null,nav,'rs-workspace-lock');actions(lockGroup,guide,'Senha','changePassphrase',()=>changeCredential(guide));actions(lockGroup,guide,'Bloquear','lock',()=>lock());
   panel.classList.add('rs-prototype-workspace');
   if(mainView==='library'){drawLibraryHome(body,guide,data);return;}
   if(mainView==='preview'){root.OrbitarRessignificarUI.render(body,{sharedGuide:guide});return;}

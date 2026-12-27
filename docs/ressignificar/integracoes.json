@@ -1,6 +1,6 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.93",
+  "versaoMarco": "1.19.93.1",
   "estado": "vinculos-operacionais-privados",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
@@ -738,6 +738,20 @@
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "correcaoPIN": {
+    "aposMarco": 13,
+    "versao": "1.19.93.1",
+    "estado": "concluido",
+    "funcionalidades": [
+      "Nova com destaque somente quando selecionada",
+      "PIN próprio de quatro dígitos com senha longa opcional",
+      "autenticação de backups anteriores e troca atômica da proteção",
+      "aviso sobre a baixa entropia do PIN"
+    ],
+    "schemaInterno": 1,
     "xpLiberado": false,
     "testeBrowserReal": false
   }

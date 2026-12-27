@@ -51,8 +51,8 @@ test('vault encrypts private fields, authenticates header and ciphertext, rotate
  for(const x of [{...e,version:2},{...e,iterations:1},{...e,format:'orbitar-backup'},{...e,data:'////='},{...e,unknown:'x'},{...e,salt:Buffer.alloc(15).toString('base64')}])assert.throws(()=>V.validateEnvelope(x));
  V.close(created.token);V.close(opened.token);await assert.rejects(V.seal(d,opened.token,now),/bloqueado/);
 });
-test('vault passphrase is separate and numeric PIN or short whitespace-filled string is not accepted',async()=>{
- for(const p of ['12345678','1234567890123456','              abc','abc'])await assert.rejects(V.create(M.empty(),p,now),/frase-senha/);
+test('vault accepts exactly four digits or strong legacy passphrase, rejects other numeric and short strings',async()=>{
+ for(const p of ['123','12345','12345678','1234567890123456','              abc','abc',' 0123','0123 ','１２３４','0.12'])await assert.rejects(V.create(M.empty(),p,now),/frase-senha/);
 });
 test('store persists only an authenticated envelope, serializes writes, keeps data after failed commit and checks for stale reads',async()=>{
  const a=memory(),s=S.create(a,{clock:()=>N});assert.equal(s.isUnlocked(),false);assert.throws(()=>s.snapshot(),/bloqueado/);await s.initialize(pass);
@@ -105,4 +105,20 @@ test('model: reinterpretation accepts the old shape, validates optional notes, c
  invalid.cards[0].interpretations[1].note='x'.repeat(4001);assert.throws(()=>M.validate(invalid,now));
  invalid.cards[0].interpretations[1].note='Nota';invalid.cards[0].interpretations[1].previousId=crypto.randomUUID();assert.throws(()=>M.validate(invalid,now));
  assert.throws(()=>M.appendInterpretation(d,c.id,'Outra','x'.repeat(4001),N));assert.equal(c.interpretations.length,2);
+});
+
+test('four-digit PIN preserves leading zero, authenticates independently and remains encrypted',async()=>{
+ const pin='0042',d=fixture(),created=await V.create(d,pin,now);
+ V.close(created.token);const opened=await V.open(created.envelope,pin,now);assert.deepEqual(opened.domain,d);V.close(opened.token);
+ await assert.rejects(V.open(created.envelope,'0043',now),/inválido/);
+ await assert.rejects(V.open(created.envelope,'42',now),/inválido/);
+ assert.doesNotMatch(JSON.stringify(created.envelope),/Texto confidencial|Reflexão privada|"pin"/);
+});
+test('migration from legacy passphrase to four-digit PIN is atomic and old backups retain original secret',async()=>{
+ const a=memory(),s=S.create(a,{clock:()=>N});await s.initialize(pass);await s.update(d=>{d.cards.push(fixture().cards[0]);});
+ const before=a.value;await assert.rejects(s.rotate(other,'0042'),/inválido/);assert.deepEqual(a.value,before);
+ a.fail(true);await assert.rejects(s.rotate(pass,'0042'),/Não foi possível gravar/);assert.deepEqual(a.value,before);a.fail(false);
+ await s.rotate(pass,'0042');assert.notEqual(a.value.salt,before.salt);assert.equal(s.snapshot().cards[0].title,'Reflexão privada');s.lock();
+ await assert.rejects(s.unlock(pass),/inválido/);await s.unlock('0042');assert.equal(s.snapshot().cards[0].title,'Reflexão privada');
+ const original=await V.open(before,pass,now);V.close(original.token);await assert.rejects(V.open(before,'0042',now),/inválido/);s.lock();
 });

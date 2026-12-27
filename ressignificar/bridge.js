@@ -30,7 +30,7 @@
   const store=Store.create(createAdapter(options));let busy=false,generation=0;
   function run(fn){if(busy)return Promise.reject(Error('Aguarde a operação privada em andamento.'));if(options.canOperate&&!options.canOperate())return Promise.reject(Error('Aguarde a abertura ou o salvamento do arquivo.'));busy=true;const attempt=generation;const invoke=()=>{if(attempt!==generation)throw Error('Operação privada interrompida.');if(options.canOperate&&!options.canOperate())throw Error('Aguarde a abertura ou o salvamento do arquivo.');return fn();};try{return Promise.resolve(options.withExclusive?options.withExclusive(invoke):invoke()).finally(()=>{busy=false;});}catch(e){busy=false;return Promise.reject(e);}}
   return Object.freeze({hasEnvelope:store.hasEnvelope,isUnlocked:store.isUnlocked,snapshot:store.snapshot,
-   initialize:pass=>run(()=>store.initialize(pass)),unlock:pass=>run(()=>store.unlock(pass)),update:fn=>run(()=>store.update(fn)),
+   initialize:pass=>run(()=>store.initialize(pass)),unlock:pass=>run(()=>store.unlock(pass)),update:fn=>run(()=>store.update(fn)),rotate:(oldPass,newPass)=>run(()=>store.rotate(oldPass,newPass)),
    lock:()=>{generation++;store.lock();},isBusy:()=>busy});
  }
  async function authenticateImport(envelope,pass){

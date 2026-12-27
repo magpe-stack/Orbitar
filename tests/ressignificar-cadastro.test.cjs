@@ -58,7 +58,7 @@ test('native editor creates, edits, archives, reactivates and deletes via real e
  const f=fixture(),ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
  const input=key=>find(root,n=>n.id==='rs-input-'+key)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0];
- input('passphrase').value=pass;input('passphraseRepeat').value=pass;button('Criar cofre').click();await settle(handle);
+ const mode=find(root,n=>n.id==='rs-use-passphrase')[0];mode.checked=true;mode.listeners.change();input('passphrase').value=pass;input('passphraseRepeat').value=pass;button('Criar cofre').click();await settle(handle);
  assert.ok(f.bridge.isUnlocked());assert.equal(input('phrase'),undefined);button('Nova').click();assert.ok(input('phrase'));input('title').value='Ficha fictícia';input('phrase').value='Crença confidencial';input('context').value='Contexto fictício';const useConviction=find(root,n=>n.id==='rs-use-conviction')[0];useConviction.checked=true;useConviction.listeners.change();input('conviction').value='0';input('conviction').listeners.input();input('phrase').listeners.input();assert.equal(handle.isDirty(),true);
  button('Salvar').click();await settle(handle);assert.equal(handle.isDirty(),false);assert.equal(f.bridge.snapshot().cards.length,1);assert.equal(f.bridge.snapshot().cards[0].conviction,0);assert.doesNotMatch(f.raw,/Crença confidencial|Ficha fictícia/);
  const unset=find(root,n=>n.id==='rs-use-conviction')[0];unset.checked=false;unset.listeners.change();button('Salvar').click();await settle(handle);assert.equal(f.bridge.snapshot().cards[0].conviction,null);
@@ -488,4 +488,33 @@ test('evidence UI selects an explicit occurrence, blocks navigation with draft, 
  assert.equal(get('rs-input-related-occurrence').value,'habit:mark:2');assert.match(get('rs-input-related-occurrence').textContent,/ocorrência indisponível/);assert.equal(button('Ir para'),undefined);
  button('Salvar').click();await settle(handle);
  saved=f.bridge.snapshot().cards[0].evidences[0];assert.equal(saved.link.occurrenceId,'habit:mark:2');assert.deepEqual(f.state.records,[{name:'Registro anterior'}]);assert.deepEqual(f.bridge.snapshot().cards[0].sessions,[]);handle.dispose();
+});
+
+test('Nova is highlighted exclusively on a new belief and the PIN form defaults to four numeric digits',async()=>{
+ const f=fixture(),ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const get=id=>find(root,n=>n.id===id)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0];
+ let p=get('rs-input-passphrase'),q=get('rs-input-passphraseRepeat');
+ assert.equal(p.maxLength,4);assert.equal(p.minLength,4);assert.equal(p.inputMode,'numeric');assert.equal(p.pattern,'[0-9]{4}');assert.equal(get('rs-use-passphrase').checked,false);
+ p.value='123';q.value='123';button('Criar cofre').click();assert.equal(f.bridge.hasEnvelope(),false);
+ p.value='0042';q.value='0043';button('Criar cofre').click();assert.equal(f.bridge.hasEnvelope(),false);
+ p.value=q.value='0042';button('Criar cofre').click();await settle(handle);
+ const active=label=>button(label).classes.has('active'),check=label=>{for(const n of ['Nova','Biblioteca','Percurso']){assert.equal(active(n),n===label,n);assert.equal(button(n).className==='primary',false,n);assert.equal(button(n).attrs['aria-current'],n===label?'page':undefined,n);}};
+ check('Biblioteca');button('Nova').click();check('Nova');button('Percurso').click();check('Percurso');button('Biblioteca').click();check('Biblioteca');
+ button('Bloquear').click();p=get('rs-input-passphrase');assert.equal(p.maxLength,256);p.value='0042';button('Desbloquear').click();await settle(handle);check('Biblioteca');handle.dispose();
+});
+test('existing cofre can change its password to a PIN through UI, preserving records and supporting both backup secrets',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);const original=f.state.ressignificarVault;
+ const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const get=id=>find(root,n=>n.id===id)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0];
+ button('Senha').click();assert.ok(get('rs-input-currentPassphrase'));assert.equal(get('rs-input-passphrase').maxLength,4);
+ function fill(old,newValue,repeat=newValue){get('rs-input-currentPassphrase').value=old;get('rs-input-passphrase').value=newValue;get('rs-input-passphraseRepeat').value=repeat;}
+ fill(pass,'0042','0043');button('Salvar').click();assert.deepEqual(f.state.ressignificarVault,original);
+ fill(bad,'0042');button('Salvar').click();await settle(handle);assert.deepEqual(f.state.ressignificarVault,original);assert.equal(f.bridge.snapshot().cards.length,1);
+ fill(pass,'0042');button('Salvar').click();await settle(handle);assert.notEqual(f.state.ressignificarVault.salt,original.salt);assert.equal(f.bridge.snapshot().cards[0].phrase,'Crença confidencial fictícia');assert.equal(get('rs-input-currentPassphrase'),undefined);
+ button('Bloquear').click();get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);assert.equal(f.bridge.isUnlocked(),false);
+ get('rs-input-passphrase').value='0042';button('Desbloquear').click();await settle(handle);assert.equal(f.bridge.snapshot().cards.length,1);
+ const validated=await B.authenticateImport(original,pass);assert.deepEqual(validated,original);await assert.rejects(B.authenticateImport(original,'0042'),/inválido/);
+ assert.deepEqual(await B.authenticateImport(f.state.ressignificarVault,'0042'),f.state.ressignificarVault);handle.dispose();
 });
