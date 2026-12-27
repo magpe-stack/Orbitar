@@ -864,3 +864,12 @@ body:has(#workspace>.gravity-immersive) #orbit-tray-restore{display:none!importa
 
 /* Histórico aberto diretamente de uma referência: enfatiza a ocorrência localizada. */
 .launch-history .history-selected{font-weight:650;border-left:3px solid var(--accent);padding-left:8px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));overflow-wrap:anywhere}
+
+/* Meu Dia — consulta temporária do cofre, sem interferir nos filtros gerais. */
+.myday-private-controls{border:1px solid var(--color-3);border-radius:.6rem;padding:.55rem .75rem;margin:.55rem 0;display:grid;gap:.35rem}
+.myday-private-controls>.actions{align-items:center;flex-wrap:wrap;margin:0;gap:.45rem}
+.myday-private-controls .myday-private-state{flex:1 1 12rem;min-width:0}
+.myday-private-controls select{width:auto;max-width:min(100%,20rem);flex:0 1 20rem}
+.myday-private-controls small{display:block}
+.myday-private-login input{width:12rem;max-width:100%;flex:0 1 12rem}
+@media print{.report-print-sheet .myday-private-controls{border:0;padding:0}.report-print-sheet .myday-private-controls small{font-size:10pt}}

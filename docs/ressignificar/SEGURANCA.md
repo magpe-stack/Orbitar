@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 17/25 · v1.19.97 | Estado: etiquetas e configurações privadas**
+**Marco funcional 18/25 · v1.19.98 | Estado: Meu Dia protegido**
 
 ## Implementação entregue
 
@@ -80,3 +80,7 @@ O índice operacional de Ressignificar existe em texto claro no estado e no back
 
 ### Marco 17
 Etiquetas próprias e filtros de pesquisa permanecem no domínio autenticado, não em `state.tags`, projeções públicas ou lembretes; o índice genérico pode incluir apenas a antecedência escolhida. A redefinição privada altera somente preferências dentro do envelope, desativando lembretes e opções de futuras consultas protegidas. Não elimina o conteúdo do cofre nem autoriza a IA. Backups anteriores são aceitos e novos campos opcionais exigem a versão atual para leitura.
+
+
+### Marco 18
+A projeção detalhada de Meu Dia é calculada a partir do cofre desbloqueado e jamais serializada em state.records, analytics, índice orbital, backup ou contexto de IA. A sessão de consulta pertence à página e é invalidada na saída, conflito, substituição do arquivo ou pagehide; a página volta a representar somente os dados comuns. Títulos são opcionais na tela autenticada, e a impressão os oculta juntamente com os nomes das etiquetas. Os horários e tipos de registro impressos ainda podem revelar rotina; é uma exportação voluntária de metadados, não uma exportação protegida pelo PIN. Não se garante apagamento de cópias já impressas ou capturadas. Nenhum XP é registrado por consultar o diário.

@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.97",
-  "estado": "etiquetas-configuracoes",
+  "versaoMarco": "1.19.98",
+  "estado": "meu-dia-protegido",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -111,7 +111,7 @@
       "etapa": 18,
       "versao": "1.19.98",
       "entrega": "Dados: Meu Dia",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 19,
@@ -834,6 +834,26 @@
       "busca e filtros por etiqueta nas bibliotecas de crenças e evidências",
       "configurações privadas e redefinição sem apagar dados; opções de análise local e títulos protegidos preparadas para Dados",
       "lembretes opcionais com antecedência, horário real, chave por horário de revisão e abertura automática somente no momento devido"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco18": {
+    "modulos": [
+      "app.js",
+      "temporal.js",
+      "ressignificar/projections.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "styles.css"
+    ],
+    "funcionalidades": [
+      "histórico cronológico protegido, com autenticação na própria página e horários originais",
+      "marcas sem duração e fatias por sessão/dia; união sem sobreposição e sem interferência no jogo",
+      "filtro de etiquetas privadas; títulos opcionais em tela, impressão genérica",
+      "gráficos e comparação de períodos com os mesmos intervalos, sem persistir histórico detalhado em estado comum"
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,

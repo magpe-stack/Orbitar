@@ -79,7 +79,10 @@
  if(r.page==='Agendar')for(const x of eventHistory(r))for(const [i,[a,b]] of x.intervals.entries())add(r,'event:'+x.occurrence+':'+i,a,b,x.method);
  if(r.page==='Lançar'&&records.find(x=>x.id===r.link)?.kind!=='negative')for(const x of launchHistory(r))for(const [i,[a,b]] of x.intervals.entries())add(r,'launch:'+x.id+':'+i,a,b,x.method);
  }return [...out.values()];}
- function summarize(rows){const edges=new Map(),seen=new Set(),byAction={};for(const raw of rows){const s=validate(raw);if(seen.has(s.id))continue;seen.add(s.id);for(const [t,d] of [[s.start,1],[s.end,-1]]){if(!edges.has(t))edges.set(t,[]);edges.get(t).push([s.action,d]);}}let last=null,totalMs=0,xpUnits=0;const active={};for(const t of [...edges.keys()].sort((a,b)=>a-b)){const winner=Object.keys(rates).find(k=>active[k]>0);if(last!==null&&winner){const span=t-last;totalMs+=span;xpUnits+=span*rates[winner];byAction[winner]=(byAction[winner]||0)+span;}for(const [k,d] of edges.get(t))active[k]=(active[k]||0)+d;last=t;}return {totalMs,xpUnits,byAction};}
+ function validatePrivateInterval(s){if(!s||typeof s.id!=='string'||!s.id.startsWith('private:')||!stamp(s.start)||!stamp(s.end)||s.end<=s.start)throw Error('Intervalo privado inválido.');return s;}
+ function summarize(rows){return summarizeSweep(rows,false);}
+ function summarizeDiary(rows,privateRows=[]){return summarizeSweep([...rows,...privateRows],true);}
+ function summarizeSweep(rows,diary){const edges=new Map(),seen=new Set(),byAction={};for(const raw of rows){const s=diary&&raw?.action==='Ressignificar'?validatePrivateInterval(raw):validate(raw);if(seen.has(s.id))continue;seen.add(s.id);for(const [t,d] of [[s.start,1],[s.end,-1]]){if(!edges.has(t))edges.set(t,[]);edges.get(t).push([s.action,d]);}}let last=null,totalMs=0,xpUnits=0;const active={};for(const t of [...edges.keys()].sort((a,b)=>a-b)){const winner=Object.keys(rates).find(k=>active[k]>0)||(diary&&active.Ressignificar>0?'Ressignificar':null);if(last!==null&&winner){const span=t-last;totalMs+=span;xpUnits+=span*(rates[winner]||0);byAction[winner]=(byAction[winner]||0)+span;}for(const [k,d] of edges.get(t))active[k]=(active[k]||0)+d;last=t;}return {totalMs,xpUnits,byAction};}
  function restStats(records,start,end,now=Date.now()){
  const rows=[];for(const r of records){if(r.page!=='Focar'||!validFocusIntervals(r.restIntervals))continue;for(const [a,b] of r.restIntervals){const x=Math.max(a,start),y=Math.min(b,end,now);if(y>x&&b<=now)rows.push([x,y]);}}
  rows.sort((a,b)=>a[0]-b[0]);let ms=0,last=-Infinity;for(const [a,b] of rows){ms+=Math.max(0,b-Math.max(a,last));last=Math.max(last,b);}return {ms};
@@ -160,24 +163,24 @@
   }
   return out.sort((a,b)=>(a.at??Infinity)-(b.at??Infinity));
  }
- function dayComparison(records,key,period='week',tagIds=[],now=Date.now()){
+ function dayComparison(records,key,period='week',tagIds=[],now=Date.now(),privateRows=[]){
  const selected=new Date(key+'T12:00:00');if(!Number.isFinite(+selected)||!['week','fortnight','month','year'].includes(period))throw Error('Período inválido.');
  const end=new Date(selected);end.setHours(0,0,0,0);end.setDate(end.getDate()+1);
  const start=new Date(end);if(period==='week')start.setDate(start.getDate()-7);else if(period==='fortnight')start.setDate(start.getDate()-15);else if(period==='month')start.setDate(start.getDate()-30);else start.setDate(start.getDate()-365);
- const rows=sessions(records,now).filter(x=>!tagIds.length||x.tagIds.some(t=>tagIds.includes(t))),daily=[];
- for(let d=new Date(start);d<end&&+d<=now;){const a=+d;d.setDate(d.getDate()+1);const b=+d;const ms=summarize(rows.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}))).totalMs;daily.push({start:a,ms});}
+ const rows=sessions(records,now).filter(x=>!tagIds.length||x.tagIds.some(t=>tagIds.includes(t))),extra=tagIds.length?[]:privateRows.filter(x=>x.end<=now),daily=[];
+ for(let d=new Date(start);d<end&&+d<=now;){const a=+d;d.setDate(d.getDate()+1);const b=+d;const clip=xs=>xs.filter(x=>x.start<b&&x.end>a).map(x=>({...x,start:Math.max(a,x.start),end:Math.min(b,x.end)}));const ms=summarizeDiary(clip(rows),clip(extra)).totalMs;daily.push({start:a,ms});}
  const active=daily.filter(x=>x.ms>0).length,totalMs=daily.reduce((n,x)=>n+x.ms,0),groups=[];
  for(const x of daily){const d=new Date(x.start),label=period==='year'?d.toLocaleDateString('pt-BR',{month:'short',year:'numeric'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});const last=groups.at(-1);if(period==='year'&&last?.label===label)last.ms+=x.ms;else groups.push({label,start:x.start,ms:x.ms});}
  return {daily,groups,active,totalMs,meanActive:active?totalMs/active:null};
  }
  // Compare equal numbers of completed local calendar days, excluding today.
- function dayTrend(records,key,period='week',tagIds=[],now=Date.now()){
+ function dayTrend(records,key,period='week',tagIds=[],now=Date.now(),privateRows=[]){
  const n={week:7,fortnight:15,month:30,year:365}[period];if(!n)throw Error('Período inválido.');
  const end=new Date(key+'T12:00:00');end.setHours(0,0,0,0);end.setDate(end.getDate()+1);
  const today=new Date(now);today.setHours(0,0,0,0);if(end>today)end.setTime(+today);
  const dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  const last=new Date(end);last.setDate(last.getDate()-1);const prior=new Date(last);prior.setDate(prior.getDate()-n);
- const current=dayComparison(records,dateKey(last),period,tagIds,now),previous=dayComparison(records,dateKey(prior),period,tagIds,now);
+ const current=dayComparison(records,dateKey(last),period,tagIds,now,privateRows),previous=dayComparison(records,dateKey(prior),period,tagIds,now,privateRows);
  return {days:n,currentMs:current.totalMs,previousMs:previous.totalMs,currentActive:current.active,previousActive:previous.active,change:previous.totalMs?(current.totalMs-previous.totalMs)/previous.totalMs:null};
  }
  function timer(action,id,plannedMs=0){if(!Object.hasOwn(rates,action)||!id||!stamp(plannedMs))throw Error('Atividade inválida.');return {action,id,plannedMs,started:null,intervals:[],status:'idle'};}
@@ -233,5 +236,5 @@
  const completedEvents=records.filter(x=>x.page==='Agendar').reduce((n,x)=>n+eventHistory(x).filter(y=>{const end=y.intervals.at(-1)?.[1]??y.confirmedAt;return end>=v.start&&end<=now;}).length,0);
  return {...v,tagTimes,untaggedMs,completedEvents,findings:discoveries(records,days,now)};
  }
- const api={isDayHabit,habitGoal,habitDayReached,habitDayLog,recordHabitMark,habitProgress,habitProgressDay,actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,dayTimeline,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
+ const api={isDayHabit,habitGoal,habitDayReached,habitDayLog,recordHabitMark,habitProgress,habitProgressDay,actualInterval,taskInterval,checkHabitIntervals,restStats,dayTrend,dayComparison,dailyData,dayTimeline,reportMetrics,discoveries,indicators,periodData,launchHistory,launchComplete,validLaunch,eventHistory,eventComplete,validEvent,validFocusIntervals,focusIntervals,focusPause,taskTime,taskChange,rates,validate,sessions,summarize,summarizeDiary,timer,transition};if(typeof module!=='undefined')module.exports=api;else root.OrbitarTemporal=api;
 })(globalThis);
