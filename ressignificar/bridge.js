@@ -1,7 +1,7 @@
-/* Ligação do cofre ao estado Orbitar: somente envelopes atravessam esta fronteira. */
-(function(root,factory){'use strict';const node=typeof module==='object'&&module.exports;const api=factory(node?require('./vault.js'):root.OrbitarRessignificarVault,node?require('./store.js'):root.OrbitarRessignificarStore);if(node)module.exports=api;else root.OrbitarRessignificarBridge=api;})(globalThis,function(Vault,Store){
+/* Ligação do cofre ao estado Orbitar: envelope e índice operacional mínimo; nenhum conteúdo privado. */
+(function(root,factory){'use strict';const node=typeof module==='object'&&module.exports;const api=factory(node?require('./vault.js'):root.OrbitarRessignificarVault,node?require('./store.js'):root.OrbitarRessignificarStore,node?require('./model.js'):root.OrbitarRessignificarModel);if(node)module.exports=api;else root.OrbitarRessignificarBridge=api;})(globalThis,function(Vault,Store,Model){
  'use strict';
- const FIELD='ressignificarVault',same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const FIELD='ressignificarVault',INDEX='ressignificarOrbital',same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const validate=v=>v===null||v===undefined?null:Vault.validateEnvelope(v);
  function createAdapter({getState,getBaseline,readRaw,blocked,save}){
   function checkedState(){
@@ -12,19 +12,26 @@
    return current;
   }
   function read(){return validate(checkedState()[FIELD]);}
-  function commit(expected,next){
+  function commit(expected,next,index){
    const state=checkedState(),old=validate(state[FIELD]);
    if(!same(old,validate(expected)))return false;
    const envelope=Vault.validateEnvelope(next),had=Object.hasOwn(state,FIELD),prior=state[FIELD];
-   state[FIELD]=envelope;
+   const checked=Model.validateOrbitalIndex(index,envelope);if(!checked)throw Error('Índice operacional inválido.');
+   const hadIndex=Object.hasOwn(state,INDEX),priorIndex=state[INDEX];
+   state[FIELD]=envelope;state[INDEX]=checked;
    let accepted=false;
    try{accepted=save()===true;}catch{}
-   if(!accepted){if(had)state[FIELD]=prior;else delete state[FIELD];return false;}
+   if(!accepted){if(had)state[FIELD]=prior;else delete state[FIELD];if(hadIndex)state[INDEX]=priorIndex;else delete state[INDEX];return false;}
    // Confirma a versão gravada. Não sobrescreve arquivo concorrente em caso de divergência.
-   if(!same(read(),envelope))throw Error('Não foi possível verificar o cofre gravado.');
+   if(!same(read(),envelope)||!same(JSON.parse(getBaseline())[INDEX],checked))throw Error('Não foi possível verificar o cofre gravado.');
    return true;
   }
-  return Object.freeze({read,commit});
+  function reconcile(envelope,index){
+   const state=checkedState(),stored=JSON.parse(getBaseline()||'{}')[INDEX];
+   if(same(state[INDEX],index)&&same(stored,index))return;
+   if(!commit(envelope,envelope,index))throw Error('Não foi possível atualizar a representação orbital.');
+  }
+  return Object.freeze({read,commit,reconcile});
  }
  function create(options){
   const store=Store.create(createAdapter(options));let busy=false,generation=0;
@@ -37,5 +44,9 @@
   const checked=Vault.validateEnvelope(envelope),opened=await Vault.open(checked,pass);
   Vault.close(opened.token);return checked;
  }
- return Object.freeze({FIELD,validate,createAdapter,create,authenticateImport});
+ async function authenticateImportProjection(envelope,pass){
+  const checked=Vault.validateEnvelope(envelope),opened=await Vault.open(checked,pass);
+  try{return {envelope:checked,index:Model.orbitalIndex(opened.domain,checked)};}finally{Vault.close(opened.token);}
+ }
+ return Object.freeze({FIELD,validate,createAdapter,create,authenticateImport,authenticateImportProjection});
 });

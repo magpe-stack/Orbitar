@@ -145,6 +145,52 @@
   }else fail();
   return session(s,at);
  }
+ // A projeção operacional é deliberadamente pequena e não contém texto,
+ // etiquetas, convicções, evidências, intervalos ou tokens de XP.
+ function localDay(at){const d=new Date(at);return d.getFullYear().toString().padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+ function activeReflection(card){return card.sessions.find(s=>s.status==='running'||s.status==='paused')||null;}
+ function changeReflection(domain,cardId,kind,{timed=false,now=Date.now()}={}){
+  const card=domain.cards.find(c=>c.id===cardId);if(!card||card.archivedAt!==null)throw Error('Ficha indisponível ou arquivada.');
+  timestamp(now);if(now<card.updatedAt)throw Error('Horário anterior à última alteração.');
+  const active=activeReflection(card);
+  if(active&&active.type!=='reflection')throw Error('Há outra sessão em andamento.');
+  if(!active&&kind!=='start')throw Error('Não há sessão aberta.');
+  if(!active&&card.sessions.length>=MAX_ENTRIES)throw Error('Limite de sessões atingido.');
+  const next=transition(active||createSession('reflection',timed),kind,now);
+  if(active)card.sessions[card.sessions.indexOf(active)]=next;else card.sessions.push(next);
+  card.updatedAt=now;return next.id;
+ }
+ function orbitalIndex(domain,envelope){
+  const items=[...domain.cards].sort((a,b)=>a.createdAt-b.createdAt||a.id.localeCompare(b.id)).map(c=>{
+   const active=activeReflection(c),latest=[...c.sessions].reverse().filter(x=>x.status==='completed'||x.status==='cancelled').sort((a,b)=>(b.completedAt??b.cancelledAt)-(a.completedAt??a.cancelledAt))[0];
+   const review=[...c.reviews].reverse().sort((a,b)=>b.recordedAt-a.recordedAt)[0];
+   const due=c.archivedAt===null?review?.nextAt??null:null;
+   const status=active?active.status:c.archivedAt!==null?'inactive':due!==null?'pending':latest?.status==='completed'?'done':'pending';
+   return {id:c.id,status,day:localDay(active?.startedAt??(c.archivedAt??(latest?.completedAt??latest?.cancelledAt??c.createdAt))),due};
+  });
+  return {version:1,iv:envelope.iv,reminders:domain.preferences.reminders,items};
+ }
+ function validateOrbitalIndex(raw,envelope){
+  if(raw==null||!envelope)return null;
+  try{
+   shape(raw,['version','iv','reminders','items']);if(raw.version!==1||raw.iv!==envelope.iv||typeof raw.iv!=='string')fail();
+   const items=rows(raw.items,MAX_CARDS).map(v=>{
+    shape(v,['id','status','day','due']);const status=choice(v.status,['running','paused','inactive','pending','done']),date=dateOnly(v.day);
+    if(!date)fail();const due=maybeTime(v.due,MAX_DATE);if(due!==null&&status!=='pending'&&status!=='running'&&status!=='paused')fail();
+    return {id:uid(v.id),status,day:date,due};
+   });
+   unique(items.map(x=>x.id));return {version:1,iv:raw.iv,reminders:bool(raw.reminders),items};
+  }catch{return null;}
+ }
+ // Classificação recomputada no relógio atual: não gravar atraso no cofre.
+ function orbitalRows(index,now=Date.now()){
+  if(!index)return [];
+  return index.items.map((x,i)=>{
+   const active=x.status==='running'||x.status==='paused',planned=!active&&x.status==='pending'&&x.due!==null;
+   const status=planned&&x.due<now?'late':x.status,date=active?localDay(now):planned?localDay(x.due):x.day;
+   return {id:x.id,page:'Ressignificar',name:'Reflexão privada '+(i+1),tagIds:[],date,statusDate:date,privateStatus:status,privateDue:planned?x.due:null,detail:active?'Sessão privada '+(status==='paused'?'pausada':'em andamento'):planned?'Revisão programada':status==='done'?'Sessão concluída':status==='inactive'?'Ficha arquivada':'Ficha privada pendente',planned};
+  });
+ }
  function evidence(v,now){shape(v,['id','recordedAt','factDate','fact','place','behavior','conditions','link']);return {id:uid(v.id),recordedAt:timestamp(v.recordedAt,now),factDate:dateOnly(v.factDate),fact:text(v.fact),place:text(v.place),behavior:text(v.behavior),conditions:text(v.conditions),link:link(v.link)};}
  function interpretation(v,now){
   const keys=['id','recordedAt','description','previousId'];const hasNote=!!v&&own(v,'note');shape(v,hasNote?[...keys,'note']:keys);
@@ -230,5 +276,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),TOOLS:Object.freeze([...TOOLS]),toolLink,toolKey,projectTools,setToolLink,empty,createCard,createEvidence,actionLink,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),TOOLS:Object.freeze([...TOOLS]),toolLink,toolKey,projectTools,setToolLink,empty,createCard,createEvidence,actionLink,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,activeReflection,changeReflection,orbitalIndex,validateOrbitalIndex,orbitalRows,validate,dateOnly});
 });

@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.95",
-  "estado": "vinculos-ferramentas",
+  "versaoMarco": "1.19.96",
+  "estado": "projecao-orbital",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -99,7 +99,7 @@
       "etapa": 16,
       "versao": "1.19.96",
       "entrega": "Orbitar, semáforos, Gravidade Zero",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 17,
@@ -792,6 +792,28 @@
       "abertura dos recursos existentes e criação nos editores nativos",
       "cofre bloqueado antes de sair para ferramenta; sem transferência automática de texto",
       "preservação do rascunho e da sessão ativa de Memorizadora; edição ativa de mapa não é interrompida"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco16": {
+    "modulos": [
+      "app.js",
+      "ressignificar/model.js",
+      "ressignificar/bridge.js",
+      "ressignificar/store.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "projeção genérica de fichas e status e filtro Ressignificar",
+      "sessões voluntárias com duração opcional e controles de início, pausa, retomada, conclusão e cancelamento",
+      "índice operacional mínimo vinculado à versão do envelope e gravado atomicamente; reconstrução no desbloqueio e na importação autenticada",
+      "Gravidade Zero reutiliza as projeções, sem prioridade por convicção",
+      "sessões ativas no aviso de fechamento e lembretes de revisão opcionais"
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,

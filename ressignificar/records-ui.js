@@ -7,11 +7,13 @@ function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!=
 // amplia somente ao digitar uma frase-senha (não altera o segredo digitado).
 function secretWidth(input,pin){input.classList.toggle('rs-pin-input',pin);input.classList.toggle('rs-long-secret',!pin);}
 function fitSecretInput(input){const refresh=()=>secretWidth(input,/^[0-9]{0,4}$/.test(input.value));input.addEventListener('input',refresh);refresh();return refresh;}
-const theoryActions=new Set(['crença','originTab','evidenceTab','reinterpretação','experiências','evolução','libraryCopy','toolIntegration','toolCreate','toolLink']);
+const theoryActions=new Set(['crença','originTab','evidenceTab','reinterpretação','experiências','evolução','libraryCopy','toolIntegration','toolCreate','toolLink','reflectionSession','sessionComplete']);
 const plainFields=new Set(['passphrase','passphraseRepeat','currentPassphrase','cardSearch','librarySearch','title']);
-function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{},listActions=()=>[],openAction=null,listTools=()=>[],openTool=null}={}){
+function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{},listActions=()=>[],openAction=null,listTools=()=>[],openTool=null,initialCardId=null}={}){
  const shell=node('section',null,host,'rs-intro rs-records');shell.setAttribute('aria-label','Fichas privadas de Ressignificar');
  let dirty=false,disposed=false,generation=0,selected=null,evidenceSelected=null,experienceSelected=null,reviewSelected=null,activeTab='belief',view='locked',notice='',busy=false;
+ let pendingTarget=initialCardId,sessionTicker=null;
+ function stopSessionTicker(){if(sessionTicker!==null){root.clearInterval?.(sessionTicker);sessionTicker=null;}}
  let libraryQuery='',libraryScope='',librarySort='newest',libraryPage=0,libraryTarget='';
  let mainView='library',libraryMode='cards',cardsPage=0,cardsQuery='',cardsStatus='all',cardsSort='newest',currentGuide=null;
  let layoutRefresh=[],observer=null,layoutPending=false,editorPane=null,editorAnchor=0;
@@ -141,14 +143,14 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  function resetLibrary(){editorAnchor=0;libraryQuery='';libraryScope='';librarySort='newest';libraryPage=0;libraryTarget='';mainView='library';libraryMode='cards';cardsPage=0;cardsQuery='';cardsStatus='all';cardsSort='newest';}
  const hasDirty=()=>dirty;
  function discard(){return !dirty||root.confirm('Descartar as alterações ainda não salvas de Ressignificar?');}
- function clear(){layoutRefresh=[];editorPane=null;currentGuide?.destroy();currentGuide=null;shell.replaceChildren();}
+ function clear(){stopSessionTicker();layoutRefresh=[];editorPane=null;currentGuide?.destroy();currentGuide=null;shell.replaceChildren();}
  function report(text){notice=text;onNotice(text);}
  function lock({force=false}={}){
   if(!force&&!discard())return false;
-  generation++;bridge.lock();resetLibrary();dirty=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';busy=false;notice='Área privada bloqueada.';
+  generation++;pendingTarget=null;bridge.lock();resetLibrary();dirty=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';busy=false;notice='Área privada bloqueada.';
   if(!disposed)drawLocked();return true;
  }
- function dispose(){generation++;disposed=true;observer?.disconnect();root.removeEventListener?.('resize',scheduleLayout);bridge.lock();resetLibrary();dirty=false;busy=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';clear();}
+ function dispose(){generation++;pendingTarget=null;disposed=true;observer?.disconnect();root.removeEventListener?.('resize',scheduleLayout);bridge.lock();resetLibrary();dirty=false;busy=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';clear();}
  function actions(parent,guide,label,key,fn,{primary=false,disabled=false}={}){
   const pair=node('span',null,parent,'rs-control-pair'),b=node('button',label,pair,primary?'primary':'');b.type='button';b.disabled=disabled;b.addEventListener('click',fn);if(theoryActions.has(key))guide.attach(pair,key,label);return b;
  }
@@ -223,6 +225,8 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   node('h3','Cofre privado de crenças limitantes',heading);
   const area=node('div',null,panel,'rs-step-body'),guideHost=node('div',null,panel,'rs-guide-host'),guide=currentGuide=Help.createGuide(panel,guideHost);
   let existing;
+  guide.attach(heading,'orbitalPrivacy','Privacidade da visão orbital');
+  node('p','Status e datas operacionais são visíveis fora do cofre; os textos permanecem protegidos.',area,'rs-note');
   try{existing=bridge.hasEnvelope();}catch{message(area,'Dados locais indisponíveis ou alterados em outra janela. Reabra o Orbitar ou restaure um backup válido.');const tools=node('div',null,area,'rs-footer');actions(tools,guide,'Percurso','preview',drawPreview);return;}
   if(bridge.isBusy()){message(area,'Uma operação anterior está sendo encerrada. Aguarde alguns instantes e reabra a página.');return;}
   const form=node('form',null,area,'rs-record-form');form.autocomplete='off';
@@ -235,7 +239,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   actions(bar,guide,'Percurso','preview',drawPreview);
   form.addEventListener('submit',ev=>{ev.preventDefault();if(!form.reportValidity()||(fresh&&!fresh.validate(msg)))return;
    let secret=pass.value;pass.value='';resetPass();fresh?.clear();
-   run(form,msg,async()=>{try{await (existing?bridge.unlock(secret):bridge.initialize(secret));}finally{secret='';}},()=>{notice=existing?'Cofre desbloqueado.':'Cofre criado e salvo.';selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';mainView='library';libraryMode='cards';drawRecords();},'Preparando cofre…','Não foi possível abrir ou criar o cofre.');
+   run(form,msg,async()=>{try{await (existing?bridge.unlock(secret):bridge.initialize(secret));}finally{secret='';}},()=>{notice=existing?'Cofre desbloqueado.':'Cofre criado e salvo.';selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';mainView='library';libraryMode='cards';const target=pendingTarget;pendingTarget=null;if(!target||!openOrbital(target))drawRecords();},'Preparando cofre…','Não foi possível abrir ou criar o cofre.');
   });void submit;
  }
  function navigate(next){
@@ -245,6 +249,17 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  function openCard(id=null,tab='belief',evidenceId=null){
   if(busy||disposed||!discard())return;
   selected=id;evidenceSelected=evidenceId;experienceSelected=null;reviewSelected=null;activeTab=tab;editorAnchor=0;mainView='editor';notice='';drawRecords();
+ }
+ function openOrbital(id){
+  if(busy||disposed)return false;
+  if(!bridge.isUnlocked()){pendingTarget=id;return true;}
+  let card;try{card=bridge.snapshot().cards.find(c=>c.id===id);}catch{return false;}
+  if(!card){report('Ficha privada indisponível. Consulte a Biblioteca.');return false;}
+  if(!discard())return false;dirty=false;
+  const active=Model.activeReflection(card),latest=[...card.reviews].reverse().sort((a,b)=>b.recordedAt-a.recordedAt)[0];
+  openCard(id,!active&&card.archivedAt===null&&latest?.nextAt!=null?'review':'belief');
+  if(active&&card.archivedAt===null&&currentGuide)sessionDialog(card,currentGuide);
+  return true;
  }
  function drawPreview(){
   if(busy||!discard())return;
@@ -313,7 +328,15 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    const active=mainView===target||target==='library'&&mainView==='editor'&&!!selected;
    b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');
   }
-  const lockGroup=node('div',null,nav,'rs-workspace-lock');actions(lockGroup,guide,'Senha','changePassphrase',()=>changeCredential(guide));actions(lockGroup,guide,'Bloquear','lock',()=>lock());
+  const lockGroup=node('div',null,nav,'rs-workspace-lock');
+  const reminder=actions(lockGroup,guide,'Lembretes','privateReminders',()=>{
+   if(dirty){report('Salve ou cancele a edição antes de alterar lembretes.');return;}
+   const enabled=!data.preferences.reminders;
+   if(enabled&&!root.confirm('Ativar lembretes genéricos de revisões programadas? A data e o horário da revisão serão usados fora do cofre, sem o conteúdo da crença.'))return;
+   const msg=message(lockGroup);run(shell,msg,()=>bridge.update(d=>{d.preferences.reminders=enabled;}),()=>{report(enabled?'Lembretes de revisão ativados.':'Lembretes de revisão desativados.');drawRecords();});
+  });
+  reminder.classList.toggle('active',data.preferences.reminders);reminder.setAttribute('aria-pressed',String(data.preferences.reminders));reminder.title='Lembretes de revisão privada';
+  actions(lockGroup,guide,'Senha','changePassphrase',()=>changeCredential(guide));actions(lockGroup,guide,'Bloquear','lock',()=>lock());
   panel.classList.add('rs-prototype-workspace');
   if(mainView==='library'){drawLibraryHome(body,guide,data);return;}
   if(mainView==='preview'){root.OrbitarRessignificarUI.render(body,{sharedGuide:guide});return;}
@@ -323,8 +346,8 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const htext=node('div',null,heading,'rs-editor-name');
   const titleNode=node('h3',card?.title||'Nova crença limitante',htext);titleNode.title=card?.title||'Nova crença limitante';
   if(card)node('p','Criada em '+formatDay(card.createdAt),htext,'rs-note');
-  if(card){const status=node('span',null,heading,'rs-editor-status');node('span',null,status,card.archivedAt===null?'rs-card-dot':'rs-card-dot rs-archived-dot').setAttribute('aria-hidden','true');node('span',card.archivedAt===null?'Ativa':'Arquivada',status);}
-  const back=node('div',null,heading,'rs-editor-back');if(card&&typeof openTool==='function')actions(back,guide,'Ferramentas','toolIntegration',()=>toolDialog(card,guide));actions(back,guide,'Voltar','back',()=>navigate('library'));
+  if(card){const status=node('span',null,heading,'rs-editor-status');node('span',null,status,card.archivedAt===null?'rs-card-dot':'rs-card-dot rs-archived-dot').setAttribute('aria-hidden','true');node('span',Model.activeReflection(card)?.status==='running'?'Sessão em andamento':Model.activeReflection(card)?.status==='paused'?'Sessão pausada':card.archivedAt===null?'Ativa':'Arquivada',status);}
+  const back=node('div',null,heading,'rs-editor-back');if(card&&card.archivedAt===null)actions(back,guide,'Sessão','reflectionSession',()=>sessionDialog(card,guide));if(card&&typeof openTool==='function')actions(back,guide,'Ferramentas','toolIntegration',()=>toolDialog(card,guide));actions(back,guide,'Voltar','back',()=>navigate('library'));
   guide.attach(heading,'crença','Crença limitante');
   const tabs=node('div',null,editorPane,'rs-tabs rs-private-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Etapas disponíveis da ficha');
   function chooseTab(next){if(next===activeTab||!discard())return;activeTab=next;if(next==='experience')experienceSelected=card?.experiences.at(-1)?.id??null;if(next==='review')reviewSelected=card?.reviews.at(-1)?.id??null;editorAnchor=0;notice='';drawRecords();}
@@ -359,9 +382,9 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   actions(bar,guide,'Cancelar','cancel',()=>{if(!card){navigate('library');return;}if(discard()){notice='';drawRecords();}});
   if(card){
    actions(bar,guide,card.archivedAt===null?'Arquivar':'Reativar',card.archivedAt===null?'archive':'restoreArchive',()=>{
-    if(!discard())return;const id=card.id;run(shell,msg,()=>bridge.update(d=>{const c=d.cards.find(x=>x.id===id);if(!c)throw Error('Ficha indisponível.');const now=Date.now();c.archivedAt=c.archivedAt===null?now:null;c.updatedAt=now;}),()=>{report('Organização da ficha salva.');drawRecords();});
+    if(card.archivedAt===null&&Model.activeReflection(card)){report('Conclua ou cancele a sessão antes de arquivar.');return;}if(!discard())return;const id=card.id;run(shell,msg,()=>bridge.update(d=>{const c=d.cards.find(x=>x.id===id);if(!c)throw Error('Ficha indisponível.');const now=Date.now();c.archivedAt=c.archivedAt===null?now:null;c.updatedAt=now;}),()=>{report('Organização da ficha salva.');drawRecords();});
    });
-   actions(bar,guide,'Excluir','delete',()=>{if(!root.confirm('Excluir permanentemente esta ficha privada e seu histórico? Alterações não salvas também serão descartadas se a exclusão for confirmada.'))return;const id=card.id;run(shell,msg,()=>bridge.update(d=>{if(!d.cards.some(c=>c.id===id))throw Error('Ficha indisponível.');d.cards=d.cards.filter(c=>c.id!==id);}),()=>{selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';mainView='library';libraryMode='cards';report('Ficha excluída.');drawRecords();});});
+   actions(bar,guide,'Excluir','delete',()=>{if(Model.activeReflection(card)){report('Conclua ou cancele a sessão antes de excluir a ficha.');return;}if(!root.confirm('Excluir permanentemente esta ficha privada e seu histórico? Alterações não salvas também serão descartadas se a exclusão for confirmada.'))return;const id=card.id;run(shell,msg,()=>bridge.update(d=>{if(!d.cards.some(c=>c.id===id))throw Error('Ficha indisponível.');d.cards=d.cards.filter(c=>c.id!==id);}),()=>{selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';mainView='library';libraryMode='cards';report('Ficha excluída.');drawRecords();});});
   }
   const layout=paginateEditor(form,grids,guide,section,[['Identificar a crença limitante',3],['Contextualizar',3]],footer);
   const mark=()=>{dirty=true;msg.textContent='Alterações ainda não salvas.';};
@@ -376,6 +399,45 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    if(values.conviction!==null&&(!Number.isInteger(values.conviction)||values.conviction<0||values.conviction>100)){layout.reveal(conviction);msg.textContent='Informe um número inteiro de 0 a 100 ou deixe vazio.';return;}
    let id=selected;run(shell,msg,()=>bridge.update(d=>{const now=Date.now();let c=id?d.cards.find(x=>x.id===id):null;if(id&&!c)throw Error('Ficha indisponível.');if(!c){c=Model.createCard(now);id=c.id;d.cards.push(c);}Object.assign(c,values,{updatedAt:now});}),()=>{selected=id;dirty=false;report('Ficha salva com proteção criptográfica.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a ficha.');
   });layout.refresh();
+ }
+ function sessionDialog(card,guide){
+  if(busy||disposed)return;
+  if(dirty){report('Salve ou cancele as alterações antes de controlar a sessão.');return;}
+  guide.close();
+  const dialog=node('dialog',null,shell,'rs-context-guide rs-session-dialog');
+  dialog.setAttribute('aria-label','Sessão de reflexão');
+  function dismiss(){if(busy)return;stopSessionTicker();guide.close();if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute?.('open');dialog.remove?.();drawRecords();}
+  function draw(){
+   const fresh=bridge.snapshot().cards.find(c=>c.id===card.id);if(!fresh){dismiss();return;}
+   const active=Model.activeReflection(fresh);stopSessionTicker();dialog.replaceChildren();
+   const head=node('div',null,dialog,'rs-help-head');node('strong','Sessão de reflexão',head);
+   const close=node('button','×',head,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar sessão');close.addEventListener('click',dismiss);
+   const body=node('div',null,dialog,'rs-credential-body rs-session-body');
+   const label=node('strong',active?(active.status==='running'?'Em andamento':'Pausada'):'Nenhuma sessão aberta',body);label.setAttribute('role','status');
+   const timedRow=node('label',null,body,'rs-session-timing');
+   const timed=node('input',null,timedRow);timed.type='checkbox';timed.checked=active?.timed??false;timed.disabled=!!active;
+   node('span','Registrar duração',timedRow);guide.attach(timedRow,'sessionTiming');
+   if(active&&active.timed){
+    const elapsed=node('p','',body,'rs-note');const update=()=>{const ms=active.intervals.reduce((sum,x)=>sum+x.end-x.start,0)+(active.activeSince===null?0:Math.max(0,Date.now()-active.activeSince));const seconds=Math.floor(ms/1000);elapsed.textContent='Tempo registrado: '+Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'min '+seconds%60+'s';};
+    update();if(active.activeSince!==null&&typeof root.setInterval==='function')sessionTicker=root.setInterval(update,1000);
+   }
+   const msg=message(body),bar=node('div',null,body,'rs-footer');
+   function change(kind){
+    if(kind==='cancel'&&!root.confirm('Cancelar a sessão? Ela não será marcada como concluída.'))return;
+    run(dialog,msg,()=>bridge.update(d=>{Model.changeReflection(d,card.id,kind,{timed:timed.checked});}),()=>{
+     if(kind==='complete'||kind==='cancel'){report(kind==='complete'?'Sessão de reflexão concluída.':'Sessão cancelada.');dismiss();}
+     else draw();
+    });
+   }
+   if(!active)actions(bar,guide,'Iniciar','sessionStart',()=>change('start'),{primary:true});
+   else{
+    actions(bar,guide,active.status==='paused'?'Retomar':'Pausar','sessionPause',()=>change(active.status==='paused'?'start':'pause'));
+    actions(bar,guide,'Concluir','sessionComplete',()=>change('complete'),{primary:true});
+    actions(bar,guide,'Cancelar sessão','sessionCancel',()=>change('cancel'));
+   }
+   actions(bar,guide,'Fechar','back',dismiss);
+  }
+  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});draw();if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
  }
  function toolDialog(card,guide){
   if(busy||disposed)return;
@@ -744,10 +806,10 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    }),()=>{evidenceSelected=id;dirty=false;report('Evidência salva com proteção criptográfica.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a evidência.');
   });layout.refresh();
  }
- if(!Help||!Model){message(shell,'Recursos privados indisponíveis. Verifique as atualizações.');}else if(bridge.isUnlocked())drawRecords();else drawLocked();
+ if(!Help||!Model){message(shell,'Recursos privados indisponíveis. Verifique as atualizações.');}else if(bridge.isUnlocked()){const target=pendingTarget;pendingTarget=null;if(!target||!openOrbital(target))drawRecords();}else drawLocked();
  if(typeof root.ResizeObserver==='function'){observer=new root.ResizeObserver(scheduleLayout);observer.observe(host);}
  root.addEventListener?.('resize',scheduleLayout);
- return Object.freeze({isDirty:hasDirty,isBusy:()=>busy||bridge.isBusy(),discard,lock,dispose,element:shell});
+ return Object.freeze({isDirty:hasDirty,isBusy:()=>busy||bridge.isBusy(),discard,lock,dispose,openOrbital,element:shell});
 }
 root.OrbitarRessignificarRecordsUI=Object.freeze({mount,fitSecretInput});
 })(globalThis);

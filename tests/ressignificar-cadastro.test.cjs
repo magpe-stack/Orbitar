@@ -71,6 +71,28 @@ test('Ferramentas dialog associates and removes references using real encrypted 
  handle.dispose();
 });
 
+test('Sessão controla a reflexão real, e Ir para exige desbloqueio antes de abrir a ficha correta',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);const id=f.bridge.snapshot().cards[0].id;
+ class DialogNode extends Node{showModal(){this.open=true;}close(){this.open=false;}remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);}removeAttribute(k){delete this.attrs[k];}}
+ const ctx=vm.createContext({document:{createElement:t=>new DialogNode(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});
+ for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new DialogNode('main');let handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0];
+ const input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
+ assert.equal(handle.openOrbital(id),true);assert.equal(input('phrase').value,'Crença confidencial fictícia');
+ button('Sessão').click();button('Iniciar').click();await settle(handle);assert.equal(f.state.ressignificarOrbital.items[0].status,'running');
+ button('Pausar').click();await settle(handle);assert.equal(f.state.ressignificarOrbital.items[0].status,'paused');
+ handle.dispose();assert.equal(f.bridge.isUnlocked(),false);assert.doesNotMatch(root.textContent,/Crença confidencial/);
+ handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge,{initialCardId:id});
+ assert.equal(input('phrase'),undefined);assert.equal(button('Concluir'),undefined);
+ input('passphrase').value=pass;button('Desbloquear').click();await settle(handle);
+ assert.equal(input('phrase').value,'Crença confidencial fictícia');assert.ok(button('Retomar'));
+ button('Retomar').click();await settle(handle);assert.equal(f.state.ressignificarOrbital.items[0].status,'running');
+ button('Concluir').click();await settle(handle);assert.equal(f.state.ressignificarOrbital.items[0].status,'done');
+ assert.equal(f.bridge.snapshot().cards[0].sessions.length,1);assert.deepEqual(f.bridge.snapshot().cards[0].sessions[0].intervals,[]);
+ handle.dispose();
+});
+
 test('native editor creates, edits, archives, reactivates and deletes via real encrypted bridge; lock removes plaintext DOM',async()=>{
  const f=fixture(),ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);

@@ -360,3 +360,9 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 .rs-records .rs-tool-field select{width:100%;min-width:0}
 .rs-records .rs-tools-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
 .rs-records .rs-editor-back{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Sessão compacta, em diálogo independente da ficha. */
+.rs-records .rs-session-dialog{width:min(470px,calc(100vw - 28px))}
+.rs-records .rs-session-body{display:grid;gap:12px}
+.rs-records .rs-session-timing{display:flex;align-items:center;gap:8px}
+.rs-records .rs-workspace-lock{flex-wrap:wrap}

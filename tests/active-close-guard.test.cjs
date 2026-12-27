@@ -38,7 +38,7 @@ test('recarga explicitamente autorizada após confirmação de atualização nã
 });
 test('integração com salvamento, perfil inicial e navegação programada',()=>{
  assert.match(source,/storageInvalid=false;if\(typeof refreshActiveActionsGuard==='function'\)try\{refreshActiveActionsGuard\(\)\}/);
- assert.match(source,/function render\(page\)\{if\(typeof refreshActiveActionsGuard==='function'\)refreshActiveActionsGuard\(\)/);
+ assert.match(source,/function render\(page,privateTarget=null\)\{if\(typeof refreshActiveActionsGuard==='function'\)refreshActiveActionsGuard\(\)/);
  assert.match(source,/openOrbitalControl\(record,date\|\|day\(\),item.slotId\)/);
  assert.match(source,/selectedSlot>=0\?Math.floor\(selectedSlot\/2\):0/);
  assert.match(fs.readFileSync('index.html','utf8'),/id="active-actions-toggle"[^>]+hidden/);

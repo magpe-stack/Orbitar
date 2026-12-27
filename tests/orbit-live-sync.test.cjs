@@ -115,3 +115,21 @@ test('Abrir todos e Fechar todos atuam só nos cartões filtrados, preservando s
  assert.equal(card('task').dataset.expanded,'false');assert.equal(card('capture').dataset.expanded,'true');
  button('Fechar todos').onclick();assert.equal(card('capture').dataset.expanded,'false');
 });
+
+test('ficha privada salva entra imediatamente no painel, muda o semáforo e respeita filtro sem recarregar',async()=>{
+ const h=liveHarness(),c=h.ctx,M=require('../ressignificar/model.js'),V=require('../ressignificar/vault.js');
+ c.OrbitarRessignificarModel=M;c.OrbitarRessignificarVault=V;
+ const d=M.empty(),card=M.createCard(now);card.title='Privado não exibido';card.phrase='Texto secreto';d.cards.push(card);
+ const opened=await V.create(d,'1234');
+ let e=opened.envelope;
+ async function persist(){c.state.ressignificarVault=e;c.state.ressignificarOrbital=M.orbitalIndex(d,e);assert.equal(c.save(true),true);h.flush();}
+ await persist();assert.equal(h.statuses()[card.id],'pending');assert.doesNotMatch(h.host.descendants.map(n=>n.textContent).join(' '),/Privado não exibido|Texto secreto/);
+ for(const [kind,status] of [['start','running'],['pause','paused'],['start','running'],['complete','done']]){
+  // Use the real domain transition and a newly sealed envelope each time.
+  M.changeReflection(d,card.id,kind,{now:Date.now()});e=await V.seal(d,opened.token);await persist();assert.equal(h.statuses()[card.id],status);
+ }
+ const checks=h.host.descendants.find(n=>n.classList.contains('orbit-types')).descendants.filter(n=>n.tagName==='input');
+ checks.at(-1).checked=false;checks.at(-1).onchange();assert.equal(h.statuses()[card.id],undefined);
+ checks.at(-1).checked=true;checks.at(-1).onchange();assert.equal(h.statuses()[card.id],'done');
+ d.cards=[];e=await V.seal(d,opened.token);await persist();assert.equal(h.statuses()[card.id],undefined);V.close(opened.token);
+});
