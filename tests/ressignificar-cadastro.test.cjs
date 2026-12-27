@@ -467,3 +467,25 @@ test('pagination uses only Anterior and Próximo, without redundant help or sing
  get('rs-input-librarySearch').value='Evidência 0';get('rs-input-librarySearch').listeners.input();pagerButtons(byClass('rs-library-pager'),true);
  button('Nova').click();const pg=byClass('rs-editor-pager rs-library-pager');b=pagerButtons(pg);assert.equal(b[0].disabled,true);b[1].click();assert.equal(b[1].disabled,true);assert.equal(get('rs-input-context').parent.hidden,false);b[0].click();assert.equal(get('rs-input-title').parent.hidden,false);handle.dispose();
 });
+
+test('evidence UI selects an explicit occurrence, blocks navigation with draft, preserves unavailable targets and never modifies existing records',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);
+ let candidates=[{page:'Habituar',recordId:'habit-1',name:'Leitura',canOpen:true,occurrences:[{id:'habit:mark:1',kind:'Marcação',at:100,day:'2026-12-26'},{id:'habit:mark:2',kind:'Marcação',at:200,day:'2026-12-26'}]}],opened=[];
+ const ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge,{listActions:()=>candidates,openAction:link=>{opened.push(link);return true;}});
+ const get=id=>find(root,n=>n.id===id)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],byClass=c=>find(root,n=>n.className===c)[0];
+ byClass('rs-card-open').click();button('Evidências').click();
+ const fact=get('rs-input-fact');fact.value='Fato particular de teste';fact.listeners.input();
+ const select=get('rs-input-related'),occ=get('rs-input-related-occurrence');assert.equal(occ.disabled,true);select.value=select.children[1].value;select.listeners.change();
+ assert.equal(occ.value,'');assert.equal(occ.children.length,3);occ.value='habit:mark:2';occ.listeners.change();
+ button('Salvar').click();await settle(handle);
+ let saved=f.bridge.snapshot().cards[0].evidences[0];assert.equal(saved.link.occurrenceId,'habit:mark:2');assert.equal(saved.link.recordId,'habit-1');assert.doesNotMatch(f.raw,/habit:mark:2|Fato particular/);
+ get('rs-input-fact').value='Outro rascunho';get('rs-input-fact').listeners.input();button('Ir para').click();assert.equal(opened.length,0);
+ button('Cancelar').click();button('Ir para').click();assert.equal(opened.length,1);assert.equal(opened[0].occurrenceId,'habit:mark:2');
+ candidates=[{...candidates[0],occurrences:[candidates[0].occurrences[0]]}];
+ button('Bloquear').click();get('rs-input-passphrase').value=pass;button('Desbloquear').click();await settle(handle);byClass('rs-card-open').click();button('Evidências').click();
+ const choice=get('rs-evidence-select');choice.value=saved.id;choice.listeners.change();
+ assert.equal(get('rs-input-related-occurrence').value,'habit:mark:2');assert.match(get('rs-input-related-occurrence').textContent,/ocorrência indisponível/);assert.equal(button('Ir para'),undefined);
+ button('Salvar').click();await settle(handle);
+ saved=f.bridge.snapshot().cards[0].evidences[0];assert.equal(saved.link.occurrenceId,'habit:mark:2');assert.deepEqual(f.state.records,[{name:'Registro anterior'}]);assert.deepEqual(f.bridge.snapshot().cards[0].sessions,[]);handle.dispose();
+});

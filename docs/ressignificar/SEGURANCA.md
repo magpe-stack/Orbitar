@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 12/25 · refinamento de navegação · v1.19.92 | Estado: biblioteca unificada e paginação uniforme**
+**Marco funcional 13/25 · v1.19.93 | Estado: vínculos operacionais privados**
 
 ## Implementação entregue
 
@@ -62,3 +62,6 @@ Na revisão visual 4, a paginação de campos muda apenas a visibilidade em mem�
 Na revisão visual 5, a seleção lateral, filtros, grupos e indicador de convicção permanecem no processo privado desbloqueado. Nenhum estado de sessão é inventado; o esquema do envelope permanece o mesmo. A troca de ficha continua protegida por confirmação de descarte e o bloqueio remove lista, editor e diálogos.
 
 No marco 10, as versões da descrição e suas observações permanecem no envelope privado. O histórico contém somente dados autenticados, não envia texto para Orbit nem Dados e não dispara XP ou sessões. O campo opcional note é validado sem alterar envelopes anteriores que não o contenham. Backups novos com note exigem versão compatível. A troca de ficha e o bloqueio continuam sujeitos às guardas de rascunho.
+
+### Vínculos operacionais
+A relação com uma ação externa armazena somente identificadores dentro do cofre autenticado. Não grava referências inversas no JSON comum, não envia dados ao Orbit, não altera ações, semáforo, tempo ou XP e não copia títulos das crenças. Vínculos indisponíveis permanecem no cofre; a navegação revalida o alvo antes de bloquear o cofre.

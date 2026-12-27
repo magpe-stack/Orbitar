@@ -3,7 +3,7 @@
 'use strict';
 const Help=root.OrbitarRessignificarHelp,Model=root.OrbitarRessignificarModel;
 function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;if(parent)parent.appendChild(n);return n;}
-function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{},listActions=()=>[]}={}){
+function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{},listActions=()=>[],openAction=null}={}){
  const shell=node('section',null,host,'rs-intro rs-records');shell.setAttribute('aria-label','Fichas privadas de Ressignificar');
  let dirty=false,disposed=false,generation=0,selected=null,evidenceSelected=null,experienceSelected=null,reviewSelected=null,activeTab='belief',view='locked',notice='',busy=false;
  let libraryQuery='',libraryScope='',librarySort='newest',libraryPage=0,libraryTarget='';
@@ -425,6 +425,35 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    run(shell,msg,()=>bridge.update(d=>{Model.appendInterpretation(d,id,revised,observation);}),()=>{dirty=false;report(latest?'Nova versão salva. A anterior foi preservada.':'Reinterpretação salva.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a reinterpretação.');
   });layout.refresh();
  }
+ // A referência inteira ou a ocorrência são escolhas explícitas. Um alvo ausente
+ // nunca se converte automaticamente em outro registro.
+ function relationFields(grid,guide,saved){
+  const box=node('div',null,grid,'rs-edit-field'),head=node('div',null,box,'rs-field-head'),label=node('label','Ação relacionada (opcional)',head);label.htmlFor='rs-input-related';guide.attach(head,'related');
+  const related=node('select',null,box);related.id='rs-input-related';related.autocomplete='off';node('option','Nenhuma',related).value='';
+  const second=node('div',null,grid,'rs-edit-field'),occHead=node('div',null,second,'rs-field-head'),occLabel=node('label','Ocorrência (opcional)',occHead);occLabel.htmlFor='rs-input-related-occurrence';guide.attach(occHead,'relatedOccurrence');
+  const occurrence=node('select',null,second);occurrence.id='rs-input-related-occurrence';occurrence.autocomplete='off';
+  const key=r=>JSON.stringify([r.page,r.recordId]),rows=new Map();let selectedKey='',candidates=[];
+  try{candidates=listActions()||[];}catch{/* o vínculo anterior permanece consultável */}
+  for(const r of candidates){
+   if(!Model.ACTIONS.includes(r.page)||typeof r.recordId!=='string'||!r.recordId.trim()||r.recordId.length>160||r.archived)continue;
+   const k=key(r);if(rows.has(k))continue;rows.set(k,r);node('option',r.page+' · '+String(r.name||'Sem título'),related).value=k;
+  }
+  if(saved){selectedKey=key(saved);if(!rows.has(selectedKey)){rows.set(selectedKey,{page:saved.page,recordId:saved.recordId,unavailable:true});node('option',saved.page+' · Vínculo salvo (registro indisponível)',related).value=selectedKey;}}
+  related.value=selectedKey;
+  const rebuild=prior=>{
+   occurrence.replaceChildren();node('option','Ação inteira',occurrence).value='';
+   const r=rows.get(related.value),items=Array.isArray(r?.occurrences)?r.occurrences:[],seen=new Set();
+   for(const x of items){if(typeof x.id!=='string'||!x.id.trim()||x.id.length>160||seen.has(x.id))continue;seen.add(x.id);node('option',x.kind+' · '+formatDate(x.at)+(x.day?' · '+formatDay(x.day):''),occurrence).value=x.id;}
+   if(prior&&!seen.has(prior))node('option','Vínculo salvo · ocorrência indisponível',occurrence).value=prior;
+   occurrence.value=prior||'';occurrence.disabled=!r||(!items.length&&!prior);
+  };
+  rebuild(saved?.occurrenceId);
+  const read=()=>{const r=rows.get(related.value);return r?Model.actionLink({page:r.page,recordId:r.recordId,occurrenceId:occurrence.value||null}):null;};
+  return {read,bind(mark){related.addEventListener('change',()=>{rebuild(null);mark();});occurrence.addEventListener('change',mark);},
+   navigation(bar,msg){if(!saved||typeof openAction!=='function')return;const r=rows.get(key(saved));if(!r||r.unavailable||!r.canOpen||(saved.occurrenceId!==null&&!r.occurrences?.some(x=>x.id===saved.occurrenceId)))return;
+    actions(bar,guide,'Ir para','openRelated',()=>{if(dirty){msg.textContent='Salve ou cancele as alterações antes de abrir a ação relacionada.';return;}if(!openAction(saved))msg.textContent='A ação ou ocorrência não está mais disponível.';});
+   }};
+ }
  function drawExperience(form,guide,card){
   const choice=node('div',null,form,'rs-record-selection'),head=node('div',null,choice,'rs-field-head'),label=node('label','Experiência',head);label.htmlFor='rs-experience-select';guide.attach(head,'experienceSelect');
   const select=node('select',null,choice);select.id='rs-experience-select';select.autocomplete='off';
@@ -434,21 +463,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   select.addEventListener('change',()=>{if(!discard()){select.value=experienceSelected||'';return;}experienceSelected=select.value||null;editorAnchor=0;notice='';drawRecords();});
   const section=sectionBar(form),grid=node('div',null,form,'rs-edit-grid rs-experience-grid');
   const description=field(grid,guide,'Experiência proposta','experiment',{type:'textarea',value:item?.description||'',required:true,wide:true,placeholder:'Ex.: Ler uma página de um livro.'});
-  const box=node('div',null,grid,'rs-edit-field'),relatedHead=node('div',null,box,'rs-field-head'),relatedLabel=node('label','Ação relacionada',relatedHead);relatedLabel.htmlFor='rs-input-related';guide.attach(relatedHead,'related');
-  const related=node('select',null,box);related.id='rs-input-related';related.autocomplete='off';
-  const links=new Map(),none=node('option','Nenhuma',related);none.value='';let selectedKey='';
-  function addLink(link,caption){
-   const key=JSON.stringify(link);if(links.has(key))return;
-   links.set(key,link);const option=node('option',caption,related);option.value=key;
-   if(item?.link&&item.link.page===link.page&&item.link.recordId===link.recordId&&item.link.occurrenceId===link.occurrenceId)selectedKey=key;
-  }
-  let candidates=[];try{candidates=listActions()||[];}catch{/* vínculo anterior continua disponível */}
-  for(const r of candidates){
-   if(!Model.ACTIONS.includes(r.page)||typeof r.recordId!=='string'||!r.recordId.trim()||r.recordId.length>160)continue;
-   addLink({page:r.page,recordId:r.recordId,occurrenceId:null},r.page+' · '+String(r.name||'Sem título'));
-  }
-  if(item?.link&&!selectedKey)addLink(item.link,item.link.page+' · Vínculo salvo (registro ou ocorrência indisponível na lista)');
-  related.value=selectedKey;
+  const relation=relationFields(grid,guide,item?.link);
   const date=field(grid,guide,'Data de revisão (opcional)','planned',{type:'date',value:item?.reviewDate||''});
   const result=field(grid,guide,'Observação da experiência (opcional)','result',{type:'textarea',value:item?.result||'',wide:true,placeholder:'O que ocorreu? Quais condições ajudaram ou dificultaram?'});
   const msg=message(form,notice),footer=node('div',null,form,'rs-editor-footer'),bar=node('div',null,footer,'rs-footer');
@@ -459,15 +474,15 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    if(!root.confirm('Excluir permanentemente esta experiência e descartar alterações não salvas? A ação relacionada não será alterada.'))return;
    run(shell,msg,()=>bridge.update(d=>{Model.removeExperience(d,card.id,item.id);}),()=>{experienceSelected=null;editorAnchor=0;dirty=false;report('Experiência excluída.');drawRecords();});
   });
-  const layout=paginateEditor(form,grid,guide,section,[['Planejar uma experiência voluntária',3],['Observar o que aconteceu',1]],footer);
+  const layout=paginateEditor(form,grid,guide,section,[['Planejar uma experiência voluntária',4],['Observar o que aconteceu',1]],footer);
   function mark(){dirty=true;msg.textContent='Alterações ainda não salvas.';}
   for(const input of [description,date,result])input.addEventListener('input',mark);
-  related.addEventListener('change',mark);
+  relation.bind(mark);relation.navigation(bar,msg);
   form.addEventListener('submit',ev=>{
    ev.preventDefault();if(!layout.validate())return;
    if(!description.value.trim()){layout.reveal(description);msg.textContent='Descreva a experiência que deseja observar.';return;}
    try{Model.dateOnly(date.value||null);}catch{layout.reveal(date);msg.textContent='Informe uma data válida ou deixe vazia.';return;}
-   const values={description:description.value.trim(),link:links.get(related.value)||null,reviewDate:date.value||null,result:result.value.trim()};
+   const values={description:description.value.trim(),link:relation.read(),reviewDate:date.value||null,result:result.value.trim()};
    let id=experienceSelected;
    run(shell,msg,()=>bridge.update(d=>{id=Model.saveExperience(d,card.id,id,values);}),()=>{experienceSelected=id;dirty=false;report('Experiência salva com proteção criptográfica.');drawRecords();},'Criptografando e salvando…','Não foi possível salvar a experiência.');
   });layout.refresh();
@@ -600,6 +615,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const place=field(grid,guide,'Local','place',{value:item?.place||''});
   const behavior=field(grid,guide,'O que você fez?','behavior',{type:'textarea',value:item?.behavior||'',wide:true,placeholder:'Opcional'});
   const conditions=field(grid,guide,'Circunstâncias','conditions',{type:'textarea',value:item?.conditions||'',wide:true,placeholder:'Opcional'});
+  const relation=relationFields(grid,guide,item?.link);
   const msg=message(form,notice),footer=node('div',null,form,'rs-editor-footer'),bar=node('div',null,footer,'rs-footer');
   actions(bar,guide,'Salvar','saveEvidence',()=>form.requestSubmit(),{primary:true});
   actions(bar,guide,'Cancelar','cancel',()=>{if(discard()){notice='';drawRecords();}});
@@ -608,11 +624,13 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    if(!root.confirm('Excluir permanentemente esta evidência e descartar alterações não salvas? Cópias em outras fichas permanecem.'))return;
    run(shell,msg,()=>bridge.update(d=>{Model.removeEvidence(d,card.id,item.id);}),()=>{evidenceSelected=null;editorAnchor=0;dirty=false;report('Evidência excluída.');drawRecords();});
   });
-  const layout=paginateEditor(form,grid,guide,section,[['Testemunha de defesa',3],['Detalhes e condições',2]],footer);
-  for(const input of [fact,date,place,behavior,conditions])input.addEventListener('input',()=>{dirty=true;msg.textContent='Alterações ainda não salvas.';});
+  const layout=paginateEditor(form,grid,guide,section,[['Testemunha de defesa',3],['Detalhes e condições',2],['Vínculo com uma ação',2]],footer);
+  function mark(){dirty=true;msg.textContent='Alterações ainda não salvas.';}
+  for(const input of [fact,date,place,behavior,conditions])input.addEventListener('input',mark);
+  relation.bind(mark);relation.navigation(bar,msg);
   form.addEventListener('submit',ev=>{
    ev.preventDefault();if(!layout.validate())return;
-   const values={fact:fact.value.trim(),factDate:date.value||null,place:place.value,behavior:behavior.value,conditions:conditions.value};
+   const values={fact:fact.value.trim(),factDate:date.value||null,place:place.value,behavior:behavior.value,conditions:conditions.value,link:relation.read()};
    if(!values.fact){layout.reveal(fact);msg.textContent='Descreva um acontecimento real.';return;}
    if(values.factDate!==null){try{Model.dateOnly(values.factDate);if(values.factDate>localToday())throw Error();}catch{layout.reveal(date);msg.textContent='Informe uma data válida, que não esteja no futuro, ou deixe vazia.';return;}}
    let id=evidenceSelected;const cardId=card.id;

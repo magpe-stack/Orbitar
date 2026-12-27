@@ -18,6 +18,8 @@
  function rows(v,max=MAX_ENTRIES){if(!Array.isArray(v)||v.length>max||Object.keys(v).length!==v.length)fail();for(let i=0;i<v.length;i++)if(!own(v,i))fail();return v;}
  function unique(v){if(new Set(v).size!==v.length)fail();return v;}
  function link(v){if(v===null)return null;shape(v,['page','recordId','occurrenceId']);return {page:choice(v.page,ACTIONS),recordId:text(v.recordId,160,true),occurrenceId:v.occurrenceId===null?null:text(v.occurrenceId,160,true)};}
+ // Copia somente os identificadores da interface para o domínio privado.
+ function actionLink(v){if(v===null)return null;if(!v||typeof v!=='object'||Object.keys(v).length!==3||['page','recordId','occurrenceId'].some(k=>!own(v,k)))fail();return link({page:v.page,recordId:v.recordId,occurrenceId:v.occurrenceId});}
  function originAnswer(v){shape(v,['state','text']);const state=choice(v.state,['unanswered','unknown','answered']),answer=text(v.text);if(state==='answered'?!answer.trim():answer!=='')fail();return {state,text:answer};}
  function origin(v){shape(v,ORIGIN_KEYS);return Object.fromEntries(ORIGIN_KEYS.map(k=>[k,originAnswer(v[k])]));}
  function preference(v){shape(v,['showPrivateTitles','localAnalytics','reminders']);return {showPrivateTitles:bool(v.showPrivateTitles),localAnalytics:bool(v.localAnalytics),reminders:bool(v.reminders)};}
@@ -200,5 +202,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,actionLink,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,validate,dateOnly});
 });

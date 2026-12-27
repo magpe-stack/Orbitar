@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.92",
-  "estado": "paginacao-uniforme",
+  "versaoMarco": "1.19.93",
+  "estado": "vinculos-operacionais-privados",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -81,7 +81,7 @@
       "etapa": 13,
       "versao": "1.19.93",
       "entrega": "Fazer, Habituar, Focar",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 14,
@@ -718,6 +718,26 @@
       "controle oculto quando apenas uma página"
     ],
     "schemaInterno": 1,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco13": {
+    "modulos": [
+      "ressignificar/links.js",
+      "ressignificar/model.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "app.js"
+    ],
+    "funcionalidades": [
+      "vínculos opcionais em evidências e experiências",
+      "seleção explícita de ficha e ocorrência persistida de Fazer, Habituar e Focar",
+      "navegação para ficha com data, sessão ou histórico quando disponível",
+      "preservação de vínculos indisponíveis sem substituição silenciosa",
+      "projeção somente leitura sem modificação da ação, XP ou tempo"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
     "xpLiberado": false,
     "testeBrowserReal": false
   }
