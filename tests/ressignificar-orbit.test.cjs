@@ -93,7 +93,7 @@ test('provider failure requires new consent and never shows raw provider error; 
 });
 test('app rechecks destination and unlocked state before transport, refuses changed provider during credential lookup',async()=>{
  let config={enabled:true,provider:'openai',model:'test',name:'Orbit'},sent=[],change=false,unlocked=true;
- const ctx=vm.createContext({state:{},validateAIPrefs:()=>config,orbitSessionEndpoint:'',ressignificarBridge:{isUnlocked:()=>unlocked,snapshot:()=>({cards:[card]})},window:{orbitProviderKey:async()=>{if(change)config={...config,provider:'gemini'};return 'fake';},OrbitArchitecture:{requestReflection:async o=>{sent.push(o);return {fala:'OK'};}}}});
+ const ctx=vm.createContext({state:{},openBusy:false,backupBusy:false,updateApplying:false,validateAIPrefs:()=>config,orbitSessionEndpoint:'',ressignificarBridge:{isUnlocked:()=>unlocked,snapshot:()=>({cards:[card]})},window:{orbitProviderKey:async()=>{if(change)config={...config,provider:'gemini'};return 'fake';},OrbitArchitecture:{requestReflection:async o=>{sent.push(o);return {fala:'OK'};}}}});
  vm.runInContext(src.slice(src.indexOf('function privateOrbitConnection('),src.indexOf('function passwordSettingsWindow(')),ctx);
  const conn=ctx.privateOrbitConnection();await ctx.askPrivateOrbit({connection:conn,stage:'belief',excerpt:'Aqui',signal:new AbortController().signal});
  a.equal(sent.length,1);a.equal(sent[0].excerpt,'Aqui');a.ok(!JSON.stringify(sent[0]).includes(card.phrase));change=true;await a.rejects(ctx.askPrivateOrbit({connection:conn,stage:'belief',excerpt:'Não enviar'}),/encerrada/);a.equal(sent.length,1);

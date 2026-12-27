@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.20.3",
-  "estado": "orbit-consulta-pontual",
+  "versaoMarco": "1.20.4",
+  "estado": "backup-integridade-offline",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -147,7 +147,7 @@
       "etapa": 24,
       "versao": "1.20.4",
       "entrega": "Backup, restauração, offline e segurança",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 25,
@@ -966,6 +966,25 @@
       "consulta pontual com provedor identificado, prévia editável de um trecho de até 320 caracteres e autorização revogada por edição",
       "solicitação isolada das conversas e análises gerais; resposta sem histórico, voz, XP ou gravação",
       "cancelamento e descarte no fechamento, bloqueio ou navegação; orientação não diagnóstica"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": true,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco24": {
+    "modulos": [
+      "app.js",
+      "backup-integrity.js",
+      "service-worker.js",
+      "index.html"
+    ],
+    "funcionalidades": [
+      "SHA-256 do conteúdo dos novos backups e aviso para arquivos legados",
+      "restauração com verificação prévia, controle de conflitos e senhas independentes",
+      "exclusão do índice operacional derivado do backup, reconstrução após desbloqueio",
+      "verificação da gravação em pasta autorizada quando suportada",
+      "cache offline do núcleo e conferência da versão antes da ativação"
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,

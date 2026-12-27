@@ -1,12 +1,13 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync(require.resolve('../app.js'),'utf8'),html=fs.readFileSync(require.resolve('../index.html'),'utf8'),css=fs.readFileSync(require.resolve('../styles.css'),'utf8');
+const Integrity=require('../backup-integrity.js');
 const cut=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)+1));
 function make({privacy={},destination='folder',existing=true,permission='granted',answer=true,fail=false,showPicker=true}={}){
  const calls={confirm:0,permission:0,picker:0,files:[],downloads:[],stored:0},button={disabled:false,setAttribute(k,v){this[k]=v}},status={textContent:''};
  const directory={async requestPermission(){calls.permission++;return permission},async getFileHandle(name,{create}){assert.equal(create,true);return {async createWritable(){return {async write(payload){if(fail)throw Error('Falha de teste');calls.files.push({name,payload})},async close(){},async abort(){}}}}}};
  const state={privacyPrefs:privacy,storagePrefs:{destination},orbitVault:{encrypted:'fixture'},orbitCredentials:{},records:[{name:'teste'}]};
- const c=vm.createContext({Date,TextEncoder,state,openBusy:false,updateApplying:false,backupBusy:false,backupDirectory:existing?directory:null,$:id=>id==='quick-save'?button:status,confirm(){calls.confirm++;return answer},window:showPicker?{async showDirectoryPicker(){calls.picker++;return directory}}:{},directoryStore:async()=>{calls.stored++},day:t=>new Date(t).toISOString().slice(0,10),collectPrefs:()=>({}),flushMapear(){},validateBackup(){},downloadBackup(t,payload){calls.downloads.push(JSON.parse(payload))}});
+ const c=vm.createContext({Date,TextEncoder,OrbitarBackupIntegrity:Integrity,state,openBusy:false,updateApplying:false,backupBusy:false,backupDirectory:existing?directory:null,$:id=>id==='quick-save'?button:status,confirm(){calls.confirm++;return answer},window:showPicker?{async showDirectoryPicker(){calls.picker++;return directory}}:{},directoryStore:async()=>{calls.stored++},day:t=>new Date(t).toISOString().slice(0,10),collectPrefs:()=>({}),flushMapear(){},validateBackup(){},downloadBackup(t,payload){calls.downloads.push(JSON.parse(payload))}});
  vm.runInContext(cut('function validatePrivacyPrefs(','function updatePrivacyPrefs(')+cut('function validateStoragePrefs(','function updateStoragePrefs(')+cut('function dailyBackupName(','function directoryStore(')+cut('async function writeDailyBackup(','function downloadBackup(')+cut('function setBackupBusy(','// Open a portable Orbitar document'),c);
  vm.runInContext(src.match(/const quickSaveButton=\$\('quick-save'\);[^\n]+/)[0],c);
  return {c,calls,button,status,click:()=>button.onclick()};
@@ -15,7 +16,7 @@ test('one click saves daily JSON with encrypted vault, no repeated prompt; prior
  const h=make();await h.click();await h.click();
  assert.equal(h.calls.confirm,0);assert.equal(h.calls.picker,0);assert.equal(h.calls.files.length,2);assert.equal(h.calls.files[0].name,h.calls.files[1].name);
  const payload=JSON.parse(h.calls.files[0].payload);
- assert.equal(payload.state.orbitVault.encrypted,'fixture');assert.deepEqual(payload.state.orbitCredentials,{});assert.equal(payload.state.records[0].name,'teste');
+ assert.equal(await Integrity.verify(payload),true);assert.equal(payload.state.orbitVault.encrypted,'fixture');assert.deepEqual(payload.state.orbitCredentials,{});assert.equal(payload.state.records[0].name,'teste');
  assert.equal(h.button.disabled,false);assert.equal(h.button['aria-busy'],'false');assert.match(h.status.textContent,/Arquivo salvo:/);
  assert.equal(h.c.validatePrivacyPrefs({hideReminderDetails:true}).includeVaultInBackup,true);
  assert.throws(()=>h.c.validatePrivacyPrefs({includeVaultInBackup:'false'}));

@@ -2,12 +2,12 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const sw=fs.readFileSync('service-worker.js','utf8'),app=fs.readFileSync('app.js','utf8'),splash=fs.readFileSync('splash.js','utf8');
 const base='https://example.com/Orbitar/';
 const version=fs.readFileSync('version.js','utf8').match(/ORBITAR_VERSION\s*=\s*['"]([^'"]+)['"]/)[1];
-function worker({online=true,failCore=false,failNetwork=false,published=version}={}){
+function worker({online=true,failCore=false,failNetwork=false,published=version,cachedVersion=version}={}){
  const handlers={},entries=new Map(),calls=[],nav={onLine:online};
  const key=req=>new URL(typeof req==='string'?req:(req.href||req.url),base).href;
  const cache={
-  async addAll(reqs){calls.push(['core',...reqs.map(key)]);if(failCore)throw Error('rede interrompida');for(const r of reqs)entries.set(key(r),new Response('cached '+key(r)));},
-  async match(req,options){const k=key(req);return entries.get(options?.ignoreSearch?k.split('?')[0]:k)},
+  async addAll(reqs){calls.push(['core',...reqs.map(key)]);if(failCore)throw Error('rede interrompida');for(const r of reqs)entries.set(key(r),new Response(key(r)===base+'version.js'?"const ORBITAR_VERSION = '"+cachedVersion+"';":'cached '+key(r)));},
+  async match(req,options){const k=key(req);return entries.get(options?.ignoreSearch?k.split('?')[0]:k)?.clone()},
   async put(req,response){entries.set(key(req),response)}
  };
  const c=vm.createContext({URL,Request,Response,AbortController,setTimeout,clearTimeout,console,
@@ -77,4 +77,10 @@ test('o watchdog independente encerra splash pendente e preserva a senha',async(
  const c=vm.createContext({navigator:{onLine:true},window:{orbitarSplash:()=>new Promise(()=>{})},document:{documentElement:{classList:{contains:()=>false}},querySelectorAll:()=>[{remove:()=>removed++}]},storageInvalid:false,ensureVault:()=>login++,setTimeout:(fn,ms)=>{assert.equal(ms,4500);timer=fn;return 1},clearTimeout(){},console});
  vm.runInContext(app.slice(app.indexOf('async function finishOrbitarStartup'),app.indexOf("if(typeof document!=='undefined')document.addEventListener('DOMContentLoaded',finishOrbitarStartup)")),c);
  const p=c.finishOrbitarStartup();timer();await p;assert.equal(removed,1);assert.equal(login,1);
+});
+
+test('invalid version in core prevents activation and missing core scripts never fetch another published version',async()=>{
+ const bad=worker({cachedVersion:'0.0.0'});await assert.rejects(bad.wait('install'),/versão divergente/);
+ const current=worker();await current.wait('install');current.nav.onLine=false;assert.equal((await current.get('backup-integrity.js?cache=1','cors')).status,200);assert.equal((await current.get('ressignificar/orbit-ui.js','cors')).status,200);
+ const other=worker({published:'9.9.9'});await other.wait('install');other.entries.delete(base+'ressignificar/model.js');const r=await other.get('ressignificar/model.js','cors');assert.equal(r.type,'error');assert.equal(other.calls.filter(x=>x[0]==='fetch').length,1);
 });
