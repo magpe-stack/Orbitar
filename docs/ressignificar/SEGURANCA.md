@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 18/25 · v1.19.98 | Estado: Meu Dia protegido**
+**Marco funcional 19/25 · v1.19.99 | Estado: Ressignificações protegidas**
 
 ## Implementação entregue
 
@@ -84,3 +84,5 @@ Etiquetas próprias e filtros de pesquisa permanecem no domínio autenticado, n�
 
 ### Marco 18
 A projeção detalhada de Meu Dia é calculada a partir do cofre desbloqueado e jamais serializada em state.records, analytics, índice orbital, backup ou contexto de IA. A sessão de consulta pertence à página e é invalidada na saída, conflito, substituição do arquivo ou pagehide; a página volta a representar somente os dados comuns. Títulos são opcionais na tela autenticada, e a impressão os oculta juntamente com os nomes das etiquetas. Os horários e tipos de registro impressos ainda podem revelar rotina; é uma exportação voluntária de metadados, não uma exportação protegida pelo PIN. Não se garante apagamento de cópias já impressas ou capturadas. Nenhum XP é registrado por consultar o diário.
+
+O marco 19 acrescenta Dados > Ressignificações com autenticação e projeção descartável em memória. Não persiste os filtros ou resultados, nem expõe o conteúdo textual das crenças. Títulos são opt-in; a impressão usa nomes genéricos e omite convicções, etiquetas e datas particulares dos fatos e próximas revisões. Datas operacionais e contagens ainda podem revelar uma rotina. A consulta não produz XP nem indicadores clínicos.

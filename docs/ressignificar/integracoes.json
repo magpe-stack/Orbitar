@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.98",
-  "estado": "meu-dia-protegido",
+  "versaoMarco": "1.19.99",
+  "estado": "ressignificacoes-protegidas",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -117,7 +117,7 @@
       "etapa": 19,
       "versao": "1.19.99",
       "entrega": "Dados: Ressignificações",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 20,
@@ -865,5 +865,25 @@
     "aposMarco": 18,
     "entrega": "Altura uniforme dos botões de texto das ações; ajuda redundante removida do cabeçalho de Ressignificar",
     "estado": "concluido"
+  },
+  "implementacaoMarco19": {
+    "modulos": [
+      "ressignificar/data.js",
+      "ressignificar/data-ui.js",
+      "app.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "consulta protegida Dados > Ressignificações com sete abas, filtros e paginação",
+      "separação de situação atual e eventos no período, duração real sem sobreposições",
+      "evolução individual com pontos observados e valores ausentes preservados",
+      "impressão genérica da aba atual, sem títulos, convicções, etiquetas ou datas privadas dos fatos",
+      "bloqueio e descarte da consulta ao sair, sem alterar o cofre ou XP"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
   }
 }
