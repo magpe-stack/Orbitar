@@ -2,6 +2,7 @@
 (function(root,factory){'use strict';const api=factory(root.crypto);if(typeof module==='object'&&module.exports)module.exports=api;else root.OrbitarRessignificarModel=api;})(globalThis,function(crypto){
  'use strict';
  const VERSION=1,MAX_BYTES=1024*1024,MAX_CARDS=500,MAX_ENTRIES=2000,MAX_DATE=8640000000000000;
+ const TOOLS=['Memorizadora','Mapeadora','Periodizadora'];
  const ORIGIN_KEYS=['who','age','situation','intent'], ACTIONS=['Fazer','Habituar','Focar','Agendar','Lançar','Capturar','Avaliar'];
  const fail=()=>{throw new Error('Estrutura de Ressignificar inválida ou incompatível.');};
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -20,6 +21,32 @@
  function link(v){if(v===null)return null;shape(v,['page','recordId','occurrenceId']);return {page:choice(v.page,ACTIONS),recordId:text(v.recordId,160,true),occurrenceId:v.occurrenceId===null?null:text(v.occurrenceId,160,true)};}
  // Copia somente os identificadores da interface para o domínio privado.
  function actionLink(v){if(v===null)return null;if(!v||typeof v!=='object'||Object.keys(v).length!==3||['page','recordId','occurrenceId'].some(k=>!own(v,k)))fail();return link({page:v.page,recordId:v.recordId,occurrenceId:v.occurrenceId});}
+ // A ficha guarda só referências estáveis; nunca textos ou cópias das ferramentas.
+ function toolLink(v){
+  shape(v,['tool','containerId','itemId']);
+  const tool=choice(v.tool,TOOLS),containerId=text(v.containerId,160,true),itemId=v.itemId===null?null:text(v.itemId,160,true);
+  if(tool==='Mapeadora'&&itemId!==null)fail();return {tool,containerId,itemId};
+ }
+ function toolKey(v){const x=toolLink(v);return JSON.stringify([x.tool,x.containerId,x.itemId]);}
+ function projectTools({decks=[],maps=[],grades=[]}={}){
+  const out=[],seen=new Set();
+  function add(tool,containerId,itemId,label){
+   try{const ref=toolLink({tool,containerId,itemId}),key=toolKey(ref);if(!seen.has(key)){seen.add(key);out.push({ref,label:String(label).slice(0,180)});}}catch{}
+  }
+  for(const d of decks){add('Memorizadora',d.id,null,'Baralho · '+d.name);for(const c of d.cards||[])add('Memorizadora',d.id,c.id,d.name+' · '+String(c.front).slice(0,85));}
+  for(const m of maps)add('Mapeadora',m.id,null,m.name);
+  for(const g of grades){add('Periodizadora',g.id,null,'Grade · '+g.name);for(const x of g.slots||[])add('Periodizadora',g.id,x.id,g.name+' · '+x.name);}
+  return out;
+ }
+ function setToolLink(domain,cardId,raw,enabled,now=Date.now()){
+  const card=domain.cards.find(c=>c.id===cardId);if(!card)throw Error('Ficha indisponível.');
+  const ref=toolLink(raw),key=toolKey(ref),old=card.toolLinks||[];
+  if(enabled&&old.some(x=>toolKey(x)===key))return;
+  if(enabled&&old.length>=100)throw Error('Limite de 100 vínculos por ficha.');
+  if(!enabled&&!old.some(x=>toolKey(x)===key))return;
+  card.toolLinks=enabled?[...old,ref]:old.filter(x=>toolKey(x)!==key);
+  card.updatedAt=timestamp(now);
+ }
  function originAnswer(v){shape(v,['state','text']);const state=choice(v.state,['unanswered','unknown','answered']),answer=text(v.text);if(state==='answered'?!answer.trim():answer!=='')fail();return {state,text:answer};}
  function origin(v){shape(v,ORIGIN_KEYS);return Object.fromEntries(ORIGIN_KEYS.map(k=>[k,originAnswer(v[k])]));}
  function preference(v){shape(v,['showPrivateTitles','localAnalytics','reminders']);return {showPrivateTitles:bool(v.showPrivateTitles),localAnalytics:bool(v.localAnalytics),reminders:bool(v.reminders)};}
@@ -182,10 +209,11 @@
   timestamp(now);shape(raw,['version','cards','preferences']);if(raw.version!==VERSION)fail();
   const ids=new Set();const add=id=>{uid(id);if(ids.has(id))fail();ids.add(id);return id;};
   const cards=rows(raw.cards,MAX_CARDS).map(v=>{
-   shape(v,['id','title','phrase','context','emotions','consequences','conviction','createdAt','updatedAt','archivedAt','tagIds','origin','evidences','interpretations','experiences','sessions','reviews']);
+   shape(v,['id','title','phrase','context','emotions','consequences','conviction','createdAt','updatedAt','archivedAt','tagIds','origin','evidences','interpretations','experiences','sessions','reviews',...(own(v,'toolLinks')?['toolLinks']:[])]);
    const createdAt=timestamp(v.createdAt,now),updatedAt=timestamp(v.updatedAt,now),archivedAt=maybeTime(v.archivedAt,now);
    if(updatedAt<createdAt||archivedAt!==null&&(archivedAt<createdAt||archivedAt>updatedAt))fail();
    const data={id:add(v.id),title:text(v.title,120,true),phrase:text(v.phrase,1000),context:text(v.context),emotions:text(v.emotions),consequences:text(v.consequences),conviction:conviction(v.conviction),createdAt,updatedAt,archivedAt,tagIds:unique(rows(v.tagIds,100).map(x=>text(x,160,true))),origin:origin(v.origin),evidences:rows(v.evidences).map(e=>evidence(e,now)),interpretations:rows(v.interpretations).map(e=>interpretation(e,now)),experiences:rows(v.experiences).map(e=>experience(e,now)),sessions:rows(v.sessions).map(e=>session(e,now)),reviews:rows(v.reviews).map(e=>review(e,now))};
+   if(own(v,'toolLinks')){data.toolLinks=rows(v.toolLinks,100).map(toolLink);unique(data.toolLinks.map(toolKey));}
    const within=t=>t===null||t>=createdAt&&t<=updatedAt;
    const versions=new Set();let lastVersionAt=createdAt;
    for(const x of data.interpretations){add(x.id);if(!within(x.recordedAt)||x.recordedAt<lastVersionAt||x.previousId!==null&&!versions.has(x.previousId))fail();versions.add(x.id);lastVersionAt=x.recordedAt;}
@@ -202,5 +230,5 @@
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),empty,createCard,createEvidence,actionLink,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),TOOLS:Object.freeze([...TOOLS]),toolLink,toolKey,projectTools,setToolLink,empty,createCard,createEvidence,actionLink,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,validate,dateOnly});
 });

@@ -352,3 +352,11 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 .rs-records input.rs-pin-input{box-sizing:border-box;width:6.5rem;max-width:100%;text-align:center;letter-spacing:.18em;font-variant-numeric:tabular-nums}
 .rs-records input.rs-long-secret{box-sizing:border-box;width:14rem;max-width:100%;text-align:left;letter-spacing:normal}
 .rs-records .rs-wide input.rs-long-secret,.rs-records.vault-login input.rs-long-secret{width:20rem}
+
+/* Ferramentas: seletor compacto, sem lista de cartões ou expansão da ficha. */
+.rs-records .rs-tools-dialog{width:min(580px,calc(100vw - 30px))}
+.rs-records .rs-tools-body{display:grid;gap:10px}
+.rs-records .rs-tool-field{display:grid;gap:5px;min-width:0}
+.rs-records .rs-tool-field select{width:100%;min-width:0}
+.rs-records .rs-tools-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.rs-records .rs-editor-back{gap:6px;flex-wrap:wrap;justify-content:flex-end}

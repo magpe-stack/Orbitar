@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 14/25 · v1.19.94 | Estado: vínculos privados com as sete ações**
+**Marco funcional 15/25 · v1.19.95 | Estado: vínculos privados com ferramentas**
 
 ## Implementação entregue
 
@@ -71,3 +71,6 @@ A troca de PIN ou senha longa é feita com o cofre desbloqueado e exige o segred
 
 ### Marco 14
 As quatro ações restantes usam a mesma projeção somente leitura, independentemente da coleta analítica. Apenas IDs entram no cofre; não há referência inversa, cópia de títulos ou textos privados, ou transmissão ao Orbit. A ocorrência é resolvida pelo ID exato antes de sair do cofre; históricos de Agendar e Lançar exibem o registro localizado. Fichas arquivadas ou removidas não recebem navegação, e permanecem com referência privada indisponível. Não há registro adicional de tempo ou XP.
+
+### Marco 15
+Os vínculos com as ferramentas residem exclusivamente no cofre e contêm somente os identificadores do recurso externo. O bloqueio do cofre precede a abertura da ferramenta. O usuário confirma que o material criado no editor externo não pertence ao cofre; não se deve inserir conteúdo íntimo nesses editores se desejar mantê-lo privado. Não há exportação automática, metadados reversos nem XP gerado pelo vínculo. Backups anteriores são aceitos; backups com vínculos novos exigem v1.19.95 ou posterior.

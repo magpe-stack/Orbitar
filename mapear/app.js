@@ -881,6 +881,13 @@ $('#help-map').onclick=()=>{const h=$('#help-page');h.hidden=!h.hidden;$('#maps-
 $('#help-back').onclick=()=>{$('#help-page').hidden=true;$('#maps-page').hidden=false;};
 window.addEventListener('resize',()=>{if(!panel.hidden)renderList();});
 document.addEventListener('keydown',e=>{if(!e.isComposing&&!e.altKey&&!e.shiftKey&&(e.ctrlKey||e.metaKey)&&['s','o'].includes(e.key.toLowerCase())){const action=e.key.toLowerCase()==='s'?'save':'open';if(parent.orbitarMapearShortcutEnabled?.(action)===false)return;e.preventDefault();if(!e.repeat)parent.orbitarMapearFileAction(action);}});
+// O mapa nunca recebe texto, título ou identificador da crença.
+window.orbitarMapearResource=(mode,id)=>{
+ if(editing||map?.titleDraft!==undefined)return false;
+ if(mode==='new'){newMap();return true;}
+ if(mode!=='open'||!store.maps.some(x=>x.id===id))return false;
+ panel.hidden=true;openMap(id);return true;
+};
 window.orbitarMapearFlush=()=>save();
 window.orbitarMapearReload=()=>{clearTimeout(saveTimer);editing=null;titleIn.value='';store=load();restorePrefs();openMap(store.cur);if(!panel.hidden)renderList();};
 /* ============ Aviso rápido ============ */

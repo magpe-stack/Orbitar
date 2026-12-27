@@ -1,12 +1,15 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.94**
+**Magpe Stack · Base funcional v1.19.95**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
 Este manual apresenta os recursos do aplicativo, com exemplos de utilização e diagramas conceituais.
 
 **Projeto em desenvolvimento:** [arquitetura técnica da ação Ressignificar](docs/ressignificar/ARQUITETURA.md). [Abrir o protótipo interativo (dados fictícios)](https://magpe-stack.github.io/Orbitar/docs/ressignificar/prototipo.html). Ressignificar está disponível em Ações com cadastro privado de crenças, auxílio contextual e percurso demonstrativo das seis etapas. Crie um PIN exclusivo de quatro dígitos em campos compactos ou escolha uma senha longa (mínimo 16 caracteres); o backup geral inclui o cofre criptografado. PIN curto tem apenas 10.000 combinações e é adequado à proteção contra acesso casual, mas a senha longa é recomendada para dados sensíveis e proteção de backups. Para converter uma senha antiga em PIN, desbloqueie o cofre com o segredo atual, clique em Senha e confirme a troca; faça um novo backup mantendo o anterior acessível com seu segredo original. Após salvar a crença, abra a aba Origem para registrar quatro respostas opcionais, indicando “Não sei” ou deixando em branco quando necessário. As respostas são protegidas pelo mesmo cofre. Na aba Evidências, registre acontecimentos reais que contrariem, ao menos em parte, a crença limitante. A Biblioteca reúne crenças e evidências; permite pesquisar e consultar ambas, copiar evidências para outra crença e excluir registros. Na aba Reinterpretação, registre descrições contextualizadas e consulte as versões anteriores. Evidências e Experiências permitem vincular uma ficha existente ou um registro real das sete ações: Fazer, Habituar, Focar, Agendar, Lançar, Capturar e Avaliar. Escolha uma ação inteira ou uma ocorrência efetivamente registrada, como a presença em um compromisso, um intervalo lançado, uma captura ou uma avaliação com horário conhecido. Ir para abre a ficha vinculada e, em Agendar ou Lançar, localiza o intervalo ou a confirmação no histórico; o cofre é bloqueado. Nenhum vínculo altera a ação de origem ou gera XP adicional. Experiências permite planejar e observar atividades voluntárias, com vínculo opcional e privado a uma ação existente. Evolução registra revisões, com convicção anterior e atual opcionais e histórico. As integrações com Dados e XP serão liberadas nas próximas etapas.
+
+Em uma ficha salva, abra **Ferramentas** para relacionar baralhos ou cartões da Memorizadora, mapas da Mapeadora e grades ou atividades da Periodizadora. Os vínculos são particulares, não duplicam duração ou XP e não alteram os recursos externos. **Ir para** abre o recurso escolhido; **Novo** permite criá-lo no editor original. Confirme o bloqueio do cofre antes de sair: nenhum texto da crença é copiado e os elementos criados nas ferramentas ficam fora do cofre. Retorne à ficha para relacioná-los voluntariamente.
+
 
 ### Navegação de Ressignificar
 

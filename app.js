@@ -218,7 +218,7 @@ function openTagSelector(selected,apply,single=false){
 function recordsFor(page){const rows=state.records.filter(r=>r.page===page&&(!activeTag||(r.tagIds||[]).includes(activeTag)));if(page==='Fazer')return orderTasks(rows,validateActionPrefs(state.actionPrefs));return rows}
 function assignTags(recordId,ids){const old=state.records;state.records=old.map(r=>r.id===recordId?{...r,tagIds:[...new Set(ids)].filter(id=>state.tags.some(t=>t.id===id)),...(r.periodOrigin?{periodOverride:true}:{})}:r);if(!save()){state.records=old;return false}refreshCommittedViews({record:state.records.find(r=>r.id===recordId)});return true}
 let current='Orbitar';const descriptions={Orbitar:'Sua trajetória em torno dos seus objetivos.',Fazer:'Tarefas e relógio de ponto',Habituar:'Hábitos e sequências',Focar:'Sessões de concentração',Agendar:'Acontecimentos futuros',Lançar:'Registros retroativos',Capturar:'Caixa de entrada de ideias',Avaliar:'Revisão diária',Ressignificar:'Reflexão sobre crenças limitantes'};
-function render(page){if(typeof refreshActiveActionsGuard==='function')refreshActiveActionsGuard();if(page==='Indicadores')page='Meu Dia';if(['Início','Identidade','Loja','Galeria'].includes(page)&&!validateGameProfile(state.gameProfile).enabled)page='Orbitar';if(typeof ressignificarMounted!=='undefined'&&ressignificarMounted){if(page==='Ressignificar')return;if(ressignificarMounted.isBusy()){$('status').textContent='Aguarde a operação privada de Ressignificar.';return}if(!ressignificarMounted.discard())return;closeRessignificarView();}const pageChanged=current!==page;if(pageChanged){recordViewChoices.clear();if(page==='Orbitar')orbitOverview=true;}pendingRecordRefresh=false;if(page==='Orbitar'){if(orbitalPreviousTag!==null)activeTag=orbitalPreviousTag;orbitalPreviousTag=null;orbitalControlId=null;orbitalControlDate=null;orbitalControlSlot=null;}document.getElementById('orbit-help-pop')?.remove();if(page!=='Focar'){document.body.classList.remove('isolated');if(audio)ambient('')}current=page;const w=$('workspace');const gravityState=page==='Orbitar'?w.gravityView?.snapshot():null;w.gravityView?.destroy();w.gravityView=null;$('orbit-tray-restore')?.remove();w.replaceChildren();if(pageChanged){w.scrollTop=0;window.scrollTo(0,0)}el('h2',page,w);if(page==='Início'){renderGameHome(w);return}if(page==='Identidade'){renderGameIdentity(w);return}if(page==='Loja'){renderGameShop(w);return}if(page==='Galeria'){renderGameGallery(w);return}if(descriptions[page])el('p',descriptions[page],w);if(page==='Orbitar'){renderOrbit(w,gravityState);document.querySelectorAll('#pages button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});return}if(page==='Arquivo'){renderArchive(w);return}if(menus.Dados.includes(page)){renderDataPage(page,w);return}if(page==='Ressignificar'){if(globalThis.OrbitarRessignificarRecordsUI&&globalThis.OrbitarRessignificarBridge){ressignificarMounted=globalThis.OrbitarRessignificarRecordsUI.mount(w,getRessignificarBridge(),{formatDate:t=>regionalStamp(t),formatDay:t=>regionalDate(t),onNotice:m=>actionFeedback(m),listActions:()=>globalThis.OrbitarRessignificarLinks?.project(state.records)||[],openAction:openRessignificarAction});}else if(globalThis.OrbitarRessignificarUI)globalThis.OrbitarRessignificarUI.render(w);else el('p','Ressignificar indisponível. Verifique as atualizações do Orbitar.',w);document.querySelectorAll('#pages button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});return}renderTagFilter(w);if(pages.includes(page)){if(['Fazer','Habituar','Focar'].includes(page))operational(page,w);else extendedPage(page,w);if(!recordsFor(page).length)el('p',activeTag?'Nenhum registro com esta etiqueta.':'Nenhum registro nesta página ainda.',w).className='empty-state';document.querySelectorAll('#pages button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});return}const panel=el('div',undefined,w);panel.className='panel';el('h3','Módulo em desenvolvimento',panel);el('p','A estrutura desta página está preparada para a próxima etapa funcional.',panel);document.querySelectorAll('#pages button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});w.focus()}
+function render(page){if(typeof refreshActiveActionsGuard==='function')refreshActiveActionsGuard();if(page==='Indicadores')page='Meu Dia';if(['Início','Identidade','Loja','Galeria'].includes(page)&&!validateGameProfile(state.gameProfile).enabled)page='Orbitar';if(typeof ressignificarMounted!=='undefined'&&ressignificarMounted){if(page==='Ressignificar')return;if(ressignificarMounted.isBusy()){$('status').textContent='Aguarde a operação privada de Ressignificar.';return}if(!ressignificarMounted.discard())return;closeRessignificarView();}const pageChanged=current!==page;if(pageChanged){recordViewChoices.clear();if(page==='Orbitar')orbitOverview=true;}pendingRecordRefresh=false;if(page==='Orbitar'){if(orbitalPreviousTag!==null)activeTag=orbitalPreviousTag;orbitalPreviousTag=null;orbitalControlId=null;orbitalControlDate=null;orbitalControlSlot=null;}document.getElementById('orbit-help-pop')?.remove();if(page!=='Focar'){document.body.classList.remove('isolated');if(audio)ambient('')}current=page;const w=$('workspace');const gravityState=page==='Orbitar'?w.gravityView?.snapshot():null;w.gravityView?.destroy();w.gravityView=null;$('orbit-tray-restore')?.remove();w.replaceChildren();if(pageChanged){w.scrollTop=0;window.scrollTo(0,0)}el('h2',page,w);if(page==='Início'){renderGameHome(w);return}if(page==='Identidade'){renderGameIdentity(w);return}if(page==='Loja'){renderGameShop(w);return}if(page==='Galeria'){renderGameGallery(w);return}if(descriptions[page])el('p',descriptions[page],w);if(page==='Orbitar'){renderOrbit(w,gravityState);document.querySelectorAll('#pages button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});return}if(page==='Arquivo'){renderArchive(w);return}if(menus.Dados.includes(page)){renderDataPage(page,w);return}if(page==='Ressignificar'){if(globalThis.OrbitarRessignificarRecordsUI&&globalThis.OrbitarRessignificarBridge){ressignificarMounted=globalThis.OrbitarRessignificarRecordsUI.mount(w,getRessignificarBridge(),{formatDate:t=>regionalStamp(t),formatDay:t=>regionalDate(t),onNotice:m=>actionFeedback(m),listActions:()=>globalThis.OrbitarRessignificarLinks?.project(state.records)||[],openAction:openRessignificarAction,listTools:listRessignificarTools,openTool:openRessignificarTool});}else if(globalThis.OrbitarRessignificarUI)globalThis.OrbitarRessignificarUI.render(w);else el('p','Ressignificar indisponível. Verifique as atualizações do Orbitar.',w);document.querySelectorAll('#pages button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});return}renderTagFilter(w);if(pages.includes(page)){if(['Fazer','Habituar','Focar'].includes(page))operational(page,w);else extendedPage(page,w);if(!recordsFor(page).length)el('p',activeTag?'Nenhum registro com esta etiqueta.':'Nenhum registro nesta página ainda.',w).className='empty-state';document.querySelectorAll('#pages button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});return}const panel=el('div',undefined,w);panel.className='panel';el('h3','Módulo em desenvolvimento',panel);el('p','A estrutura desta página está preparada para a próxima etapa funcional.',panel);document.querySelectorAll('#pages button').forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});w.focus()}
 // Mecânica orbital: 30 dias locais, sem alterar os registros.
 function orbitClamp(i,n=30){return Math.max(0,Math.min(n-1,i))}
 function orbitWrap(i,n){return ((i%n)+n)%n}
@@ -573,6 +573,38 @@ function openRessignificarAction(link){
   return true;
  }
  finally{privateOccurrenceTarget=null;}
+}
+// Integrações unidirecionais: nenhum título, conteúdo, ID de crença, XP ou tempo sai do cofre.
+function listRessignificarTools(){
+ const M=globalThis.OrbitarRessignificarModel;
+ let decks=[],maps=[],grades=[];
+ try{decks=OrbitarMemorizadora.validate(state.memorizadora).decks}catch{}
+ try{maps=validateMapear(state.mapear)?.maps||[]}catch{}
+ try{grades=periodState().grades}catch{}
+ return M.projectTools({decks,maps,grades});
+}
+function openRessignificarTool(request){
+ const M=globalThis.OrbitarRessignificarModel;
+ if(!ressignificarMounted||ressignificarMounted.isDirty()||ressignificarMounted.isBusy()||!ressignificarBridge?.isUnlocked()||!M.TOOLS.includes(request?.tool)||!['new','open'].includes(request.mode))return false;
+ let ref=null;
+ try{if(request.ref){ref=M.toolLink(request.ref);if(ref.tool!==request.tool||!listRessignificarTools().some(x=>M.toolKey(x.ref)===M.toolKey(ref)))return false;}}catch{return false;}
+ if(request.mode==='open'&&!ref)return false;
+ if($('dialog')?.open)return false;
+ // O destino recebe somente recurso público selecionado ou intenção de criar.
+ render('Orbitar');if(current!=='Orbitar'||ressignificarMounted)return false;
+ const mode=request.mode;
+ const warn=() => actionFeedback('Conclua ou cancele a edição aberta na ferramenta e tente novamente.');
+ try{
+  if(request.tool==='Memorizadora'){openMemorizadora();if(!$('memorizadora-window')?.ressignificarResource?.(mode,ref))warn();}
+  else if(request.tool==='Periodizadora'){openPeriodizadora();if(!$('periodizadora-window')?.ressignificarResource?.(mode,ref))warn();}
+  else if(request.tool==='Mapeadora'){
+   openMapear();const frame=$('mapear-window')?.querySelector('iframe');
+   if(!frame){warn();return true;}
+   const launch=()=>{try{if(!frame.contentWindow.orbitarMapearResource?.(mode,ref?.containerId||null))warn();}catch{warn();}};
+   if(typeof frame.contentWindow?.orbitarMapearResource==='function')launch();else frame.addEventListener('load',launch,{once:true});
+  }
+ }catch{warn();}
+ return true;
 }
 function openOrbitalControl(record,date,slotId=null){recordCardVisibility.set(recordCardKey(record),true);recordViewChoices.clear();orbitalPreviousTag=activeTag;activeTag='';orbitalControlId=record.id;orbitalControlDate=date;orbitalControlSlot=slotId;render(record.page);}
 function markOrbitalControl(a,r){a.dataset.recordId=r.id;if(orbitalControlId!==r.id)return; a.tabIndex=-1;requestAnimationFrame(()=>{if(a.isConnected){a.focus({preventScroll:true});a.scrollIntoView({block:'start'});}});}
@@ -2295,7 +2327,16 @@ function openMemorizadora(){
  grip.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const r=d.getBoundingClientRect();place({left:r.left,top:r.top,width:r.width+(e.key==='ArrowRight'?16:e.key==='ArrowLeft'?-16:0),height:r.height+(e.key==='ArrowDown'?16:e.key==='ArrowUp'?-16:0)});remember()};
  d.addEventListener('floating-restore',()=>{place();refreshHabitLink()});window.addEventListener('resize',()=>{if(!d.hidden)place()});function persistUI(){const snapshot={front:front.value,back:back.value,editing:editing||'',query:query.value,filter:filter.value,index,flipped,screen:!form.hidden?'form':!study.hidden?'study':'view',quantity:qty.value,order:order.value,mode:mode.value,target:moveTarget.value,queue,ratings,revealed,running,studyStarted,studyFinished};try{const next=api.validate({...data,ui:{...data.ui,[data.current]:snapshot}});const old=state.memorizadora;state.memorizadora=next;if(save())data=next;else state.memorizadora=old;}catch(e){status.textContent=e.message;}}
  function restoreUI(){const x=data.ui?.[data.current];index=x?.index??0;flipped=x?.flipped??false;editing=x?.editing||null;front.value=x?.front??'';back.value=x?.back??'';query.value=x?.query??'';filter.value=x?.filter??'all';if(x){qty.value=x.quantity;order.value=x.order;mode.value=x.mode;}queue=x?.queue??[];ratings=x?.ratings??[];revealed=x?.revealed??false;running=x?.running??false;studyStarted=x?.studyStarted??0;studyFinished=x?.studyFinished??0;form.hidden=x?.screen!=='form';study.hidden=x?.screen!=='study';deckTools.hidden=!study.hidden;tools.hidden=integration.hidden=view.hidden=filters.hidden=!form.hidden||!study.hidden;draw();if(x?.target&&[...moveTarget.options].some(o=>o.value===x.target))moveTarget.value=x.target;renderStudy();}
- d.addEventListener('submit',persistUI);d.addEventListener('input',persistUI);d.addEventListener('change',persistUI);d.addEventListener('click',persistUI);d.addEventListener('keydown',persistUI);d.addEventListener('memo-reload',()=>{data=api.validate(state.memorizadora);restoreUI()});restoreUI();place({width:650,height:480,...normal});remember();
+ d.addEventListener('submit',persistUI);d.addEventListener('input',persistUI);d.addEventListener('change',persistUI);d.addEventListener('click',persistUI);d.addEventListener('keydown',persistUI);d.addEventListener('memo-reload',()=>{data=api.validate(state.memorizadora);restoreUI()});
+ d.ressignificarResource=(mode,ref)=>{
+  if(!form.hidden||!study.hidden||running)return false;
+  const target=ref?.containerId||data.current,deck=data.decks.find(x=>x.id===target);
+  if(!deck||mode==='open'&&ref?.itemId&&!deck.cards.some(c=>c.id===ref.itemId))return false;
+  const saved=data.ui?.[target];if(target!==data.current&&saved&&saved.screen!=='view')return false;
+  if(target!==data.current){change(x=>{x.current=target});if(data.current!==target||!form.hidden||!study.hidden)return false;}
+  if(mode==='new'){edit(null);persistUI();return true;}
+  resetFilters();index=ref?.itemId?visible().findIndex(x=>x.id===ref.itemId):0;flipped=false;draw();persistUI();return true;
+ };restoreUI();place({width:650,height:480,...normal});remember();
 }
 
 function openConversora(){
@@ -2468,7 +2509,7 @@ function openPeriodizadora(){
   return {modal,f,error};
  }
  function formButtons(f,modal){const row=el('div',undefined,f);row.className='editor-buttons';el('button','Salvar',row).type='submit';btn('Cancelar',row,()=>modal.close());return row}
- function gradeEditor(g=null,duplicate=false){
+ function gradeEditor(g=null,duplicate=false,afterSave=null){
   const {modal,f,error}=form(duplicate?'Duplicar grade':g?'Editar grade':'Nova grade');
   const n=field(f,'Nome','text',g?(g.name+(duplicate?' — cópia':'')):'');n.required=true;n.maxLength=100;
   const range=el('div',undefined,f);range.className='period-fields';
@@ -2478,23 +2519,23 @@ function openPeriodizadora(){
    const fresh=g&&!duplicate?periodState().grades.find(x=>x.id===g.id):g;
    if(g&&!fresh)throw Error('A grade não existe mais.');
    const value={id:g&&!duplicate?g.id:crypto.randomUUID(),name:n.value,from:from.value,until:until.value,active:duplicate?false:g?.active??true,skip:duplicate?[]:fresh?.skip||[],slots:duplicate?fresh.slots.map(s=>({...s,id:crypto.randomUUID()})):fresh?.slots||[]};
-   P.validate({grades:[value],excluded:[]});if(replaceGrade(value))modal.close();else error.textContent='Não foi possível salvar.';
+   P.validate({grades:[value],excluded:[]});if(replaceGrade(value)){modal.close();if(afterSave)afterSave();}else error.textContent='Não foi possível salvar.';
   }catch(err){error.textContent=err.message}};
   if(duplicate)el('p','A cópia começa suspensa para não duplicar compromissos.',f).className='muted';
   modal.showModal();
  }
- function slotEditor(s=null,k=anchor){
+ function slotEditor(s=null,k=anchor,reflection=false){
   const g=grade();if(!g)return;
   const {modal,f,error}=form(s?'Editar atividade':'Nova atividade');
-  const n=field(f,'Nome','text',s?.name||'');n.required=true;n.maxLength=100;
+  const n=field(f,'Nome','text',s?.name||(reflection?'Reflexão':''));n.required=true;n.maxLength=100;
   const kind=choice(f,'Tipo',[['activity','Atividade'],['break','Intervalo']],s?.kind||'activity');
   const range=el('div',undefined,f);range.className='period-fields';
-  const start=field(range,'Horário de início','time',s?.start||'19:00'),end=field(range,'Horário de término','time',s?.end||'19:40');start.required=end.required=true;
+  const start=field(range,'Horário de início','time',s?.start||(reflection?'':'19:00')),end=field(range,'Horário de término','time',s?.end||(reflection?'':'19:40'));start.required=end.required=true;
   const length=el('p','',f);length.className='period-summary';
   function updateLength(){try{const t=P.interval({start:start.value,end:end.value},k);length.textContent=t.end>t.start?'Duração: '+duration(t.end-t.start)+(end.value<start.value?' · termina no dia seguinte':''):'Informe horários diferentes.'}catch{length.textContent='Informe horários válidos.'}}
   start.oninput=end.oninput=updateLength;updateLength();
   const days=el('fieldset',undefined,f);el('legend','Repetir nos dias',days);const boxes=el('div',undefined,days);boxes.className='period-days';
-  const checks=regionalWeek().map(i=>{const label=el('label',undefined,boxes),c=el('input',undefined,label);c.type='checkbox';c.value=i;c.checked=(s?.days||[P.weekday(k)]).includes(i);el('span',weekdayNames[i],label);return c});
+  const checks=regionalWeek().map(i=>{const label=el('label',undefined,boxes),c=el('input',undefined,label);c.type='checkbox';c.value=i;c.checked=(s?.days||(reflection?[]:[P.weekday(k)])).includes(i);el('span',weekdayNames[i],label);return c});
   const alarm=choice(f,'Lembrete',[['','Sem alerta no sistema'],['0','No início'],['5','5 min antes'],['10','10 min antes'],['15','15 min antes'],['30','30 min antes'],['60','1 hora antes']],s?.alert==null?'':String(s.alert));
   const tags=tagPicker(f,s?.tagIds||[]);
   const buttons=formButtons(f,modal);
@@ -2569,6 +2610,14 @@ function openPeriodizadora(){
   document.body.classList.add('printing-data-report');try{window.print()}finally{document.body.classList.remove('printing-data-report');sheet.remove()}
  }
  function place(g){const w=Math.min(innerWidth-24,Math.max(520,g?.width||1000)),left=Math.max(8,Math.min(innerWidth-w-8,g?.left??(innerWidth-w)/2));d.style.width=w+'px';d.style.transform='none';d.style.left=left+'px';d.style.top=Math.max(appHeaderBottom()+8,Math.min(g?.top??appHeaderBottom()+16,innerHeight-d.offsetHeight-8))+'px';}
+ d.ressignificarResource=(mode,ref)=>{
+  if($('dialog').open)return false;
+  const data=periodState();
+  if(ref){const g=data.grades.find(x=>x.id===ref.containerId);if(!g||mode==='open'&&ref.itemId&&!g.slots.some(x=>x.id===ref.itemId))return false;gradeId=g.id;page=0;periodMode='grade';draw();}
+  if(mode==='new'){if(grade())slotEditor(null,anchor,true);else gradeEditor(null,false,()=>slotEditor(null,anchor,true));}
+  else if(ref?.itemId)revealSlot(ref.itemId);
+  return true;
+ };
  d.interfacePlace=place;d.refreshRegional=()=>{draw();place()};d.refreshPeriod=()=>{if(!d.hidden){draw();place()}};
  d.addEventListener('period-reload',()=>{gradeId='';anchor=day();page=0;periodMode='grade';draw();place()});
  d.addEventListener('floating-restore',()=>{draw();place()});

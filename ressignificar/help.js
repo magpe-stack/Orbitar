@@ -3,6 +3,11 @@
 'use strict';
 const entry=(label,theory,how,example,source=false)=>({label,theory,how,example,source});
 const H={
+ toolIntegration:entry('Ferramentas','Uma reflexão pode ser apoiada por cartões, mapas e horários.','Relacionar conserva apenas uma referência dentro do cofre. Ir para ou Novo bloqueia o cofre; o conteúdo das ferramentas fica fora dele.','Relacione um mapa existente, crie um cartão com suas próprias palavras ou reserve um horário genérico de reflexão.'),
+ toolLink:entry('Relacionar','O vínculo organiza recursos sem duplicar uma sessão de reflexão.','Escolha um recurso existente e relacione. Apenas identificadores são gravados no cofre.','Relacione um baralho de estudo à investigação.'),
+ toolUnlink:entry('Desvincular','Remover uma referência não apaga o recurso original.','Selecione um recurso marcado e desvincule.','Remova a referência ao mapa sem excluir o mapa.'),
+ toolCreate:entry('Novo recurso','Uma prática voluntária pode ser planejada em outra ferramenta.','Abra o editor nativo e preencha manualmente. Para relacionar o novo recurso, volte ao cofre após salvá-lo.','Crie um cartão contextualizado ou uma atividade genérica de reflexão; evite informações íntimas fora do cofre.'),
+
  theme:entry('Tema','A interface deve acompanhar as preferências visuais do usuário.','Altere a paleta; nenhum registro é afetado.','Jade utiliza os tons verdes do Orbitar.'),
  dark:entry('Aparência','O modo claro ou escuro é uma preferência visual, não uma categoria de reflexão.','Clique para alternar o modo.','Use o modo escuro se preferir uma superfície mais escura.'),
  fichas:entry('Fichas','Cada crença é uma investigação independente, que pode ser retomada.','Na Biblioteca, escolha Crenças e clique no título; Nova abre uma ficha vazia.','Escolha “Não concluo nada” na lista de crenças.'),

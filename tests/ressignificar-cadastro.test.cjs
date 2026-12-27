@@ -54,6 +54,23 @@ class Node{
  querySelectorAll(sel){const tags=sel.split(',');return this.children.flatMap(c=>[...(tags.includes(c.tagName)?[c]:[]),...c.querySelectorAll(sel)]);}
 }
 const find=(n,p)=>[...(p(n)?[n]:[]),...n.children.flatMap(c=>find(c,p))],settle=async(handle)=>{for(let i=0;i<500&&handle.isBusy();i++)await new Promise(r=>setTimeout(r,10));assert.equal(handle.isBusy(),false);};
+test('Ferramentas dialog associates and removes references using real encrypted bridge, guards drafts and passes only external IDs on launch',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);
+ class DialogNode extends Node{showModal(){this.open=true;}close(){this.open=false;}remove(){const n=this.parent;if(n)n.children=n.children.filter(x=>x!==this);}removeAttribute(k){delete this.attrs[k];}}
+ const ref={tool:'Memorizadora',containerId:'deck-test',itemId:'card-test'},calls=[],notices=[];
+ const ctx=vm.createContext({document:{createElement:t=>new DialogNode(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new DialogNode('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge,{listTools:()=>[{ref,label:'Cartão fictício'}],openTool:req=>{calls.push(JSON.parse(JSON.stringify(req)));return false;},onNotice:t=>notices.push(t)});
+ const card=f.bridge.snapshot().cards[0],button=label=>find(root,n=>n.tagName==='button'&&n.textContent===label)[0],input=key=>find(root,n=>n.id==='rs-input-'+key)[0];
+ find(root,n=>n.id==='rs-card-'+card.id)[0].click();input('phrase').value='Rascunho';input('phrase').listeners.input();button('Ferramentas').click();assert.match(notices.at(-1),/Salve ou cancele/);assert.equal(find(root,n=>n.className==='rs-context-guide rs-tools-dialog').length,0);
+ button('Cancelar').click();button('Ferramentas').click();
+ const dialog=find(root,n=>n.className==='rs-context-guide rs-tools-dialog')[0],selects=find(dialog,n=>n.tagName==='select');
+ assert.equal(dialog.open,true);selects[0].value='Memorizadora';selects[0].listeners.change();selects[1].value='0';selects[1].listeners.change();
+ button('Relacionar').click();await settle(handle);assert.deepEqual(f.bridge.snapshot().cards[0].toolLinks,[ref]);assert.doesNotMatch(f.raw,/deck-test|card-test/);
+ button('Ir para').click();assert.deepEqual(calls,[{tool:'Memorizadora',mode:'open',ref}]);
+ button('Desvincular').click();await settle(handle);assert.deepEqual(f.bridge.snapshot().cards[0].toolLinks,[]);
+ handle.dispose();
+});
+
 test('native editor creates, edits, archives, reactivates and deletes via real encrypted bridge; lock removes plaintext DOM',async()=>{
  const f=fixture(),ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);

@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.94",
-  "estado": "vinculos-todas-acoes",
+  "versaoMarco": "1.19.95",
+  "estado": "vinculos-ferramentas",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -93,7 +93,7 @@
       "etapa": 15,
       "versao": "1.19.95",
       "entrega": "Ferramentas",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 16,
@@ -772,6 +772,26 @@
       "vínculo integral para fichas antigas sem timestamp, sem alterar os registros",
       "campos de PIN compactos e largura adaptativa para senhas antigas",
       "remoção de ajuda redundante em comandos comuns e controles de autenticação, preservando orientação teórica"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco15": {
+    "modulos": [
+      "app.js",
+      "mapear/app.js",
+      "ressignificar/model.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "referências explícitas privadas a baralhos e cartões, mapas, grades e atividades",
+      "abertura dos recursos existentes e criação nos editores nativos",
+      "cofre bloqueado antes de sair para ferramenta; sem transferência automática de texto",
+      "preservação do rascunho e da sessão ativa de Memorizadora; edição ativa de mapa não é interrompida"
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,
