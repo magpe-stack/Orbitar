@@ -3,6 +3,12 @@
 'use strict';
 const Help=root.OrbitarRessignificarHelp,Model=root.OrbitarRessignificarModel;
 function node(tag,text,parent,cls){const n=document.createElement(tag);if(text!==null)n.textContent=text;if(cls)n.className=cls;if(parent)parent.appendChild(n);return n;}
+// Senhas anteriores permanecem compatíveis: o campo começa compacto e
+// amplia somente ao digitar uma frase-senha (não altera o segredo digitado).
+function secretWidth(input,pin){input.classList.toggle('rs-pin-input',pin);input.classList.toggle('rs-long-secret',!pin);}
+function fitSecretInput(input){const refresh=()=>secretWidth(input,/^[0-9]{0,4}$/.test(input.value));input.addEventListener('input',refresh);refresh();return refresh;}
+const theoryActions=new Set(['crença','originTab','evidenceTab','reinterpretação','experiências','evolução','libraryCopy']);
+const plainFields=new Set(['passphrase','passphraseRepeat','currentPassphrase','cardSearch','librarySearch','title']);
 function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),formatDay=t=>new Date(t).toLocaleDateString('pt-BR'),onNotice=()=>{},listActions=()=>[],openAction=null}={}){
  const shell=node('section',null,host,'rs-intro rs-records');shell.setAttribute('aria-label','Fichas privadas de Ressignificar');
  let dirty=false,disposed=false,generation=0,selected=null,evidenceSelected=null,experienceSelected=null,reviewSelected=null,activeTab='belief',view='locked',notice='',busy=false;
@@ -144,11 +150,11 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  }
  function dispose(){generation++;disposed=true;observer?.disconnect();root.removeEventListener?.('resize',scheduleLayout);bridge.lock();resetLibrary();dirty=false;busy=false;selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';clear();}
  function actions(parent,guide,label,key,fn,{primary=false,disabled=false}={}){
-  const pair=node('span',null,parent,'rs-control-pair'),b=node('button',label,pair,primary?'primary':'');b.type='button';b.disabled=disabled;b.addEventListener('click',fn);guide.attach(pair,key,label);return b;
+  const pair=node('span',null,parent,'rs-control-pair'),b=node('button',label,pair,primary?'primary':'');b.type='button';b.disabled=disabled;b.addEventListener('click',fn);if(theoryActions.has(key))guide.attach(pair,key,label);return b;
  }
  function field(parent,guide,label,key,{type='text',value='',max=4000,required=false,placeholder='',wide=false,labelRef=null}={}){
   const box=node('div',null,parent,'rs-edit-field');if(wide)box.classList.add('rs-wide');const head=node('div',null,box,'rs-field-head'),l=node('label',label,head);
-  const id='rs-input-'+key; l.htmlFor=id;labelRef?.(l);guide.attach(head,key,labelRef?undefined:label);
+  const id='rs-input-'+key; l.htmlFor=id;labelRef?.(l);if(!plainFields.has(key))guide.attach(head,key,labelRef?undefined:label);
   const input=node(type==='textarea'?'textarea':'input',null,box);input.id=id;input.name=key;input.autocomplete='off';input.spellcheck=false;
   if(type!=='textarea')input.type=type;
   if(type==='number'){input.min='0';input.max='100';input.step='1';}else input.maxLength=max;
@@ -168,22 +174,22 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  // PIN é o modo simples padrão. Frase-senha continua disponível para compatibilidade
  // e para quem precisa de maior resistência à tentativa offline sobre os backups.
  function newCredentials(form,grid,guide){
-  let passLabel,againLabel;
+  grid.classList.add('rs-credential-grid');let passLabel,againLabel;
   const pass=field(grid,guide,'PIN (4 dígitos)','passphrase',{type:'password',max:4,required:true,labelRef:l=>passLabel=l});
   const again=field(grid,guide,'Repetir PIN','passphraseRepeat',{type:'password',max:4,required:true,labelRef:l=>againLabel=l});
   pass.autocomplete=again.autocomplete='new-password';
   const options=node('div',null,form,'rs-credential-options');
   const label=node('label',null,options,'rs-credential-mode'),mode=node('input',null,label);mode.type='checkbox';mode.id='rs-use-passphrase';mode.checked=false;
-  node('span','Usar senha longa',label);guide.attach(options,'credentialMode');
+  node('span','Usar senha longa',label);
   const risk=node('p','',form,'rs-note rs-credential-note');
   function refresh(){
    const long=!!mode.checked;
    passLabel.textContent=long?'Frase-senha (mín. 16 caracteres)':'PIN (4 dígitos)';
    againLabel.textContent=long?'Repetir frase-senha':'Repetir PIN';
    for(const input of [pass,again]){
-    input.value='';input.maxLength=long?256:4;input.minLength=long?16:4;input.pattern=long?'.{16,}':'[0-9]{4}';input.inputMode=long?'text':'numeric';input.placeholder=long?'':'••••';
+    input.value='';input.maxLength=long?256:4;input.minLength=long?16:4;input.pattern=long?'.{16,}':'[0-9]{4}';input.inputMode=long?'text':'numeric';input.placeholder=long?'':'••••';secretWidth(input,!long);
    }
-   risk.textContent=long?'Sem recuperação da senha. Guarde-a em segurança.':'PIN: apenas 10.000 combinações, sem recuperação. Para proteger dados sensíveis e backups, prefira uma senha longa.';
+   risk.textContent=long?'Sem recuperação da senha. Guarde-a em segurança.':'PIN: 10.000 combinações. Para backups sensíveis, prefira senha longa. Sem recuperação.';
   }
   mode.addEventListener('change',refresh);refresh();
   return {pass,again,clear(){pass.value=again.value='';},validate(msg){
@@ -200,14 +206,14 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const head=node('div',null,dialog,'rs-help-head');node('strong','Alterar proteção do cofre',head);
   const close=node('button','×',head,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar alteração de senha');
   const area=node('div',null,dialog,'rs-credential-body'),form=node('form',null,area,'rs-record-form'),grid=node('div',null,form,'rs-edit-grid');form.autocomplete='off';
-  const old=field(grid,guide,'PIN ou senha atual','currentPassphrase',{type:'password',max:256,required:true,wide:true});old.autocomplete='current-password';
+  const old=field(grid,guide,'PIN ou senha atual','currentPassphrase',{type:'password',max:256,required:true,wide:true});old.autocomplete='current-password';const resetOld=fitSecretInput(old);
   const fresh=newCredentials(form,grid,guide);
-  const msg=message(form,'Backups anteriores mantêm a senha usada na exportação.'),bar=node('div',null,form,'rs-footer');
+  const msg=message(form,'Backups antigos mantêm a senha anterior.'),bar=node('div',null,form,'rs-footer');
   function dismiss(){if(busy)return;old.value='';fresh.clear();guide.close();if(dialog.open&&dialog.close)dialog.close();else dialog.removeAttribute?.('open');drawRecords();}
   actions(bar,guide,'Salvar','changePassphrase',()=>form.requestSubmit(),{primary:true});actions(bar,guide,'Cancelar','cancel',dismiss);
   close.addEventListener('click',dismiss);dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
   form.addEventListener('submit',ev=>{ev.preventDefault();if(!form.reportValidity()||!fresh.validate(msg))return;
-   let previous=old.value,next=fresh.pass.value;old.value='';fresh.clear();
+   let previous=old.value,next=fresh.pass.value;old.value='';resetOld();fresh.clear();
    run(dialog,msg,async()=>{try{await bridge.rotate(previous,next);}finally{previous=next='';}},()=>{guide.close();if(dialog.open&&dialog.close)dialog.close();report('Proteção alterada. Salve um novo backup.');drawRecords();},'Alterando a proteção…','Não foi possível trocar a proteção.');
   });
   if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');old.focus();
@@ -215,20 +221,20 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  function drawLocked(){
   view='locked';clear();const panel=node('div',null,shell,'rs-panel'),heading=node('div',null,panel,'rs-preview-heading');
   node('h3','Cofre privado de crenças limitantes',heading);
-  const area=node('div',null,panel,'rs-step-body'),guideHost=node('div',null,panel,'rs-guide-host'),guide=currentGuide=Help.createGuide(panel,guideHost);guide.attach(heading,'passphrase','Proteção do cofre');
+  const area=node('div',null,panel,'rs-step-body'),guideHost=node('div',null,panel,'rs-guide-host'),guide=currentGuide=Help.createGuide(panel,guideHost);
   let existing;
   try{existing=bridge.hasEnvelope();}catch{message(area,'Dados locais indisponíveis ou alterados em outra janela. Reabra o Orbitar ou restaure um backup válido.');const tools=node('div',null,area,'rs-footer');actions(tools,guide,'Percurso','preview',drawPreview);return;}
   if(bridge.isBusy()){message(area,'Uma operação anterior está sendo encerrada. Aguarde alguns instantes e reabra a página.');return;}
   const form=node('form',null,area,'rs-record-form');form.autocomplete='off';
-  const grid=node('div',null,form,'rs-edit-grid');
+  const grid=node('div',null,form,'rs-edit-grid rs-credential-grid');
   const fresh=existing?null:newCredentials(form,grid,guide);
   const pass=existing?field(grid,guide,'PIN ou senha anterior','passphrase',{type:'password',max:256,required:true,wide:true}):fresh.pass;
-  if(existing)pass.autocomplete='current-password';
+  let resetPass=()=>{};if(existing){pass.autocomplete='current-password';resetPass=fitSecretInput(pass);}
   const msg=message(form,notice),bar=node('div',null,form,'rs-footer');
   const submit=actions(bar,guide,existing?'Desbloquear':'Criar cofre',existing?'unlock':'createVault',()=>form.requestSubmit(),{primary:true});
   actions(bar,guide,'Percurso','preview',drawPreview);
   form.addEventListener('submit',ev=>{ev.preventDefault();if(!form.reportValidity()||(fresh&&!fresh.validate(msg)))return;
-   let secret=pass.value;pass.value='';fresh?.clear();
+   let secret=pass.value;pass.value='';resetPass();fresh?.clear();
    run(form,msg,async()=>{try{await (existing?bridge.unlock(secret):bridge.initialize(secret));}finally{secret='';}},()=>{notice=existing?'Cofre desbloqueado.':'Cofre criado e salvo.';selected=null;evidenceSelected=null;experienceSelected=null;reviewSelected=null;activeTab='belief';mainView='library';libraryMode='cards';drawRecords();},'Preparando cofre…','Não foi possível abrir ou criar o cofre.');
   });void submit;
  }
@@ -258,7 +264,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const close=node('button','×',filterHead,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar filtros');
   const filters=node('div',null,filterDialog,'rs-filter-fields');
   function selectField(label,key,id,options,value){
-   const box=node('div',null,filters,'rs-edit-field'),head=node('div',null,box,'rs-field-head'),l=node('label',label,head);l.htmlFor=id;guide.attach(head,key,label);
+   const box=node('div',null,filters,'rs-edit-field'),head=node('div',null,box,'rs-field-head'),l=node('label',label,head);l.htmlFor=id;if(key==='libraryTarget')guide.attach(head,key,label);
    const select=node('select',null,box);select.id=id;select.autocomplete='off';
    for(const [v,caption] of options){const option=node('option',caption,select);option.value=v;}
    select.value=value;return select;
@@ -287,7 +293,6 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
     node('span',null,title,card.archivedAt===null?'rs-card-dot':'rs-card-dot rs-archived-dot').setAttribute('aria-hidden','true');
     const caption=node('span',null,title,'rs-card-caption');node('strong',card.title,caption,'rs-card-title');node('span',card.archivedAt===null?'Ativa':'Arquivada',caption,'rs-card-sub');
     title.addEventListener('click',()=>openCard(card.id));
-    guide.attach(row,'record','Abrir ficha');
    }
   }
   search.addEventListener('input',()=>{cardsQuery=search.value;cardsPage=0;renderList();});
@@ -433,7 +438,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const dialog=node('dialog',null,shell,'rs-context-guide rs-interpret-history');dialog.hidden=true;dialog.setAttribute('aria-label','Histórico de reinterpretações');
   const head=node('div',null,dialog,'rs-help-head');node('strong','Histórico de reinterpretações',head);
   const close=node('button','×',head,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar histórico de reinterpretações');
-  const content=node('div',null,dialog,'rs-history-body'),selectHead=node('div',null,content,'rs-field-head'),label=node('label','Versão',selectHead);label.htmlFor='rs-interpret-version';guide.attach(selectHead,'interpretationVersion');
+  const content=node('div',null,dialog,'rs-history-body'),selectHead=node('div',null,content,'rs-field-head'),label=node('label','Versão',selectHead);label.htmlFor='rs-interpret-version';
   const select=node('select',null,content);select.id='rs-interpret-version';select.autocomplete='off';
   for(let i=versions.length-1;i>=0;i--){const option=node('option','Versão '+(i+1)+' · '+formatDate(versions[i].recordedAt)+(i===versions.length-1?' · Atual':''),select);option.value=String(i);}
   const title=node('strong','',content,'rs-history-label'),text=node('p','',content,'rs-history-text');
@@ -492,7 +497,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const rebuild=prior=>{
    occurrence.replaceChildren();node('option','Ação inteira',occurrence).value='';
    const r=rows.get(related.value),items=Array.isArray(r?.occurrences)?r.occurrences:[],seen=new Set();
-   for(const x of items){if(typeof x.id!=='string'||!x.id.trim()||x.id.length>160||seen.has(x.id))continue;seen.add(x.id);node('option',x.kind+' · '+formatDate(x.at)+(x.day?' · '+formatDay(x.day):''),occurrence).value=x.id;}
+   for(const x of items){if(typeof x.id!=='string'||!x.id.trim()||x.id.length>160||seen.has(x.id))continue;seen.add(x.id);node('option',x.kind+' · '+formatDate(x.at)+(x.scheduledAt!=null?' · Agenda: '+formatDate(x.scheduledAt):x.day?' · '+formatDay(x.day):''),occurrence).value=x.id;}
    if(prior&&!seen.has(prior))node('option','Vínculo salvo · ocorrência indisponível',occurrence).value=prior;
    occurrence.value=prior||'';occurrence.disabled=!r||(!items.length&&!prior);
   };
@@ -504,7 +509,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
    }};
  }
  function drawExperience(form,guide,card){
-  const choice=node('div',null,form,'rs-record-selection'),head=node('div',null,choice,'rs-field-head'),label=node('label','Experiência',head);label.htmlFor='rs-experience-select';guide.attach(head,'experienceSelect');
+  const choice=node('div',null,form,'rs-record-selection'),head=node('div',null,choice,'rs-field-head'),label=node('label','Experiência',head);label.htmlFor='rs-experience-select';
   const select=node('select',null,choice);select.id='rs-experience-select';select.autocomplete='off';
   const blank=node('option','Nova experiência',select);blank.value='';
   for(const e of card.experiences){const option=node('option',e.description.length>75?e.description.slice(0,75)+'…':e.description||'Experiência registrada',select);option.value=e.id;}
@@ -542,7 +547,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   return String(d.getFullYear()).padStart(4,'0')+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
  }
  function drawReview(form,guide,card){
-  const choice=node('div',null,form,'rs-record-selection'),head=node('div',null,choice,'rs-field-head'),label=node('label','Histórico de revisões ('+card.reviews.length+')',head);label.htmlFor='rs-review-select';guide.attach(head,'reviewSelect');
+  const choice=node('div',null,form,'rs-record-selection'),head=node('div',null,choice,'rs-field-head'),label=node('label','Histórico de revisões ('+card.reviews.length+')',head);label.htmlFor='rs-review-select';
   const select=node('select',null,choice);select.id='rs-review-select';select.autocomplete='off';
   const blank=node('option','Nova revisão',select);blank.value='';
   function scale(v){return v===null?'Não informado':v+'%';}
@@ -602,7 +607,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const filter=node('div',null,body,'rs-library-filters');
   const search=field(filter,guide,'Pesquisar','librarySearch',{value:libraryQuery,max:200,placeholder:'Fato, contexto ou crença…'});
   function selectField(label,key,id,options,value){
-   const box=node('div',null,filter,'rs-edit-field'),head=node('div',null,box,'rs-field-head'),l=node('label',label,head);l.htmlFor=id;guide.attach(head,key,label);
+   const box=node('div',null,filter,'rs-edit-field'),head=node('div',null,box,'rs-field-head'),l=node('label',label,head);l.htmlFor=id;if(key==='libraryTarget')guide.attach(head,key,label);
    const select=node('select',null,box);select.id=id;select.autocomplete='off';
    for(const [v,caption] of options){const option=node('option',caption,select);option.value=v;}
    select.value=options.some(([v])=>v===value)?value:options[0][0];return select;
@@ -650,7 +655,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const intro=node('div',null,form,'rs-origin-intro');
   const originalRow=node('div',null,intro,'rs-origin-reference');
   showOriginal(originalRow,guide,card.phrase);
-  const choice=node('div',null,form,'rs-record-selection'),head=node('div',null,choice,'rs-field-head'),label=node('label','Evidência',head);label.htmlFor='rs-evidence-select';guide.attach(head,'evidenceSelect');
+  const choice=node('div',null,form,'rs-record-selection'),head=node('div',null,choice,'rs-field-head'),label=node('label','Evidência',head);label.htmlFor='rs-evidence-select';
   const select=node('select',null,choice);select.id='rs-evidence-select';select.autocomplete='off';
   const blank=node('option','Nova evidência',select);blank.value='';
   for(const e of card.evidences){const description=e.fact.length>75?e.fact.slice(0,75)+'…':e.fact;const option=node('option',description||'Evidência registrada',select);option.value=e.id;}
@@ -697,5 +702,5 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
  root.addEventListener?.('resize',scheduleLayout);
  return Object.freeze({isDirty:hasDirty,isBusy:()=>busy||bridge.isBusy(),discard,lock,dispose,element:shell});
 }
-root.OrbitarRessignificarRecordsUI=Object.freeze({mount});
+root.OrbitarRessignificarRecordsUI=Object.freeze({mount,fitSecretInput});
 })(globalThis);

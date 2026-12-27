@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 13/25 · v1.19.93.1 | Estado: vínculos operacionais privados, correção de navegação e PIN**
+**Marco funcional 14/25 · v1.19.94 | Estado: vínculos privados com as sete ações**
 
 ## Implementação entregue
 
@@ -68,3 +68,6 @@ A relação com uma ação externa armazena somente identificadores dentro do co
 
 ### Correção de proteção v1.19.93.1
 A troca de PIN ou senha longa é feita com o cofre desbloqueado e exige o segredo atual, confirmação do novo segredo e commit verificado. O cofre anterior permanece intacto diante de falha de autenticação ou gravação. A troca não modifica os backups anteriormente exportados: salve um novo backup; preserve o segredo antigo para abri-los. O envelope conserva o mesmo schema, AES-GCM, sal e KDF; a troca gera sal e chave novos. Não se armazena PIN em claro, nem se altera o PIN geral do Orbitar.
+
+### Marco 14
+As quatro ações restantes usam a mesma projeção somente leitura, independentemente da coleta analítica. Apenas IDs entram no cofre; não há referência inversa, cópia de títulos ou textos privados, ou transmissão ao Orbit. A ocorrência é resolvida pelo ID exato antes de sair do cofre; históricos de Agendar e Lançar exibem o registro localizado. Fichas arquivadas ou removidas não recebem navegação, e permanecem com referência privada indisponível. Não há registro adicional de tempo ou XP.

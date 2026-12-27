@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.93.1",
-  "estado": "vinculos-operacionais-privados",
+  "versaoMarco": "1.19.94",
+  "estado": "vinculos-todas-acoes",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -87,7 +87,7 @@
       "etapa": 14,
       "versao": "1.19.94",
       "entrega": "Agendar, Lançar, Capturar, Avaliar",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 15,
@@ -752,6 +752,29 @@
       "aviso sobre a baixa entropia do PIN"
     ],
     "schemaInterno": 1,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco14": {
+    "modulos": [
+      "ressignificar/links.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "app.js",
+      "styles.css"
+    ],
+    "funcionalidades": [
+      "vínculos completos entre Evidências e Experiências e as sete ações existentes",
+      "presença confirmada e intervalos reais de Agendar",
+      "registro original e intervalos persistidos de Lançar",
+      "horário de captura e de gravação da avaliação, quando conhecidos",
+      "históricos de Agendar e Lançar posicionados e destacados pelo identificador exato",
+      "vínculo integral para fichas antigas sem timestamp, sem alterar os registros",
+      "campos de PIN compactos e largura adaptativa para senhas antigas",
+      "remoção de ajuda redundante em comandos comuns e controles de autenticação, preservando orientação teórica"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
     "xpLiberado": false,
     "testeBrowserReal": false
   }

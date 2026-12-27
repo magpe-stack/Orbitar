@@ -518,3 +518,25 @@ test('existing cofre can change its password to a PIN through UI, preserving rec
  const validated=await B.authenticateImport(original,pass);assert.deepEqual(validated,original);await assert.rejects(B.authenticateImport(original,'0042'),/inválido/);
  assert.deepEqual(await B.authenticateImport(f.state.ressignificarVault,'0042'),f.state.ressignificarVault);handle.dispose();
 });
+
+test('compact four-digit PIN fields resize only for legacy long passwords and omit redundant guidance on ordinary commands',async()=>{
+ const f=fixture(),ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const get=id=>find(root,n=>n.id===id)[0],button=label=>find(root,n=>n.tagName==='button'&&(n.textContent===label||n.attrs['aria-label']===label))[0],help=key=>find(root,n=>n.attrs['data-rs-help']===key);
+ let p=get('rs-input-passphrase'),q=get('rs-input-passphraseRepeat'),mode=get('rs-use-passphrase');
+ assert.ok(p.classes.has('rs-pin-input'));assert.ok(q.classes.has('rs-pin-input'));assert.equal(p.maxLength,4);
+ for(const k of ['passphrase','passphraseRepeat','credentialMode','createVault','unlock','preview'])assert.equal(help(k).length,0,k);
+ mode.checked=true;mode.listeners.change();assert.ok(p.classes.has('rs-long-secret'));assert.ok(!p.classes.has('rs-pin-input'));assert.equal(p.maxLength,256);
+ mode.checked=false;mode.listeners.change();assert.ok(p.classes.has('rs-pin-input'));assert.equal(p.maxLength,4);
+ p.value=q.value='0057';button('Criar cofre').click();await settle(handle);button('Nova').click();
+ for(const k of ['new','library','save','cancel','back','title','cardSearch','preview','lock','changePassphrase'])assert.equal(help(k).length,0,k);
+ for(const k of ['crença','originTab','evidenceTab','phrase','context'])assert.ok(help(k).length>0,k);
+ button('Cancelar').click();button('Bloquear').click();p=get('rs-input-passphrase');assert.ok(p.classes.has('rs-pin-input'));assert.equal(p.maxLength,256);
+ p.value='00';p.listeners.input();assert.ok(p.classes.has('rs-pin-input'));
+ p.value='frase-senha-antiga';p.listeners.input();assert.ok(p.classes.has('rs-long-secret'));assert.equal(p.value,'frase-senha-antiga');
+ p.value='0057';p.listeners.input();assert.ok(p.classes.has('rs-pin-input'));
+ button('Desbloquear').click();await settle(handle);assert.equal(f.bridge.isUnlocked(),true);button('Senha').click();
+ assert.ok(get('rs-input-currentPassphrase').classes.has('rs-pin-input'));assert.ok(get('rs-input-passphrase').classes.has('rs-pin-input'));
+ assert.equal(help('currentPassphrase').length,0);assert.equal(help('cancel').length,0);
+ assert.match(read('ressignificar/ui.css'),/input\.rs-pin-input\{[^}]*width:6\.5rem/);handle.dispose();
+});

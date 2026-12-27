@@ -861,3 +861,6 @@ button,input,select,textarea{border-radius:var(--appearance-radius,6px)}
 body:has(#workspace>.gravity-immersive) #orbit-tray-restore{display:none!important}
 
 @media(max-width:670px){.gravity-toolbar{flex-wrap:wrap;gap:6px;padding:6px 8px}.gravity-title{flex:1 1 110px}.gravity-speed{order:4;flex:1 1 100%;justify-content:flex-end}.gravity-speed-slider{width:clamp(100px,45vw,260px)}}
+
+/* Histórico aberto diretamente de uma referência: enfatiza a ocorrência localizada. */
+.launch-history .history-selected{font-weight:650;border-left:3px solid var(--accent);padding-left:8px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));overflow-wrap:anywhere}

@@ -344,3 +344,11 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 @media(max-height:500px){.rs-records .rs-credential-body{padding:8px 12px}.rs-records .rs-credential-dialog .rs-record-form{gap:5px}.rs-records .rs-credential-dialog .rs-edit-grid{gap:5px 10px}.rs-records .rs-credential-dialog input{padding-block:4px}}
 .rs-records .rs-workspace-tabs button.active{background:var(--accent);color:var(--surface)}
 .rs-records .rs-credential-dialog .rs-wide,.rs-records .rs-record-form>.rs-edit-grid>.rs-wide{grid-column:1/-1}
+
+/* O tamanho acompanha o segredo; PIN nunca ocupa a largura da ficha. */
+.rs-records .rs-credential-grid{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:8px 18px}
+.rs-records .rs-credential-grid>.rs-edit-field{display:flex;flex-direction:column;align-items:flex-start;flex:0 1 auto;max-width:100%}
+.rs-records .rs-credential-grid>.rs-wide{flex-basis:100%}
+.rs-records input.rs-pin-input{box-sizing:border-box;width:6.5rem;max-width:100%;text-align:center;letter-spacing:.18em;font-variant-numeric:tabular-nums}
+.rs-records input.rs-long-secret{box-sizing:border-box;width:14rem;max-width:100%;text-align:left;letter-spacing:normal}
+.rs-records .rs-wide input.rs-long-secret,.rs-records.vault-login input.rs-long-secret{width:20rem}
