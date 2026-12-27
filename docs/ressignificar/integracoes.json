@@ -1,7 +1,7 @@
 {
   "versaoBase": "1.19.73",
-  "versaoMarco": "1.19.96",
-  "estado": "projecao-orbital",
+  "versaoMarco": "1.19.97",
+  "estado": "etiquetas-configuracoes",
   "disponivel": true,
   "fonte": "https://www.youtube.com/watch?v=b4XEHUTnI4w",
   "marcos": [
@@ -105,7 +105,7 @@
       "etapa": 17,
       "versao": "1.19.97",
       "entrega": "Lembretes, etiquetas e configurações",
-      "estado": "planejado"
+      "estado": "concluido"
     },
     {
       "etapa": 18,
@@ -814,6 +814,26 @@
       "índice operacional mínimo vinculado à versão do envelope e gravado atomicamente; reconstrução no desbloqueio e na importação autenticada",
       "Gravidade Zero reutiliza as projeções, sem prioridade por convicção",
       "sessões ativas no aviso de fechamento e lembretes de revisão opcionais"
+    ],
+    "schemaInterno": 1,
+    "dadosReaisLiberados": true,
+    "xpLiberado": false,
+    "testeBrowserReal": false
+  },
+  "implementacaoMarco17": {
+    "modulos": [
+      "app.js",
+      "ressignificar/model.js",
+      "ressignificar/records-ui.js",
+      "ressignificar/help.js",
+      "ressignificar/ui.css"
+    ],
+    "funcionalidades": [
+      "catálogo criptografado de etiquetas privadas com criação, edição, exclusão e remoção atômica das referências",
+      "seletor com busca, exibição, múltipla seleção, paginação e Adicionar no rodapé; associação salva com a ficha",
+      "busca e filtros por etiqueta nas bibliotecas de crenças e evidências",
+      "configurações privadas e redefinição sem apagar dados; opções de análise local e títulos protegidos preparadas para Dados",
+      "lembretes opcionais com antecedência, horário real, chave por horário de revisão e abertura automática somente no momento devido"
     ],
     "schemaInterno": 1,
     "dadosReaisLiberados": true,

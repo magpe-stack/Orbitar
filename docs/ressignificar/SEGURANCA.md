@@ -1,5 +1,5 @@
 # Ressignificar — estrutura e proteção de dados
-**Marco funcional 16/25 · v1.19.96 | Estado: projeção operacional genérica**
+**Marco funcional 17/25 · v1.19.97 | Estado: etiquetas e configurações privadas**
 
 ## Implementação entregue
 
@@ -77,3 +77,6 @@ Os vínculos com as ferramentas residem exclusivamente no cofre e contêm soment
 
 ### Marco 16
 O índice operacional de Ressignificar existe em texto claro no estado e no backup: IDs aleatórios de fichas, status, dia de referência e horário de revisão programada, além da opção de lembretes e IV correspondente. Não contém títulos, crenças, convicções, etiquetas, evidências, duração ou vínculos. Mesmo essas informações podem revelar quantidade e rotina. O índice não é uma garantia criptográfica de integridade fora do cofre: é validado estruturalmente e comparado ao IV, e reconstruído na abertura autenticada do cofre e na importação. Não use índices adulterados como evidência clínica ou histórico. Antes da primeira abertura de um cofre antigo, a representação poderá estar ausente. Links nunca contornam a autenticação. Nenhum status gera XP.
+
+### Marco 17
+Etiquetas próprias e filtros de pesquisa permanecem no domínio autenticado, não em `state.tags`, projeções públicas ou lembretes; o índice genérico pode incluir apenas a antecedência escolhida. A redefinição privada altera somente preferências dentro do envelope, desativando lembretes e opções de futuras consultas protegidas. Não elimina o conteúdo do cofre nem autoriza a IA. Backups anteriores são aceitos e novos campos opcionais exigem a versão atual para leitura.

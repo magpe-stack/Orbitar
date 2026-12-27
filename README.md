@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.96**
+**Magpe Stack · Base funcional v1.19.97**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -10,7 +10,10 @@ Este manual apresenta os recursos do aplicativo, com exemplos de utilização e 
 
 Em uma ficha salva, abra **Ferramentas** para relacionar baralhos ou cartões da Memorizadora, mapas da Mapeadora e grades ou atividades da Periodizadora. Os vínculos são particulares, não duplicam duração ou XP e não alteram os recursos externos. **Ir para** abre o recurso escolhido; **Novo** permite criá-lo no editor original. Confirme o bloqueio do cofre antes de sair: nenhum texto da crença é copiado e os elementos criados nas ferramentas ficam fora do cofre. Retorne à ficha para relacioná-los voluntariamente.
  
-Na ficha salva, **Sessão** permite iniciar, pausar, retomar, concluir ou cancelar uma reflexão voluntária, com duração opcional. Ao voltar para **Orbitar**, as fichas são exibidas como “Reflexão privada” numerada, com semáforo operacional, filtro por ação e acesso protegido ao clicar em Abrir. Gravidade Zero usa as mesmas bolinhas; não classifica crenças por intensidade. Sessões abertas aparecem em Ativas e no aviso de fechamento. Ative **Lembretes** em Ressignificar se quiser receber avisos genéricos de revisões programadas; a programação é feita em Evolução. O estado e o backup incluem somente o índice operacional mínimo fora do cofre, com ID aleatório, status, dia e horário de revisão programada. Após atualizar de versão anterior, desbloqueie o cofre uma vez para gerar essa representação. A conclusão de uma sessão não significa superação da crença. XP e Meu Dia de Ressignificar serão integrados em etapas próprias.
+Na ficha salva, **Sessão** permite iniciar, pausar, retomar, concluir ou cancelar uma reflexão voluntária, com duração opcional. Ao voltar para **Orbitar**, as fichas são exibidas como “Reflexão privada” numerada, com semáforo operacional, filtro por ação e acesso protegido ao clicar em Abrir. Gravidade Zero usa as mesmas bolinhas; não classifica crenças por intensidade. Sessões abertas aparecem em Ativas e no aviso de fechamento. Em **Configurações** de Ressignificar, ative os lembretes se quiser receber avisos genéricos de revisões programadas; a programação é feita em Evolução. O estado e o backup incluem somente o índice operacional mínimo fora do cofre, com ID aleatório, status, dia e horário de revisão programada. Após atualizar de versão anterior, desbloqueie o cofre uma vez para gerar essa representação. A conclusão de uma sessão não significa superação da crença. XP e Meu Dia de Ressignificar serão integrados em etapas próprias.
+ 
+**Etiquetas privadas:** na Biblioteca, abra Etiquetas para criar, renomear ou excluir etiquetas independentes das etiquetas comuns. Na aba Crença, use Etiquetas (n), pesquise, selecione, confirme e salve a ficha; Adicionar cria uma nova etiqueta no próprio seletor. As bibliotecas de crenças e evidências permitem pesquisar e filtrar por etiqueta, incluindo Sem etiquetas. Em Configurações, selecione a antecedência dos lembretes de revisão (no horário, 5, 10, 15, 30 ou 60 minutos antes). Redefinir restaura preferências privadas sem apagar as fichas, etiquetas ou senha. As opções de títulos e análises locais ficam preparadas para as próximas páginas protegidas de Dados; nunca modificam os nomes genéricos da visão orbital.
+
 
 
 

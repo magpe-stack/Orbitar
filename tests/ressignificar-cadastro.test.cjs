@@ -93,6 +93,31 @@ test('Sessão controla a reflexão real, e Ir para exige desbloqueio antes de ab
  handle.dispose();
 });
 
+test('private tag selector creates directly, confirms draft association, library filter and settings reset preserve encrypted records',async()=>{
+ const f=fixture();await f.bridge.initialize(pass);await f.bridge.update(add);const id=f.bridge.snapshot().cards[0].id;
+ class DialogNode extends Node{showModal(){this.open=true;}close(){this.open=false;}remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);}removeAttribute(k){delete this.attrs[k];}}
+ const ctx=vm.createContext({document:{createElement:t=>new DialogNode(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});
+ for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
+ const root=new DialogNode('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);
+ const button=(label,scope=root)=>find(scope,n=>n.tagName==='button'&&n.textContent===label)[0];
+ const input=key=>find(root,n=>n.id==='rs-input-'+key)[0],dialog=cls=>find(root,n=>n.className==='rs-context-guide '+cls)[0];
+ find(root,n=>n.id==='rs-card-'+id)[0].click();
+ input('phrase').value='Rascunho preservado';input('phrase').listeners.input();button('Etiquetas (0)').click();
+ let modal=dialog('rs-tags-dialog');button('Adicionar',modal).click();input('privateTagName').value='Etiqueta confidencial';button('Salvar',modal).click();await settle(handle);
+ assert.equal(f.bridge.snapshot().privateTags[0].name,'Etiqueta confidencial');const tag=f.bridge.snapshot().privateTags[0].id;
+ assert.deepEqual(f.bridge.snapshot().cards[0].tagIds,[]);assert.equal(input('phrase').value,'Rascunho preservado');
+ button('Confirmar',modal).click();assert.ok(button('Etiquetas (1)'));assert.ok(handle.isDirty());assert.deepEqual(f.bridge.snapshot().cards[0].tagIds,[]);
+ button('Salvar').click();await settle(handle);assert.deepEqual(f.bridge.snapshot().cards[0].tagIds,[tag]);assert.equal(f.bridge.snapshot().cards[0].phrase,'Rascunho preservado');
+ assert.doesNotMatch(f.raw,/Etiqueta confidencial|Rascunho preservado/);
+ button('Voltar').click();button('Filtros').click();const filter=find(root,n=>n.id==='rs-card-tag')[0];filter.value=tag;filter.listeners.change();assert.ok(find(root,n=>n.id==='rs-card-'+id)[0]);
+ filter.value='@untagged';filter.listeners.change();assert.equal(find(root,n=>n.id==='rs-card-'+id)[0],undefined);
+ button('Fechar filtros',dialog('rs-filters-dialog'))?.click();const x=find(root,n=>n.attrs['aria-label']==='Fechar filtros')[0];if(x)x.click();
+ button('Configurações').click();modal=dialog('rs-settings-dialog');const reminders=find(modal,n=>n.id==='rs-pref-reminders')[0],lead=find(modal,n=>n.id==='rs-pref-reminderLead')[0];reminders.checked=true;reminders.listeners.change();lead.value='30';button('Salvar',modal).click();await settle(handle);assert.equal(f.bridge.snapshot().preferences.reminderLead,30);assert.equal(f.state.ressignificarOrbital.reminderLead,30);
+ button('Configurações').click();modal=dialog('rs-settings-dialog');button('Redefinir',modal).click();await settle(handle);assert.deepEqual(f.bridge.snapshot().preferences,M.defaultPreferences());assert.deepEqual(f.bridge.snapshot().cards[0].tagIds,[tag]);
+ button('Etiquetas').click();modal=dialog('rs-tags-dialog');button('Excluir',modal).click();await settle(handle);assert.deepEqual(f.bridge.snapshot().cards[0].tagIds,[]);assert.equal(f.bridge.snapshot().privateTags.length,0);button('Fechar',modal).click();
+ handle.dispose();assert.doesNotMatch(root.textContent,/Etiqueta confidencial|Rascunho preservado/);
+});
+
 test('native editor creates, edits, archives, reactivates and deletes via real encrypted bridge; lock removes plaintext DOM',async()=>{
  const f=fixture(),ctx=vm.createContext({document:{createElement:t=>new Node(t)},confirm:()=>true,OrbitarRessignificarModel:M,Date});for(const file of ['help','ui','records-ui'])vm.runInContext(read('ressignificar/'+file+'.js'),ctx);
  const root=new Node('main'),handle=ctx.OrbitarRessignificarRecordsUI.mount(root,f.bridge);

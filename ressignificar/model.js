@@ -49,18 +49,44 @@
  }
  function originAnswer(v){shape(v,['state','text']);const state=choice(v.state,['unanswered','unknown','answered']),answer=text(v.text);if(state==='answered'?!answer.trim():answer!=='')fail();return {state,text:answer};}
  function origin(v){shape(v,ORIGIN_KEYS);return Object.fromEntries(ORIGIN_KEYS.map(k=>[k,originAnswer(v[k])]));}
- function preference(v){shape(v,['showPrivateTitles','localAnalytics','reminders']);return {showPrivateTitles:bool(v.showPrivateTitles),localAnalytics:bool(v.localAnalytics),reminders:bool(v.reminders)};}
+ const LEADS=Object.freeze([0,5,10,15,30,60]);
+ function preference(v){shape(v,['showPrivateTitles','localAnalytics','reminders',...(own(v,'reminderLead')?['reminderLead']:[])]);const out={showPrivateTitles:bool(v.showPrivateTitles),localAnalytics:bool(v.localAnalytics),reminders:bool(v.reminders)};if(own(v,'reminderLead'))out.reminderLead=choice(v.reminderLead,LEADS);return out;}
+ function updatePrivatePreferences(domain,patch){const next=preference({...domain.preferences,...patch});domain.preferences=next;return next;}
+ function resetPrivatePreferences(domain){domain.preferences=defaultPreferences();return domain.preferences;}
+ const normalizedTag=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('pt-BR');
+ function tagName(v){const name=text(v,60,true).trim().replace(/\s+/g,' ');if(!name||/[\u0000-\u001f\u007f]/.test(name))fail();return name;}
+ function listTags(domain){return [...(domain.privateTags||[])].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR',{sensitivity:'base'})||a.id.localeCompare(b.id));}
+ function saveTag(domain,id,name){
+  const clean=tagName(name),tags=domain.privateTags||[];
+  if(tags.some(t=>t.id!==id&&normalizedTag(t.name)===normalizedTag(clean)))throw Error('Já existe uma etiqueta com esse nome.');
+  if(id){const t=tags.find(x=>x.id===id);if(!t)throw Error('Etiqueta indisponível.');t.name=clean;return id;}
+  if(tags.length>=200)throw Error('Limite de 200 etiquetas privadas.');
+  const tag={id:newId(),name:clean};domain.privateTags=[...tags,tag];return tag.id;
+ }
+ function removeTag(domain,id,now=Date.now()){
+  if(!domain.privateTags?.some(t=>t.id===id))throw Error('Etiqueta indisponível.');
+  timestamp(now);domain.privateTags=domain.privateTags.filter(t=>t.id!==id);
+  for(const c of domain.cards)if(c.tagIds.includes(id)){c.tagIds=c.tagIds.filter(x=>x!==id);c.updatedAt=Math.max(c.updatedAt,now);}
+ }
+ function setCardTags(domain,cardId,selected,now=Date.now()){
+  const c=domain.cards.find(x=>x.id===cardId);if(!c)throw Error('Ficha indisponível.');
+  const allowed=new Set([...(domain.privateTags||[]).map(x=>x.id),...c.tagIds]);
+  const ids=unique(rows(selected,100).map(x=>{if(!allowed.has(x))throw Error('Etiqueta indisponível.');return text(x,160,true);}));
+  timestamp(now);if(JSON.stringify(c.tagIds)!==JSON.stringify(ids)){c.tagIds=ids;c.updatedAt=Math.max(c.updatedAt,now);}
+ }
+ function tagMatches(card,tagId){return tagId==='@untagged'?card.tagIds.length===0:!tagId||card.tagIds.includes(tagId);}
+ function searchTags(domain,query=''){const q=normalizedTag(String(query));return listTags(domain).filter(t=>normalizedTag(t.name).includes(q));}
  function defaultPreferences(){return {showPrivateTitles:false,localAnalytics:false,reminders:false};}
  function empty(){return {version:VERSION,cards:[],preferences:defaultPreferences()};}
  function createCard(now=Date.now()){timestamp(now);return {id:newId(),title:'Nova crença',phrase:'',context:'',emotions:'',consequences:'',conviction:null,createdAt:now,updatedAt:now,archivedAt:null,tagIds:[],origin:Object.fromEntries(ORIGIN_KEYS.map(k=>[k,{state:'unanswered',text:''}])),evidences:[],interpretations:[],experiences:[],sessions:[],reviews:[]};}
  function createEvidence(now=Date.now()){timestamp(now);return {id:newId(),recordedAt:now,factDate:null,fact:'',place:'',behavior:'',conditions:'',link:null};}
  // The library is a projection of the authenticated domain, never a second store.
- function listCards(domain,{query='',status='all',sort='newest'}={}){
+ function listCards(domain,{query='',status='all',sort='newest',tagId=''}={}){
   const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const words=normalize(query).trim().split(/\s+/).filter(Boolean);
   const cards=domain.cards.filter(c=>{
-   if(status==='active'&&c.archivedAt!==null||status==='archived'&&c.archivedAt===null)return false;
-   const searchable=normalize([c.title,c.phrase,c.context,c.consequences].join(' '));
+   if(status==='active'&&c.archivedAt!==null||status==='archived'&&c.archivedAt===null||!tagMatches(c,tagId))return false;
+   const searchable=normalize([c.title,c.phrase,c.context,c.consequences,...(domain.privateTags||[]).filter(t=>c.tagIds.includes(t.id)).map(t=>t.name)].join(' '));
    return words.every(w=>searchable.includes(w));
   });
   return cards.sort((a,b)=>{
@@ -68,14 +94,14 @@
    return (sort==='oldest'?1:-1)*(a.updatedAt-b.updatedAt)||a.id.localeCompare(b.id);
   });
  }
- function listEvidence(domain,{query='',cardId='',sort='newest'}={}){
+ function listEvidence(domain,{query='',cardId='',sort='newest',tagId=''}={}){
   const normalize=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const words=normalize(query).trim().split(/\s+/).filter(Boolean);
   const found=[];
   for(const c of domain.cards){
-   if(cardId&&c.id!==cardId)continue;
+   if(cardId&&c.id!==cardId||!tagMatches(c,tagId))continue;
    for(const e of c.evidences){
-    const searchable=normalize([c.title,c.phrase,e.fact,e.factDate,e.place,e.behavior,e.conditions].join(' '));
+    const searchable=normalize([c.title,c.phrase,e.fact,e.factDate,e.place,e.behavior,e.conditions,...(domain.privateTags||[]).filter(t=>c.tagIds.includes(t.id)).map(t=>t.name)].join(' '));
     if(words.every(w=>searchable.includes(w)))found.push({cardId:c.id,title:c.title,archived:c.archivedAt!==null,evidence:e});
    }
   }
@@ -168,18 +194,18 @@
    const status=active?active.status:c.archivedAt!==null?'inactive':due!==null?'pending':latest?.status==='completed'?'done':'pending';
    return {id:c.id,status,day:localDay(active?.startedAt??(c.archivedAt??(latest?.completedAt??latest?.cancelledAt??c.createdAt))),due};
   });
-  return {version:1,iv:envelope.iv,reminders:domain.preferences.reminders,items};
+  return {version:1,iv:envelope.iv,reminders:domain.preferences.reminders,items,...(own(domain.preferences,'reminderLead')?{reminderLead:domain.preferences.reminderLead}:{})};
  }
  function validateOrbitalIndex(raw,envelope){
   if(raw==null||!envelope)return null;
   try{
-   shape(raw,['version','iv','reminders','items']);if(raw.version!==1||raw.iv!==envelope.iv||typeof raw.iv!=='string')fail();
+   shape(raw,['version','iv','reminders','items',...(own(raw,'reminderLead')?['reminderLead']:[])]);if(raw.version!==1||raw.iv!==envelope.iv||typeof raw.iv!=='string')fail();
    const items=rows(raw.items,MAX_CARDS).map(v=>{
     shape(v,['id','status','day','due']);const status=choice(v.status,['running','paused','inactive','pending','done']),date=dateOnly(v.day);
     if(!date)fail();const due=maybeTime(v.due,MAX_DATE);if(due!==null&&status!=='pending'&&status!=='running'&&status!=='paused')fail();
     return {id:uid(v.id),status,day:date,due};
    });
-   unique(items.map(x=>x.id));return {version:1,iv:raw.iv,reminders:bool(raw.reminders),items};
+   unique(items.map(x=>x.id));return {version:1,iv:raw.iv,reminders:bool(raw.reminders),items,...(own(raw,'reminderLead')?{reminderLead:choice(raw.reminderLead,LEADS)}:{})};
   }catch{return null;}
  }
  // Classificação recomputada no relógio atual: não gravar atraso no cofre.
@@ -252,7 +278,7 @@
   card.reviews=card.reviews.filter(x=>x.id!==id);card.sessions=card.sessions.filter(x=>x.id!==entry.sessionId);card.updatedAt=now;
  }
  function validate(raw,{now=Date.now()}={}){
-  timestamp(now);shape(raw,['version','cards','preferences']);if(raw.version!==VERSION)fail();
+  timestamp(now);shape(raw,['version','cards','preferences',...(own(raw,'privateTags')?['privateTags']:[])]);if(raw.version!==VERSION)fail();
   const ids=new Set();const add=id=>{uid(id);if(ids.has(id))fail();ids.add(id);return id;};
   const cards=rows(raw.cards,MAX_CARDS).map(v=>{
    shape(v,['id','title','phrase','context','emotions','consequences','conviction','createdAt','updatedAt','archivedAt','tagIds','origin','evidences','interpretations','experiences','sessions','reviews',...(own(v,'toolLinks')?['toolLinks']:[])]);
@@ -273,8 +299,9 @@
    return data;
   });
   const value={version:VERSION,cards,preferences:preference(raw.preferences)};
+  if(own(raw,'privateTags')){value.privateTags=rows(raw.privateTags,200).map(t=>{shape(t,['id','name']);const name=tagName(t.name);if(t.name!==name)fail();return {id:add(t.id),name};});unique(value.privateTags.map(t=>normalizedTag(t.name)));}
   if(new TextEncoder().encode(JSON.stringify(value)).byteLength>MAX_BYTES)throw Error('Limite de conteúdo privado excedido.');
   return value;
  }
- return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),TOOLS:Object.freeze([...TOOLS]),toolLink,toolKey,projectTools,setToolLink,empty,createCard,createEvidence,actionLink,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,activeReflection,changeReflection,orbitalIndex,validateOrbitalIndex,orbitalRows,validate,dateOnly});
+ return Object.freeze({VERSION,MAX_BYTES,MAX_CARDS,ACTIONS:Object.freeze([...ACTIONS]),TOOLS:Object.freeze([...TOOLS]),toolLink,toolKey,projectTools,setToolLink,LEADS,defaultPreferences,updatePrivatePreferences,resetPrivatePreferences,listTags,searchTags,saveTag,removeTag,setCardTags,empty,createCard,createEvidence,actionLink,listCards,listEvidence,copyEvidence,removeEvidence,appendInterpretation,saveExperience,removeExperience,saveReview,removeReview,createSession,transition,activeReflection,changeReflection,orbitalIndex,validateOrbitalIndex,orbitalRows,validate,dateOnly});
 });
