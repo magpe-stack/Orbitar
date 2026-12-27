@@ -875,6 +875,35 @@ body:has(#workspace>.gravity-immersive) #orbit-tray-restore{display:none!importa
 @media print{.report-print-sheet .myday-private-controls{border:0;padding:0}.report-print-sheet .myday-private-controls small{font-size:10pt}}
 
 
+/* Autenticação: uma única geometria, independente do conteúdo ou módulo. */
+:root{--orbitar-password-width:480px;--orbitar-password-pin-width:8.5rem}
+dialog.orbitar-password-window,dialog.orbitar-password-window.rs-context-guide{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(var(--orbitar-password-width),calc(100vw - 32px));
+ max-width:min(var(--orbitar-password-width),calc(100vw - 32px));min-width:0;height:fit-content;max-height:calc(100dvh - 32px);
+ padding:0;gap:0;overflow:hidden;background:var(--surface);color:var(--ink);
+ border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 48px #0003;
+}
+dialog.orbitar-password-window::backdrop{background:#0007}
+dialog.orbitar-password-window:not([open]){display:none}
+dialog.orbitar-password-window[open]{display:grid}
+.orbitar-password-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;background:color-mix(in srgb,var(--accent) 9%,var(--surface));border-bottom:1px solid var(--line);min-width:0}
+.orbitar-password-head strong{min-width:0;font-size:1rem;line-height:1.3}
+.orbitar-password-head .orbitar-password-close{margin:0;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;flex:0 0 32px;font-size:19px;line-height:1}
+dialog.orbitar-password-window .orbitar-password-body{display:grid;gap:10px;padding:15px 16px;margin:0;border:0;background:transparent;min-width:0}
+.orbitar-password-body p{margin:0;line-height:1.35;font-size:.9rem;overflow-wrap:break-word}
+.orbitar-password-body label{display:grid;gap:4px;justify-items:start;margin:0;min-width:0}
+dialog.orbitar-password-window .orbitar-password-body input{width:min(20rem,100%);min-width:0;max-width:100%;min-height:var(--orbitar-action-button-height,38px)}
+dialog.orbitar-password-window .orbitar-password-body input.orbitar-secret-pin{width:var(--orbitar-password-pin-width);text-align:center;letter-spacing:.15em;font-variant-numeric:tabular-nums}
+.orbitar-password-footer{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;align-items:center}
+.orbitar-password-footer button{margin:0;min-height:var(--orbitar-action-button-height,38px);width:auto}
+.orbitar-password-status:empty{display:none}
+.orbitar-password-note{opacity:.85}
+.orbitar-password-panel{width:min(var(--orbitar-password-width),100%);max-width:100%;min-width:0;margin-inline:auto}
+.myday-private-login input.rs-pin-input{width:6.5rem;flex:0 1 6.5rem;text-align:center;letter-spacing:.18em}
+.myday-private-login input.rs-long-secret{width:min(20rem,100%);flex:0 1 20rem}
+@media(max-height:550px){dialog.orbitar-password-window .orbitar-password-body{padding:9px 12px;gap:6px}.orbitar-password-head{padding:7px 12px}.orbitar-password-body label{gap:2px}}
+@media(max-height:400px){dialog.orbitar-password-window,dialog.orbitar-password-window.rs-context-guide{overflow:auto}}
+
 /* v1.19.98.1 — régua de botões textuais das ações.
    Uma altura mínima comum, que acompanha o tamanho de letra escolhido;
    rótulos com mais de uma linha podem crescer sem cortar conteúdo.
@@ -901,3 +930,4 @@ dialog.rs-records button:not(:where(.rs-help-toggle,.rs-help-close,.rs-card-open
 #workspace[data-action-view="true"] :is(.rs-control-pair,.rs-editor-back,.rs-workspace-lock,.rs-tabs,.focus-buttons,.task-manage,.review-manage,.event-execution,.launch-execution){
  align-items:center;
 }
+

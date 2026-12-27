@@ -426,3 +426,11 @@ dialog.rs-context-guide::backdrop{background:rgba(0,0,0,.30)}
 @media(max-width:900px){.rs-data-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.rs-data-filters{gap:5px}.rs-data-table{font-size:.8rem}}
 @media(max-width:580px){.rs-data-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.rs-data-table th,.rs-data-table td{padding:4px 3px}.rs-data-table th:first-child,.rs-data-table td:first-child{width:25%}}
 @media print{.report-print-sheet .rs-data-page{max-width:none;display:block;border:0;padding:0}.report-print-sheet .rs-data-content{display:block}.report-print-sheet .rs-data-heading{margin:8px 0}.report-print-sheet .rs-data-output{display:block}.report-print-sheet .rs-data-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.report-print-sheet .rs-data-table thead{display:table-header-group}.report-print-sheet .rs-data-table tr,.report-print-sheet .rs-data-metric{break-inside:avoid}.report-print-sheet .rs-data-pager,.report-print-sheet .rs-guide-host{display:none!important}}
+
+/* O cofre privado usa a mesma largura da senha geral, sem compartilhar credenciais. */
+.rs-records .rs-panel.orbitar-password-panel{padding:14px 16px;gap:8px}
+.rs-records dialog.rs-credential-dialog.orbitar-password-window{width:min(var(--orbitar-password-width,480px),calc(100vw - 32px));max-width:min(var(--orbitar-password-width,480px),calc(100vw - 32px))}
+.rs-data-content.orbitar-password-panel{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface)}
+.rs-data-login input.rs-data-pin{width:6.5rem;max-width:100%;text-align:center;letter-spacing:.18em}
+.rs-data-login input:not(.rs-data-pin){width:min(20rem,100%)}
+.rs-data-login{flex-wrap:wrap}

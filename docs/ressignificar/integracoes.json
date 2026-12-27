@@ -885,5 +885,11 @@
     "dadosReaisLiberados": true,
     "xpLiberado": false,
     "testeBrowserReal": false
+  },
+  "correcaoAutenticacao": {
+    "versao": "1.19.99.1",
+    "aposMarco": 19,
+    "estado": "concluido",
+    "entrega": "Autenticação geral independente; restauração cifrada com validação estrutural e desbloqueio privado posterior; descarte do índice recebido; janelas compactas padronizadas."
   }
 }

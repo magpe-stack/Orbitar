@@ -23,9 +23,9 @@ function mount(panel,{bridge=null,formatDate=t=>new Date(t).toLocaleString('pt-B
  function locked(){
   node('h3','Consulta privada',content);
   if(!bridge){node('p','Nenhum cofre de Ressignificar disponível neste arquivo.',content);button(content,'Ressignificar',openAction);return;}
-  node('p','Desbloqueie o cofre para consultar o histórico. Nenhum dado privado é incluído enquanto estiver bloqueado.',content);
+  node('p','Informe o PIN ou a senha de Ressignificar para consultar o histórico. Nenhum dado privado é incluído enquanto o cofre estiver bloqueado.',content);
   const form=node('form',null,content,'rs-data-login actions'),pass=node('input',null,form,'rs-data-pin');
-  pass.type='password';pass.placeholder='PIN ou senha';pass.setAttribute('aria-label','PIN ou senha do cofre');pass.required=true;pass.maxLength=256;pass.autocomplete='current-password';pass.disabled=busy;
+  pass.type='password';pass.placeholder='PIN';pass.setAttribute('aria-label','PIN ou senha de Ressignificar');pass.required=true;pass.maxLength=256;pass.autocomplete='current-password';pass.disabled=busy;
   pass.addEventListener('input',()=>pass.classList.toggle('rs-data-pin',/^[0-9]{0,4}$/.test(pass.value)));
   const submit=node('button','Desbloquear',form);submit.type='submit';submit.disabled=busy;
   form.addEventListener('submit',async e=>{e.preventDefault();if(busy||disposed||!pass.value)return;let secret=pass.value;pass.value='';busy=true;message='Desbloqueando…';draw();try{await bridge.unlock(secret);if(!disposed)message='';}catch{if(!disposed)message='Não foi possível desbloquear. Verifique o PIN ou a senha.';}finally{secret='';busy=false;if(!disposed)draw();}});
@@ -36,6 +36,7 @@ function mount(panel,{bridge=null,formatDate=t=>new Date(t).toLocaleString('pt-B
   guide.close();content.replaceChildren();
   let domain=null;const printing=panel.dataset.printAll==='true';
   if(bridge?.isUnlocked()){try{domain=bridge.snapshot();}catch{bridge.lock();clearState();message='O cofre foi bloqueado por alteração dos dados. Reabra o Orbitar.';}}
+  content.classList.toggle('orbitar-password-panel',!domain&&!printing);
   if(!domain){if(printing)node('p','Cofre bloqueado. Nenhum dado privado incluído.',content);else locked();return;}
   // Redaction happens before any printable DOM is created.
   const data=API.report(domain,{status,tag,days,now:clock(),showTitles:!printing,redact:printing});

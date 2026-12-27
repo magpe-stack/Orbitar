@@ -40,7 +40,7 @@ test('real backupPayload excludes Orbit credentials on request but includes encr
  assert.deepEqual(restored.ressignificarVault,f.state.ressignificarVault);assert.equal(restored.orbitVault,null);assert.doesNotMatch(json,/Crença confidencial|Título particular|teste-ficticio/);
  const opened=await V.open(restored.ressignificarVault,pass);assert.equal(opened.domain.cards.length,1);V.close(opened.token);
 });
-test('app restricts state to envelope, authenticates before replace and blocks exports during unsaved changes',()=>{
+test('app restricts state to envelope, validates before replace and blocks exports during unsaved changes',()=>{
  const validate=src.slice(src.indexOf('function validateBackup('),src.indexOf('function validateNetReviews('));assert.match(validate,/ressignificarVault:x\.ressignificarVault==null\?null:globalThis\.OrbitarRessignificarVault\.validateEnvelope/);
  const imp=src.slice(src.indexOf('async function importBackup('),src.indexOf('function fileShortcut('));assert.ok(imp.indexOf('await preparePrivateImport(next)')<imp.indexOf('replaceOrbitarState(next,restoredSession)'));assert.match(imp,/não contém cofre de Ressignificar/);assert.match(imp,/await privateExclusive\(replace\)/);
  assert.match(src,/function checkPrivateBackup\(\)\{privateFileReady\(\)/);assert.match(src,/if\(ressignificarMounted\?\.isDirty\(\)\|\|ressignificarBridge\?\.isBusy\(\)\)/);assert.match(src,/closeRessignificarView\(\);\}if\(typeof ressignificarDiaryClose===\x27function\x27\)closeRessignificarView\(\);const pageChanged/);

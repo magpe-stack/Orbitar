@@ -204,8 +204,8 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   if(busy||disposed)return;
   if(dirty){onNotice('Salve ou cancele as alterações antes de trocar a senha.');return;}
   guide.close();
-  const dialog=node('dialog',null,shell,'rs-context-guide rs-credential-dialog');dialog.setAttribute('aria-label','Alterar proteção do cofre');
-  const head=node('div',null,dialog,'rs-help-head');node('strong','Alterar proteção do cofre',head);
+  const dialog=node('dialog',null,shell,'rs-context-guide rs-credential-dialog orbitar-password-window');dialog.setAttribute('aria-label','Senha de Ressignificar');
+  const head=node('div',null,dialog,'rs-help-head');node('strong','Senha de Ressignificar',head);
   const close=node('button','×',head,'rs-help-close');close.type='button';close.setAttribute('aria-label','Fechar alteração de senha');
   const area=node('div',null,dialog,'rs-credential-body'),form=node('form',null,area,'rs-record-form'),grid=node('div',null,form,'rs-edit-grid');form.autocomplete='off';
   const old=field(grid,guide,'PIN ou senha atual','currentPassphrase',{type:'password',max:256,required:true,wide:true});old.autocomplete='current-password';const resetOld=fitSecretInput(old);
@@ -221,7 +221,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');old.focus();
  }
  function drawLocked(){
-  view='locked';clear();const panel=node('div',null,shell,'rs-panel'),heading=node('div',null,panel,'rs-preview-heading');
+  view='locked';clear();const panel=node('div',null,shell,'rs-panel orbitar-password-panel'),heading=node('div',null,panel,'rs-preview-heading');
   node('h3','Cofre privado de crenças limitantes',heading);
   const area=node('div',null,panel,'rs-step-body'),guideHost=node('div',null,panel,'rs-guide-host'),guide=currentGuide=Help.createGuide(panel,guideHost);
   let existing;
@@ -232,7 +232,7 @@ function mount(host,bridge,{formatDate=t=>new Date(t).toLocaleString('pt-BR'),fo
   const form=node('form',null,area,'rs-record-form');form.autocomplete='off';
   const grid=node('div',null,form,'rs-edit-grid rs-credential-grid');
   const fresh=existing?null:newCredentials(form,grid,guide);
-  const pass=existing?field(grid,guide,'PIN ou senha anterior','passphrase',{type:'password',max:256,required:true,wide:true}):fresh.pass;
+  const pass=existing?field(grid,guide,'PIN ou senha de Ressignificar','passphrase',{type:'password',max:256,required:true,wide:true}):fresh.pass;
   let resetPass=()=>{};if(existing){pass.autocomplete='current-password';resetPass=fitSecretInput(pass);}
   const msg=message(form,notice),bar=node('div',null,form,'rs-footer');
   const submit=actions(bar,guide,existing?'Desbloquear':'Criar cofre',existing?'unlock':'createVault',()=>form.requestSubmit(),{primary:true});

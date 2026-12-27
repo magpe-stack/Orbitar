@@ -1,6 +1,6 @@
 # Orbitar — Manual Oficial
 
-**Magpe Stack · Base funcional v1.19.99**
+**Magpe Stack · Base funcional v1.19.99.1**
 
 [Abrir Orbitar](https://magpe-stack.github.io/Orbitar/) · [Repositório](https://github.com/magpe-stack/Orbitar) · [Perguntas Frequentes sobre o Orbitar](https://magpe-stack.github.io/Orbitar/faq.html) · [Blog](https://magpe-stack.github.io/Orbitar-Blog/)
 
@@ -22,6 +22,12 @@ Na ficha salva, **Sessão** permite iniciar, pausar, retomar, concluir ou cancel
 Abra Meu Dia e clique em **Desbloquear** na área Ressignificar; informe o PIN ou senha do próprio cofre. O relatório acrescenta o histórico cronológico da criação de crenças, evidências, reinterpretações, experiências planejadas e observadas, sessões de reflexão e revisões. As marcações usam o horário em que foram efetivamente registradas, não a data histórica do fato. Horários desconhecidos não são inventados. Sessões temporizadas entram no total pela união de intervalos reais gravados: pausas e sessões canceladas ficam fora do total, e intervalos que cruzam a meia-noite são divididos por dia civil. O total e a evolução diária incluem somente o tempo exclusivo de Ressignificar quando há sobreposição com as demais ações. A consulta não altera XP.
 
 O histórico é genérico por padrão. Ative Mostrar títulos em Configurações de Ressignificar para exibi-los somente na consulta protegida; a impressão sempre substitui títulos por nomes genéricos e omite nomes das etiquetas privadas. As etiquetas privadas podem filtrar o diário exclusivamente por Ressignificar. O filtro de etiquetas gerais não consulta o cofre. Ao bloquear, sair da página ou substituir o arquivo, os detalhes são removidos; o cofre fechado significa que o histórico privado não foi incluído no relatório, não que inexista. Todos os registros continuam no envelope criptografado.
+
+### Abrir backup e senhas independentes
+
+A senha geral do Orbitar protege o cofre de credenciais do Orbit e é a única senha que pode ser solicitada durante a abertura do arquivo (quando o cofre geral do backup exige outra senha). O PIN ou frase-senha de Ressignificar nunca é solicitado ao abrir o JSON geral. O envelope criptografado de Ressignificar é restaurado intacto, bloqueado, sem recriptografia nem comparação com a senha geral. Somente ao acessar Ressignificar ou suas consultas privadas o usuário autentica o conteúdo usando o segredo próprio do backup. O índice orbital de Ressignificar, incluindo lembretes, será reconstruído nesse primeiro desbloqueio autenticado. Se o conteúdo cifrado estiver corrompido, o problema será detectado nesse acesso; mantenha o backup original e uma cópia anterior. Não se cria um cofre vazio em caso de erro.
+
+As janelas de autenticação e alteração das duas senhas têm a mesma largura compacta (480 px, limitada ao espaço disponível) e altura conforme os campos necessários. Os PINs continuam com campos curtos. A senha geral não criptografa todo o JSON.
 
 ### Dados > Ressignificações
 
