@@ -71,8 +71,8 @@ test('busca insensível a acentos e seleção da nova etiqueta mesmo em página 
 test('estrutura compacta e componente compartilhado; opção do filtro orbital atualizada antes de atribuir',()=>{
  assert.match(src,/const search=el\('div',undefined,d\);search.className='tag-search-row'/);
  assert.match(src,/btn\('Adicionar',tools,\(\)=>tagEditor\(undefined,\{name:q.value\}\)\)/);
- assert.match(src,/ids=>\{syncTagOptions\(ids\[0\]\|\|''\);refreshTag\(\);tag.dispatchEvent/);
- assert.match(src,/function syncTagOptions\(selected=tag.value\)\{tag.replaceChildren\(\)/);
+ assert.match(src,/ids=>\{draftTag=ids\[0\]\|\|'';refreshTag\(\)\}/);
+ assert.match(src,/function refreshTag\(\)\{const tag=state.tags.find\(t=>t.id===draftTag\)/);
  assert.match(css,/\.universal-tags\{max-width:[^}]*overflow:hidden/);
  assert.match(css,/\.universal-tags>\.tag-search-row\{width:100%/);
  assert.match(css,/\.universal-tags>div\.tag-selector-actions\{justify-content:flex-start/);

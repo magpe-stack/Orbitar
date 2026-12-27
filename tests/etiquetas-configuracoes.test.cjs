@@ -90,9 +90,9 @@ test('exclusão limpa apenas vínculos e filtros correspondentes, preserva ficha
  assert.equal(c.state.records[1].archived,true);assert.equal(c.orbitPrefs.tag,'');assert.equal(c.orbitalPreviousTag,null);assert.equal(vm.runInContext('activeTag',c),'');
 });
 test('filtro orbital e seletor universal de múltiplas etiquetas são preservados',()=>{
- assert.match(source,/const tag=field\('Etiquetas','select'\)/);
+ assert.match(source,/const tagField=el\('div',undefined,fieldGrid\)/);
  assert.match(source,/tagButton\.classList\.add\('orbit-tag-filter'\)/);
- assert.match(source,/tag\.onchange=\(\)=>rebuild\(false\)/);
+ assert.ok(source.includes("openTagSelector(draftTag?[draftTag]:[],ids=>{draftTag=ids[0]||'';refreshTag()},true)"));
  assert.match(source,/function tagPicker\(host,selected=\[\]\)/);
  assert.match(source,/function openTagSelector\(selected,apply,single=false\)/);
  assert.match(source,/if\(single\)draft\.clear\(\);draft\.add\(t\.id\)/);

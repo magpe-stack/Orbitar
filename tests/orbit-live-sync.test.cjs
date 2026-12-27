@@ -33,13 +33,15 @@ test('dados realmente inválidos permanecem protegidos contra sobrescrita',()=>{
  const input=base();input.records[0].sub='inválido';const h=boot(input);assert.equal(h.c.isInvalid(),true);assert.equal(h.c.save(),false);assert.deepEqual(JSON.parse(h.raw),input);
 });
 class Node{
- constructor(tag,text=''){this.tagName=tag;this.textContent=text;this.children=[];this.dataset={};this.attributes={};this.style={};this.hidden=false;this.value='';this.selectedIndex=0;this.className='';this.isConnected=true;
+ constructor(tag,text=''){this.tagName=tag;this.textContent=text;this.children=[];this.dataset={};this.attributes={};this.style={};this.hidden=false;this.value='';this.selectedIndex=0;this.className='';this.isConnected=true;this.listeners={};this.open=false;
  this.classList={contains:k=>this.className.split(/\s+/).includes(k),toggle:(k,on)=>{const names=new Set(this.className.split(/\s+/).filter(Boolean));if(on)names.add(k);else names.delete(k);this.className=[...names].join(' ');},add:k=>this.classList.toggle(k,true)}}
  append(n){if(typeof n==='string')return;n.parentElement=this;this.children.push(n)}
  replaceChildren(){this.children=[]}
  setAttribute(k,v){this.attributes[k]=String(v)}
  removeAttribute(k){delete this.attributes[k]}
- addEventListener(){}
+ addEventListener(k,fn){this.listeners[k]=fn}
+ showModal(){this.open=true}
+ close(){this.open=false;this.listeners.close?.()}
  getBoundingClientRect(){return {width:100,height:100}}
  getComputedTextLength(){return 20}
  get descendants(){return this.children.flatMap(n=>[n,...n.descendants])}
@@ -60,7 +62,13 @@ function liveHarness(){
  const cards=()=>host.descendants.filter(n=>n.classList.contains('orbit-entry'));
  const statuses=()=>Object.fromEntries(cards().map(n=>[n.dataset.orbitId,n.querySelector('.orbit-status-dot').dataset.state]));
  const flush=()=>{while(jobs.length)jobs.shift()()};
- return {ctx,host,statuses,flush,advance:ms=>clock+=ms,get writes(){return writeCount},get raw(){return raw}};
+ const filterDialog=()=>host.descendants.find(n=>n.classList.contains('orbit-filter-dialog'));
+ const openFilters=()=>host.descendants.find(n=>n.classList.contains('orbit-filter-launch')).onclick();
+ const filterButton=(name,group=null)=>{const box=group?filterDialog().descendants.find(n=>n.dataset.filterStep===group):filterDialog();return box.descendants.find(n=>n.tagName==='button'&&n.textContent===name)};
+ const applyFilters=()=>filterButton('Aplicar filtros').onclick();
+ const closeFilters=()=>filterDialog().descendants.find(n=>n.classList.contains('orbit-filter-close')).onclick();
+ const filterChecks=group=>filterDialog().descendants.find(n=>n.dataset.filterStep===group).descendants.filter(n=>n.tagName==='input');
+ return {ctx,host,statuses,flush,filterDialog,openFilters,filterButton,applyFilters,closeFilters,filterChecks,advance:ms=>clock+=ms,get writes(){return writeCount},get raw(){return raw}};
 }
 test('criar, iniciar, pausar, retomar, concluir e reabrir uma tarefa atualiza o cartão real, sem recarga nem importação',()=>{
  const h=liveHarness(),c=h.ctx;
@@ -92,8 +100,8 @@ test('visão temporal também atualiza com todos os estados habilitados e respei
 });
 test('Limpar restaura a visão geral sem filtros ocultando ações',()=>{
  const h=liveHarness(),c=h.ctx;c.commit(task);h.flush();
- h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Nenhum').onclick();h.flush();assert.deepEqual(h.statuses(),{});
- h.host.descendants.find(n=>n.tagName==='button'&&n.textContent==='Limpar').onclick();h.flush();assert.equal(h.statuses().task,'pending');
+ h.openFilters();h.filterButton('Limpar seleção','statuses').onclick();assert.equal(h.statuses().task,'pending');h.applyFilters();h.flush();assert.deepEqual(h.statuses(),{});
+ h.openFilters();h.filterButton('Limpar filtros').onclick();assert.deepEqual(h.statuses(),{});h.applyFilters();h.flush();assert.equal(h.statuses().task,'pending');
 });
 
 test('Abrir todos e Fechar todos atuam só nos cartões filtrados, preservando semáforos e expansão no redesenho',()=>{
@@ -106,12 +114,11 @@ test('Abrir todos e Fechar todos atuam só nos cartões filtrados, preservando s
  button('Abrir todos').onclick();assert.equal(card('task').dataset.expanded,'true');assert.equal(card('capture').dataset.expanded,'true');
  assert.equal(h.statuses().task,'pending');assert.equal(h.statuses().capture,'done');assert.equal(h.writes,writes);
  // Deseleciona Capturar via o filtro de ações.
- const types=h.host.descendants.find(n=>n.classList.contains('orbit-types')),checks=types.descendants.filter(n=>n.tagName==='input');
- const check=checks[c.pages.indexOf('Capturar')];
- assert.ok(check);check.checked=false;check.onchange();
+ h.openFilters();const checks=h.filterChecks('actions'),check=checks[c.pages.indexOf('Capturar')];
+ assert.ok(check);check.checked=false;assert.ok(card('capture'));h.applyFilters();
  assert.ok(card('task'));assert.equal(card('capture'),undefined);assert.equal(card('task').dataset.expanded,'true');
  button('Fechar todos').onclick();assert.equal(card('task').dataset.expanded,'false');
- check.checked=true;check.onchange();
+ h.openFilters();check.checked=true;h.applyFilters();
  assert.equal(card('task').dataset.expanded,'false');assert.equal(card('capture').dataset.expanded,'true');
  button('Fechar todos').onclick();assert.equal(card('capture').dataset.expanded,'false');
 });
@@ -128,8 +135,33 @@ test('ficha privada salva entra imediatamente no painel, muda o semáforo e resp
   // Use the real domain transition and a newly sealed envelope each time.
   M.changeReflection(d,card.id,kind,{now:Date.now()});e=await V.seal(d,opened.token);await persist();assert.equal(h.statuses()[card.id],status);
  }
- const checks=h.host.descendants.find(n=>n.classList.contains('orbit-types')).descendants.filter(n=>n.tagName==='input');
- checks.at(-1).checked=false;checks.at(-1).onchange();assert.equal(h.statuses()[card.id],undefined);
- checks.at(-1).checked=true;checks.at(-1).onchange();assert.equal(h.statuses()[card.id],'done');
+ h.openFilters();const checks=h.filterChecks('actions');
+ checks.at(-1).checked=false;assert.equal(h.statuses()[card.id],'done');h.applyFilters();assert.equal(h.statuses()[card.id],undefined);
+ h.openFilters();checks.at(-1).checked=true;h.applyFilters();assert.equal(h.statuses()[card.id],'done');
  d.cards=[];e=await V.seal(d,opened.token);await persist();assert.equal(h.statuses()[card.id],undefined);V.close(opened.token);
+});
+
+test('rascunho modal sobrevive à atualização ao vivo, descarta ao fechar, aplica uma vez e preserva os filtros em falha de gravação',()=>{
+ const h=liveHarness(),c=h.ctx;c.commit(task);h.flush();
+ h.openFilters();assert.equal(h.filterDialog().open,true);
+ const checks=h.filterChecks('actions'),statuses=h.filterChecks('statuses');assert.equal(checks.length,8);assert.equal(statuses.length,7);
+ const writes=h.writes;checks[0].checked=false;h.filterButton('Limpar seleção','statuses').onclick();
+ c.commit({...task,name:'Trabalho atualizado'});h.flush();
+ assert.equal(checks[0].checked,false);assert.equal(statuses.every(x=>!x.checked),true);assert.equal(h.statuses().task,'pending');
+ h.closeFilters();assert.equal(h.filterDialog().open,false);h.openFilters();assert.ok(checks.every(x=>x.checked));assert.ok(statuses.every(x=>x.checked));
+ h.filterButton('Limpar seleção','statuses').onclick();const stored=h.raw;
+ c.localStorage.setItem=()=>{throw Error('quota')};h.applyFilters();assert.equal(h.filterDialog().open,true);assert.equal(h.raw,stored);assert.equal(h.statuses().task,'pending');assert.match(h.filterDialog().descendants.find(n=>n.classList.contains('orbit-filter-error')).textContent,/Não foi possível/);
+ h.closeFilters();h.openFilters();assert.ok(statuses.every(x=>x.checked));assert.equal(h.writes,writes+1);
+});
+test('período personalizado, etiqueta e contadores integram o mesmo rascunho; erro não fecha a janela',()=>{
+ const h=liveHarness(),c=h.ctx;c.state.tags=[{id:'t',name:'Trabalho'}];c.commit({...task,tagIds:['t']});h.flush();
+ c.commit({...task,id:'other',tagIds:[]});h.flush();
+ const bar=h.host.descendants.find(n=>n.classList.contains('orbit-filter-summary'));assert.equal(bar.textContent,'30 dias · 8 ações · 7 status');
+ h.openFilters();
+ const dlg=h.filterDialog(),opts=dlg.descendants.find(n=>n.classList.contains('orbit-filter-fields')),period=opts.descendants.filter(n=>n.tagName==='select')[0],dates=opts.descendants.filter(n=>n.tagName==='input');
+ period.value='custom';period.onchange();assert.ok(dates.every(n=>!n.parentElement.hidden));dates[0].value='2030-12-01';dates[1].value='2030-01-01';h.applyFilters();assert.equal(dlg.open,true);assert.equal(bar.textContent,'30 dias · 8 ações · 7 status');
+ c.openTagSelector=(current,done,single)=>{assert.equal(single,true);assert.deepEqual(Array.from(current),[]);done(['t'])};
+ dlg.descendants.find(n=>n.classList.contains('orbit-tag-filter')).onclick();
+ period.value='30';period.onchange();h.applyFilters();assert.equal(dlg.open,false);assert.equal(bar.textContent,'30 dias · 8 ações · 7 status · Trabalho');assert.deepEqual(h.statuses(),{task:'pending'});
+ h.openFilters();h.filterButton('Limpar filtros').onclick();h.applyFilters();assert.equal(bar.textContent,'30 dias · 8 ações · 7 status');assert.equal(h.statuses().other,'pending');
 });

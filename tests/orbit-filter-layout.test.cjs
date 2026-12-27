@@ -1,0 +1,22 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');const css=read('styles.css'),src=read('app.js');
+test('janela nativa e barra compacta com resumo, seções em duas colunas e rótulos sem quebra',()=>{
+ assert.match(src,/filterDialog=el\('dialog',undefined,content\)/);
+ assert.match(src,/filterDialog\.id='orbit-filters-dialog'/);
+ assert.match(src,/filterDialog\.setAttribute\('aria-labelledby','orbit-filter-title'\)/);
+ assert.match(css,/\.orbit-filter-bar\{[^}]*display:flex[^}]*justify-content:space-between/);
+ assert.match(css,/#orbit-filters-dialog \.orbit-filter-fields\{[^}]*grid-template-columns:minmax\(110px,1fr\) minmax\(250px,2.4fr\) minmax\(120px,1fr\)/);
+ assert.match(css,/#orbit-filters-dialog \.orbit-filter-groups\{[^}]*grid-template-columns:minmax\(0,1.1fr\) minmax\(0,1fr\)/);
+ assert.match(css,/#orbit-filters-dialog \.orbit-filter-grid\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(css,/#orbit-filters-dialog \.orbit-filter-option-label\{white-space:nowrap/);
+ assert.match(css,/#orbit-filters-dialog button\{white-space:nowrap/);
+ assert.match(css,/#orbit-filters-dialog:not\(\[open\]\)\{display:none\}/);
+ assert.match(css,/#orbit-filters-dialog \[hidden\]\{display:none!important\}/);
+ assert.match(css,/#orbit-filters-dialog \.orbit-filter-option:has\(input:focus-visible\)\{outline/);
+ assert.match(css,/#orbit-filters-dialog \.orbit-filter-option input:checked~\.orbit-filter-check\{visibility:visible\}/);
+ assert.match(css,/#orbit-filters-dialog \.orbit-filter-apply[^{}]*\{/);
+ assert.match(css,/@media\(max-width:920px\),\(max-height:500px\)\{/);
+ assert.match(css,/#orbit-filters-dialog\[data-step=fields\] \.orbit-filter-groups,[^}]*display:none/);
+ assert.doesNotMatch(src,/const filters=el\('fieldset',undefined,content\)/);
+});
